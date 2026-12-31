@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="460" viewBox="0 0 540 460" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Failed check rounds per attempt</title>
+<desc>gpt-6.2-sol (codex): Kumi 1.00, axum 0.00, Express 0.00, Hono 0.33, Rails 1.33. gpt-6-luna (codex): Kumi 1.67, axum 2.00, Express 1.00, Hono 1.33, Rails 1.33.</desc>
+<rect width="540" height="460" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Failed check rounds per attempt</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">How often the agent ran the project's own build, check or tests and they failed, mean per</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">attempt. Shorter is better. 3 tasks on the same app in each stack; 3 attempts per model</text>
+<text x="16" y="80" font-size="12" fill="#9198a1">and stack.</text>
+<text x="16" y="112" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="212.22" y1="120" x2="212.22" y2="230" stroke="#2a313c" stroke-width="1"/>
+<line x1="348.66" y1="120" x2="348.66" y2="230" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="120" x2="485.09" y2="230" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="135.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,124H345.66A3,3 0 0 1 348.66,127V135A3,3 0 0 1 345.66,138H75.79Z" fill="#3987e5"/>
+<text x="354.66" y="135.5" font-size="13" fill="#f0f6fc">1.00</text>
+<text x="65.79" y="157.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,146H76.16A0.38,0.38 0 0 1 76.54,146.38V159.62A0.38,0.38 0 0 1 76.16,160H75.79Z" fill="#d95926"/>
+<text x="81.79" y="157.5" font-size="13" fill="#f0f6fc">0.00</text>
+<text x="65.79" y="179.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,168H76.16A0.38,0.38 0 0 1 76.54,168.38V181.62A0.38,0.38 0 0 1 76.16,182H75.79Z" fill="#199e70"/>
+<text x="81.79" y="179.5" font-size="13" fill="#f0f6fc">0.00</text>
+<text x="65.79" y="201.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,190H162.84A3,3 0 0 1 165.84,193V201A3,3 0 0 1 162.84,204H75.79Z" fill="#c98500"/>
+<text x="171.84" y="201.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="65.79" y="223.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,212H435.7A3,3 0 0 1 438.7,215V223A3,3 0 0 1 435.7,226H75.79Z" fill="#d55181"/>
+<text x="444.7" y="223.5" font-size="13" fill="#f0f6fc">1.33</text>
+<line x1="75.79" y1="120" x2="75.79" y2="230" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="243" font-size="11" fill="#9198a1">0</text>
+<text x="212.22" y="243" font-size="11" fill="#9198a1" text-anchor="middle">0.5</text>
+<text x="348.66" y="243" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="485.09" y="243" font-size="11" fill="#9198a1" text-anchor="middle">1.5 </text>
+<text x="16" y="268" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6-luna (codex)</text>
+<line x1="178.12" y1="276" x2="178.12" y2="386" stroke="#2a313c" stroke-width="1"/>
+<line x1="280.44" y1="276" x2="280.44" y2="386" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.76" y1="276" x2="382.76" y2="386" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="276" x2="485.09" y2="386" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="291.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,280H414.56A3,3 0 0 1 417.56,283V291A3,3 0 0 1 414.56,294H75.79Z" fill="#3987e5"/>
+<text x="423.56" y="291.5" font-size="13" fill="#f0f6fc">1.67</text>
+<text x="65.79" y="313.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,302H482.09A3,3 0 0 1 485.09,305V313A3,3 0 0 1 482.09,316H75.79Z" fill="#d95926"/>
+<text x="491.09" y="313.5" font-size="13" fill="#f0f6fc">2.00</text>
+<text x="65.79" y="335.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,324H277.44A3,3 0 0 1 280.44,327V335A3,3 0 0 1 277.44,338H75.79Z" fill="#199e70"/>
+<text x="286.44" y="335.5" font-size="13" fill="#f0f6fc">1.00</text>
+<text x="65.79" y="357.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,346H344.97A3,3 0 0 1 347.97,349V357A3,3 0 0 1 344.97,360H75.79Z" fill="#c98500"/>
+<text x="353.97" y="357.5" font-size="13" fill="#f0f6fc">1.33</text>
+<text x="65.79" y="379.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,368H344.97A3,3 0 0 1 347.97,371V379A3,3 0 0 1 344.97,382H75.79Z" fill="#d55181"/>
+<text x="353.97" y="379.5" font-size="13" fill="#f0f6fc">1.33</text>
+<line x1="75.79" y1="276" x2="75.79" y2="386" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="399" font-size="11" fill="#9198a1">0</text>
+<text x="178.12" y="399" font-size="11" fill="#9198a1" text-anchor="middle">0.5</text>
+<text x="280.44" y="399" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="382.76" y="399" font-size="11" fill="#9198a1" text-anchor="middle">1.5</text>
+<text x="485.09" y="399" font-size="11" fill="#9198a1" text-anchor="middle">2 </text>
+<text x="16" y="426" font-size="11" fill="#9198a1">Counted from the transcripts, the same way for every stack: a non-zero exit code, or a failure in</text>
+<text x="16" y="441" font-size="11" fill="#9198a1">the words of the stack's tools.</text>
+</svg>

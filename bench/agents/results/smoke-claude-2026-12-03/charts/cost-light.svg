@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="222" viewBox="0 0 540 222" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Cost of one attempt at a task</title>
+<desc>claude-haiku-5-5 (claude): Kumi $0.018, Hono $0.011.</desc>
+<rect width="540" height="222" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Cost of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Median per attempt, in dollars at API list prices. Shorter is better. 2 tasks on the same</text>
+<text x="16" y="64" font-size="12" fill="#59636e">app in each stack; 2 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#1f2328" font-weight="600">claude-haiku-5-5 (claude)</text>
+<line x1="166.71" y1="104" x2="166.71" y2="148" stroke="#d8dee4" stroke-width="1"/>
+<line x1="267.89" y1="104" x2="267.89" y2="148" stroke="#d8dee4" stroke-width="1"/>
+<line x1="369.08" y1="104" x2="369.08" y2="148" stroke="#d8dee4" stroke-width="1"/>
+<line x1="470.27" y1="104" x2="470.27" y2="148" stroke="#d8dee4" stroke-width="1"/>
+<text x="55.52" y="119.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M65.52,108H417.34A3,3 0 0 1 420.34,111V119A3,3 0 0 1 417.34,122H65.52Z" fill="#2a78d6"/>
+<text x="426.34" y="119.5" font-size="13" fill="#1f2328">$0.018</text>
+<text x="55.52" y="141.5" font-size="13" fill="#1f2328" text-anchor="end">Hono</text>
+<path d="M65.52,130H284.35A3,3 0 0 1 287.35,133V141A3,3 0 0 1 284.35,144H65.52Z" fill="#c98500"/>
+<text x="293.35" y="141.5" font-size="13" fill="#1f2328">$0.011</text>
+<line x1="65.52" y1="104" x2="65.52" y2="148" stroke="#8c959f" stroke-width="1"/>
+<text x="65.52" y="161" font-size="11" fill="#59636e">0</text>
+<text x="166.71" y="161" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="267.89" y="161" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="369.08" y="161" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="470.27" y="161" font-size="11" fill="#59636e" text-anchor="middle">0.02 $</text>
+<text x="16" y="188" font-size="11" fill="#59636e">The runs were made on subscriptions: the figure is what the tokens an attempt used cost at the</text>
+<text x="16" y="203" font-size="11" fill="#59636e">provider's list prices, not what was paid. Each model has its own scale.</text>
+</svg>

@@ -1,0 +1,10 @@
+<div class="uk-tabs" data-state='{"tab":"first"}' data-sync-url="tab">
+  <div class="uk-tablist" role="tablist">
+    <button type="button" role="tab" class="uk-tab" data-on:click="tab='first'" data-class:uk-tab-active="tab=='first'">{{ ui_tabs.tab1_label }}</button>
+    <button type="button" role="tab" class="uk-tab" data-on:click="tab='second'" data-class:uk-tab-active="tab=='second'">{{ ui_tabs.tab2_label }}</button>
+    <button type="button" role="tab" class="uk-tab" data-on:click="tab='third'" data-class:uk-tab-active="tab=='third'">{{ ui_tabs.tab3_label }}</button>
+  </div>
+  <div class="uk-tabpanel" role="tabpanel" data-show="tab=='first'">{{ ui_tabs.tab1_body }}</div>
+  <div class="uk-tabpanel" role="tabpanel" data-show="tab=='second'" hidden>{{ ui_tabs.tab2_body }}</div>
+  <div class="uk-tabpanel" role="tabpanel" data-show="tab=='third'" hidden>{{ ui_tabs.tab3_body }}</div>
+</div>

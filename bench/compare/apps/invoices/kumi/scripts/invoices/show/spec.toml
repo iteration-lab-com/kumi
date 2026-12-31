@@ -1,0 +1,85 @@
+kind = "page"
+route = "GET /invoices/:id"
+actor = "user"
+title = "Invoice"
+layout = "main"
+doc = "One invoice the caller owns, with its customer and its lines."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+invoice = "row:invoice"
+lines = "rows:lines"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["invoices", "customers", "lines"]
+
+[query.invoice]
+sql = """
+SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms,
+       customers.name AS customer_name, customers.email AS customer_email
+FROM invoices JOIN customers ON customers.id = invoices.customer_id
+WHERE invoices.id = :id AND invoices.owner_id = :owner_id
+"""
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.lines]
+sql = "SELECT id, description, quantity, unit_price, quantity * unit_price AS amount FROM lines WHERE invoice_id = :id ORDER BY id"
+args = { id = "int" }
+returns = "many"
+cols = { amount = "int" }
+
+[[example]]
+name = "has the invoice, the customer and the lines with computed amounts"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email) VALUES (4, 7, 'Northwind', 'n@example.com');
+INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 4, 'sent', 153450, 1790000001000);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { lines = 2 }
+html_contains = [
+  "Invoice #1",
+  "sent",
+  "Northwind",
+  "n@example.com",
+  "<td>Design</td><td class=\"num\">2</td><td class=\"num\">150.00</td><td class=\"num\">300.00</td>",
+  "<td>Build</td><td class=\"num\">1</td><td class=\"num\">1,234.50</td><td class=\"num\">1,234.50</td>",
+]
+
+[[example]]
+name = "another user's invoice is not found"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email) VALUES (1, 8, 'Contoso', 'c@example.com');
+INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 8, 1, 'draft', 0, 0);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+err = "not_found"
+
+[[example]]
+name = "a signed-out caller gets 401"
+anonymous = true
+input = { id = 1 }
+err = "unauthorized"
+
+[[example]]
+name = "the page escapes the customer name and shows the total as money"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email) VALUES (4, 7, 'Northwind <Ltd>', 'n@example.com');
+INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 4, 'draft', 123450, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (5, 1, 'Build', 1, 123450);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { lines = 1 }
+html_contains = ["Northwind &lt;Ltd&gt;", "<th class=\"num\">1,234.50</th>"]

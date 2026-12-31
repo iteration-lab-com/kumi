@@ -1,0 +1,83 @@
+kind = "action"
+route = "DELETE /api/cards/:id"
+actor = "user"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+deleted_id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["team_members"]
+write = ["cards", "cards_fts", "audit_log"]
+jobs = ["jobs/dispatch_event"]
+
+[query.card_with_access]
+sql = """
+SELECT c.id, c.team_id, c.board_id, c.column_id, c.title, c.position, tm.role
+FROM cards c
+JOIN team_members tm ON tm.team_id = c.team_id AND tm.user_id = :user_id
+WHERE c.id = :id
+"""
+args = { id = "int", user_id = "int" }
+returns = "one?"
+
+[query.delete_card]
+sql = "DELETE FROM cards WHERE id = :id"
+args = { id = "int" }
+returns = "exec"
+
+[query.close_gap]
+sql = "UPDATE cards SET position = position - 1 WHERE board_id = :board_id AND column_id = :column_id AND position > :pos"
+args = { board_id = "int", column_id = "int", pos = "int" }
+returns = "exec"
+
+[query.insert_audit]
+sql = """
+INSERT INTO audit_log (team_id, board_id, card_id, actor_id, action, detail, created_at)
+VALUES (:team_id, :board_id, NULL, :actor_id, 'card.deleted', :detail, :now)
+"""
+args = { team_id = "int", board_id = "int", actor_id = "int", detail = "text", now = "int" }
+returns = "id"
+
+[[example]]
+name = "admin deletes card"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'Remove me', '', 'low', 1, 0, 1, 1, 1, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1 }
+ok = { deleted_id = 1 }
+jobs = 1
+db = { cards = { count = 0 }, audit_log = { count = 1 } }
+
+[[example]]
+name = "member cannot delete card (admin only)"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (2, 'bo@acme.test', 'Bo', '#059669', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 2, 'member');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'Protected', '', 'low', 2, 0, 1, 1, 1, 0);
+"""
+actor = { id = 2, role = "member" }
+input = { id = 1 }
+err = "forbidden"
+
+[[example]]
+name = "missing card returns not found"
+actor = { id = 1, role = "admin" }
+input = { id = 999 }
+err = "not_found"

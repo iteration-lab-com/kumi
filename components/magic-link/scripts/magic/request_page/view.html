@@ -1,0 +1,7 @@
+<h1>Sign in by mail</h1>
+{% if sent %}<p>If that address has an account, a link to sign in is on its way. It works once, for fifteen minutes.</p>{% end %}
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" action="/login/link">
+  <label>Email <input type="email" name="email" maxlength="254" required autofocus autocomplete="username" value="{{ form.email }}"></label>
+  <button>Mail me a link</button>
+</form>

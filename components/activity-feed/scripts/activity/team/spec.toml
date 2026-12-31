@@ -1,0 +1,32 @@
+kind = "page"
+route = "GET /activity/team/:id"
+actor = "user"
+title = "Team activity"
+layout = "main"
+doc = "A team's feed, newest first, fifty to a page, for the members of that team. Updates by itself. Closed until the app says who is in a team."
+# An entry for this team wakes the page; one for another does not.
+watch = ["activity.audience_id = input.id"]
+
+[input]
+id = { type = "int", min = 1 }
+before = { type = "int", min = 1, optional = true }
+
+[output]
+entries = "rows:feed"
+older = "int?"
+team_id = "int"
+
+[effects]
+read = ["activity"]
+
+[query.feed]
+sql = "SELECT id, actor_id, verb, summary, link, created_ms FROM activity WHERE audience_kind = 'team' AND audience_id = :team_id AND id < :before ORDER BY id DESC LIMIT 51"
+args = { team_id = "int", before = "int" }
+returns = "many"
+
+[[example]]
+name = "as copied, nobody reads a team's feed: the app has not said who is in a team"
+seed = "INSERT INTO activity (id, audience_kind, audience_id, actor_id, verb, summary, link, created_ms) VALUES (1, 'team', 3, 8, 'member.joined', 'Grace joined', '', 1800000000000);"
+actor = { id = 8 }
+input = { id = 3 }
+err = "forbidden"

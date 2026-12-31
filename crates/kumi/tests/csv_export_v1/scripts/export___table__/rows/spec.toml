@@ -1,0 +1,50 @@
+kind = "page"
+route = "GET /export/__table__"
+actor = "user"
+title = "Export __table__"
+layout = "main"
+doc = "The caller's own rows of `__table__` as CSV, five hundred to a request, oldest first. As a page it holds the button that downloads all of them; asked for JSON it answers one piece of the file and where the next begins."
+# A whole table is many requests in a row, and no more than that.
+limit = "120/minute per actor"
+
+[input]
+# The id the piece starts after. Left out: from the beginning, with the line of column names.
+after = { type = "int", min = 0, optional = true }
+
+[output]
+csv = "text"
+rows = "int"
+# The id to ask for next (?after=). Absent on the last piece.
+next = "int?"
+
+[effects]
+read = ["__table__"]
+
+# Every column as text, in the table's order. One more row than a piece holds: its presence
+# says there is a next piece. Walked through the primary key, so no piece reads the table whole.
+[query.piece]
+sql = """
+SELECT id,
+  COALESCE(CAST(__column__ AS TEXT), '') AS __column__,
+  id AS row_id
+FROM __table__ WHERE __owner__ = :owner AND id > :after ORDER BY id LIMIT 501"""
+args = { owner = "int", after = "int" }
+returns = "many"
+
+[query.piece.cols]
+__column__ = "text"
+
+[[example]]
+name = "a caller without rows gets the line of column names and nothing else"
+actor = { id = 999999 }
+input = {}
+ok = { rows = 0 }
+absent = ["next"]
+html_contains = ["data-csv-export=\"/export/__table__\"", "/static/export___table__.js"]
+
+[[example]]
+name = "a later piece has no line of column names"
+actor = { id = 999999 }
+input = { after = 5 }
+ok = { rows = 0, csv = "" }
+absent = ["next"]

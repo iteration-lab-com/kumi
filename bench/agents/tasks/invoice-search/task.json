@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Invoice search & multi-filter page",
+  "kind": "performance",
+  "difficulty": "medium",
+  "reveals": "Multi-predicate search (case-insensitive customer substring, status enum, min/max total bounds), owner isolation, and paired JSON + HTML output.",
+  "additive": true
+}

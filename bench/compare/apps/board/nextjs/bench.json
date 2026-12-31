@@ -1,0 +1,38 @@
+{
+  "name": "Next.js (Node)",
+  "summary": "Next.js 16.5 (App Router, React 19.3) on Node 26, self-hosted as its standalone server (one process; one worker per hardware thread in the all-cores rows), server-sent events from a streaming Route Handler, a Client Component with EventSource on the page, better-sqlite3, TypeScript",
+  "versions": {
+    "node": "node --version",
+    "nextjs": "grep -A1 '\"node_modules/next\"' package-lock.json | grep version",
+    "react": "grep -A1 '\"node_modules/react\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "typescript": "grep -A1 '\"node_modules/typescript\"' package-lock.json | grep version",
+    "vitest": "grep -A1 '\"node_modules/vitest\"' package-lock.json | grep version",
+    "sqlite": "node -e 'console.log(\"SQLite \" + require(\"better-sqlite3\")(\":memory:\").prepare(\"select sqlite_version()\").pluck().get())'"
+  },
+  "build_output": ["node_modules", ".next", "next-env.d.ts", "tsconfig.tsbuildinfo"],
+  "deploy": [".next/standalone", "cluster.mjs", { "which": "node" }],
+  "edit": { "file": "app/boards/[id]/tasks/[task]/route.ts", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "next.config.ts", "vitest.config.mts", "cluster.mjs", "app/**/*.ts", "app/**/*.tsx", "lib/*.ts", "test/*.tsx"],
+    "test_files": ["vitest.config.mts", "test/*.tsx"]
+  },
+  "live": {
+    "transport": "sse",
+    "path": "/boards/{board}/events",
+    "headers": { "Accept": "text/event-stream" },
+    "script_bytes": { "page": "<script src=\"(/_next/static/[^\"]+)\"" }
+  },
+  "notes": {
+    "push": "Next.js has no feature for pushing from the server to an open page. This uses what it documents for long responses, a Route Handler that returns a `ReadableStream`, as a stream of server-sent events: a change is serialized once and put on every open stream of its board from the one JavaScript thread. The update is the changed task as JSON, which the page's Client Component applies to its state.",
+    "idle": "Nothing is sent while nothing changes. Each stream starts with one comment line, because Next.js sends a response's status and headers together with its first bytes.",
+    "all_cores": "`run-all-cores.sh` forks one worker per hardware thread with Node's cluster module, each running the standalone server, as the Express implementation does. A change is sent by its worker to the primary, which passes it to the other workers (Node's cluster messages), so it reaches the pages every worker holds; each change crosses two process boundaries on the way. Every worker has its own SQLite connection, so writers wait for each other on the file lock.",
+    "script": "The script figure is every script the page loads: Next.js's client runtime and React, which the page needs to follow changes at all, with the board's own component a small part of it.",
+    "build": "`npm ci` from npm's download cache, then `next build` (Turbopack): it compiles the server and the client bundles, type-checks the project and writes the standalone server.",
+    "size": "The Node binary and `.next/standalone` as `next build` wrote it (the server, the compiled app and the packages it traced as needed at run time), with `.next/static` copied in as the self-hosting guide says.",
+    "edit_check": "The check is what the generated project has: `next typegen` (the route types), `tsc --noEmit` (incremental) and ESLint with `eslint-config-next`.",
+    "edit_test": "The tests run under Vitest from the sources, with no build. To see an edit in the production server takes `next build` again.",
+    "tests": "Each test opens a new in-memory SQLite database; the three tests of the push read the event stream that the events handler returns. One part of test 3 is left out: the 401 of the signed-out page, because `unauthorized()` works only inside a Next.js build; the harness checks that status against the running server.",
+    "code": "Counted: package.json, next.config.ts, vitest.config.mts, cluster.mjs, app/ (the page's Client Component included), lib/ and test/. Not counted: package-lock.json, and tsconfig.json and eslint.config.mjs, which are the files `create-next-app` generates, unchanged."
+  }
+}

@@ -1,0 +1,7 @@
+<div data-live>
+<h1>Team activity</h1>
+{% if entries %}<ul class="activity">
+  {% for e in entries %}{% include "activity_entry.html" with e %}
+  {% end %}</ul>{% else %}<p>Nothing has happened yet.</p>{% end %}
+</div>
+{% if older %}<p><a href="/activity/team/{{ team_id }}?before={{ older }}">Older</a></p>{% end %}

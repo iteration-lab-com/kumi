@@ -1,0 +1,274 @@
+kind = "page"
+route = "GET /boards/:id"
+actor = "user"
+title = "{{ board_name }} — Real-Time Kanban ERP"
+live = true
+cache = { per = "actor", until = "10s" }
+watch = [
+    "cards.board_id = input.id",
+    "columns.board_id = input.id",
+    "audit_log.board_id = input.id",
+    "board_presence.board_id = input.id",
+    "webhook_dispatches.board_id = input.id",
+]
+
+[input]
+id = { type = "int", min = 1 }
+q = { type = "text?", max = 120 }
+priority = { type = "text?", max = 16 }
+assignee_id = { type = "int?", min = 1 }
+sort = { type = "text?", max = 24 }
+page = { type = "int?", min = 1, max = 1000 }
+
+[output]
+board_id = "int"
+board_name = "text"
+team_name = "text"
+viewer_id = "int"
+viewer_name = "text"
+viewer_email = "text"
+viewer_color = "text"
+viewer_role = "text"
+viewer_role_class = "text"
+can_write = "bool"
+can_delete = "bool"
+q = "text"
+priority = "text"
+assignee_id = "int?"
+sort = "text"
+page = "int"
+has_prev = "bool"
+prev_page = "int"
+has_next = "bool"
+next_page = "int"
+has_filters = "bool"
+total_cards = "int"
+matched_cards = "int"
+latest_sent_at = "int"
+latest_card_id = "int"
+latest_card_version = "int"
+server_now = "int"
+columns = "list:ColumnView"
+members = "list:MemberView"
+presence = "list:PresenceView"
+presence_count = "int"
+audit = "list:AuditView"
+jobs = "list:JobView"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["boards", "teams", "team_members", "users", "columns", "cards", "cards_fts", "audit_log", "board_presence", "webhook_dispatches"]
+
+[query.board_header]
+sql = """
+SELECT b.id AS board_id, b.name AS board_name, t.id AS team_id, t.name AS team_name,
+       tm.role AS viewer_role, u.name AS viewer_name, u.email AS viewer_email, u.avatar_color AS viewer_color
+FROM boards b
+JOIN teams t ON t.id = b.team_id
+JOIN team_members tm ON tm.team_id = b.team_id AND tm.user_id = :user_id
+JOIN users u ON u.id = tm.user_id
+WHERE b.id = :board_id
+"""
+args = { board_id = "int", user_id = "int" }
+returns = "one?"
+
+[query.board_columns]
+sql = "SELECT id, slug, name, position, wip_limit FROM columns WHERE board_id = :board_id ORDER BY position ASC"
+args = { board_id = "int" }
+returns = "many"
+
+[query.team_members]
+sql = """
+SELECT u.id AS user_id, u.name, u.email, tm.role, u.avatar_color
+FROM team_members tm
+JOIN users u ON u.id = tm.user_id
+WHERE tm.team_id = :team_id
+ORDER BY u.id ASC
+"""
+args = { team_id = "int" }
+returns = "many"
+
+[query.total_board_cards]
+sql = "SELECT COUNT(*) FROM cards WHERE board_id = :board_id"
+args = { board_id = "int" }
+returns = "scalar:int"
+
+[query.latest_mutation]
+sql = """
+SELECT id, version, client_sent_at
+FROM cards
+WHERE board_id = :board_id
+ORDER BY updated_at DESC, id DESC
+LIMIT 1
+"""
+args = { board_id = "int" }
+returns = "one?"
+
+[query.col_count_plain]
+sql = """
+SELECT COUNT(*)
+FROM cards c
+WHERE c.board_id = :board_id
+  AND c.column_id = :column_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+"""
+args = { board_id = "int", column_id = "int", priority = "text?", assignee_id = "int?" }
+returns = "scalar:int"
+
+[query.col_cards_pos]
+sql = """
+SELECT c.id, c.column_id, col.name AS column_name, c.title, c.description, c.priority,
+       c.assignee_id, COALESCE(u.name, 'Unassigned') AS assignee_name,
+       COALESCE(u.avatar_color, '#475569') AS assignee_color,
+       c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards c
+JOIN columns col ON col.id = c.column_id
+LEFT JOIN users u ON u.id = c.assignee_id
+WHERE c.board_id = :board_id
+  AND c.column_id = :column_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+ORDER BY c.position ASC, c.id ASC
+LIMIT :limit OFFSET :offset
+"""
+args = { board_id = "int", column_id = "int", priority = "text?", assignee_id = "int?", limit = "int", offset = "int" }
+cols = { assignee_name = "text", assignee_color = "text" }
+returns = "many"
+
+[query.col_cards_updated]
+sql = """
+SELECT c.id, c.column_id, col.name AS column_name, c.title, c.description, c.priority,
+       c.assignee_id, COALESCE(u.name, 'Unassigned') AS assignee_name,
+       COALESCE(u.avatar_color, '#475569') AS assignee_color,
+       c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards c
+JOIN columns col ON col.id = c.column_id
+LEFT JOIN users u ON u.id = c.assignee_id
+WHERE c.board_id = :board_id
+  AND c.column_id = :column_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+ORDER BY c.updated_at DESC, c.id DESC
+LIMIT :limit OFFSET :offset
+"""
+args = { board_id = "int", column_id = "int", priority = "text?", assignee_id = "int?", limit = "int", offset = "int" }
+cols = { assignee_name = "text", assignee_color = "text" }
+returns = "many"
+
+[query.col_count_fts]
+sql = """
+SELECT COUNT(*)
+FROM cards_fts
+JOIN cards c ON c.id = cards_fts.rowid
+WHERE cards_fts MATCH :fts
+  AND c.board_id = :board_id
+  AND c.column_id = :column_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+"""
+args = { fts = "text", board_id = "int", column_id = "int", priority = "text?", assignee_id = "int?" }
+returns = "scalar:int"
+
+[query.col_cards_fts]
+sql = """
+SELECT c.id, c.column_id, col.name AS column_name, c.title, c.description, c.priority,
+       c.assignee_id, COALESCE(u.name, 'Unassigned') AS assignee_name,
+       COALESCE(u.avatar_color, '#475569') AS assignee_color,
+       c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards_fts
+JOIN cards c ON c.id = cards_fts.rowid
+JOIN columns col ON col.id = c.column_id
+LEFT JOIN users u ON u.id = c.assignee_id
+WHERE cards_fts MATCH :fts
+  AND c.board_id = :board_id
+  AND c.column_id = :column_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+ORDER BY c.updated_at DESC, c.id DESC
+LIMIT :limit OFFSET :offset
+"""
+args = { fts = "text", board_id = "int", column_id = "int", priority = "text?", assignee_id = "int?", limit = "int", offset = "int" }
+cols = { assignee_name = "text", assignee_color = "text" }
+returns = "many"
+
+[query.active_presence]
+sql = """
+SELECT session_key, user_id, user_name, avatar_color, active_card_id, last_seen_at
+FROM board_presence
+WHERE board_id = :board_id AND last_seen_at >= :cutoff
+ORDER BY last_seen_at DESC
+LIMIT 20
+"""
+args = { board_id = "int", cutoff = "int" }
+returns = "many"
+
+[query.recent_audit]
+sql = """
+SELECT a.id, a.card_id, u.name AS actor_name, u.avatar_color AS actor_color, a.action, a.detail, a.created_at
+FROM audit_log a
+JOIN users u ON u.id = a.actor_id
+WHERE a.board_id = :board_id
+ORDER BY a.id DESC
+LIMIT 12
+"""
+args = { board_id = "int" }
+returns = "many"
+
+[query.recent_jobs]
+sql = """
+SELECT id, card_id, event_type, status, attempts, processed_at
+FROM webhook_dispatches
+WHERE board_id = :board_id
+ORDER BY id DESC
+LIMIT 8
+"""
+args = { board_id = "int" }
+returns = "many"
+
+[[example]]
+name = "renders live board for team member"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme Operations', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada Lindqvist', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'erp-ops', 'ERP Operations Pipeline', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0), (2, 1, 'in_progress', 'In Progress', 1, 8);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'INV-4821 Reconcile VAT ledger', 'Nordic VAT', 'urgent', 1, 0, 1, 1, 10, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1 }
+ok = { board_id = 1, total_cards = 1, can_write = true, can_delete = true }
+html_contains = ["ERP Operations Pipeline", "INV-4821 Reconcile VAT ledger", "data-live"]
+
+[[example]]
+name = "filters board via FTS5 search"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme Operations', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada Lindqvist', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'erp-ops', 'ERP Operations Pipeline', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'INV-4821 Reconcile VAT ledger', 'Nordic VAT', 'urgent', 1, 0, 1, 1, 10, 0),
+  (2, 1, 1, 1, 'SHIP-7740 Hamburg container', 'Customs hold', 'high', 1, 1, 1, 1, 20, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1, q = "Hamburg" }
+ok = { total_cards = 2, matched_cards = 1 }
+html_contains = ["SHIP-7740 Hamburg container"]
+
+[[example]]
+name = "cross tenant board returns 404"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1), (2, 'globex', 'Globex', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (4, 'devon@globex.test', 'Devon', '#d97706', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (2, 4, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+"""
+actor = { id = 4, role = "admin" }
+input = { id = 1 }
+err = "not_found"

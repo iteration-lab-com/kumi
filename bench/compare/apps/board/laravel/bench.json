@@ -1,0 +1,116 @@
+{
+  "name": "Laravel (PHP)",
+  "summary": "Laravel 13 on PHP 8.6 in FrankenPHP 1.14 (classic mode by default; Laravel Octane's worker mode in the all-cores rows), Eloquent on SQLite, Blade; pushes are Laravel broadcasting with its Mercure driver on FrankenPHP's built-in hub (server-sent events on the app's own port), the page listens with Laravel Echo",
+  "prepare": [
+    "bin/get-runtime.sh",
+    "bin/composer install --download-only --no-interaction --no-progress --prefer-dist > /dev/null",
+    "npm ci --no-audit --no-fund > /dev/null"
+  ],
+  "versions": {
+    "php": "bin/php --version",
+    "frankenphp": "bin/frankenphp version",
+    "laravel": "bin/php artisan --version",
+    "octane": "bin/php -r 'require \"vendor/autoload.php\"; echo \"laravel/octane \", Composer\\InstalledVersions::getPrettyVersion(\"laravel/octane\"), \"\\n\";'",
+    "phpunit": "bin/php vendor/bin/phpunit --version",
+    "sqlite": "bin/php -r 'echo \"SQLite \", (new PDO(\"sqlite::memory:\"))->query(\"select sqlite_version()\")->fetchColumn(), \"\\n\";'",
+    "composer": "bin/composer --version",
+    "mercure": "bin/php -r 'require \"vendor/autoload.php\"; echo \"symfony/mercure \", Composer\\InstalledVersions::getPrettyVersion(\"symfony/mercure\"), \"\\n\";'",
+    "laravel-echo": "node -p \"'laravel-echo ' + require('laravel-echo/package.json').version\"",
+    "vite": "node -p \"'vite ' + require('vite/package.json').version\"",
+    "node": "node --version"
+  },
+  "build_output": [
+    "vendor",
+    "node_modules",
+    "public/build",
+    "storage",
+    "bootstrap/cache",
+    ".env",
+    "php.ini",
+    "public/frankenphp-worker.php",
+    ".phpunit.result.cache"
+  ],
+  "deploy": [
+    "app",
+    "bootstrap",
+    "config",
+    "database",
+    "public",
+    "resources",
+    "routes",
+    "storage/framework/views",
+    "artisan",
+    "composer.json",
+    "composer.lock",
+    ".env",
+    "php.ini",
+    "Caddyfile",
+    "Caddyfile.octane",
+    {
+      "command": "./deploy-files.sh"
+    }
+  ],
+  "edit": {
+    "file": "app/Http/Requests/UpdateTaskRequest.php",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "app/Http/Controllers/*.php",
+      "app/Http/Middleware/*.php",
+      "app/Http/Requests/*.php",
+      "app/Models/*.php",
+      "app/Events/*.php",
+      "app/Providers/AppServiceProvider.php",
+      "bootstrap/app.php",
+      "routes/api.php",
+      "routes/channels.php",
+      "resources/views/**/*.blade.php",
+      "resources/js/app.js",
+      "vite.config.js",
+      "package.json",
+      "Caddyfile",
+      "database/migrations/*.php",
+      "database/seeders/*.php",
+      "tests/TestCase.php",
+      "tests/Feature/*.php"
+    ],
+    "test_files": [
+      "database/seeders/*.php",
+      "tests/TestCase.php",
+      "tests/Feature/*.php"
+    ]
+  },
+  "notes": {
+    "runtime": "PHP is not taken from the operating system: one pinned binary, FrankenPHP 1.14.1 (glibc build), holds PHP 8.6.0 (thread-safe, with about 70 extensions) and the web server. `bin/get-runtime.sh` downloads it, Composer 2.11.3 and PHP's `php.ini-production`, each checked against a SHA-256.",
+    "php": "PHP runs with `php.ini-production` unchanged, as FrankenPHP's documentation says for its static binary. OPcache is on with its defaults (it checks a file for changes at most every 2 s); the JIT is off, which is PHP's default, and neither Laravel's nor FrankenPHP's documentation asks for it.",
+    "sqlite": "Laravel's SQLite connection sets only what config/database.php names, on every new connection: `foreign_keys=ON` (its default), and here `journal_mode=WAL`, `synchronous=NORMAL` and a busy timeout of 5000 ms, which Laravel leaves unset by default. Nothing else (no `mmap_size`, no `cache_size`). Transactions begin with `BEGIN IMMEDIATE` (`transaction_mode`, by default `DEFERRED`), without which a second writer fails at once instead of waiting. In classic mode these statements run on every request that uses the database.",
+    "logging": "Laravel's default: errors go to storage/logs/laravel.log, nothing is written per request. FrankenPHP's access log is off by default.",
+    "edit_check": "The check is Pint, the linter a new Laravel app ships with (`pint --test`), over the whole project; unchanged files come from its cache. `php -l` on the one file is faster and finds only syntax errors.",
+    "push": "Pushing is Laravel's event broadcasting (its guide's \"Broadcasting\") with the Mercure driver on FrankenPHP's built-in hub, which that guide documents for an app served by FrankenPHP: the request publishes its event to the hub in the same process, and the hub, which is Go inside the web server, holds the open pages' event streams (server-sent events at `/.well-known/mercure` on the app's own port). No PHP thread is tied up by an open page. Reverb, the first driver the guide names, is a WebSocket server of its own on a port of its own and is what the suite's rule against a separate push server excludes; the guide's Mercure section is the documented alternative without one.",
+    "hub": "The hub is FrankenPHP's with its defaults, among them its history: every update is also written to a file (Bolt, under Caddy's data folder) so that a page that reconnects can ask for what it missed. The write happens in the request, before its answer. `transport local` would keep nothing. One setting is not the default: `anonymous`, see `auth`.",
+    "auth": "The board's channel is a public channel, and the hub lets a subscriber in without a token (`anonymous`). Who may open the connection is decided by the benchmark's header: the Caddyfile refuses a request to the hub without `x-kumi-actor` with 401. In a Laravel app with sessions the board would be a private channel: Echo asks `/broadcasting/auth`, gets a cookie with a signed token, and the hub checks it. The harness cannot make that request for each of its connections, so the header stands in for the cookie, as it stands in for the session everywhere else. The page's script still makes the `/broadcasting/auth` request, as Echo always does.",
+    "default": "The default start is FrankenPHP in classic mode (every request loads the framework again, as under PHP-FPM) with the hub switched on: `frankenphp run` with a Caddyfile, because the hub's `anonymous` and the header rule cannot be given to `frankenphp php-server --mercure`. FrankenPHP starts two PHP threads per processor; the hub is one for all of them, so a push reaches every watcher from any thread.",
+    "all_cores": "`run-all-cores.sh` is Laravel Octane on FrankenPHP in worker mode, with the hub in the same process: Laravel's broadcasting guide says Octane configures the built-in hub by itself, and every worker publishes to that one hub, so watchers are reached without another service. Octane's own Caddyfile is used with the hub's block written out (for `anonymous` and the header rule). Octane's defaults: two workers per processor, a worker restarted after 500 requests.",
+    "script": "The page loads one script: Laravel Echo with its Mercure connector and fifteen lines of the app's own, bundled by Vite (about 31 KB, minified).",
+    "tests": "Tests 10, 11 and 12 observe a push with Laravel's event fake (`Event::fake`): that the change dispatched one broadcast event, which channel it names and what it carries, or that none was dispatched. Laravel has no test client that subscribes to a hub; nothing is sent to one in a test.",
+    "json": "Laravel's `response()->json()` writes `/` as `\\/` and characters beyond ASCII as `\\u00e9` by default. The SPEC gives the bytes without those escapes, so the two JSON answers pass `JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`.",
+    "build": "The build is the steps of Laravel's deployment guide: `composer install --optimize-autoloader` from Composer's download cache, the environment file with a random app key and a random key for the hub's tokens, `npm ci` and `npm run build` (Vite, for the page's script), and `php artisan optimize`.",
+    "size": "The FrankenPHP binary (185 MB: PHP, its extensions, the web server and the Mercure hub in one file) is most of it; then the packages `composer install --no-dev` installs, and the app with its built script. The development packages (PHPUnit, Pint) and node_modules (Vite, Laravel Echo's sources) are in the measured folder because the tests and the build run there; they are not counted.",
+    "edit_test": "`vendor/bin/phpunit` loads the framework, creates the tables in an in-memory SQLite database once, then runs the twelve tests in one process, each in a transaction that is rolled back.",
+    "code": "Counted: the files that were written (controllers, the form request, the middleware, models, the event, views, the page's script, routes, the Caddyfile, the migration, the tests with their seeder, vite.config.js and package.json as rewritten) and the generated files that were rewritten (bootstrap/app.php, app/Providers/AppServiceProvider.php, app/Http/Controllers/Controller.php). Not counted: generated files that nobody touched (config/broadcasting.php among them), Caddyfile.octane (Octane's own file with two blocks added), generated files with small edits (config/database.php: four values; .env.example; phpunit.xml; composer.json) and the lock files."
+  },
+  "live": {
+    "transport": "sse",
+    "path": "/.well-known/mercure?match=https%3A%2F%2Flaravel.alt%2Fecho%2Fchannel%2Fboard.{board}",
+    "headers": {
+      "Accept": "text/event-stream"
+    },
+    "script_bytes": {
+      "page": "\"http://[^/\"]+(/build/assets/[^\"]+\\.js)\""
+    }
+  },
+  "own_databases": [
+    "$DB.caddy/caddy/mercure.db"
+  ]
+}

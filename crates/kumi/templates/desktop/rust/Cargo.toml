@@ -1,0 +1,14 @@
+# Written once by `kumi desktop {{PLATFORM}}`; yours from here on.
+[package]
+name = "{{CRATE}}"
+version = "{{VERSION}}"
+edition = "2024"
+
+[dependencies]
+tao = "0.33"
+wry = "0.51"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

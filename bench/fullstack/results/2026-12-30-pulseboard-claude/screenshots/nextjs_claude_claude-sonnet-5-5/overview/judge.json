@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:43111",
+  "ok": true,
+  "passed": 1,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "overview": {
+      "ok": true,
+      "ms": 4439,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/overview/overview.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an announcement appears and the numbers count it",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it is still there after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "another open tab follows without a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

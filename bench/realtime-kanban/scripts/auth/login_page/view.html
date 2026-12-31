@@ -1,0 +1,93 @@
+<div class="min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-3xl space-y-6">
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-300">
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+        Kumi Real-Time SSE + SQLite WAL + FTS5
+      </div>
+      <h1 class="text-3xl font-semibold tracking-tight text-white">Real-Time Kanban &amp; Mini-ERP Stress Test</h1>
+      <p class="text-sm text-slate-400 max-w-xl mx-auto">
+        Open two browser windows side-by-side and pick two different personas (for example, <strong>Ada</strong> in Window A and <strong>Bo</strong> or <strong>Clara</strong> in Window B) to test live SSE sync latency, RBAC, 10,000-card FTS5 search, atomic transactions, and 409 edit conflicts.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <form method="post" action="/auth/switch" class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-blue-500/50 transition">
+        <input type="hidden" name="email" value="ada@acme.test">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center font-semibold text-white">AL</span>
+            <div>
+              <div class="font-medium text-white">Ada Lindqvist</div>
+              <div class="text-xs text-slate-400">Acme Operations · ada@acme.test</div>
+            </div>
+          </div>
+          <span class="rounded-md border border-blue-500/30 bg-blue-500/15 px-2 py-0.5 text-xs font-medium text-blue-300">admin</span>
+        </div>
+        <p class="mt-3 text-xs text-slate-400">Full access: drag/move, create, edit, delete cards, seed 10,000 rows, reset board.</p>
+        <button type="submit" class="mt-4 w-full rounded-lg bg-blue-600 hover:bg-blue-500 px-3 py-2 text-sm font-medium text-white transition cursor-pointer">
+          Enter as Ada (Admin)
+        </button>
+      </form>
+
+      <form method="post" action="/auth/switch" class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-emerald-500/50 transition">
+        <input type="hidden" name="email" value="bo@acme.test">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="h-10 w-10 rounded-full bg-emerald-600 flex items-center justify-center font-semibold text-white">BS</span>
+            <div>
+              <div class="font-medium text-white">Bo Sorensen</div>
+              <div class="text-xs text-slate-400">Acme Operations · bo@acme.test</div>
+            </div>
+          </div>
+          <span class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">member</span>
+        </div>
+        <p class="mt-3 text-xs text-slate-400">Can create, move, edit, comment, and seed; cannot delete cards (403 enforced server-side).</p>
+        <button type="submit" class="mt-4 w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-sm font-medium text-white transition cursor-pointer">
+          Enter as Bo (Member)
+        </button>
+      </form>
+
+      <form method="post" action="/auth/switch" class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-blue-500/50 transition">
+        <input type="hidden" name="email" value="clara@acme.test">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="h-10 w-10 rounded-full bg-purple-600 flex items-center justify-center font-semibold text-white">CH</span>
+            <div>
+              <div class="font-medium text-white">Clara Holm</div>
+              <div class="text-xs text-slate-400">Acme Operations · clara@acme.test</div>
+            </div>
+          </div>
+          <span class="rounded-md border border-purple-500/30 bg-purple-500/15 px-2 py-0.5 text-xs font-medium text-purple-300">viewer</span>
+        </div>
+        <p class="mt-3 text-xs text-slate-400">Read-only observer: watches live updates &amp; presence; every write attempt returns 403 Forbidden.</p>
+        <button type="submit" class="mt-4 w-full rounded-lg bg-blue-600 hover:bg-blue-500 px-3 py-2 text-sm font-medium text-white transition cursor-pointer">
+          Enter as Clara (Viewer)
+        </button>
+      </form>
+
+      <form method="post" action="/auth/switch" class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-amber-500/50 transition">
+        <input type="hidden" name="email" value="devon@globex.test">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="h-10 w-10 rounded-full bg-amber-600 flex items-center justify-center font-semibold text-white">DM</span>
+            <div>
+              <div class="font-medium text-white">Devon Mercer</div>
+              <div class="text-xs text-slate-400">Globex Logistics · devon@globex.test</div>
+            </div>
+          </div>
+          <span class="rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-300">other tenant</span>
+        </div>
+        <p class="mt-3 text-xs text-slate-400">Separate tenant workspace to verify strict isolation (Acme board/cards return 404).</p>
+        <button type="submit" class="mt-4 w-full rounded-lg bg-amber-600 hover:bg-amber-500 px-3 py-2 text-sm font-medium text-white transition cursor-pointer">
+          Enter as Devon (Globex)
+        </button>
+      </form>
+    </div>
+
+    <div class="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+      <span>Tip: Open an incognito window (or second browser profile) to sign into two personas simultaneously.</span>
+      <span class="text-slate-500">Same-profile tabs also sync live with independent presence IDs.</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,4 @@
+GET /invoices/7/lines?page=2&q=a+b HTTP/1.1
+Host: example.com
+Cookie: kumi_session=7.admin.1800000000000.abc
+

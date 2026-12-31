@@ -1,0 +1,86 @@
+diff --git a/scripts/invoices/clone/body.rs b/scripts/invoices/clone/body.rs
+new file mode 100644
+index 0000000..c0f13b2
+--- /dev/null
++++ b/scripts/invoices/clone/body.rs
+@@ -0,0 +1,15 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(src) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    let lines = cx.db.lines(src.id)?;
++    let mut total: i64 = 0;
++    for l in &lines {
++        total += l.quantity * l.unit_price;
++    }
++    let new_id = cx.db.create_invoice(cx.actor.id, src.customer_id, total, cx.now)?;
++    for l in &lines {
++        let _ = cx.db.insert_line(new_id, &l.description, l.quantity, l.unit_price)?;
++    }
++    Ok(Output { id: new_id, customer_id: src.customer_id, status: "draft".to_string(), total, lines_copied: lines.len() as i64 })
++}
+diff --git a/scripts/invoices/clone/spec.toml b/scripts/invoices/clone/spec.toml
+new file mode 100644
+index 0000000..39e8cc8
+--- /dev/null
++++ b/scripts/invoices/clone/spec.toml
+@@ -0,0 +1,59 @@
++kind = "action"
++route = "POST /invoices/:id/clone"
++actor = "user"
++doc = "Duplicate an invoice and all of its lines into a new draft invoice."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++customer_id = "int"
++status = "text"
++total = "int"
++lines_copied = "int"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["invoices", "lines"]
++write = ["invoices", "lines"]
++
++[query.invoice]
++sql = "SELECT id, customer_id, total FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.lines]
++sql = "SELECT description, quantity, unit_price FROM lines WHERE invoice_id = :id ORDER BY id"
++args = { id = "int" }
++returns = "many"
++
++[query.create_invoice]
++sql = "INSERT INTO invoices (owner_id, customer_id, status, total, created_ms) VALUES (:owner_id, :customer_id, 'draft', :total, :now)"
++args = { owner_id = "int", customer_id = "int", total = "int", now = "int" }
++returns = "id"
++
++[query.insert_line]
++sql = "INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (:invoice_id, :description, :quantity, :unit_price)"
++args = { invoice_id = "int", description = "text", quantity = "int", unit_price = "int" }
++returns = "id"
++
++[[example]]
++name = "clones invoice and its lines into a new draft"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'paid', 350, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'A', 1, 100), (2, 1, 'B', 1, 250);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++ok = { id = 2, customer_id = 1, status = "draft", total = 350, lines_copied = 2 }
++
++[[example]]
++name = "returns not_found for missing invoice"
++actor = { id = 7 }
++input = { id = 99 }
++err = "not_found"

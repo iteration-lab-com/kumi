@@ -1,0 +1,30 @@
+kind = "action"
+route = "POST /logout-everywhere"
+actor = "user"
+doc = "Sign the caller out on every device: every session of theirs ends, this one too."
+redirect = "/login"
+
+[input]
+
+[output]
+signed_out = "bool"
+
+[effects]
+session = true
+
+[[example]]
+name = "ends every session of the caller, and nobody else's"
+actor = { id = 7, role = "user" }
+input = {}
+ok = { signed_out = true }
+session = "signed_out"
+db = [
+  { sql = "SELECT COUNT(*) FROM kumi_session_ends WHERE user_id = 7", is = 1 },
+  { sql = "SELECT COUNT(*) FROM kumi_session_ends", is = 1 },
+]
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"

@@ -1,0 +1,63 @@
+diff --git a/scripts/canned/list/body.rs b/scripts/canned/list/body.rs
+new file mode 100644
+index 0000000..9cbde15
+--- /dev/null
++++ b/scripts/canned/list/body.rs
+@@ -0,0 +1,4 @@
++pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {
++    let canned = cx.db.canned(cx.actor.id)?;
++    Ok(Output { canned })
++}
+diff --git a/scripts/canned/list/spec.toml b/scripts/canned/list/spec.toml
+new file mode 100644
+index 0000000..cfd1bbf
+--- /dev/null
++++ b/scripts/canned/list/spec.toml
+@@ -0,0 +1,37 @@
++kind = "page"
++route = "GET /canned"
++actor = ["role:agent", "role:admin"]
++title = "Canned responses"
++layout = "main"
++doc = "The organization's canned responses by title."
++
++[input]
++
++[output]
++canned = "rows:canned"
++
++[effects]
++read = ["users", "canned_responses"]
++
++[query.canned]
++sql = "SELECT id, title, body FROM canned_responses WHERE org_id = (SELECT org_id FROM users WHERE users.id = :me) ORDER BY title"
++args = { me = "int" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "the organization's, by title"
++input = {}
++ok = { canned = [{ id = 2 }, { id = 1 }] }
++seed = "INSERT INTO canned_responses (id, org_id, title, body) VALUES (1, 1, 'Thanks', 'x'), (2, 1, 'Hello', 'y'), (3, 2, 'Bye', 'z')"
++html_contains = ["Hello"]
++
++[[example]]
++name = "a customer is forbidden"
++input = {}
++err = "forbidden"
++actor = { id = 4, role = "customer" }
+diff --git a/scripts/canned/list/view.html b/scripts/canned/list/view.html
+new file mode 100644
+index 0000000..47cd83e
+--- /dev/null
++++ b/scripts/canned/list/view.html
+@@ -0,0 +1,4 @@
++<h1>Canned responses</h1>
++<dl>
++{% for response in canned %}<dt>{{ response.title }}</dt><dd>{{ response.body }}</dd>
++{% end %}</dl>

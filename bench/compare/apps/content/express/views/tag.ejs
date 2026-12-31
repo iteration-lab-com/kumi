@@ -1,0 +1,8 @@
+<%- include("partials/header", { title: `${tag.name} | Field Notes` }) -%>
+<h1><%= tag.name %></h1>
+<p class="meta"><%= tag.total === 1 ? "1 article" : `${tag.total} articles` %></p>
+<% for (const card of cards) { -%>
+<%- include("partials/card", { card }) -%>
+<% } -%>
+<%- include("partials/pages", { where }) -%>
+<%- include("partials/footer") -%>

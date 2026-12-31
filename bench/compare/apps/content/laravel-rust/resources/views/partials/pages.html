@@ -1,0 +1,5 @@
+<nav class="pages">
+{% if paging.newer %}<a href="{{ paging.base }}?page={{ paging.newer }}" rel="prev">Newer</a>{% else %}<span></span>{% endif %}
+<span class="count">Page {{ paging.page }} of {{ paging.pages }}</span>
+{% if paging.older %}<a href="{{ paging.base }}?page={{ paging.older }}" rel="next">Older</a>{% else %}<span></span>{% endif %}
+</nav>

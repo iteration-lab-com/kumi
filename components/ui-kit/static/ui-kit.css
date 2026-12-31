@@ -1,0 +1,301 @@
+/* Kumi UI Kit — accessible primitives with automatic dark-mode support */
+:root {
+  --uk-bg: #ffffff;
+  --uk-surface: #f8fafc;
+  --uk-border: #e2e8f0;
+  --uk-text: #0f172a;
+  --uk-muted: #475569;
+  --uk-accent: #2563eb;
+  --uk-accent-hover: #1d4ed8;
+  --uk-accent-fg: #ffffff;
+  --uk-backdrop: rgba(15, 23, 42, 0.55);
+  --uk-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  --uk-radius: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --uk-bg: #0f172a;
+    --uk-surface: #1e293b;
+    --uk-border: #334155;
+    --uk-text: #f8fafc;
+    --uk-muted: #94a3b8;
+    --uk-accent: #3b82f6;
+    --uk-accent-hover: #60a5fa;
+    --uk-accent-fg: #ffffff;
+    --uk-backdrop: rgba(2, 6, 23, 0.72);
+    --uk-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.uk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--uk-radius);
+  border: 1px solid var(--uk-border);
+  background: var(--uk-bg);
+  color: var(--uk-text);
+  cursor: pointer;
+}
+
+.uk-btn:hover {
+  background: var(--uk-surface);
+}
+
+.uk-btn:focus-visible,
+.uk-tab:focus-visible,
+.uk-menu-item:focus-visible,
+.uk-icon-btn:focus-visible {
+  outline: 2px solid var(--uk-accent);
+  outline-offset: 2px;
+}
+
+.uk-btn-primary {
+  background: var(--uk-accent);
+  border-color: var(--uk-accent);
+  color: var(--uk-accent-fg);
+}
+
+.uk-btn-primary:hover {
+  background: var(--uk-accent-hover);
+}
+
+.uk-icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--uk-muted);
+  border-radius: var(--uk-radius);
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.uk-icon-btn:hover {
+  color: var(--uk-text);
+  background: var(--uk-surface);
+}
+
+/* Modal & Drawer overlays */
+.uk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uk-overlay[hidden] {
+  display: none;
+}
+
+.uk-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--uk-backdrop);
+}
+
+.uk-modal-panel {
+  position: relative;
+  z-index: 51;
+  width: min(32rem, calc(100vw - 2rem));
+  background: var(--uk-bg);
+  color: var(--uk-text);
+  border: 1px solid var(--uk-border);
+  border-radius: var(--uk-radius);
+  box-shadow: var(--uk-shadow);
+  padding: 1.25rem;
+}
+
+.uk-drawer-overlay {
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.uk-drawer-panel {
+  position: relative;
+  z-index: 51;
+  width: min(26rem, 100vw);
+  max-width: 100%;
+  height: 100%;
+  background: var(--uk-bg);
+  color: var(--uk-text);
+  border-left: 1px solid var(--uk-border);
+  box-shadow: var(--uk-shadow);
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.uk-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.uk-panel-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.uk-panel-body {
+  margin: 0 0 1rem;
+  color: var(--uk-muted);
+  font-size: 0.925rem;
+  line-height: 1.5;
+}
+
+.uk-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Tabs */
+.uk-tabs {
+  border: 1px solid var(--uk-border);
+  border-radius: var(--uk-radius);
+  background: var(--uk-bg);
+  overflow: hidden;
+}
+
+.uk-tablist {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border-bottom: 1px solid var(--uk-border);
+  background: var(--uk-surface);
+}
+
+.uk-tab {
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: calc(var(--uk-radius) - 2px);
+  background: transparent;
+  color: var(--uk-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.uk-tab-active {
+  background: var(--uk-bg);
+  color: var(--uk-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.uk-tabpanel {
+  padding: 1rem;
+  color: var(--uk-text);
+  font-size: 0.925rem;
+}
+
+/* Dropdown */
+.uk-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.uk-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 40;
+  min-width: 12rem;
+  padding: 0.3rem;
+  background: var(--uk-bg);
+  border: 1px solid var(--uk-border);
+  border-radius: var(--uk-radius);
+  box-shadow: var(--uk-shadow);
+}
+
+.uk-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: calc(var(--uk-radius) - 2px);
+  background: transparent;
+  color: var(--uk-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.uk-menu-item:hover {
+  background: var(--uk-surface);
+}
+
+/* Toast */
+.uk-toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--uk-surface);
+  color: var(--uk-text);
+  border: 1px solid var(--uk-border);
+  border-left: 4px solid var(--uk-accent);
+  border-radius: var(--uk-radius);
+}
+
+.uk-toast[hidden] {
+  display: none;
+}
+
+.uk-toast-title {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.uk-toast-body {
+  margin: 0.2rem 0 0;
+  color: var(--uk-muted);
+  font-size: 0.85rem;
+}
+
+/* Responsive Data Table */
+.uk-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--uk-border);
+  border-radius: var(--uk-radius);
+  background: var(--uk-bg);
+}
+
+.uk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  color: var(--uk-text);
+}
+
+.uk-table th,
+.uk-table td {
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--uk-border);
+}
+
+.uk-table thead th {
+  background: var(--uk-surface);
+  font-weight: 600;
+  color: var(--uk-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.uk-table tbody tr:last-child td {
+  border-bottom: 0;
+}

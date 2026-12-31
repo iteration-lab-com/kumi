@@ -1,0 +1,152 @@
+kind = "action"
+route = "POST /webhooks/clerk"
+actor = "public"
+doc = "Handle signed Clerk webhooks and idempotently sync users, organizations and memberships."
+
+[webhook]
+secret = "CLERK_WEBHOOK_SECRET"
+scheme = "svix"
+
+[input]
+
+[output]
+handled = "bool"
+
+[effects]
+write = ["clerk_webhook_events", "clerk_users", "clerk_orgs", "clerk_org_memberships"]
+session = true
+
+[query.seen]
+sql = "SELECT event_id FROM clerk_webhook_events WHERE event_id = :event_id"
+args = { event_id = "text" }
+returns = "one?"
+
+[query.record]
+sql = "INSERT INTO clerk_webhook_events (event_id, kind, at_ms) VALUES (:event_id, :kind, :at_ms)"
+args = { event_id = "text", kind = "text", at_ms = "int" }
+returns = "exec"
+
+[query.user_by_clerk_id]
+sql = "SELECT id, updated_ms FROM clerk_users WHERE clerk_id = :clerk_id"
+args = { clerk_id = "text" }
+returns = "one?"
+
+[query.add_user]
+sql = "INSERT INTO clerk_users (clerk_id, email, role, updated_ms) VALUES (:clerk_id, :email, :role, :updated_ms)"
+args = { clerk_id = "text", email = "text", role = "text", updated_ms = "int" }
+returns = "exec"
+
+[query.update_user]
+sql = "UPDATE clerk_users SET email = :email, updated_ms = :updated_ms WHERE id = :id"
+args = { email = "text", updated_ms = "int", id = "int" }
+returns = "exec"
+
+[query.org_by_clerk_id]
+sql = "SELECT id FROM clerk_orgs WHERE clerk_org_id = :clerk_org_id"
+args = { clerk_org_id = "text" }
+returns = "one?"
+
+[query.add_org]
+sql = "INSERT INTO clerk_orgs (clerk_org_id, name, updated_ms) VALUES (:clerk_org_id, :name, :updated_ms)"
+args = { clerk_org_id = "text", name = "text", updated_ms = "int" }
+returns = "exec"
+
+[query.update_org]
+sql = "UPDATE clerk_orgs SET name = :name, updated_ms = :updated_ms WHERE id = :id"
+args = { name = "text", updated_ms = "int", id = "int" }
+returns = "exec"
+
+[query.membership]
+sql = "SELECT id FROM clerk_org_memberships WHERE clerk_org_id = :clerk_org_id AND clerk_user_id = :clerk_user_id"
+args = { clerk_org_id = "text", clerk_user_id = "text" }
+returns = "one?"
+
+[query.add_membership]
+sql = "INSERT INTO clerk_org_memberships (clerk_org_id, clerk_user_id, org_role, updated_ms) VALUES (:clerk_org_id, :clerk_user_id, :org_role, :updated_ms)"
+args = { clerk_org_id = "text", clerk_user_id = "text", org_role = "text", updated_ms = "int" }
+returns = "exec"
+
+[query.update_membership]
+sql = "UPDATE clerk_org_memberships SET org_role = :org_role, updated_ms = :updated_ms WHERE id = :id"
+args = { org_role = "text", updated_ms = "int", id = "int" }
+returns = "exec"
+
+[query.delete_membership]
+sql = "DELETE FROM clerk_org_memberships WHERE clerk_org_id = :clerk_org_id AND clerk_user_id = :clerk_user_id"
+args = { clerk_org_id = "text", clerk_user_id = "text" }
+returns = "exec"
+
+[query.delete_user_memberships]
+sql = "DELETE FROM clerk_org_memberships WHERE clerk_user_id = :clerk_user_id"
+args = { clerk_user_id = "text" }
+returns = "exec"
+
+[query.delete_user]
+sql = "DELETE FROM clerk_users WHERE id = :id"
+args = { id = "int" }
+returns = "exec"
+
+[[example]]
+name = "user.created inserts a Clerk user and is idempotent on replay"
+payload = '{"type": "user.created", "timestamp": 1800000100000, "data": {"id": "user_2abc", "email_addresses": [{"email_address": "Ada@Example.com"}]}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT email FROM clerk_users WHERE clerk_id = 'user_2abc'", is = "ada@example.com" },
+  { sql = "SELECT COUNT(*) FROM clerk_webhook_events", is = 1 },
+]
+
+[[example]]
+name = "user.updated updates an existing user's email"
+seed = "INSERT INTO clerk_users (clerk_id, email, role, updated_ms) VALUES ('user_2abc', 'old@example.com', 'user', 1800000000000)"
+payload = '{"type": "user.updated", "timestamp": 1800000200000, "data": {"id": "user_2abc", "email_addresses": [{"email_address": "new@example.com"}]}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT email FROM clerk_users WHERE clerk_id = 'user_2abc'", is = "new@example.com" },
+]
+
+[[example]]
+name = "organizationMembership.created syncs org and membership"
+payload = '{"type": "organizationMembership.created", "timestamp": 1800000300000, "data": {"id": "orgmem_1", "role": "org:admin", "organization": {"id": "org_9xyz", "name": "Acme"}, "public_user_data": {"user_id": "user_2abc", "identifier": "ada@example.com"}}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT name FROM clerk_orgs WHERE clerk_org_id = 'org_9xyz'", is = "Acme" },
+  { sql = "SELECT org_role FROM clerk_org_memberships WHERE clerk_org_id = 'org_9xyz' AND clerk_user_id = 'user_2abc'", is = "org:admin" },
+]
+
+[[example]]
+name = "organizationMembership.deleted removes the membership"
+seed = "INSERT INTO clerk_users (clerk_id, email, role, updated_ms) VALUES ('user_2abc', 'ada@example.com', 'user', 1); INSERT INTO clerk_orgs (clerk_org_id, name, updated_ms) VALUES ('org_9xyz', 'Acme', 1); INSERT INTO clerk_org_memberships (clerk_org_id, clerk_user_id, org_role, updated_ms) VALUES ('org_9xyz', 'user_2abc', 'org:admin', 1);"
+payload = '{"type": "organizationMembership.deleted", "timestamp": 1800000400000, "data": {"id": "orgmem_1", "organization": {"id": "org_9xyz"}, "public_user_data": {"user_id": "user_2abc"}}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT COUNT(*) FROM clerk_org_memberships WHERE clerk_org_id = 'org_9xyz' AND clerk_user_id = 'user_2abc'", is = 0 },
+]
+
+[[example]]
+name = "user.updated picks the verified primary email instead of an unverified index-0 address"
+seed = "INSERT INTO clerk_users (clerk_id, email, role, updated_ms) VALUES ('user_2abc', 'old@example.com', 'user', 1800000000000)"
+payload = '{"type": "user.updated", "timestamp": 1800000250000, "data": {"id": "user_2abc", "primary_email_address_id": "idn_2", "email_addresses": [{"id": "idn_1", "email_address": "unverified@example.com", "verification": {"status": "unverified"}}, {"id": "idn_2", "email_address": "Primary@Example.com", "verification": {"status": "verified"}}]}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT email FROM clerk_users WHERE clerk_id = 'user_2abc'", is = "primary@example.com" },
+]
+
+[[example]]
+name = "user.deleted removes the user, memberships and ends sessions"
+seed = "INSERT INTO clerk_users (clerk_id, email, role, updated_ms) VALUES ('user_2abc', 'ada@example.com', 'user', 1); INSERT INTO clerk_orgs (clerk_org_id, name, updated_ms) VALUES ('org_9xyz', 'Acme', 1); INSERT INTO clerk_org_memberships (clerk_org_id, clerk_user_id, org_role, updated_ms) VALUES ('org_9xyz', 'user_2abc', 'org:admin', 1);"
+payload = '{"type": "user.deleted", "timestamp": 1800000450000, "data": {"id": "user_2abc"}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT COUNT(*) FROM clerk_users WHERE clerk_id = 'user_2abc'", is = 0 },
+  { sql = "SELECT COUNT(*) FROM clerk_org_memberships WHERE clerk_user_id = 'user_2abc'", is = 0 },
+]
+
+[[example]]
+name = "an unsigned webhook is refused before reaching the script"
+payload = '{"type": "user.created", "timestamp": 1800000500000, "data": {"id": "user_evil", "email_addresses": [{"email_address": "evil@example.com"}]}}'
+signed = false
+err = "unauthorized"
+db = [
+  { sql = "SELECT COUNT(*) FROM clerk_users", is = 0 },
+  { sql = "SELECT COUNT(*) FROM clerk_webhook_events", is = 0 },
+]

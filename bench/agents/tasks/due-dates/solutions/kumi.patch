@@ -1,0 +1,146 @@
+diff --git a/migrations/0002_due_dates.sql b/migrations/0002_due_dates.sql
+new file mode 100644
+index 0000000..e7a8081
+--- /dev/null
++++ b/migrations/0002_due_dates.sql
+@@ -0,0 +1,6 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++ALTER TABLE invoices ADD COLUMN due_ms INTEGER NOT NULL DEFAULT 0;
++UPDATE invoices SET due_ms = created_ms + 2592000000;
+diff --git a/schema.sql b/schema.sql
+index a923563..38a2b2c 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -18,7 +18,8 @@ CREATE TABLE invoices (
+   customer_id INTEGER NOT NULL REFERENCES customers (id),
+   status TEXT NOT NULL,
+   total INTEGER NOT NULL,
+-  created_ms INTEGER NOT NULL
++  created_ms INTEGER NOT NULL,
++  due_ms INTEGER NOT NULL DEFAULT 0
+ );
+ CREATE INDEX invoices_owner ON invoices (owner_id, id);
+ 
+diff --git a/scripts/invoices/list/spec.toml b/scripts/invoices/list/spec.toml
+index 7c2a952..86f56bf 100644
+--- a/scripts/invoices/list/spec.toml
++++ b/scripts/invoices/list/spec.toml
+@@ -16,7 +16,7 @@ read = ["invoices", "customers"]
+ 
+ [query.invoices]
+ sql = """
+-SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
++SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, invoices.due_ms, customers.name AS customer_name
+ FROM invoices JOIN customers ON customers.id = invoices.customer_id
+ WHERE invoices.owner_id = :owner_id
+ ORDER BY invoices.id DESC
+diff --git a/scripts/invoices/set_due/body.rs b/scripts/invoices/set_due/body.rs
+new file mode 100644
+index 0000000..f1d00cf
+--- /dev/null
++++ b/scripts/invoices/set_due/body.rs
+@@ -0,0 +1,8 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(created_ms) = cx.db.created(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    if input.due_ms < created_ms {
++        return Err(Error::Invalid("due_ms: must not be earlier than created_ms".to_string()));
++    }
++    cx.db.set_due(input.due_ms, input.id)?;
++    Ok(Output { id: input.id, due_ms: input.due_ms })
++}
+diff --git a/scripts/invoices/set_due/spec.toml b/scripts/invoices/set_due/spec.toml
+new file mode 100644
+index 0000000..f0ce50f
+--- /dev/null
++++ b/scripts/invoices/set_due/spec.toml
+@@ -0,0 +1,63 @@
++kind = "action"
++route = "PUT /invoices/:id/due"
++actor = "user"
++doc = "Change the due date of an invoice the caller owns. It cannot be earlier than the day the invoice was created."
++
++[input]
++id = { type = "int", min = 1 }
++due_ms = { type = "int", min = 0, max = 99999999999999 }
++
++[output]
++id = "int"
++due_ms = "int"
++
++[errors]
++not_found = 404
++
++[effects]
++write = ["invoices"]
++
++[query.created]
++sql = "SELECT created_ms FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "scalar:int?"
++
++[query.set_due]
++sql = "UPDATE invoices SET due_ms = :due_ms WHERE id = :id"
++args = { due_ms = "int", id = "int" }
++returns = "exec"
++
++[[example]]
++name = "changes the due date"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms, due_ms) VALUES (1, 7, 1, 'draft', 0, 1000, 5000);
++"""
++actor = { id = 7 }
++input = { id = 1, due_ms = 9000 }
++ok = { id = 1, due_ms = 9000 }
++db = [{ sql = "SELECT due_ms FROM invoices WHERE id = 1", is = 9000 }]
++
++[[example]]
++name = "refuses a date before the invoice was created"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms, due_ms) VALUES (1, 7, 1, 'draft', 0, 1000, 5000);
++"""
++actor = { id = 7 }
++input = { id = 1, due_ms = 999 }
++err = "invalid"
++db = [{ sql = "SELECT due_ms FROM invoices WHERE id = 1", is = 5000 }]
++
++[[example]]
++name = "another user's invoice is not found"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms, due_ms) VALUES (1, 8, 2, 'draft', 0, 1000, 5000);
++"""
++actor = { id = 7 }
++input = { id = 1, due_ms = 9000 }
++err = "not_found"
+diff --git a/scripts/invoices/show/spec.toml b/scripts/invoices/show/spec.toml
+index ff305ac..470c2af 100644
+--- a/scripts/invoices/show/spec.toml
++++ b/scripts/invoices/show/spec.toml
+@@ -20,7 +20,7 @@ read = ["invoices", "customers", "lines"]
+ 
+ [query.invoice]
+ sql = """
+-SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms,
++SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, invoices.due_ms,
+        customers.name AS customer_name, customers.email AS customer_email
+ FROM invoices JOIN customers ON customers.id = invoices.customer_id
+ WHERE invoices.id = :id AND invoices.owner_id = :owner_id
+diff --git a/scripts/invoices/show/view.html b/scripts/invoices/show/view.html
+index de2d6cd..2d5fba1 100644
+--- a/scripts/invoices/show/view.html
++++ b/scripts/invoices/show/view.html
+@@ -1,5 +1,6 @@
+ <h1>Invoice #{{ invoice.id }} <span class="status">{{ invoice.status }}</span></h1>
+ <p>{{ invoice.customer_name }} <span class="muted">{{ invoice.customer_email }}</span></p>
++<p>Due {{ invoice.due_ms | date }}</p>
+ <table>
+ <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
+ {% for line in lines %}<tr><td>{{ line.description }}</td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.unit_price | money }}</td><td class="num">{{ line.amount | money }}</td></tr>

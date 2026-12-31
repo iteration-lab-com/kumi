@@ -1,0 +1,62 @@
+{
+  "name": "Kumi",
+  "summary": "Kumi v0 (this repository): one binary, the board as a live page (`watch` in its spec.toml, server-sent events), synchronous epoll/kqueue worker pool with lock-free thread-local SQLite readers and a dedicated SQLite writer actor, which also pushes the live pages its own write changed when they have at most 32 watchers each, and one thread for all open live pages and the larger pushes, with up to three helpers for a large round, SQLite through the runtime's own driver",
+  "prepare": [
+    "cargo build --release -p kumi --manifest-path ../../../../../Cargo.toml"
+  ],
+  "versions": {
+    "kumi": "grep -m1 '^version' ../../../../../Cargo.toml",
+    "rustc": "rustc --version",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' ../../../../../Cargo.lock"
+  },
+  "build_output": [
+    ".kumi",
+    ".cache"
+  ],
+  "checkout_output": [
+    ".kumi"
+  ],
+  "deploy": [
+    ".kumi/release/compare"
+  ],
+  "edit": {
+    "file": "scripts/boards/update_task/spec.toml",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "kumi.toml",
+      "schema.sql",
+      "seed.sql",
+      "layouts/*.html",
+      "scripts/*/*/spec.toml",
+      "scripts/*/*/body.rs",
+      "scripts/*/*/view.html"
+    ],
+    "tests_from": {
+      "scripts/*/*/spec.toml": "^\\[\\[example\\]\\]",
+      "kumi.toml": "^\\[\\[invariant\\]\\]"
+    },
+    "test_files": [
+      "seed.sql"
+    ]
+  },
+  "live": {
+    "transport": "sse",
+    "path": "/boards/{board}",
+    "headers": {
+      "Accept": "text/event-stream"
+    },
+    "script_bytes": [
+      "/_kumi/live.js"
+    ]
+  },
+  "notes": {
+    "sqlite": "Kumi's SQLite driver sets temp_store=MEMORY and cache_size=-500 (-2000 on the server's one write connection). Server readers request mmap_size=33554432 only when the database exceeds 8000 KiB on connection setup. It enables the query planner stability guarantee (SQLITE_DBCONFIG_ENABLE_QPSG), so that a cached statement keeps its plan and is not planned again on every call. It is left as the runtime sets it. With it, a LIKE or GLOB whose pattern is an argument does not use an index. Kumi's build compiles SQLite's C code at -Os with -ffunction-sections -fdata-sections (dead-stripped by --gc-sections) with unused SQLite extensions omitted and two settings of its own: SQLITE_DEFAULT_MEMSTATUS=0 (no process-wide memory statistics) and SQLITE_DEFAULT_PCACHE_INITSZ=0 (page-cache pages allocated as needed, not 20 in one piece). How it writes is the runtime's own as well, and is left as the runtime does it: one connection does every write transaction, writers wait in arrival order; checkpoints run on a thread of their own behind the writers (every 1,000 log pages, SQLite's interval) and the thread tries a passive checkpoint with a brief pause before forcing a restart at 64,000 pages, trying earlier at 16,000 pages when writers contend; writers are slowed once the log holds 2,000 pages no checkpoint has seen, so that they do not outrun the disk. After a power failure the last commits can be missing either way (synchronous=NORMAL): up to 1,000 log pages with SQLite's own checkpoints, a few thousand with Kumi's; the database is whole either way. KUMI_SQLITE_CHECKPOINT=inline gives SQLite's own checkpoints back and is not set here. Fast SQLite write routes run on a dedicated single-thread writer actor that coalesces concurrent writes into one outer BEGIN IMMEDIATE ... COMMIT and answers only after commit. A rollback discards the batch for individual retry. Rate limits or recent rollbacks enable per-request savepoints.",
+    "push": "The first update on a connection is the whole page, about 8.8 KB. Every later one is what changed in the page since the update before, cut at tag boundaries: about 50 bytes for a new title. The page's own script applies it; the app's author writes nothing for it.",
+    "push_shared": "The board's script never reads who is calling, so the generator marks the page as the same for every caller and one change of a board is one render (two queries and the template) for all its watchers. Each watcher is still checked when their connection opens. A page that reads the caller is rendered once per watcher.",
+    "idle": "A silent stream gets a comment line every 20 seconds, and the server looks for clients that went away once a second.",
+    "tests": "Tests are the examples in each spec.toml plus one generated property test per script: 15 examples and 3 property tests. Tests 10 and 11 of the SPEC are one example that states which open pages the change must push and which it must leave alone (`pushes`), checked against the database's change tracking, not by reading a stream. Test 12 is an example whose seed makes the update of the version fail with a trigger: it expects the error `internal`, the task and the version as they were, and no push.",
+    "code": "Counted: kumi.toml, schema.sql, seed.sql, the layout, and each script's spec.toml, body.rs and view.html. Examples and invariants count as tests. The page's script is the framework's own and is not counted for anyone."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "types": ["bun"],
+    "target": "ESNext",
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "test"]
+}

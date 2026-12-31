@@ -1,0 +1,26 @@
+name = "search"
+version = 1
+summary = "Full-text search over a table of the app that is named when it is added: a page that finds the caller's rows by words and beginnings of words, and a partial for one hit. SQLite FTS5 kept in step by a job; on PostgreSQL an index the database keeps."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "On SQLite the index is brought in step every minute by the job search_<table>/sync: a new row is found within a minute. README \"Found at once\" has the way to make it immediate.",
+  "Write the examples the component could not: it does not know your table's columns, so none of its examples has a row of it. One search that finds a row of the caller and one that does not find someone else's.",
+  "Or put the form of scripts/search_<table>/find/view.html on a page of yours.",
+]
+links = [
+  { href = "/search/__table__", label = "Search __table__" },
+]
+
+[parameters.table]
+kind = "table"
+about = "the table to search; it needs an integer primary key called id"
+
+[parameters.field]
+kind = "column"
+about = "the text column of that table whose words are searched"
+
+[parameters.owner]
+kind = "word"
+about = "the column of that table that holds the id of the user a row belongs to (owner_id): a search finds the caller's rows only"

@@ -1,0 +1,55 @@
+kind = "job"
+doc = "Send an outbound SMS through Twilio and record its message SID and initial status."
+retry = { max = 3, backoff = "10s", max_backoff = "5m" }
+
+[input]
+to = { type = "text", min = 6, max = 32 }
+body = { type = "text", min = 1, max = 1600 }
+from = { type = "text", min = 2, max = 64, optional = true }
+status_callback = { type = "text", min = 8, max = 512, optional = true }
+
+[output]
+sid = "text"
+status = "text"
+
+[errors]
+missing_config = { status = 500, message = "TWILIO_ACCOUNT_SID and TWILIO_FROM must be configured." }
+twilio_failed = { status = 502, message = "Twilio API rejected the SMS request." }
+
+[effects]
+write = ["twilio_messages"]
+env = ["TWILIO_ACCOUNT_SID", "TWILIO_FROM"]
+http = [{ host = "api.twilio.com", secret = "TWILIO_AUTH", basic = true, answer = { status = 201, body = '{"sid":"SM1234567890","status":"queued"}' } }]
+
+[query.record_message]
+sql = """
+INSERT INTO twilio_messages (sid, to_number, from_number, body, status, error_code, created_ms, updated_ms)
+VALUES (:sid, :to_number, :from_number, :body, :status, '', :now, :now)
+ON CONFLICT (sid) DO UPDATE SET status = excluded.status, updated_ms = excluded.updated_ms
+"""
+args = { sid = "text", to_number = "text", from_number = "text", body = "text", status = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "sends SMS via Twilio and stores message SID"
+env = { TWILIO_ACCOUNT_SID = "ACtest0000000000000000000000000001", TWILIO_FROM = "+15550001111" }
+input = { to = "+4512345678", body = "Your code is 123456" }
+http = [{ status = 201, body = '{"sid":"SM999000111222","status":"queued"}' }]
+ok = { sid = "SM999000111222", status = "queued" }
+http_sent = 1
+http_contains = ["POST https://api.twilio.com/2010-04-01/Accounts/ACtest0000000000000000000000000001/Messages.json", "To=%2B4512345678", "From=%2B15550001111"]
+db = [{ sql = "SELECT status FROM twilio_messages WHERE sid = 'SM999000111222'", is = "queued" }]
+
+[[example]]
+name = "fails cleanly when Twilio rejects the request"
+env = { TWILIO_ACCOUNT_SID = "ACtest0000000000000000000000000001", TWILIO_FROM = "+15550001111" }
+input = { to = "+4512345678", body = "Hello" }
+http = [{ status = 400, body = '{"code":21211,"message":"Invalid To number"}' }]
+err = "twilio_failed"
+http_sent = 1
+
+[[example]]
+name = "fails cleanly when Twilio env config is missing"
+input = { to = "+4512345678", body = "Hello" }
+err = "missing_config"
+http_sent = 0

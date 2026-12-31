@@ -1,0 +1,64 @@
+diff --git a/src/app.ts b/src/app.ts
+index dba336e..cf7dd26 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -3,6 +3,7 @@ import { Hono } from "hono";
+ import { HTTPException } from "hono/http-exception";
+ import { type Env, requireActor } from "./auth";
+ import { invalid, notFound } from "./errors";
++import { reports } from "./reports";
+ import { tickets } from "./tickets";
+ 
+ export function createApp(db: Database) {
+@@ -10,6 +11,7 @@ export function createApp(db: Database) {
+   app.get("/ping", (c) => c.json({ ok: true }));
+   app.use(requireActor(db));
+   app.route("/tickets", tickets(db));
++  app.route("/reports", reports(db));
+   app.notFound(notFound);
+   app.onError((error, c) => {
+     // A body that is not JSON: Hono's validator throws a 400. Answer it in this API's error shape.
+diff --git a/src/reports.ts b/src/reports.ts
+new file mode 100644
+index 0000000..cbfbed8
+--- /dev/null
++++ b/src/reports.ts
+@@ -0,0 +1,38 @@
++import type { Database } from "bun:sqlite";
++import { Hono } from "hono";
++import { type Env, requireRole } from "./auth";
++import type { ListedTicket } from "./tickets";
++
++const COLUMNS = ["id", "subject", "status", "priority", "customer_name", "assignee_name", "created_at"] as const;
++
++/** One cell of a CSV file: quoted when it has to be, and never a formula for a spreadsheet. */
++function cell(value: string | number | null): string {
++  let text = String(value ?? "");
++  if (/^[=+\-@]/.test(text)) text = `'${text}`;
++  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
++}
++
++/** The routes under /reports, on the given database. */
++export function reports(db: Database) {
++  const app = new Hono<Env>();
++  app.use(requireRole("admin"));
++
++  const tickets = db.query<ListedTicket, [number]>(
++    `SELECT tickets.id, tickets.subject, tickets.status, tickets.priority,
++      customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
++    FROM tickets
++    JOIN users AS customers ON customers.id = tickets.customer_id
++    LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++    WHERE tickets.org_id = ?1 ORDER BY tickets.id`,
++  );
++
++  app.get("/tickets.csv", (c) => {
++    const rows = tickets.all(c.var.actor.org_id).map((ticket) => COLUMNS.map((column) => cell(ticket[column])).join(","));
++    return c.body([COLUMNS.join(","), ...rows, ""].join("\r\n"), 200, {
++      "content-type": "text/csv; charset=utf-8",
++      "content-disposition": 'attachment; filename="tickets.csv"',
++    });
++  });
++
++  return app;
++}

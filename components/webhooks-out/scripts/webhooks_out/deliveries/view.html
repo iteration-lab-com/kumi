@@ -1,0 +1,17 @@
+<h1>Deliveries</h1>
+<p>To {{ endpoint.url }}. <a href="/webhooks">All endpoints</a></p>
+{% if deliveries %}<table>
+  <thead><tr><th>Event</th><th>State</th><th>Tries</th><th>Last answer</th><th>Made</th><th>Last tried</th></tr></thead>
+  <tbody>
+  {% for d in deliveries %}<tr>
+    <td>{{ d.event }}</td>
+    <td>{{ d.state }}</td>
+    <td>{{ d.attempts }}</td>
+    <td>{% if d.last_status %}answered {{ d.last_status }}{% else %}{% if d.attempts %}no answer{% end %}{% end %}</td>
+    <td>{{ d.created_ms | datetime }}</td>
+    <td>{% if d.last_ms %}{{ d.last_ms | datetime }}{% end %}</td>
+  </tr>
+  {% end %}</tbody>
+</table>{% end %}
+{% if not deliveries %}<p>Nothing was sent to this endpoint yet.</p>{% end %}
+{% if older %}<p><a href="/webhooks/{{ endpoint.id }}/deliveries?before={{ older }}">Older</a></p>{% end %}

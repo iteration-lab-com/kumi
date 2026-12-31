@@ -1,0 +1,36 @@
+kind = "action"
+route = "POST /tags/remove"
+actor = "user"
+doc = "Take one of the caller's own tags off something. A browser goes back to the page the form was on."
+
+[input]
+kind = { type = "text", min = 1, max = 40, trim = true }
+id = { type = "int", min = 1 }
+name = { type = "text", min = 1, max = 40, trim = true }
+
+[output]
+removed = "bool"
+
+[effects]
+write = ["tags"]
+
+[query.remove]
+sql = "DELETE FROM tags WHERE user_id = :user_id AND subject_kind = :kind AND subject_id = :id AND name = :name"
+args = { user_id = "int", kind = "text", id = "int", name = "text" }
+returns = "exec"
+
+[[example]]
+name = "removes the caller's tag from that thing, and from no other"
+seed = "INSERT INTO tags (id, user_id, subject_kind, subject_id, name, created_ms) VALUES (1, 7, 'invoice', 17, 'urgent', 0), (2, 7, 'invoice', 18, 'urgent', 0), (3, 7, 'customer', 17, 'vip', 0), (4, 8, 'invoice', 17, 'theirs', 0);"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, name = "Urgent" }
+ok = { removed = true }
+db = [{ sql = "SELECT COUNT(*) FROM tags WHERE name = 'urgent'", is = 1 }]
+
+[[example]]
+name = "someone else's tag stays where it is"
+seed = "INSERT INTO tags (id, user_id, subject_kind, subject_id, name, created_ms) VALUES (1, 7, 'invoice', 17, 'urgent', 0), (2, 7, 'invoice', 18, 'urgent', 0), (3, 7, 'customer', 17, 'vip', 0), (4, 8, 'invoice', 17, 'theirs', 0);"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, name = "theirs" }
+ok = { removed = false }
+db = [{ sql = "SELECT COUNT(*) FROM tags", is = 4 }]

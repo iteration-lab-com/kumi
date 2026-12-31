@@ -1,0 +1,526 @@
+{
+  "url": "http://127.0.0.1:60355",
+  "ok": true,
+  "passed": 10,
+  "total": 10,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": true,
+  "live_sync_ms": 19,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "foundation": {
+      "ok": true,
+      "ms": 3363,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/foundation.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "GET /health answers 200",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a signed-out visitor is sent to /login",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the login page is styled",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a wrong password is refused with a message",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "ada signs in and lands on /",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the shell is styled and the sidebar links all ten screens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "nothing is wider than a phone",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "signing out ends the session",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "ben and claire can sign in",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "overview": {
+      "ok": true,
+      "ms": 2168,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/overview.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an announcement appears and the numbers count it",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it is still there after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "another open tab follows without a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "board": {
+      "ok": true,
+      "ms": 2194,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/board.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a new card starts in To do and is counted",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a card moves right, right and left",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it is where it was left after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "live: a card created in one tab appears in the other",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "live: a card moved in one tab moves in the other",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "live_sync_ms": 19
+    },
+    "tasks": {
+      "ok": true,
+      "ms": 1552,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/tasks.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a blank title is refused with 422 and a visible message",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "tasks are created",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "done is one click and survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the status filter shows open or done tasks only",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the search finds by title",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "projects": {
+      "ok": true,
+      "ms": 1095,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/projects.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a project gets a card with its colour and progress",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it can be archived, which survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "and brought back",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "labels": {
+      "ok": true,
+      "ms": 1034,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/labels.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a label gets a chip in its colour",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it is still there after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a label can be deleted for good",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "team": {
+      "ok": true,
+      "ms": 1506,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/team.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the three people are listed with their roles",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the role filter narrows the list",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an admin invites someone, which survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a member may invite too",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a viewer sees the team and no form",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a viewer who posts the invite anyway gets 403",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "feedback": {
+      "ok": true,
+      "ms": 1247,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/feedback.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an idea is submitted, open and without votes",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "upvotes are counted and survive a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it can be planned, and the filter follows",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "milestones": {
+      "ok": true,
+      "ms": 1129,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/milestones.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "milestones line up by due date",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "one is completed, which survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "and opened again",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "activity": {
+      "ok": true,
+      "ms": 2172,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/activity.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "events are logged, the newest first",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the filter shows one kind only",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "another open tab follows without a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "settings": {
+      "ok": true,
+      "ms": 628,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "error": null,
+      "screenshot": "screenshots/nextjs_claude_claude-sonnet-5-5/merged/settings.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "name and accent are saved and shown after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "one click downloads the CSV",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

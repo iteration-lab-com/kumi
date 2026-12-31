@@ -1,0 +1,37 @@
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..7fe0e6d 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -58,6 +58,32 @@ export function invoices(db: Database) {
+     return { id, line_id, total };
+   });
+ 
++  const anyInvoice = db.query<{ id: number }, [number]>("SELECT id FROM invoices WHERE id = ?1");
++  const copyLinesOf = db.query<never, [number, number]>(
++    `INSERT INTO lines (invoice_id, description, quantity, unit_price)
++     SELECT ?1, description, quantity, unit_price FROM lines WHERE invoice_id = ?2 ORDER BY id`,
++  );
++  const copyLines = db.transaction((id: number, from: number, owner: number) => {
++    if (!ownInvoice.get(id, owner) || !anyInvoice.get(from)) return null;
++    const copied = copyLinesOf.run(id, from).changes;
++    const { total } = updateTotal.get(id)!;
++    return { id, copied, total };
++  });
++
++  app.post(
++    "/:id{[0-9]+}/lines/copy",
++    validator("json", (body, c) => {
++      const from = typeof body === "object" && body !== null ? (body as Record<string, unknown>).from : undefined;
++      if (!Number.isSafeInteger(from)) return c.json({ error: "invalid", message: "from: must be a number" }, 422);
++      if (from === Number(c.req.param("id"))) return c.json({ error: "invalid", message: "from: must be another invoice" }, 422);
++      return { from: from as number };
++    }),
++    (c) => {
++      const copied = copyLines.immediate(Number(c.req.param("id")), c.req.valid("json").from, c.var.actor);
++      return copied ? c.json(copied) : c.notFound();
++    },
++  );
++
+   app.get(
+     "/",
+     validator("query", (query, c) => {

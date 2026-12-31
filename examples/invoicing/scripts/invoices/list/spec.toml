@@ -1,0 +1,85 @@
+kind = "page"
+route = "GET /"
+actor = "user"
+title = "Invoices"
+layout = "main"
+doc = "The caller's invoices, newest first, with a form to start a new one. Updates live."
+watch = ["invoices.owner_id = actor.id", "customers.owner_id = actor.id"]
+
+[input]
+
+[output]
+invoices = "rows:invoices"
+customers = "rows:customers"
+
+[effects]
+read = ["invoices", "customers"]
+
+[query.invoices]
+sql = """
+SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+FROM invoices JOIN customers ON customers.id = invoices.customer_id
+WHERE invoices.owner_id = :owner_id
+ORDER BY invoices.created_ms DESC, invoices.id DESC
+LIMIT 200
+"""
+args = { owner_id = "int" }
+returns = "many"
+
+[query.customers]
+sql = "SELECT id, name FROM customers WHERE owner_id = :owner_id ORDER BY name, id"
+args = { owner_id = "int" }
+returns = "many"
+
+[[example]]
+name = "lists the caller's invoices newest first"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES
+  (1, 7, 'Northwind <Ltd>', 'n@example.com', 0), (2, 7, 'Fabrikam', 'f@example.com', 0), (3, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES
+  (1, 7, 1, 'draft', NULL, 30000, 1790000000000),
+  (2, 7, 2, 'sent', 1790086400000, 123450, 1790086400000),
+  (3, 8, 3, 'draft', NULL, 0, 1790086400000);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000), (2, 'Build', 1, 123450);
+"""
+actor = { id = 7 }
+input = {}
+ok = { invoices = 2, customers = 2 }
+html_contains = [
+  "Northwind &lt;Ltd&gt;",
+  "1,234.50",
+  "<a href=\"/invoices/2\">#2</a>",
+  "<option value=\"2\">Fabrikam</option>",
+  "action=\"/invoices\"",
+]
+
+[[example]]
+name = "puts the newest invoice first"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, created_ms) VALUES (1, 7, 1, 1790000000000), (2, 7, 1, 1790086400000);
+"""
+actor = { id = 7 }
+input = {}
+ok = { invoices = 2 }
+html_contains = ["<tr><td><a href=\"/invoices/2\">#2</a></td><td>Northwind</td><td><span class=\"status\">draft</span></td><td class=\"num\">0.00</td><td>2026-09-22</td></tr>\n<tr><td><a href=\"/invoices/1\">#1</a>"]
+
+[[example]]
+name = "never shows another user's invoices or customers"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, created_ms) VALUES (1, 8, 1, 0);
+"""
+actor = { id = 7 }
+input = {}
+ok = { invoices = 0, customers = 0 }
+html_contains = ["No invoices yet.", "Add a customer"]
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"

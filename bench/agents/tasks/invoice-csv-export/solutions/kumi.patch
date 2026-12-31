@@ -1,0 +1,63 @@
+diff --git a/scripts/invoices/export_csv/body.rs b/scripts/invoices/export_csv/body.rs
+new file mode 100644
+index 0000000..206cf9b
+--- /dev/null
++++ b/scripts/invoices/export_csv/body.rs
+@@ -0,0 +1,13 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let status = input.status.unwrap_or_default();
++    let rows = cx.db.rows(cx.actor.id, &status)?;
++    let mut csv = Csv::new();
++    csv.row(&["id", "customer_name", "status", "total", "created_ms"]);
++    for r in &rows {
++        let id = r.id.to_string();
++        let total = r.total.to_string();
++        let created = r.created_ms.to_string();
++        csv.row(&[&id, &r.customer_name, &r.status, &total, &created]);
++    }
++    Ok(Output { file: FileAnswer::text("invoices.csv", "text/csv", csv.into_text()) })
++}
+diff --git a/scripts/invoices/export_csv/spec.toml b/scripts/invoices/export_csv/spec.toml
+new file mode 100644
+index 0000000..85c8ecc
+--- /dev/null
++++ b/scripts/invoices/export_csv/spec.toml
+@@ -0,0 +1,38 @@
++kind = "page"
++route = "GET /invoices/export.csv"
++actor = "user"
++doc = "Export the caller's invoices as an RFC 4180 CSV download."
++
++[input]
++status = { type = "text", one_of = ["draft", "sent", "paid"], optional = true }
++
++[output]
++file = { types = ["text/csv"], max_bytes = 10485760 }
++
++[effects]
++read = ["invoices", "customers"]
++
++[query.rows]
++sql = """
++SELECT invoices.id, customers.name AS customer_name, invoices.status, invoices.total, invoices.created_ms
++FROM invoices JOIN customers ON customers.id = invoices.customer_id
++WHERE invoices.owner_id = :owner_id AND (:status = '' OR invoices.status = :status)
++ORDER BY invoices.id DESC
++"""
++args = { owner_id = "int", status = "text" }
++returns = "many"
++
++[[example]]
++name = "exports CSV with header and formula neutralization"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, '=CMD()', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'paid', 500, 100);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Work', 1, 500);
++"""
++actor = { id = 7 }
++input = {}
++ok = {}
++file_name = "invoices.csv"
++file_type = "text/csv"
++file_text_contains = ["id,customer_name,status,total,created_ms", "'=CMD()"]

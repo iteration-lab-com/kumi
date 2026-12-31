@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "One-time percentage discount on draft invoice",
+  "kind": "behaviour",
+  "difficulty": "medium",
+  "reveals": "Migration adding a default column to an existing table, integer floor math per line while preserving the invoice total invariant, and one-time idempotency guard.",
+  "additive": true
+}

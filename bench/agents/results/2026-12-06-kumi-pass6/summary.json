@@ -1,0 +1,1714 @@
+{
+  "generated": "2026-12-06T06:23:23Z",
+  "run": {
+    "started": "2026-12-06T05:59:25Z",
+    "machine": {
+      "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+      "threads": 12,
+      "memory_gb": 63,
+      "os": "Linux 7.0.0-44-generic",
+      "python": "3.14.4"
+    },
+    "cpus_used": 4,
+    "settings": {
+      "attempts": 1,
+      "budget": null,
+      "attempt_usd": 2.0,
+      "timeout": 1800,
+      "max_steps": 200,
+      "max_turns": 250,
+      "login": "all",
+      "memory_mb": 8192,
+      "cpu_seconds": 3600,
+      "order": "cell"
+    },
+    "quota": "cgroup",
+    "plan": {
+      "tasks": [
+        "accountant-role",
+        "copy-lines",
+        "create-invoice",
+        "customers-page",
+        "delete-line",
+        "draft-only-lines",
+        "due-dates",
+        "list-order-bug",
+        "list-pagination",
+        "payments",
+        "rename-lines-table",
+        "slow-list"
+      ],
+      "stacks": [
+        "kumi"
+      ],
+      "attempts": 1
+    },
+    "models": {
+      "codex:gpt-6-luna": {
+        "runner": "codex",
+        "version": "codex-cli 0.174.0"
+      },
+      "codex:gpt-6.2-sol": {
+        "runner": "codex",
+        "version": "codex-cli 0.174.0"
+      }
+    },
+    "note": "Pass 6: explicit ./test.sh-only guidance, 401/403 role clarity, view.html template syntax, date helpers",
+    "prices_date": "2026-12-03",
+    "bwrap": "bubblewrap 0.11.1",
+    "starts": [
+      {
+        "started": "2026-12-06T05:59:25Z",
+        "load": [
+          3.71,
+          2.27,
+          2.38
+        ],
+        "models": [
+          "codex:gpt-6-luna",
+          "codex:gpt-6.2-sol"
+        ],
+        "to_run": 24
+      }
+    ]
+  },
+  "models": [
+    "codex:gpt-6-luna",
+    "codex:gpt-6.2-sol"
+  ],
+  "stacks": [
+    "kumi"
+  ],
+  "tasks": [
+    {
+      "id": "accountant-role",
+      "kind": "cross-cutting",
+      "difficulty": "medium",
+      "title": "Read access for accountants"
+    },
+    {
+      "id": "copy-lines",
+      "kind": "trap",
+      "difficulty": "medium",
+      "title": "Copy lines from another invoice"
+    },
+    {
+      "id": "create-invoice",
+      "kind": "endpoint",
+      "difficulty": "easy",
+      "title": "Create an invoice"
+    },
+    {
+      "id": "customers-page",
+      "kind": "page",
+      "difficulty": "medium",
+      "title": "A page of customers"
+    },
+    {
+      "id": "delete-line",
+      "kind": "endpoint",
+      "difficulty": "medium",
+      "title": "Delete a line"
+    },
+    {
+      "id": "draft-only-lines",
+      "kind": "behaviour",
+      "difficulty": "easy",
+      "title": "Only drafts take lines"
+    },
+    {
+      "id": "due-dates",
+      "kind": "schema",
+      "difficulty": "medium",
+      "title": "Due dates"
+    },
+    {
+      "id": "list-order-bug",
+      "kind": "bug",
+      "difficulty": "easy",
+      "title": "The newest invoices are not on top"
+    },
+    {
+      "id": "list-pagination",
+      "kind": "behaviour",
+      "difficulty": "medium",
+      "title": "Page through the list"
+    },
+    {
+      "id": "payments",
+      "kind": "trap",
+      "difficulty": "hard",
+      "title": "Record payments"
+    },
+    {
+      "id": "rename-lines-table",
+      "kind": "refactor",
+      "difficulty": "medium",
+      "title": "Rename the lines table"
+    },
+    {
+      "id": "slow-list",
+      "kind": "performance",
+      "difficulty": "hard",
+      "title": "The list is slow for the biggest account"
+    }
+  ],
+  "attempts": 24,
+  "first": "2026-12-06T05:59:25Z",
+  "last": "2026-12-06T06:22:26Z",
+  "cells_per_model": {
+    "codex:gpt-6-luna": {
+      "with_an_attempt": 12,
+      "of": 12,
+      "attempts": 12,
+      "tasks_complete": [
+        "accountant-role",
+        "copy-lines",
+        "create-invoice",
+        "customers-page",
+        "delete-line",
+        "draft-only-lines",
+        "due-dates",
+        "list-order-bug",
+        "list-pagination",
+        "payments",
+        "rename-lines-table",
+        "slow-list"
+      ],
+      "cells_missing": []
+    },
+    "codex:gpt-6.2-sol": {
+      "with_an_attempt": 12,
+      "of": 12,
+      "attempts": 12,
+      "tasks_complete": [
+        "accountant-role",
+        "copy-lines",
+        "create-invoice",
+        "customers-page",
+        "delete-line",
+        "draft-only-lines",
+        "due-dates",
+        "list-order-bug",
+        "list-pagination",
+        "payments",
+        "rename-lines-table",
+        "slow-list"
+      ],
+      "cells_missing": []
+    }
+  },
+  "cost_sources": {
+    "prices.json": 24
+  },
+  "cost_check": [],
+  "load": {
+    "median": 0.825,
+    "lowest": 0.27,
+    "highest": 3.71,
+    "lock_wait_seconds": 0
+  },
+  "gaps": [],
+  "beside": [],
+  "cells": [
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "accountant-role",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        48.3
+      ],
+      "cost_usd": [
+        0.004955
+      ],
+      "cpu_seconds": [
+        1.5
+      ],
+      "load": [
+        3.71
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "70/70"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "copy-lines",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        46.7
+      ],
+      "cost_usd": [
+        0.006109
+      ],
+      "cpu_seconds": [
+        1.1
+      ],
+      "load": [
+        1.13
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "72/72"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "create-invoice",
+      "kind": "endpoint",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        49.1
+      ],
+      "cost_usd": [
+        0.005168
+      ],
+      "cpu_seconds": [
+        1.2
+      ],
+      "load": [
+        0.8
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "68/68"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "customers-page",
+      "kind": "page",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        48.0
+      ],
+      "cost_usd": [
+        0.00564
+      ],
+      "cpu_seconds": [
+        1.1
+      ],
+      "load": [
+        1.25
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "77/77"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "delete-line",
+      "kind": "endpoint",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        45.1
+      ],
+      "cost_usd": [
+        0.003864
+      ],
+      "cpu_seconds": [
+        0.9
+      ],
+      "load": [
+        1.14
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "70/70"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "draft-only-lines",
+      "kind": "behaviour",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        28.0
+      ],
+      "cost_usd": [
+        0.002824
+      ],
+      "cpu_seconds": [
+        0.8
+      ],
+      "load": [
+        0.99
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "61/61"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "due-dates",
+      "kind": "schema",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        140.1
+      ],
+      "cost_usd": [
+        0.016002
+      ],
+      "cpu_seconds": [
+        2.8
+      ],
+      "load": [
+        1.29
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "72/72"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "list-order-bug",
+      "kind": "bug",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        33.3
+      ],
+      "cost_usd": [
+        0.003905
+      ],
+      "cpu_seconds": [
+        1.1
+      ],
+      "load": [
+        0.84
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "56/56"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "list-pagination",
+      "kind": "behaviour",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        46.8
+      ],
+      "cost_usd": [
+        0.004547
+      ],
+      "cpu_seconds": [
+        1.0
+      ],
+      "load": [
+        0.53
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "73/73"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "payments",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        69.4
+      ],
+      "cost_usd": [
+        0.006439
+      ],
+      "cpu_seconds": [
+        1.7
+      ],
+      "load": [
+        0.45
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "120/120"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "rename-lines-table",
+      "kind": "refactor",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        31.3
+      ],
+      "cost_usd": [
+        0.0043
+      ],
+      "cpu_seconds": [
+        1.6
+      ],
+      "load": [
+        0.53
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "59/59"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "task": "slow-list",
+      "kind": "performance",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        27.5
+      ],
+      "cost_usd": [
+        0.004823
+      ],
+      "cpu_seconds": [
+        1.3
+      ],
+      "load": [
+        0.62
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "60/60"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "accountant-role",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        47.0
+      ],
+      "cost_usd": [
+        0.069524
+      ],
+      "cpu_seconds": [
+        1.4
+      ],
+      "load": [
+        2.28
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "70/70"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "copy-lines",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        51.8
+      ],
+      "cost_usd": [
+        0.091589
+      ],
+      "cpu_seconds": [
+        1.2
+      ],
+      "load": [
+        1.35
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "72/72"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "create-invoice",
+      "kind": "endpoint",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        29.9
+      ],
+      "cost_usd": [
+        0.063632
+      ],
+      "cpu_seconds": [
+        0.9
+      ],
+      "load": [
+        0.95
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "68/68"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "customers-page",
+      "kind": "page",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        34.2
+      ],
+      "cost_usd": [
+        0.065263
+      ],
+      "cpu_seconds": [
+        1.0
+      ],
+      "load": [
+        1.24
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "77/77"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "delete-line",
+      "kind": "endpoint",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        33.4
+      ],
+      "cost_usd": [
+        0.052585
+      ],
+      "cpu_seconds": [
+        0.9
+      ],
+      "load": [
+        0.95
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "70/70"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "draft-only-lines",
+      "kind": "behaviour",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        25.5
+      ],
+      "cost_usd": [
+        0.034282
+      ],
+      "cpu_seconds": [
+        0.9
+      ],
+      "load": [
+        0.79
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "61/61"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "due-dates",
+      "kind": "schema",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        58.1
+      ],
+      "cost_usd": [
+        0.070041
+      ],
+      "cpu_seconds": [
+        1.6
+      ],
+      "load": [
+        0.73
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "72/72"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "list-order-bug",
+      "kind": "bug",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        26.2
+      ],
+      "cost_usd": [
+        0.0694
+      ],
+      "cpu_seconds": [
+        0.9
+      ],
+      "load": [
+        0.81
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "56/56"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "list-pagination",
+      "kind": "behaviour",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        41.3
+      ],
+      "cost_usd": [
+        0.063357
+      ],
+      "cpu_seconds": [
+        0.9
+      ],
+      "load": [
+        0.55
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "73/73"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "payments",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        50.0
+      ],
+      "cost_usd": [
+        0.085741
+      ],
+      "cpu_seconds": [
+        1.3
+      ],
+      "load": [
+        0.27
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "120/120"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "rename-lines-table",
+      "kind": "refactor",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        26.7
+      ],
+      "cost_usd": [
+        0.1052
+      ],
+      "cpu_seconds": [
+        1.4
+      ],
+      "load": [
+        0.43
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "59/59"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "task": "slow-list",
+      "kind": "performance",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        39.9
+      ],
+      "cost_usd": [
+        0.069171
+      ],
+      "cpu_seconds": [
+        8.3
+      ],
+      "load": [
+        0.78
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "60/60"
+      ],
+      "failed_checks": []
+    }
+  ],
+  "by_model_stack": [
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "attempts": 12,
+      "solved": 12,
+      "rate": 1.0,
+      "low": 0.7574992425007574,
+      "high": 0.9999999999999998,
+      "median_seconds": 46.75,
+      "median_cost": 0.004889,
+      "median_seconds_solved": 46.75,
+      "median_cost_solved": 0.004889,
+      "median_tokens": 153553.5,
+      "median_steps": 7.0,
+      "check_failed_per_attempt": 0.42,
+      "check_runs_per_attempt": 1.5,
+      "docs_counted": 12,
+      "docs_attempts": 3,
+      "docs_runs": 6,
+      "docs_bytes": 8454,
+      "median_cpu_seconds": 1.15,
+      "max_memory_mb": 184,
+      "median_own_checks_seconds": 10.955,
+      "own_checks_seconds_range": [
+        10.54,
+        11.19
+      ],
+      "median_judge_build_seconds": 10.745000000000001,
+      "median_load": 0.915,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.068576,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "attempts": 12,
+      "solved": 12,
+      "rate": 1.0,
+      "low": 0.7574992425007574,
+      "high": 0.9999999999999998,
+      "median_seconds": 37.05,
+      "median_cost": 0.0692855,
+      "median_seconds_solved": 37.05,
+      "median_cost_solved": 0.0692855,
+      "median_tokens": 108005.0,
+      "median_steps": 4.5,
+      "check_failed_per_attempt": 0.17,
+      "check_runs_per_attempt": 1.33,
+      "docs_counted": 12,
+      "docs_attempts": 3,
+      "docs_runs": 5,
+      "docs_bytes": 7103,
+      "median_cpu_seconds": 1.1,
+      "max_memory_mb": 349,
+      "median_own_checks_seconds": 10.995000000000001,
+      "own_checks_seconds_range": [
+        0.13,
+        11.27
+      ],
+      "median_judge_build_seconds": 10.74,
+      "median_load": 0.8,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.839785,
+      "cost_unknown": 0
+    }
+  ],
+  "by_stack": [
+    {
+      "stack": "kumi",
+      "attempts": 24,
+      "solved": 24,
+      "rate": 1.0,
+      "low": 0.8620194241710247,
+      "high": 1.0,
+      "median_seconds": 43.2,
+      "median_cost": 0.025141999999999998,
+      "median_seconds_solved": 43.2,
+      "median_cost_solved": 0.025141999999999998,
+      "median_tokens": 130260.5,
+      "median_steps": 5.0,
+      "check_failed_per_attempt": 0.29,
+      "check_runs_per_attempt": 1.42,
+      "docs_counted": 24,
+      "docs_attempts": 6,
+      "docs_runs": 11,
+      "docs_bytes": 15557,
+      "median_cpu_seconds": 1.15,
+      "max_memory_mb": 349,
+      "median_own_checks_seconds": 10.975000000000001,
+      "own_checks_seconds_range": [
+        0.13,
+        11.27
+      ],
+      "median_judge_build_seconds": 10.74,
+      "median_load": 0.825,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.908361,
+      "cost_unknown": 0
+    }
+  ],
+  "by_kind": [
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "behaviour",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 37.4,
+      "median_cost": 0.0036855,
+      "median_seconds_solved": 37.4,
+      "median_cost_solved": 0.0036855,
+      "median_tokens": 124378.5,
+      "median_steps": 6.5,
+      "check_failed_per_attempt": 0.5,
+      "check_runs_per_attempt": 1.5,
+      "docs_counted": 2,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 0.9,
+      "max_memory_mb": 92,
+      "median_own_checks_seconds": 10.89,
+      "own_checks_seconds_range": [
+        10.84,
+        10.94
+      ],
+      "median_judge_build_seconds": 10.715,
+      "median_load": 0.76,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.007371,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "bug",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 33.3,
+      "median_cost": 0.003905,
+      "median_seconds_solved": 33.3,
+      "median_cost_solved": 0.003905,
+      "median_tokens": 131406,
+      "median_steps": 6,
+      "check_failed_per_attempt": 1,
+      "check_runs_per_attempt": 2,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 1.1,
+      "max_memory_mb": 87,
+      "median_own_checks_seconds": 10.84,
+      "own_checks_seconds_range": [
+        10.84,
+        10.84
+      ],
+      "median_judge_build_seconds": 10.69,
+      "median_load": 0.84,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.003905,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 48.3,
+      "median_cost": 0.004955,
+      "median_seconds_solved": 48.3,
+      "median_cost_solved": 0.004955,
+      "median_tokens": 168162,
+      "median_steps": 7,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 1,
+      "docs_attempts": 1,
+      "docs_runs": 2,
+      "docs_bytes": 2830,
+      "median_cpu_seconds": 1.5,
+      "max_memory_mb": 184,
+      "median_own_checks_seconds": 10.98,
+      "own_checks_seconds_range": [
+        10.98,
+        10.98
+      ],
+      "median_judge_build_seconds": 10.74,
+      "median_load": 3.71,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.004955,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "endpoint",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 47.1,
+      "median_cost": 0.004516,
+      "median_seconds_solved": 47.1,
+      "median_cost_solved": 0.004516,
+      "median_tokens": 142255.0,
+      "median_steps": 6.0,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 2,
+      "docs_attempts": 1,
+      "docs_runs": 2,
+      "docs_bytes": 2792,
+      "median_cpu_seconds": 1.05,
+      "max_memory_mb": 86,
+      "median_own_checks_seconds": 11.075,
+      "own_checks_seconds_range": [
+        11.04,
+        11.11
+      ],
+      "median_judge_build_seconds": 10.795,
+      "median_load": 0.97,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.009032,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "page",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 48.0,
+      "median_cost": 0.00564,
+      "median_seconds_solved": 48.0,
+      "median_cost_solved": 0.00564,
+      "median_tokens": 159782,
+      "median_steps": 7,
+      "check_failed_per_attempt": 1,
+      "check_runs_per_attempt": 2,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 1.1,
+      "max_memory_mb": 93,
+      "median_own_checks_seconds": 10.97,
+      "own_checks_seconds_range": [
+        10.97,
+        10.97
+      ],
+      "median_judge_build_seconds": 10.75,
+      "median_load": 1.25,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.00564,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "performance",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 27.5,
+      "median_cost": 0.004823,
+      "median_seconds_solved": 27.5,
+      "median_cost_solved": 0.004823,
+      "median_tokens": 152951,
+      "median_steps": 7,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 1.3,
+      "max_memory_mb": 173,
+      "median_own_checks_seconds": 10.54,
+      "own_checks_seconds_range": [
+        10.54,
+        10.54
+      ],
+      "median_judge_build_seconds": 10.34,
+      "median_load": 0.62,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.004823,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "refactor",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 31.3,
+      "median_cost": 0.0043,
+      "median_seconds_solved": 31.3,
+      "median_cost_solved": 0.0043,
+      "median_tokens": 152592,
+      "median_steps": 7,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 1.6,
+      "max_memory_mb": 170,
+      "median_own_checks_seconds": 10.9,
+      "own_checks_seconds_range": [
+        10.9,
+        10.9
+      ],
+      "median_judge_build_seconds": 10.64,
+      "median_load": 0.53,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.0043,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "schema",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 140.1,
+      "median_cost": 0.016002,
+      "median_seconds_solved": 140.1,
+      "median_cost_solved": 0.016002,
+      "median_tokens": 739302,
+      "median_steps": 23,
+      "check_failed_per_attempt": 1,
+      "check_runs_per_attempt": 3,
+      "docs_counted": 1,
+      "docs_attempts": 1,
+      "docs_runs": 2,
+      "docs_bytes": 2832,
+      "median_cpu_seconds": 2.8,
+      "max_memory_mb": 115,
+      "median_own_checks_seconds": 10.9,
+      "own_checks_seconds_range": [
+        10.9,
+        10.9
+      ],
+      "median_judge_build_seconds": 10.84,
+      "median_load": 1.29,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.016002,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6-luna",
+      "stack": "kumi",
+      "kind": "trap",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 58.050000000000004,
+      "median_cost": 0.006274,
+      "median_seconds_solved": 58.050000000000004,
+      "median_cost_solved": 0.006274,
+      "median_tokens": 170864.0,
+      "median_steps": 7.0,
+      "check_failed_per_attempt": 0.5,
+      "check_runs_per_attempt": 1.5,
+      "docs_counted": 2,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 1.4,
+      "max_memory_mb": 111,
+      "median_own_checks_seconds": 11.114999999999998,
+      "own_checks_seconds_range": [
+        11.04,
+        11.19
+      ],
+      "median_judge_build_seconds": 10.84,
+      "median_load": 0.7899999999999999,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.012548,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "behaviour",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 33.4,
+      "median_cost": 0.0488195,
+      "median_seconds_solved": 33.4,
+      "median_cost_solved": 0.0488195,
+      "median_tokens": 79155.0,
+      "median_steps": 4.5,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1.5,
+      "docs_counted": 2,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 0.9,
+      "max_memory_mb": 93,
+      "median_own_checks_seconds": 10.969999999999999,
+      "own_checks_seconds_range": [
+        10.95,
+        10.99
+      ],
+      "median_judge_build_seconds": 10.715,
+      "median_load": 0.67,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.097639,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "bug",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 26.2,
+      "median_cost": 0.0694,
+      "median_seconds_solved": 26.2,
+      "median_cost_solved": 0.0694,
+      "median_tokens": 96857,
+      "median_steps": 5,
+      "check_failed_per_attempt": 1,
+      "check_runs_per_attempt": 2,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 0.9,
+      "max_memory_mb": 89,
+      "median_own_checks_seconds": 0.13,
+      "own_checks_seconds_range": [
+        0.13,
+        0.13
+      ],
+      "median_judge_build_seconds": 0.07,
+      "median_load": 0.81,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.0694,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 47.0,
+      "median_cost": 0.069524,
+      "median_seconds_solved": 47.0,
+      "median_cost_solved": 0.069524,
+      "median_tokens": 119153,
+      "median_steps": 4,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 1,
+      "docs_attempts": 1,
+      "docs_runs": 2,
+      "docs_bytes": 2849,
+      "median_cpu_seconds": 1.4,
+      "max_memory_mb": 155,
+      "median_own_checks_seconds": 11.0,
+      "own_checks_seconds_range": [
+        11.0,
+        11.0
+      ],
+      "median_judge_build_seconds": 10.74,
+      "median_load": 2.28,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.069524,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "endpoint",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 31.65,
+      "median_cost": 0.058108499999999993,
+      "median_seconds_solved": 31.65,
+      "median_cost_solved": 0.058108499999999993,
+      "median_tokens": 87261.5,
+      "median_steps": 3.0,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 2,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 0.9,
+      "max_memory_mb": 85,
+      "median_own_checks_seconds": 11.155,
+      "own_checks_seconds_range": [
+        11.04,
+        11.27
+      ],
+      "median_judge_build_seconds": 10.844999999999999,
+      "median_load": 0.95,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.11621699999999999,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "page",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 34.2,
+      "median_cost": 0.065263,
+      "median_seconds_solved": 34.2,
+      "median_cost_solved": 0.065263,
+      "median_tokens": 85550,
+      "median_steps": 3,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 1.0,
+      "max_memory_mb": 86,
+      "median_own_checks_seconds": 10.91,
+      "own_checks_seconds_range": [
+        10.91,
+        10.91
+      ],
+      "median_judge_build_seconds": 10.7,
+      "median_load": 1.24,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.065263,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "performance",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 39.9,
+      "median_cost": 0.069171,
+      "median_seconds_solved": 39.9,
+      "median_cost_solved": 0.069171,
+      "median_tokens": 129115,
+      "median_steps": 7,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 8.3,
+      "max_memory_mb": 349,
+      "median_own_checks_seconds": 10.49,
+      "own_checks_seconds_range": [
+        10.49,
+        10.49
+      ],
+      "median_judge_build_seconds": 10.29,
+      "median_load": 0.78,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.069171,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "refactor",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 26.7,
+      "median_cost": 0.1052,
+      "median_seconds_solved": 26.7,
+      "median_cost_solved": 0.1052,
+      "median_tokens": 158572,
+      "median_steps": 6,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1,
+      "docs_counted": 1,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 1.4,
+      "max_memory_mb": 176,
+      "median_own_checks_seconds": 10.88,
+      "own_checks_seconds_range": [
+        10.88,
+        10.88
+      ],
+      "median_judge_build_seconds": 10.69,
+      "median_load": 0.43,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.1052,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "schema",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 58.1,
+      "median_cost": 0.070041,
+      "median_seconds_solved": 58.1,
+      "median_cost_solved": 0.070041,
+      "median_tokens": 156046,
+      "median_steps": 5,
+      "check_failed_per_attempt": 1,
+      "check_runs_per_attempt": 2,
+      "docs_counted": 1,
+      "docs_attempts": 1,
+      "docs_runs": 2,
+      "docs_bytes": 2953,
+      "median_cpu_seconds": 1.6,
+      "max_memory_mb": 108,
+      "median_own_checks_seconds": 11.07,
+      "own_checks_seconds_range": [
+        11.07,
+        11.07
+      ],
+      "median_judge_build_seconds": 10.75,
+      "median_load": 0.73,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.070041,
+      "cost_unknown": 0
+    },
+    {
+      "model": "codex:gpt-6.2-sol",
+      "stack": "kumi",
+      "kind": "trap",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 50.9,
+      "median_cost": 0.088665,
+      "median_seconds_solved": 50.9,
+      "median_cost_solved": 0.088665,
+      "median_tokens": 139068.0,
+      "median_steps": 4.5,
+      "check_failed_per_attempt": 0,
+      "check_runs_per_attempt": 1.5,
+      "docs_counted": 2,
+      "docs_attempts": 1,
+      "docs_runs": 1,
+      "docs_bytes": 1301,
+      "median_cpu_seconds": 1.25,
+      "max_memory_mb": 105,
+      "median_own_checks_seconds": 11.055,
+      "own_checks_seconds_range": [
+        11.05,
+        11.06
+      ],
+      "median_judge_build_seconds": 10.745000000000001,
+      "median_load": 0.81,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.17733,
+      "cost_unknown": 0
+    }
+  ]
+}

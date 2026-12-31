@@ -1,0 +1,40 @@
+kind = "job"
+doc = "Email a sent invoice to its customer."
+
+[input]
+invoice_id = { type = "int", min = 1 }
+
+[output]
+delivered = "bool"
+
+[effects]
+read = ["invoices", "customers"]
+mail = true
+
+[query.invoice]
+sql = """
+SELECT invoices.id, invoices.total, invoices.status, customers.name AS customer_name, customers.email AS customer_email
+FROM invoices JOIN customers ON customers.id = invoices.customer_id
+WHERE invoices.id = :id
+"""
+args = { id = "int" }
+returns = "one?"
+
+[[example]]
+name = "emails the customer"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+input = { invoice_id = 1 }
+ok = { delivered = true }
+mails = 1
+mail_contains = ["n@example.com", "Invoice #1 for 300.00 is ready"]
+
+[[example]]
+name = "skips an invoice that was deleted or never sent"
+input = { invoice_id = 9 }
+ok = { delivered = false }
+mails = 0

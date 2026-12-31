@@ -1,0 +1,100 @@
+diff --git a/migrations/0002_rename_lines.sql b/migrations/0002_rename_lines.sql
+new file mode 100644
+index 0000000..59e8e3c
+--- /dev/null
++++ b/migrations/0002_rename_lines.sql
+@@ -0,0 +1,3 @@
++ALTER TABLE lines RENAME TO invoice_lines;
++DROP INDEX lines_invoice;
++CREATE INDEX invoice_lines_invoice ON invoice_lines (invoice_id);
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..09cce05 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -88,7 +88,7 @@ pub async fn show(State(db): State<Db>, actor: Actor, AppPath(id): AppPath<i64>,
+             let lines = conn
+                 .prepare_cached(
+                     "SELECT id, description, quantity, unit_price, quantity * unit_price \
+-                     FROM lines WHERE invoice_id = ?1 ORDER BY id",
++                     FROM invoice_lines WHERE invoice_id = ?1 ORDER BY id",
+                 )?
+                 .query_map([id], |r| {
+                     Ok(Line { id: r.get(0)?, description: r.get(1)?, quantity: r.get(2)?, unit_price: r.get(3)?, amount: r.get(4)? })
+@@ -179,12 +179,12 @@ pub async fn add_line(
+             .optional()?;
+         let Some(id) = found else { return Ok(None) };
+         let line_id = tx
+-            .prepare_cached("INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?1, ?2, ?3, ?4)")?
++            .prepare_cached("INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES (?1, ?2, ?3, ?4)")?
+             .insert((id, &description, line.quantity, line.unit_price))?;
+         let total: i64 = tx
+             .prepare_cached(
+-                "UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines \
+-                 WHERE lines.invoice_id = invoices.id) WHERE id = ?1 RETURNING total",
++                "UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM invoice_lines \
++                 WHERE invoice_lines.invoice_id = invoices.id) WHERE id = ?1 RETURNING total",
+             )?
+             .query_row([id], |r| r.get(0))?;
+         tx.commit()?;
+diff --git a/src/migrate.rs b/src/migrate.rs
+index 26b6b81..59f42b7 100644
+--- a/src/migrate.rs
++++ b/src/migrate.rs
+@@ -2,7 +2,8 @@
+ use rusqlite::{Connection, TransactionBehavior};
+ 
+ /// Every migration, oldest first. A new file in migrations/ gets a line here.
+-const MIGRATIONS: &[(&str, &str)] = &[("0001_init.sql", include_str!("../migrations/0001_init.sql"))];
++const MIGRATIONS: &[(&str, &str)] =
++    &[("0001_init.sql", include_str!("../migrations/0001_init.sql")), ("0002_rename_lines.sql", include_str!("../migrations/0002_rename_lines.sql"))];
+ 
+ /// Bring a database up to date: apply every migration it has not seen, in order.
+ /// Each runs in one transaction with foreign keys unenforced (so a table can be rebuilt),
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..daa989d 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -14,7 +14,7 @@ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'g
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+ INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+   (1, 7, 1, 'sent', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
+-INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
++INSERT INTO invoice_lines (id, invoice_id, description, quantity, unit_price) VALUES
+   (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450), (7, 2, 'Hosting', 1, 500);
+ ";
+ 
+@@ -139,7 +139,7 @@ async fn adding_a_line_returns_the_new_line_id_and_updates_the_stored_total() {
+     assert_eq!(status, StatusCode::OK);
+     assert_eq!(body, json!({"id": 1, "line_id": 8, "total": 189600}));
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 189600);
+-    assert_eq!(t.value("SELECT COUNT(*) FROM lines WHERE id = 8 AND description = 'Test'"), 1);
++    assert_eq!(t.value("SELECT COUNT(*) FROM invoice_lines WHERE id = 8 AND description = 'Test'"), 1);
+ }
+ 
+ #[tokio::test]
+@@ -148,7 +148,7 @@ async fn adding_a_line_to_another_users_invoice_is_not_found_and_changes_nothing
+     let (status, body) = t.add_line(2, 7, json!({"description": "Test", "quantity": 1, "unit_price": 100})).await;
+     assert_eq!(status, StatusCode::NOT_FOUND);
+     assert_eq!(body["error"], "not_found");
+-    assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
++    assert_eq!(t.value("SELECT COUNT(*) FROM invoice_lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 2"), 500);
+ }
+ 
+@@ -164,7 +164,7 @@ async fn a_blank_description_a_zero_quantity_and_a_negative_price_are_rejected()
+         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+         assert_eq!(answer["error"], "invalid");
+     }
+-    assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
++    assert_eq!(t.value("SELECT COUNT(*) FROM invoice_lines"), 3);
+ }
+ 
+ #[tokio::test]
+@@ -174,6 +174,6 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     ));
+     let (status, _) = t.add_line(1, 7, json!({"description": "Test", "quantity": 1, "unit_price": 100})).await;
+     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+-    assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
++    assert_eq!(t.value("SELECT COUNT(*) FROM invoice_lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }

@@ -1,0 +1,13 @@
+name = "audit-log"
+version = 1
+summary = "An audit log: one table, the query a script adds to record what it did, and an admin page with paging and a filter by subject."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "In each script whose changes should be on record, add the query `audit` and one line to its body (README: \"Recording from a script\").",
+  "The audit page is for role `admin`: change `actor` in scripts/audit/list and scripts/audit/note if your roles have other names.",
+]
+links = [
+  { href = "/audit", label = "Audit log", role = "admin" },
+]

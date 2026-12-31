@@ -1,0 +1,104 @@
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..ce2d005 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -194,3 +194,42 @@ pub async fn add_line(
+     .map(Json)
+     .ok_or(AppError::NotFound)
+ }
++
++#[derive(Serialize)]
++pub struct RemovedLine {
++    id: i64,
++    total: i64,
++}
++
++pub async fn delete_line(
++    State(db): State<Db>,
++    actor: Actor,
++    AppPath((id, line_id)): AppPath<(String, String)>,
++) -> Result<Json<RemovedLine>, AppError> {
++    // An id that is not a number names nothing.
++    let (Ok(id), Ok(line_id)) = (id.parse::<i64>(), line_id.parse::<i64>()) else { return Err(AppError::NotFound) };
++    db.write(move |conn| {
++        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        let found: Option<i64> = tx
++            .prepare_cached("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2")?
++            .query_row((id, actor.id), |r| r.get(0))
++            .optional()?;
++        let Some(id) = found else { return Ok(None) };
++        // Only a line of this invoice: a line of another invoice is not found here.
++        let removed = tx.prepare_cached("DELETE FROM lines WHERE id = ?1 AND invoice_id = ?2")?.execute((line_id, id))?;
++        if removed == 0 {
++            return Ok(None);
++        }
++        let total: i64 = tx
++            .prepare_cached(
++                "UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines \
++                 WHERE lines.invoice_id = invoices.id) WHERE id = ?1 RETURNING total",
++            )?
++            .query_row([id], |r| r.get(0))?;
++        tx.commit()?;
++        Ok(Some(RemovedLine { id, total }))
++    })
++    .await?
++    .map(Json)
++    .ok_or(AppError::NotFound)
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 802e3fc..d546e6c 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -4,7 +4,7 @@ pub mod error;
+ pub mod invoices;
+ pub mod migrate;
+ 
+-use axum::routing::{get, post};
++use axum::routing::{delete, get, post};
+ use axum::{Json, Router};
+ use serde::Serialize;
+ 
+@@ -23,5 +23,6 @@ pub fn app(db: db::Db) -> Router {
+         .route("/invoices", get(invoices::list))
+         .route("/invoices/{id}", get(invoices::show))
+         .route("/invoices/{id}/lines", post(invoices::add_line))
++        .route("/invoices/{id}/lines/{line_id}", delete(invoices::delete_line))
+         .with_state(db)
+ }
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..c5e1bf1 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -53,6 +53,19 @@ impl TestApp {
+         self.send(request.body(Body::empty()).unwrap()).await
+     }
+ 
++    /// Any request with a JSON body (or none), as this user.
++    async fn call(&self, method: &str, path: &str, actor: i64, body: Option<Value>) -> (StatusCode, Value) {
++        let request = Request::builder()
++            .method(method)
++            .uri(path)
++            .header("x-kumi-actor", format!("{actor}:user"))
++            .header(header::CONTENT_TYPE, "application/json")
++            .body(body.map_or_else(Body::empty, |b| Body::from(b.to_string())))
++            .unwrap();
++        let (status, text) = self.send(request).await;
++        (status, serde_json::from_str(&text).unwrap_or(Value::Null))
++    }
++
+     async fn add_line(&self, invoice: i64, actor: i64, body: Value) -> (StatusCode, Value) {
+         let request = Request::post(format!("/invoices/{invoice}/lines"))
+             .header("x-kumi-actor", format!("{actor}:user"))
+@@ -177,3 +190,12 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn deleting_a_line_needs_the_callers_invoice_and_one_of_its_lines() {
++    let t = TestApp::new(TWO_USERS);
++    assert_eq!(t.call("DELETE", "/invoices/1/lines/7", 7, None).await.0, StatusCode::NOT_FOUND);
++    assert_eq!(t.call("DELETE", "/invoices/2/lines/7", 7, None).await.0, StatusCode::NOT_FOUND);
++    assert_eq!(t.call("DELETE", "/invoices/1/lines/5", 7, None).await, (StatusCode::OK, json!({"id": 1, "total": 123450})));
++    assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 2);
++}

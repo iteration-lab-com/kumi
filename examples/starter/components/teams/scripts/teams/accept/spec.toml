@@ -1,0 +1,112 @@
+kind = "action"
+route = "POST /join-team"
+actor = "user"
+doc = "Join the team an invitation is for. The invitation is used up."
+redirect = "/teams/{team_id}"
+limit = "30/hour per actor"
+
+[input]
+token = { type = "text", min = 1, max = 100, secret = true }
+
+[output]
+team_id = "int"
+
+[errors]
+invalid_invitation = { status = 404, message = "This invitation is no longer good. It may have run out or been used." }
+
+[effects]
+read = ["teams"]
+write = ["team_invitations", "team_members"]
+
+[query.invitation]
+sql = "SELECT i.id, i.team_id, i.role, t.name FROM team_invitations i JOIN teams t ON t.id = i.team_id WHERE i.token_hash = :token_hash AND i.accepted_ms IS NULL AND i.expires_ms > :now"
+args = { token_hash = "text", now = "int" }
+returns = "one?"
+
+[query.me]
+sql = "SELECT role FROM team_members WHERE team_id = :team_id AND user_id = :user_id"
+args = { team_id = "int", user_id = "int" }
+returns = "one?"
+
+[query.join]
+sql = "INSERT INTO team_members (team_id, user_id, role, joined_ms) VALUES (:team_id, :user_id, :role, :now)"
+args = { team_id = "int", user_id = "int", role = "text", now = "int" }
+returns = "exec"
+
+[query.used]
+sql = "UPDATE team_invitations SET accepted_ms = :now WHERE id = :id"
+args = { now = "int", id = "int" }
+returns = "exec"
+
+# The stored hash is the SHA-256 of the token 0123456789abcdef0123456789abcdef.
+[[example]]
+name = "joins with the role the invitation gives, and uses it up"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 1900000000000, NULL);
+"""
+actor = { id = 4 }
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { team_id = 1 }
+db = [
+  { sql = "SELECT role FROM team_members WHERE team_id = 1 AND user_id = 4", is = "admin" },
+  { sql = "SELECT accepted_ms FROM team_invitations WHERE id = 1", is = 1800000000000 },
+]
+
+[[example]]
+name = "someone already in the team keeps the role they have"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 1900000000000, NULL);
+"""
+actor = { id = 3 }
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { team_id = 1 }
+db = [
+  { sql = "SELECT role FROM team_members WHERE team_id = 1 AND user_id = 3", is = "member" },
+  { sql = "SELECT COUNT(*) FROM team_members WHERE team_id = 1", is = 3 },
+]
+
+[[example]]
+name = "a used invitation joins nobody"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 1900000000000, 7);
+"""
+actor = { id = 4 }
+input = { token = "0123456789abcdef0123456789abcdef" }
+err = "invalid_invitation"
+db = [{ sql = "SELECT COUNT(*) FROM team_members WHERE user_id = 4", is = 0 }]
+
+[[example]]
+name = "an invitation that ran out joins nobody"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 5, NULL);
+"""
+actor = { id = 4 }
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_invitation"
+
+[[example]]
+name = "the stored hash is not the token"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 1900000000000, NULL);
+"""
+actor = { id = 4 }
+input = { token = "3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9" }
+err = "invalid_invitation"
+
+[[invariant]]
+name = "every team has exactly one owner"
+sql = "SELECT COUNT(*) FROM teams WHERE (SELECT COUNT(*) FROM team_members WHERE team_members.team_id = teams.id AND team_members.role = 'owner') != 1"
+is = 0

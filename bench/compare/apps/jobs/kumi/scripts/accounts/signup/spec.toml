@@ -1,0 +1,80 @@
+kind = "action"
+route = "POST /signups"
+actor = "public"
+doc = "Create an account and queue its welcome mail."
+
+[input]
+email = { type = "text", min = 3, max = 200, trim = true } # bench-edit
+name = { type = "text", min = 1, max = 100, trim = true }
+
+[output]
+id = "int"
+
+[errors]
+taken = { status = 409, message = "That email address already has an account." }
+
+[effects]
+write = ["accounts"]
+jobs = ["accounts/welcome"]
+
+[query.by_email]
+sql = "SELECT id FROM accounts WHERE email = :email"
+args = { email = "text" }
+returns = "scalar:int?"
+
+[query.insert_account]
+sql = "INSERT INTO accounts (email, name, created_ms, last_seen_ms, welcomed, dormant) VALUES (:email, :name, :now, :now, 0, 0)"
+args = { email = "text", name = "text", now = "int" }
+returns = "id"
+
+[[example]]
+name = "stores the account trimmed and in lower case, not yet welcomed, and queues one welcome job"
+anonymous = true
+input = { email = "  Ada@Example.COM ", name = "  Ada Lovelace  " }
+now = 1790000000000
+ok = { id = 1 }
+jobs = 1
+mails = 0
+db = [
+  { sql = "SELECT email FROM accounts WHERE id = 1", is = "ada@example.com" },
+  { sql = "SELECT name FROM accounts WHERE id = 1", is = "Ada Lovelace" },
+  { sql = "SELECT COUNT(*) FROM accounts WHERE created_ms = 1790000000000 AND last_seen_ms = 1790000000000 AND welcomed = 0 AND dormant = 0", is = 1 },
+]
+
+[[example]]
+name = "an email that is taken is refused, and nothing is stored or queued"
+anonymous = true
+fixtures = ["ada"]
+input = { email = " ADA@example.com", name = "Another Ada" }
+err = "taken"
+jobs = 0
+db = [{ sql = "SELECT COUNT(*) FROM accounts", is = 1 }]
+
+[[example]]
+name = "rejects a blank name"
+anonymous = true
+input = { email = "ada@example.com", name = "   " }
+err = "invalid"
+jobs = 0
+
+[[example]]
+name = "rejects an email without an @"
+anonymous = true
+input = { email = "ada.example.com", name = "Ada" }
+err = "invalid"
+jobs = 0
+db = [{ sql = "SELECT COUNT(*) FROM accounts", is = 0 }]
+
+[[example]]
+name = "rejects an email with two @ or with nothing on one side"
+anonymous = true
+input = { email = "ada@", name = "Ada" }
+err = "invalid"
+jobs = 0
+
+[[example]]
+name = "rejects a name of 101 characters"
+anonymous = true
+input = { email = "ada@example.com", name = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+err = "invalid"
+jobs = 0

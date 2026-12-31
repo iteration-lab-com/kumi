@@ -1,0 +1,28 @@
+diff --git a/app/controllers/reopenings_controller.rb b/app/controllers/reopenings_controller.rb
+new file mode 100644
+index 0000000..007a6cb
+--- /dev/null
++++ b/app/controllers/reopenings_controller.rb
+@@ -0,0 +1,11 @@
++class ReopeningsController < ApplicationController
++  def create
++    ticket = Ticket.transaction do
++      ticket = Ticket.visible_to(actor).find(params[:ticket_id])
++      raise Conflict.new("not_closed", "This ticket is not closed.") unless ticket.closed?
++      ticket.update!(status: "open")
++      ticket
++    end
++    render json: { id: ticket.id, status: ticket.status, updated_at: ticket.updated_at }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..535a8d2 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resource :reopening, only: :create, path: "reopen"
+   end
+ end

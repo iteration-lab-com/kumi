@@ -1,0 +1,11 @@
+northwind:
+  id: 1
+  owner_id: 7
+  name: Northwind <Ltd>
+  email: n@example.com
+
+contoso:
+  id: 2
+  owner_id: 8
+  name: Contoso
+  email: c@example.com

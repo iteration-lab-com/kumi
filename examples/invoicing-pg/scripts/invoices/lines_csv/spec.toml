@@ -1,0 +1,70 @@
+kind = "page"
+route = "GET /invoices/:id/lines.csv"
+actor = "user"
+doc = "The lines of one of the caller's invoices as a CSV file, for a spreadsheet. A download: the answer is the file."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+file = { types = ["text/csv"], max_bytes = 2000000 }
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["invoices", "lines"]
+
+[query.invoice]
+sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "scalar:int?"
+
+[query.lines]
+sql = "SELECT description, quantity, unit_price, quantity * unit_price AS amount FROM lines WHERE invoice_id = :id ORDER BY id"
+args = { id = "int" }
+returns = "many"
+cols = { amount = "int" }
+
+[[example]]
+name = "the lines, with a comma quoted and a formula made harmless"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (4, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 4, 31250, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
+  (5, 1, 'Design, first round', 2, 15000), (6, 1, '=SUM(A1:A9)', 1, 1250);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = {}
+file_name = "invoice-1.csv"
+file_type = "text/csv"
+file_text_contains = [
+  "description,quantity,unit price,amount\r\n",
+  "\"Design, first round\",2,150.00,300.00\r\n",
+  "'=SUM(A1:A9),1,12.50,12.50\r\n",
+]
+
+[[example]]
+name = "an invoice without lines is the line of column names"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (4, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 4, 0, 0);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = {}
+file_bytes = 43
+
+[[example]]
+name = "someone else's invoice is not found"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (4, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 4, 0, 0);
+"""
+actor = { id = 8 }
+input = { id = 1 }
+err = "not_found"

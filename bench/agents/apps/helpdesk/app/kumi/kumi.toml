@@ -1,0 +1,41 @@
+name = "helpdesk"
+schema = "schema.sql"
+seed = "seed.sql"
+
+[[invariant]]
+name = "a ticket's customer and assignee belong to its organization"
+sql = """
+SELECT COUNT(*) FROM tickets
+JOIN users AS customers ON customers.id = tickets.customer_id
+LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
+WHERE customers.org_id != tickets.org_id OR assignees.org_id != tickets.org_id
+"""
+is = 0
+
+[[invariant]]
+name = "a ticket only has tags of its organization"
+sql = """
+SELECT COUNT(*) FROM ticket_tags
+JOIN tickets ON tickets.id = ticket_tags.ticket_id
+JOIN tags ON tags.id = ticket_tags.tag_id
+WHERE tags.org_id != tickets.org_id
+"""
+is = 0
+
+# Rows examples share: `fixtures = ["desk"]`. Organization 1 has admin 1, agents 2 and 3, customers 4 and 5;
+# organization 2 has agent 6 and customer 7.
+[fixtures]
+desk = """
+INSERT INTO organizations (id, name) VALUES (1, 'Northwind'), (2, 'Contoso');
+INSERT INTO users (id, org_id, email, name, role) VALUES
+  (1, 1, 'ada@example.com', 'Ada', 'admin'), (2, 1, 'grace@example.com', 'Grace', 'agent'), (3, 1, 'alan@example.com', 'Alan', 'agent'),
+  (4, 1, 'carl@example.com', 'Carl <Ltd>', 'customer'), (5, 1, 'dora@example.com', 'Dora', 'customer'),
+  (6, 2, 'eve@example.com', 'Eve', 'agent'), (7, 2, 'finn@example.com', 'Finn', 'customer');
+INSERT INTO tickets (id, org_id, customer_id, assignee_id, subject, body, status, priority, created_at, updated_at) VALUES
+  (1, 1, 4, 2, 'Cannot sign in', 'The page says <no>.', 'open', 'normal', 1790000001000, 1790000004000),
+  (2, 1, 5, NULL, 'Wrong amount', 'It is too high.', 'open', 'low', 1790000002000, 1790000002000),
+  (3, 1, 4, 3, 'Old question', 'Answered.', 'closed', 'high', 1790000003000, 1790000003000),
+  (4, 2, 7, 6, 'Export stops', 'After ten rows.', 'open', 'urgent', 1790000004000, 1790000004000);
+INSERT INTO replies (id, ticket_id, author_id, body, internal, created_at) VALUES
+  (1, 1, 4, 'Since Monday.', false, 1790000002000), (2, 1, 2, 'Seen before.', true, 1790000003000), (3, 1, 2, 'Try again now.', false, 1790000004000);
+"""

@@ -1,0 +1,38 @@
+# Settings for a secret scan of this repository: `gitleaks git .` or `gitleaks dir .`
+#
+# Uses `[allowlist]` (singular) for compatibility with gitleaks 8.21.x and newer.
+# Each entry was verified to be a synthetic test fixture, doc placeholder, or file SHA-256.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Verified synthetic test values, RFC vectors, doc placeholders, and component file hashes"
+paths = [
+  '''(^|/)components\.lock$''',
+]
+regexTarget = "match"
+regexes = [
+  # Counting sample tokens and secrets in specs, components, and tests.
+  '''0123456789''',
+  # SHA-256 of 0123456789abcdef0123456789abcdef, the same sample token as stored in tables.
+  '''3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9''',
+  # Sec-WebSocket-Key of the example in RFC 6455 ("the sample nonce").
+  '''dGhlIHNhbXBsZSBub25jZQ==''',
+  # Key of the test vectors in RFC 6238 ("12345678901234567890" in base32).
+  '''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''',
+  # Example secret in Standard Webhooks docs, and synthetic test webhook secrets.
+  '''whsec_(MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw|12345678|my_secret_123|0f1e2d3c4b5a69788796a5b4c3d2e1f0)''',
+  # Negative-case literal in crates/kumi-rt/src/jwt.rs: assert!(!looks_like_jwt("sk_live_abc1234567890")).
+  '''sk_live_abc1234567890''',
+  # Synthetic JWTs for example.com, example.org, issuer.example, and alg:none tests.
+  '''eyJ[\w-]+\.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlIiwic3ViIjoidSJ9\b''',
+  '''eyJ[\w-]+\.eyJzdWIiOiJ1MSIsImV4cCI6MTIzLCJvayI6dHJ1ZSwiYSI6eyJiIjpbNSw2XX19\b''',
+  '''eyJ[\w-]+\.eyJzdWIiOiJ1MSIsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsImV4cCI6MX0\b''',
+  '''eyJ[\w-]+\.eyJzdWIiOiJ1c2VyX2VzMjU2IiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmV4YW1wbGUub3JnIiwiYXVkIjoiYXBwLXdlYiIsImV4cCI6MTgwMDAwMTAwMCwibmJmIjoxODAwMDAwMDAwLCJvcmdfaWQiOiJvcmdfZXMiLCJyb2xlIjoiYWRtaW4ifQ\b''',
+  '''eyJ[\w-]+\.eyJzdWIiOiJ1c2VyX3YyIiwiaXNzIjoiaHR0cHM6Ly9jbGVyay5leGFtcGxlLmNvbSIsImV4cCI6MTgwMDAwMTAwMCwibyI6eyJpZCI6Im9yZ192MiIsInJvbCI6Im1lbWJlciJ9fQ\b''',
+  '''eyJ[\w-]+\.eyJzdWIiOiJ1c2VyXzJhYmMiLCJpc3MiOiJodHRwczovL2NsZXJrLmV4YW1wbGUuY29tIiwiYXVkIjoibXktYXBwIiwiZXhwIjoxODAwMDAxMDAwLCJuYmYiOjE4MDAwMDAwMDAsImVtYWlsIjoiYWRhQGV4YW1wbGUuY29tIiwib3JnX2lkIjoib3JnXzl4eXoiLCJvcmdfcm9sZSI6Im9yZzphZG1pbiJ9\b''',
+  # Test-only localhost TLS certificate key in crates/kumi-rt/src/tls.rs (untrusted test CA).
+  '''MHcCAQEEIMB4c8HRr1ddW/JW9Z6S''',
+  # Doc comments/changelog describing PEM header names only (anchored so real PEM bodies are never allowed).
+  '''^-----BEGIN PRIVATE KEY-----(\.\.\.)?` (and|or) `-----BEGIN RSA PRIVATE KEY-----$''',
+]

@@ -1,0 +1,66 @@
+{
+  "url": "http://127.0.0.1:53031",
+  "ok": true,
+  "passed": 1,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": true,
+  "live_sync_ms": 506,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "board": {
+      "ok": true,
+      "ms": 4836,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "error": null,
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/board/board.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a new card starts in To do and is counted",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a card moves right, right and left",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it is where it was left after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "live: a card created in one tab appears in the other",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "live: a card moved in one tab moves in the other",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "live_sync_ms": 506
+    }
+  }
+}

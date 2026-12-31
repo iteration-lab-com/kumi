@@ -1,0 +1,27 @@
+kind = "page"
+route = "GET /oauth/callback/:provider"
+actor = "public"
+title = "Signing in"
+layout = "main"
+doc = "Where a provider sends the browser back. The page holds nothing: its script takes the code and the state from the address and the browser's own value, and finishes the sign-in with a POST."
+
+[input]
+provider = { type = "text", one_of = ["google", "github", "oidc"] }
+
+[output]
+provider = "text"
+
+[effects]
+
+[[example]]
+name = "holds the script and where it posts to"
+anonymous = true
+input = { provider = "google" }
+ok = { provider = "google" }
+html_contains = ["data-oauth-finish=\"/oauth/finish/google\"", "/static/oauth_signin.js", "<noscript>"]
+
+[[example]]
+name = "a provider this app does not offer has no page"
+anonymous = true
+input = { provider = "elsewhere" }
+err = "invalid"

@@ -1,0 +1,98 @@
+kind = "job"
+doc = "Email the customer a reminder with the amount still owed on a sent invoice. Each reminder is delivered once."
+
+[input]
+reminder_id = { type = "int", min = 1 }
+
+[output]
+delivered = "bool"
+owed = "int"
+
+[effects]
+read = ["invoices", "customers", "payments"]
+write = ["reminders"]
+mail = true
+
+[query.reminder]
+sql = """
+SELECT reminders.id, reminders.delivered_ms, invoices.id AS invoice_id, invoices.status, invoices.total,
+       customers.name AS customer_name, customers.email AS customer_email,
+       (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id) AS paid
+FROM reminders
+JOIN invoices ON invoices.id = reminders.invoice_id
+JOIN customers ON customers.id = invoices.customer_id
+WHERE reminders.id = :id
+"""
+args = { id = "int" }
+returns = "one?"
+cols = { paid = "int" }
+
+[query.mark_delivered]
+sql = "UPDATE reminders SET delivered_ms = :now WHERE id = :id AND delivered_ms IS NULL"
+args = { id = "int", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "emails the customer what is still owed"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 123450, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 1, 123450);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (1, 23445, 6);
+INSERT INTO reminders (id, invoice_id, queued_ms) VALUES (1, 1, 7);
+"""
+input = { reminder_id = 1 }
+now = 1800000000000
+ok = { delivered = true, owed = 100005 }
+mails = 1
+mail_contains = ["n@example.com", "invoice #1 is still open", "1,000.05 still to pay"]
+db = [{ sql = "SELECT delivered_ms FROM reminders WHERE id = 1", is = 1800000000000 }]
+
+[[example]]
+name = "running twice sends one email"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO reminders (id, invoice_id, queued_ms, delivered_ms) VALUES (1, 1, 7, 8);
+"""
+input = { reminder_id = 1 }
+ok = { delivered = false, owed = 30000 }
+mails = 0
+db = [{ sql = "SELECT delivered_ms FROM reminders WHERE id = 1", is = 8 }]
+
+[[example]]
+name = "skips an invoice that was paid in the meantime"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, paid_ms, total, created_ms) VALUES (1, 7, 1, 'paid', 5, 9, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (1, 30000, 9);
+INSERT INTO reminders (id, invoice_id, queued_ms) VALUES (1, 1, 7);
+"""
+input = { reminder_id = 1 }
+ok = { delivered = false, owed = 0 }
+mails = 0
+db = [{ sql = "SELECT COUNT(*) FROM reminders WHERE delivered_ms IS NULL", is = 1 }]
+
+[[example]]
+name = "skips an invoice that was voided in the meantime"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'void', 5, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO reminders (id, invoice_id, queued_ms) VALUES (1, 1, 7);
+"""
+input = { reminder_id = 1 }
+ok = { delivered = false }
+mails = 0
+
+[[example]]
+name = "skips a reminder that does not exist"
+input = { reminder_id = 9 }
+ok = { delivered = false, owed = 0 }
+mails = 0

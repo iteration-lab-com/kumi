@@ -1,0 +1,21 @@
+diff --git a/migrations/0002_invoices_owner_created.sql b/migrations/0002_invoices_owner_created.sql
+new file mode 100644
+index 0000000..08895db
+--- /dev/null
++++ b/migrations/0002_invoices_owner_created.sql
+@@ -0,0 +1 @@
++CREATE INDEX invoices_owner_created ON invoices (owner_id, created_ms, id);
+diff --git a/src/migrate.rs b/src/migrate.rs
+index 26b6b81..97cb95f 100644
+--- a/src/migrate.rs
++++ b/src/migrate.rs
+@@ -2,7 +2,8 @@
+ use rusqlite::{Connection, TransactionBehavior};
+ 
+ /// Every migration, oldest first. A new file in migrations/ gets a line here.
+-const MIGRATIONS: &[(&str, &str)] = &[("0001_init.sql", include_str!("../migrations/0001_init.sql"))];
++const MIGRATIONS: &[(&str, &str)] =
++    &[("0001_init.sql", include_str!("../migrations/0001_init.sql")), ("0002_invoices_owner_created.sql", include_str!("../migrations/0002_invoices_owner_created.sql"))];
+ 
+ /// Bring a database up to date: apply every migration it has not seen, in order.
+ /// Each runs in one transaction with foreign keys unenforced (so a table can be rebuilt),

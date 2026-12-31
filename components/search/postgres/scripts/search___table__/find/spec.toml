@@ -1,0 +1,42 @@
+kind = "page"
+route = "GET /search/__table__"
+actor = "user"
+title = "Search"
+layout = "main"
+doc = "Find the caller's own rows of __table__ by the words of __field__: whole words and beginnings of words, every word given."
+
+[input]
+q = { type = "text", max = 100, trim = true, optional = true }
+
+[output]
+hits = "rows:find"
+q = "text"
+searched = "bool"
+
+[effects]
+read = ["__table__"]
+
+# The index answers the words (a GIN index over the same expression as in the query), and
+# the row's owner is compared with the caller: nobody finds a row that is not theirs.
+[query.find]
+sql = "SELECT t.id, t.__field__ AS label FROM __table__ t WHERE to_tsvector('simple', COALESCE(t.__field__, '')) @@ to_tsquery('simple', :words) AND t.__owner__ = :owner ORDER BY t.id DESC LIMIT 20"
+args = { words = "text", owner = "int" }
+returns = "many"
+
+[[example]]
+name = "no words, no search"
+input = {}
+ok = { hits = 0, q = "", searched = false }
+html_contains = ["action=\"/search/__table__\"", "name=\"q\""]
+html_lacks = ["Nothing of yours"]
+
+[[example]]
+name = "what is no word is no query: quotes, stars and brackets are taken out, not handed to the index"
+input = { q = "\"*( ) AND OR NOT ^ : -" }
+ok = { hits = 0 }
+
+[[example]]
+name = "words nothing holds find nothing, and say so"
+input = { q = "zzzqqq xxyyzz" }
+ok = { hits = 0, q = "zzzqqq xxyyzz", searched = true }
+html_contains = ["Nothing of yours holds those words.", "value=\"zzzqqq xxyyzz\""]

@@ -1,0 +1,55 @@
+kind = "action"
+route = "POST /account/two-factor/begin"
+actor = "user"
+doc = "Begin turning the second step on: make a secret for the caller's authenticator app and answer with it, this once. Nothing is on until a first code was confirmed."
+limit = "10/hour per actor"
+
+[input]
+
+[output]
+secret = "text"
+uri = "text"
+
+[errors]
+already_on = { status = 409, message = "The second step is on already. Turn it off first to set it up again." }
+
+[effects]
+write = ["two_factor"]
+
+[query.mine]
+sql = "SELECT confirmed_ms FROM two_factor WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "one?"
+
+[query.forget]
+sql = "DELETE FROM two_factor WHERE user_id = :user_id AND confirmed_ms IS NULL"
+args = { user_id = "int" }
+returns = "exec"
+
+[query.keep]
+sql = "INSERT INTO two_factor (user_id, secret, created_ms) VALUES (:user_id, :secret, :now)"
+args = { user_id = "int", secret = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "makes a secret and keeps it unconfirmed: nothing is on yet"
+actor = { id = 7 }
+input = {}
+ok = {}
+db = [{ sql = "SELECT length(secret) || ' ' || COALESCE(confirmed_ms, 0) FROM two_factor WHERE user_id = 7", is = "32 0" }]
+
+[[example]]
+name = "beginning again replaces what was never confirmed"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', NULL, 0, 0);"
+actor = { id = 7 }
+input = {}
+ok = {}
+db = [{ sql = "SELECT COUNT(*) FROM two_factor WHERE user_id = 7 AND secret != 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'", is = 1 }]
+
+[[example]]
+name = "what is on is not replaced"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0);"
+actor = { id = 7 }
+input = {}
+err = "already_on"
+db = [{ sql = "SELECT secret FROM two_factor WHERE user_id = 7", is = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ" }]

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="402" viewBox="0 0 540 402" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Cost of one attempt at a task</title>
+<desc>claude-sonnet-5-5 (claude): Kumi $0.085, Express $0.071. gemini-4-neon (antigravity): . grok-4.7-build-fast (grok): .</desc>
+<rect width="540" height="402" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Cost of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Median per attempt, in dollars at API list prices. Shorter is better. 15 tasks on the same</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">app in each stack; 15 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-sonnet-5-5 (claude)</text>
+<line x1="145.38" y1="104" x2="145.38" y2="148" stroke="#2a313c" stroke-width="1"/>
+<line x1="214.97" y1="104" x2="214.97" y2="148" stroke="#2a313c" stroke-width="1"/>
+<line x1="284.55" y1="104" x2="284.55" y2="148" stroke="#2a313c" stroke-width="1"/>
+<line x1="354.14" y1="104" x2="354.14" y2="148" stroke="#2a313c" stroke-width="1"/>
+<line x1="423.73" y1="104" x2="423.73" y2="148" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,108H367.64A3,3 0 0 1 370.64,111V119A3,3 0 0 1 367.64,122H75.79Z" fill="#3987e5"/>
+<text x="376.64" y="119.5" font-size="13" fill="#f0f6fc">$0.085</text>
+<text x="65.79" y="141.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,130H320.58A3,3 0 0 1 323.58,133V141A3,3 0 0 1 320.58,144H75.79Z" fill="#199e70"/>
+<text x="329.58" y="141.5" font-size="13" fill="#f0f6fc">$0.071</text>
+<line x1="75.79" y1="104" x2="75.79" y2="148" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="161" font-size="11" fill="#9198a1">0</text>
+<text x="145.38" y="161" font-size="11" fill="#9198a1" text-anchor="middle">0.02</text>
+<text x="214.97" y="161" font-size="11" fill="#9198a1" text-anchor="middle">0.04</text>
+<text x="284.55" y="161" font-size="11" fill="#9198a1" text-anchor="middle">0.06</text>
+<text x="354.14" y="161" font-size="11" fill="#9198a1" text-anchor="middle">0.08</text>
+<text x="423.73" y="161" font-size="11" fill="#9198a1" text-anchor="middle">0.1 $</text>
+<text x="16" y="186" font-size="12.5" fill="#f0f6fc" font-weight="600">gemini-4-neon (antigravity)</text>
+<line x1="145.38" y1="194" x2="145.38" y2="238" stroke="#2a313c" stroke-width="1"/>
+<line x1="214.97" y1="194" x2="214.97" y2="238" stroke="#2a313c" stroke-width="1"/>
+<line x1="284.55" y1="194" x2="284.55" y2="238" stroke="#2a313c" stroke-width="1"/>
+<line x1="354.14" y1="194" x2="354.14" y2="238" stroke="#2a313c" stroke-width="1"/>
+<line x1="423.73" y1="194" x2="423.73" y2="238" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="209.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<text x="81.79" y="209.5" font-size="12" fill="#9198a1">no attempt yet</text>
+<text x="65.79" y="231.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<text x="81.79" y="231.5" font-size="12" fill="#9198a1">no attempt yet</text>
+<line x1="75.79" y1="194" x2="75.79" y2="238" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="251" font-size="11" fill="#9198a1">0</text>
+<text x="145.38" y="251" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="214.97" y="251" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="284.55" y="251" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="354.14" y="251" font-size="11" fill="#9198a1" text-anchor="middle">0.8</text>
+<text x="423.73" y="251" font-size="11" fill="#9198a1" text-anchor="middle">1 $</text>
+<text x="16" y="276" font-size="12.5" fill="#f0f6fc" font-weight="600">grok-4.7-build-fast (grok)</text>
+<line x1="145.38" y1="284" x2="145.38" y2="328" stroke="#2a313c" stroke-width="1"/>
+<line x1="214.97" y1="284" x2="214.97" y2="328" stroke="#2a313c" stroke-width="1"/>
+<line x1="284.55" y1="284" x2="284.55" y2="328" stroke="#2a313c" stroke-width="1"/>
+<line x1="354.14" y1="284" x2="354.14" y2="328" stroke="#2a313c" stroke-width="1"/>
+<line x1="423.73" y1="284" x2="423.73" y2="328" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="299.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<text x="81.79" y="299.5" font-size="12" fill="#9198a1">no attempt yet</text>
+<text x="65.79" y="321.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<text x="81.79" y="321.5" font-size="12" fill="#9198a1">no attempt yet</text>
+<line x1="75.79" y1="284" x2="75.79" y2="328" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="341" font-size="11" fill="#9198a1">0</text>
+<text x="145.38" y="341" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="214.97" y="341" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="284.55" y="341" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="354.14" y="341" font-size="11" fill="#9198a1" text-anchor="middle">0.8</text>
+<text x="423.73" y="341" font-size="11" fill="#9198a1" text-anchor="middle">1 $</text>
+<text x="16" y="368" font-size="11" fill="#9198a1">The runs were made on subscriptions: the figure is what the tokens an attempt used cost at the</text>
+<text x="16" y="383" font-size="11" fill="#9198a1">provider's list prices, not what was paid. Each model has its own scale.</text>
+</svg>

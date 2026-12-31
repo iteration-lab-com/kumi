@@ -1,0 +1,242 @@
+kind = "page"
+route = "GET /audit"
+actor = "role:admin"
+title = "Audit log"
+layout = "main"
+doc = "What was done, by whom and to what, newest first, fifty to a page, all of it or one subject's."
+
+[input]
+before = { type = "int", min = 1, optional = true }
+subject = { type = "text", max = 200, trim = true, optional = true }
+
+[output]
+entries = "rows:entries"
+older = "int?"
+filter = "text"
+
+[effects]
+read = ["audit_log"]
+
+# One more row than a page shows: its presence says there is an older page.
+[query.entries]
+sql = "SELECT id, at_ms, actor_id, action, subject, detail FROM audit_log WHERE id < :before AND (:subject = '' OR subject = :subject) ORDER BY id DESC LIMIT 51"
+args = { before = "int", subject = "text" }
+returns = "many"
+
+[[example]]
+name = "shows what was done, newest first, with who did it"
+seed = "INSERT INTO audit_log (id, at_ms, actor_id, action, subject, detail) VALUES (1, 1800000000000, 7, 'invoice.send', 'invoice:17', ''), (2, 1800000060000, NULL, 'invoice.remind', 'invoice:17', 'second reminder'), (3, 1800000120000, 8, 'customer.create', 'customer:4', '<b>Northwind</b>')"
+input = {}
+ok = { entries = 3, filter = "" }
+absent = ["older"]
+html_contains = ["invoice.send", "user 7", "the system", "second reminder", "&lt;b&gt;Northwind&lt;/b&gt;", "/audit?subject=invoice%3A17"]
+html_lacks = ["Older", "<b>Northwind"]
+
+[[example]]
+name = "shows one subject's history"
+seed = "INSERT INTO audit_log (id, at_ms, actor_id, action, subject, detail) VALUES (1, 1800000000000, 7, 'invoice.send', 'invoice:17', ''), (2, 1800000060000, NULL, 'invoice.remind', 'invoice:17', ''), (3, 1800000120000, 8, 'customer.create', 'customer:4', '')"
+input = { subject = " invoice:17 " }
+ok = { entries = 2, filter = "invoice:17" }
+html_contains = ["invoice.remind", "for invoice:17"]
+html_lacks = ["customer.create"]
+
+[[example]]
+name = "a page holds fifty and links to the older ones"
+seed = """
+INSERT INTO audit_log (id, at_ms, actor_id, action, subject, detail) VALUES
+  (1, 1800000060000, 2, 'invoice.void', 'invoice:2', ''),
+  (2, 1800000120000, 3, 'invoice.send', 'invoice:3', ''),
+  (3, 1800000180000, 1, 'invoice.void', 'invoice:4', ''),
+  (4, 1800000240000, 2, 'invoice.send', 'invoice:5', ''),
+  (5, 1800000300000, 3, 'invoice.void', 'invoice:1', ''),
+  (6, 1800000360000, 1, 'invoice.send', 'invoice:2', ''),
+  (7, 1800000420000, 2, 'invoice.void', 'invoice:3', ''),
+  (8, 1800000480000, 3, 'invoice.send', 'invoice:4', ''),
+  (9, 1800000540000, 1, 'invoice.void', 'invoice:5', ''),
+  (10, 1800000600000, 2, 'invoice.send', 'invoice:1', ''),
+  (11, 1800000660000, 3, 'invoice.void', 'invoice:2', ''),
+  (12, 1800000720000, 1, 'invoice.send', 'invoice:3', ''),
+  (13, 1800000780000, 2, 'invoice.void', 'invoice:4', ''),
+  (14, 1800000840000, 3, 'invoice.send', 'invoice:5', ''),
+  (15, 1800000900000, 1, 'invoice.void', 'invoice:1', ''),
+  (16, 1800000960000, 2, 'invoice.send', 'invoice:2', ''),
+  (17, 1800001020000, 3, 'invoice.void', 'invoice:3', ''),
+  (18, 1800001080000, 1, 'invoice.send', 'invoice:4', ''),
+  (19, 1800001140000, 2, 'invoice.void', 'invoice:5', ''),
+  (20, 1800001200000, 3, 'invoice.send', 'invoice:1', ''),
+  (21, 1800001260000, 1, 'invoice.void', 'invoice:2', ''),
+  (22, 1800001320000, 2, 'invoice.send', 'invoice:3', ''),
+  (23, 1800001380000, 3, 'invoice.void', 'invoice:4', ''),
+  (24, 1800001440000, 1, 'invoice.send', 'invoice:5', ''),
+  (25, 1800001500000, 2, 'invoice.void', 'invoice:1', ''),
+  (26, 1800001560000, 3, 'invoice.send', 'invoice:2', ''),
+  (27, 1800001620000, 1, 'invoice.void', 'invoice:3', ''),
+  (28, 1800001680000, 2, 'invoice.send', 'invoice:4', ''),
+  (29, 1800001740000, 3, 'invoice.void', 'invoice:5', ''),
+  (30, 1800001800000, 1, 'invoice.send', 'invoice:1', ''),
+  (31, 1800001860000, 2, 'invoice.void', 'invoice:2', ''),
+  (32, 1800001920000, 3, 'invoice.send', 'invoice:3', ''),
+  (33, 1800001980000, 1, 'invoice.void', 'invoice:4', ''),
+  (34, 1800002040000, 2, 'invoice.send', 'invoice:5', ''),
+  (35, 1800002100000, 3, 'invoice.void', 'invoice:1', ''),
+  (36, 1800002160000, 1, 'invoice.send', 'invoice:2', ''),
+  (37, 1800002220000, 2, 'invoice.void', 'invoice:3', ''),
+  (38, 1800002280000, 3, 'invoice.send', 'invoice:4', ''),
+  (39, 1800002340000, 1, 'invoice.void', 'invoice:5', ''),
+  (40, 1800002400000, 2, 'invoice.send', 'invoice:1', ''),
+  (41, 1800002460000, 3, 'invoice.void', 'invoice:2', ''),
+  (42, 1800002520000, 1, 'invoice.send', 'invoice:3', ''),
+  (43, 1800002580000, 2, 'invoice.void', 'invoice:4', ''),
+  (44, 1800002640000, 3, 'invoice.send', 'invoice:5', ''),
+  (45, 1800002700000, 1, 'invoice.void', 'invoice:1', ''),
+  (46, 1800002760000, 2, 'invoice.send', 'invoice:2', ''),
+  (47, 1800002820000, 3, 'invoice.void', 'invoice:3', ''),
+  (48, 1800002880000, 1, 'invoice.send', 'invoice:4', ''),
+  (49, 1800002940000, 2, 'invoice.void', 'invoice:5', ''),
+  (50, 1800003000000, 3, 'invoice.send', 'invoice:1', ''),
+  (51, 1800003060000, 1, 'invoice.void', 'invoice:2', ''),
+  (52, 1800003120000, 2, 'invoice.send', 'invoice:3', '')
+"""
+input = {}
+ok = { entries = 50, older = 3 }
+html_contains = ["/audit?before=3"]
+
+[[example]]
+name = "the older page is the rest"
+seed = """
+INSERT INTO audit_log (id, at_ms, actor_id, action, subject, detail) VALUES
+  (1, 1800000060000, 2, 'invoice.void', 'invoice:2', ''),
+  (2, 1800000120000, 3, 'invoice.send', 'invoice:3', ''),
+  (3, 1800000180000, 1, 'invoice.void', 'invoice:4', ''),
+  (4, 1800000240000, 2, 'invoice.send', 'invoice:5', ''),
+  (5, 1800000300000, 3, 'invoice.void', 'invoice:1', ''),
+  (6, 1800000360000, 1, 'invoice.send', 'invoice:2', ''),
+  (7, 1800000420000, 2, 'invoice.void', 'invoice:3', ''),
+  (8, 1800000480000, 3, 'invoice.send', 'invoice:4', ''),
+  (9, 1800000540000, 1, 'invoice.void', 'invoice:5', ''),
+  (10, 1800000600000, 2, 'invoice.send', 'invoice:1', ''),
+  (11, 1800000660000, 3, 'invoice.void', 'invoice:2', ''),
+  (12, 1800000720000, 1, 'invoice.send', 'invoice:3', ''),
+  (13, 1800000780000, 2, 'invoice.void', 'invoice:4', ''),
+  (14, 1800000840000, 3, 'invoice.send', 'invoice:5', ''),
+  (15, 1800000900000, 1, 'invoice.void', 'invoice:1', ''),
+  (16, 1800000960000, 2, 'invoice.send', 'invoice:2', ''),
+  (17, 1800001020000, 3, 'invoice.void', 'invoice:3', ''),
+  (18, 1800001080000, 1, 'invoice.send', 'invoice:4', ''),
+  (19, 1800001140000, 2, 'invoice.void', 'invoice:5', ''),
+  (20, 1800001200000, 3, 'invoice.send', 'invoice:1', ''),
+  (21, 1800001260000, 1, 'invoice.void', 'invoice:2', ''),
+  (22, 1800001320000, 2, 'invoice.send', 'invoice:3', ''),
+  (23, 1800001380000, 3, 'invoice.void', 'invoice:4', ''),
+  (24, 1800001440000, 1, 'invoice.send', 'invoice:5', ''),
+  (25, 1800001500000, 2, 'invoice.void', 'invoice:1', ''),
+  (26, 1800001560000, 3, 'invoice.send', 'invoice:2', ''),
+  (27, 1800001620000, 1, 'invoice.void', 'invoice:3', ''),
+  (28, 1800001680000, 2, 'invoice.send', 'invoice:4', ''),
+  (29, 1800001740000, 3, 'invoice.void', 'invoice:5', ''),
+  (30, 1800001800000, 1, 'invoice.send', 'invoice:1', ''),
+  (31, 1800001860000, 2, 'invoice.void', 'invoice:2', ''),
+  (32, 1800001920000, 3, 'invoice.send', 'invoice:3', ''),
+  (33, 1800001980000, 1, 'invoice.void', 'invoice:4', ''),
+  (34, 1800002040000, 2, 'invoice.send', 'invoice:5', ''),
+  (35, 1800002100000, 3, 'invoice.void', 'invoice:1', ''),
+  (36, 1800002160000, 1, 'invoice.send', 'invoice:2', ''),
+  (37, 1800002220000, 2, 'invoice.void', 'invoice:3', ''),
+  (38, 1800002280000, 3, 'invoice.send', 'invoice:4', ''),
+  (39, 1800002340000, 1, 'invoice.void', 'invoice:5', ''),
+  (40, 1800002400000, 2, 'invoice.send', 'invoice:1', ''),
+  (41, 1800002460000, 3, 'invoice.void', 'invoice:2', ''),
+  (42, 1800002520000, 1, 'invoice.send', 'invoice:3', ''),
+  (43, 1800002580000, 2, 'invoice.void', 'invoice:4', ''),
+  (44, 1800002640000, 3, 'invoice.send', 'invoice:5', ''),
+  (45, 1800002700000, 1, 'invoice.void', 'invoice:1', ''),
+  (46, 1800002760000, 2, 'invoice.send', 'invoice:2', ''),
+  (47, 1800002820000, 3, 'invoice.void', 'invoice:3', ''),
+  (48, 1800002880000, 1, 'invoice.send', 'invoice:4', ''),
+  (49, 1800002940000, 2, 'invoice.void', 'invoice:5', ''),
+  (50, 1800003000000, 3, 'invoice.send', 'invoice:1', ''),
+  (51, 1800003060000, 1, 'invoice.void', 'invoice:2', ''),
+  (52, 1800003120000, 2, 'invoice.send', 'invoice:3', '')
+"""
+input = { before = 3 }
+ok = { entries = 2 }
+absent = ["older"]
+
+[[example]]
+name = "paging keeps the filter"
+seed = """
+INSERT INTO audit_log (id, at_ms, actor_id, action, subject, detail) VALUES
+  (1, 1800000060000, 2, 'invoice.void', 'invoice:2', ''),
+  (2, 1800000120000, 3, 'invoice.send', 'invoice:3', ''),
+  (3, 1800000180000, 1, 'invoice.void', 'invoice:4', ''),
+  (4, 1800000240000, 2, 'invoice.send', 'invoice:5', ''),
+  (5, 1800000300000, 3, 'invoice.void', 'invoice:1', ''),
+  (6, 1800000360000, 1, 'invoice.send', 'invoice:2', ''),
+  (7, 1800000420000, 2, 'invoice.void', 'invoice:3', ''),
+  (8, 1800000480000, 3, 'invoice.send', 'invoice:4', ''),
+  (9, 1800000540000, 1, 'invoice.void', 'invoice:5', ''),
+  (10, 1800000600000, 2, 'invoice.send', 'invoice:1', ''),
+  (11, 1800000660000, 3, 'invoice.void', 'invoice:2', ''),
+  (12, 1800000720000, 1, 'invoice.send', 'invoice:3', ''),
+  (13, 1800000780000, 2, 'invoice.void', 'invoice:4', ''),
+  (14, 1800000840000, 3, 'invoice.send', 'invoice:5', ''),
+  (15, 1800000900000, 1, 'invoice.void', 'invoice:1', ''),
+  (16, 1800000960000, 2, 'invoice.send', 'invoice:2', ''),
+  (17, 1800001020000, 3, 'invoice.void', 'invoice:3', ''),
+  (18, 1800001080000, 1, 'invoice.send', 'invoice:4', ''),
+  (19, 1800001140000, 2, 'invoice.void', 'invoice:5', ''),
+  (20, 1800001200000, 3, 'invoice.send', 'invoice:1', ''),
+  (21, 1800001260000, 1, 'invoice.void', 'invoice:2', ''),
+  (22, 1800001320000, 2, 'invoice.send', 'invoice:3', ''),
+  (23, 1800001380000, 3, 'invoice.void', 'invoice:4', ''),
+  (24, 1800001440000, 1, 'invoice.send', 'invoice:5', ''),
+  (25, 1800001500000, 2, 'invoice.void', 'invoice:1', ''),
+  (26, 1800001560000, 3, 'invoice.send', 'invoice:2', ''),
+  (27, 1800001620000, 1, 'invoice.void', 'invoice:3', ''),
+  (28, 1800001680000, 2, 'invoice.send', 'invoice:4', ''),
+  (29, 1800001740000, 3, 'invoice.void', 'invoice:5', ''),
+  (30, 1800001800000, 1, 'invoice.send', 'invoice:1', ''),
+  (31, 1800001860000, 2, 'invoice.void', 'invoice:2', ''),
+  (32, 1800001920000, 3, 'invoice.send', 'invoice:3', ''),
+  (33, 1800001980000, 1, 'invoice.void', 'invoice:4', ''),
+  (34, 1800002040000, 2, 'invoice.send', 'invoice:5', ''),
+  (35, 1800002100000, 3, 'invoice.void', 'invoice:1', ''),
+  (36, 1800002160000, 1, 'invoice.send', 'invoice:2', ''),
+  (37, 1800002220000, 2, 'invoice.void', 'invoice:3', ''),
+  (38, 1800002280000, 3, 'invoice.send', 'invoice:4', ''),
+  (39, 1800002340000, 1, 'invoice.void', 'invoice:5', ''),
+  (40, 1800002400000, 2, 'invoice.send', 'invoice:1', ''),
+  (41, 1800002460000, 3, 'invoice.void', 'invoice:2', ''),
+  (42, 1800002520000, 1, 'invoice.send', 'invoice:3', ''),
+  (43, 1800002580000, 2, 'invoice.void', 'invoice:4', ''),
+  (44, 1800002640000, 3, 'invoice.send', 'invoice:5', ''),
+  (45, 1800002700000, 1, 'invoice.void', 'invoice:1', ''),
+  (46, 1800002760000, 2, 'invoice.send', 'invoice:2', ''),
+  (47, 1800002820000, 3, 'invoice.void', 'invoice:3', ''),
+  (48, 1800002880000, 1, 'invoice.send', 'invoice:4', ''),
+  (49, 1800002940000, 2, 'invoice.void', 'invoice:5', ''),
+  (50, 1800003000000, 3, 'invoice.send', 'invoice:1', ''),
+  (51, 1800003060000, 1, 'invoice.void', 'invoice:2', ''),
+  (52, 1800003120000, 2, 'invoice.send', 'invoice:3', '')
+"""
+input = { subject = "invoice:1", before = 40 }
+ok = { entries = 7, filter = "invoice:1" }
+absent = ["older"]
+
+[[example]]
+name = "nothing recorded"
+input = {}
+ok = { entries = 0 }
+html_contains = ["Nothing recorded."]
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = {}
+err = "forbidden"
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"

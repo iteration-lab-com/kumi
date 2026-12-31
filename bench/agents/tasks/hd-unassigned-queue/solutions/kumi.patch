@@ -1,0 +1,71 @@
+diff --git a/scripts/queues/unassigned/body.rs b/scripts/queues/unassigned/body.rs
+new file mode 100644
+index 0000000..cb760ef
+--- /dev/null
++++ b/scripts/queues/unassigned/body.rs
+@@ -0,0 +1,4 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let tickets = cx.db.waiting(cx.actor.id, input.limit.unwrap_or(20))?;
++    Ok(Output { tickets })
++}
+diff --git a/scripts/queues/unassigned/spec.toml b/scripts/queues/unassigned/spec.toml
+new file mode 100644
+index 0000000..265bff0
+--- /dev/null
++++ b/scripts/queues/unassigned/spec.toml
+@@ -0,0 +1,44 @@
++kind = "page"
++route = "GET /queues/unassigned"
++actor = ["role:agent", "role:admin"]
++title = "Unassigned tickets"
++layout = "main"
++doc = "Open tickets nobody has, the most urgent and oldest first."
++
++[input]
++limit = { type = "int", min = 1, max = 100, optional = true }
++
++[output]
++tickets = "rows:waiting"
++
++[effects]
++read = ["tickets", "users"]
++
++[query.waiting]
++sql = """
++SELECT tickets.id, tickets.subject, tickets.priority, users.name AS customer_name, tickets.created_at
++FROM tickets JOIN users ON users.id = tickets.customer_id
++WHERE tickets.org_id = (SELECT org_id FROM users WHERE users.id = :me) AND tickets.status = 'open' AND tickets.assignee_id IS NULL
++ORDER BY CASE tickets.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END, tickets.created_at, tickets.id
++LIMIT :limit
++"""
++args = { me = "int", limit = "int" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "the most urgent first, then the oldest"
++input = {}
++ok = { tickets = [{ id = 9 }, { id = 8 }, { id = 2 }] }
++seed = "INSERT INTO tickets (id, org_id, customer_id, subject, body, status, priority, created_at, updated_at) VALUES (8, 1, 4, 'A', 'x', 'open', 'high', 5, 5), (9, 1, 4, 'B', 'x', 'open', 'urgent', 9, 9)"
++html_contains = ["Wrong amount"]
++
++[[example]]
++name = "a customer is forbidden"
++input = {}
++err = "forbidden"
++actor = { id = 4, role = "customer" }
+diff --git a/scripts/queues/unassigned/view.html b/scripts/queues/unassigned/view.html
+new file mode 100644
+index 0000000..1908a9f
+--- /dev/null
++++ b/scripts/queues/unassigned/view.html
+@@ -0,0 +1,5 @@
++<h1>Unassigned tickets</h1>
++<table>
++<tr><th>Ticket</th><th>Subject</th><th>Priority</th><th>Customer</th></tr>
++{% for ticket in tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.subject }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.customer_name }}</td></tr>
++{% end %}</table>

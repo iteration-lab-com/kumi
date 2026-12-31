@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="478" viewBox="0 0 540 478" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Kumi against the best other framework, per measure (log scale)</title>
+<desc>Start-up to the first answer: level. Memory after start: level. Peak memory under load: 1.9× less memory. Size to deploy: 1.8× smaller. CPU per request, GET /invoices/:id as JSON: 2.3× less CPU. GET /ping, req/s: level. GET /invoices/:id as JSON, req/s: 2.3× more requests. GET /invoices/:id as HTML, req/s: 2.8× more requests. GET /invoices?limit=20, req/s: 2.2× more requests. POST /invoices/:id/lines, req/s: 2.9× more requests. Edit one constant, then check: 23× faster. Edit one constant, then all tests pass: 1.7× faster.</desc>
+<rect width="540" height="478" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Kumi against the best other framework, per measure (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">How many times better or worse Kumi is than the best of the others on each measure.</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">Equal lengths are equal ratios; under 10 % either way is level.</text>
+<text x="276.8" y="95" font-size="11.5" fill="#9198a1">Kumi is ahead</text>
+<line x1="294.33" y1="102" x2="294.33" y2="404" stroke="#2a313c" stroke-width="1"/>
+<text x="294.33" y="418" font-size="11" fill="#9198a1" text-anchor="middle">2×</text>
+<line x1="328.07" y1="102" x2="328.07" y2="404" stroke="#2a313c" stroke-width="1"/>
+<text x="328.07" y="418" font-size="11" fill="#9198a1" text-anchor="middle">5×</text>
+<line x1="353.6" y1="102" x2="353.6" y2="404" stroke="#2a313c" stroke-width="1"/>
+<text x="353.6" y="418" font-size="11" fill="#9198a1" text-anchor="middle">10×</text>
+<text x="268.8" y="418" font-size="11" fill="#9198a1" text-anchor="middle">1×</text>
+<text x="242.8" y="118.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Start-up to the first answer</text>
+<circle cx="268.8" cy="114" r="4" fill="#0d1117" stroke="#656c76" stroke-width="1.5"/>
+<text x="410.62" y="118.5" font-size="12.5" fill="#9198a1">level</text>
+<text x="242.8" y="142.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Memory after start</text>
+<circle cx="268.8" cy="138" r="4" fill="#0d1117" stroke="#656c76" stroke-width="1.5"/>
+<text x="410.62" y="142.5" font-size="12.5" fill="#9198a1">level</text>
+<text x="242.8" y="166.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Peak memory under load</text>
+<path d="M268.8,155H289.83A3,3 0 0 1 292.83,158V166A3,3 0 0 1 289.83,169H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="166.5" font-size="12.5" fill="#f0f6fc">1.9× less memory</text>
+<text x="242.8" y="190.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Size to deploy</text>
+<path d="M268.8,179H287.99A3,3 0 0 1 290.99,182V190A3,3 0 0 1 287.99,193H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="190.5" font-size="12.5" fill="#f0f6fc">1.8× smaller</text>
+<text x="242.8" y="214.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">CPU per request, GET /invoices/:id</text>
+<text x="242.8" y="228.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">as JSON</text>
+<path d="M268.8,210H297.03A3,3 0 0 1 300.03,213V221A3,3 0 0 1 297.03,224H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="221.5" font-size="12.5" fill="#f0f6fc">2.3× less CPU</text>
+<text x="242.8" y="252.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">GET /ping, req/s</text>
+<circle cx="268.8" cy="248" r="4" fill="#0d1117" stroke="#656c76" stroke-width="1.5"/>
+<text x="410.62" y="252.5" font-size="12.5" fill="#9198a1">level</text>
+<text x="242.8" y="276.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">GET /invoices/:id as JSON, req/s</text>
+<path d="M268.8,265H297.13A3,3 0 0 1 300.13,268V276A3,3 0 0 1 297.13,279H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="276.5" font-size="12.5" fill="#f0f6fc">2.3× more requests</text>
+<text x="242.8" y="300.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">GET /invoices/:id as HTML, req/s</text>
+<path d="M268.8,289H304.19A3,3 0 0 1 307.19,292V300A3,3 0 0 1 304.19,303H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="300.5" font-size="12.5" fill="#f0f6fc">2.8× more requests</text>
+<text x="242.8" y="324.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">GET /invoices?limit=20, req/s</text>
+<path d="M268.8,313H295.32A3,3 0 0 1 298.32,316V324A3,3 0 0 1 295.32,327H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="324.5" font-size="12.5" fill="#f0f6fc">2.2× more requests</text>
+<text x="242.8" y="348.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">POST /invoices/:id/lines, req/s</text>
+<path d="M268.8,337H305.38A3,3 0 0 1 308.38,340V348A3,3 0 0 1 305.38,351H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="348.5" font-size="12.5" fill="#f0f6fc">2.9× more requests</text>
+<text x="242.8" y="372.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Edit one constant, then check</text>
+<path d="M268.8,361H381.62A3,3 0 0 1 384.62,364V372A3,3 0 0 1 381.62,375H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="372.5" font-size="12.5" fill="#f0f6fc">23× faster</text>
+<text x="242.8" y="396.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Edit one constant, then all tests pass</text>
+<path d="M268.8,385H286.13A3,3 0 0 1 289.13,388V396A3,3 0 0 1 286.13,399H268.8Z" fill="#3987e5"/>
+<text x="410.62" y="396.5" font-size="12.5" fill="#f0f6fc">1.7× faster</text>
+<line x1="268.8" y1="100" x2="268.8" y2="406" stroke="#656c76" stroke-width="1.25"/>
+<text x="16" y="444" font-size="11" fill="#9198a1">Invoices app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="459" font-size="11" fill="#9198a1">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

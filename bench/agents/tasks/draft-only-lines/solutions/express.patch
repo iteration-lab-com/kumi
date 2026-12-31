@@ -1,0 +1,74 @@
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..fcded60 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -29,14 +29,16 @@ function invoices(db) {
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+      WHERE invoices.owner_id = ? ORDER BY invoices.id DESC LIMIT ?`,
+   );
+-  const ownInvoice = db.prepare("SELECT id FROM invoices WHERE id = ? AND owner_id = ?");
++  const ownInvoice = db.prepare("SELECT id, status FROM invoices WHERE id = ? AND owner_id = ?");
+   const insertLine = db.prepare("INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?, ?, ?, ?)");
+   const updateTotal = db.prepare(
+     `UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines
+      WHERE lines.invoice_id = invoices.id) WHERE id = ? RETURNING total`,
+   );
+   const addLine = db.transaction((id, owner, line) => {
+-    if (!ownInvoice.get(id, owner)) return null;
++    const invoice = ownInvoice.get(id, owner);
++    if (!invoice) return null;
++    if (invoice.status !== "draft") return "not_a_draft";
+     const line_id = insertLine.run(id, line.description, line.quantity, line.unit_price).lastInsertRowid;
+     const { total } = updateTotal.get(id);
+     return { id, line_id, total };
+@@ -69,6 +71,7 @@ function invoices(db) {
+     if (!inRange(quantity, 1, MAX_QUANTITY)) return invalid(res, `quantity: must be from 1 to ${MAX_QUANTITY}`);
+     if (!inRange(unit_price, 0, MAX_UNIT_PRICE)) return invalid(res, `unit_price: must be from 0 to ${MAX_UNIT_PRICE}`);
+     const added = addLine.immediate(Number(req.params.id), req.actor, { description: trimmed, quantity, unit_price });
++    if (added === "not_a_draft") return res.status(409).json({ error: "not_a_draft", message: "Only a draft takes new lines." });
+     if (!added) return notFound(res);
+     res.json(added);
+   });
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..ad1ec82 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -10,7 +10,7 @@ const TWO_USERS = `
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+ INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+-  (1, 7, 1, 'sent', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
++  (1, 7, 1, 'draft', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
+ INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
+   (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450), (7, 2, 'Hosting', 1, 500);
+ `;
+@@ -42,7 +42,7 @@ test("the invoice as JSON has the invoice, the customer and the lines with compu
+   assert.equal(res.status, 200);
+   assert.equal(
+     res.text,
+-    '{"invoice":{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}',
++    '{"invoice":{"id":1,"status":"draft","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}',
+   );
+ });
+ 
+@@ -72,7 +72,7 @@ test("the list returns only the caller's invoices, newest first", async () => {
+   assert.equal(res.status, 200);
+   assert.equal(
+     res.text,
+-    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}',
++    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"draft","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}',
+   );
+ });
+ 
+@@ -125,3 +125,11 @@ test("a failure after the insert leaves no line and the old total", async (t0) =
+   assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ });
++
++test("an invoice that is not a draft takes no line", async () => {
++  const t = setup(`${TWO_USERS} UPDATE invoices SET status = 'sent' WHERE id = 1;`);
++  const res = await t.addLine(1, 7, { description: "Test", quantity: 1, unit_price: 100 });
++  assert.equal(res.status, 409);
++  assert.equal(res.body.error, "not_a_draft");
++  assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
++});

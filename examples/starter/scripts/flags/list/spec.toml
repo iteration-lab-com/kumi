@@ -1,0 +1,41 @@
+kind = "page"
+route = "GET /admin/flags"
+actor = "role:admin"
+title = "Feature flags"
+layout = "main"
+doc = "Every flag: for everyone, and the users and teams that have a row of their own. With the form that sets one."
+
+[input]
+
+[output]
+flags = "rows:all_flags"
+
+[effects]
+read = ["feature_flags"]
+
+# The whole table: it is a short one (a list of everything), and the page is for admins.
+[query.all_flags]
+sql = "SELECT id, name, scope, subject_id, enabled, updated_ms FROM feature_flags ORDER BY name, scope, subject_id LIMIT 500"
+returns = "many"
+allow_scan = true
+
+[[example]]
+name = "lists every flag with whom it is for"
+seed = "INSERT INTO feature_flags (id, name, scope, subject_id, enabled) VALUES (1, 'new-checkout', 'all', 0, 1), (2, 'new-checkout', 'user', 7, 0), (3, 'beta', 'all', 0, 0), (4, 'beta', 'team', 3, 1);"
+actor = { id = 9, role = "admin" }
+input = {}
+ok = { flags = 4 }
+html_contains = ["new-checkout", "everyone", "user 7", "team 3", "action=\"/admin/flags\"", "/admin/flags/2/remove"]
+
+[[example]]
+name = "none yet"
+actor = { id = 9, role = "admin" }
+input = {}
+ok = { flags = 0 }
+html_contains = ["No flags yet."]
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = {}
+err = "forbidden"

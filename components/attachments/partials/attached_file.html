@@ -1,0 +1,1 @@
+<li><a href="{{ attached_file.file | file_url }}">{{ attached_file.name }}</a> <small>{{ attached_file.size }} bytes, {{ attached_file.created_ms | datetime }}</small>{% if attached_file.mine %} <form method="post" action="/attachments/{{ attached_file.id }}/remove"><button>Remove</button></form>{% end %}</li>

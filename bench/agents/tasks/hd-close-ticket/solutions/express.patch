@@ -1,0 +1,24 @@
+diff --git a/src/tickets.js b/src/tickets.js
+index c2538d8..27ec989 100644
+--- a/src/tickets.js
++++ b/src/tickets.js
+@@ -61,6 +61,19 @@ function tickets(db) {
+     res.json({ tickets: list.all({ id, org_id, status, limit: Number(limit) }) });
+   });
+ 
++  const close = db.prepare("UPDATE tickets SET status = 'closed', updated_at = ? WHERE id = ?");
++  router.post("/:id/close", (req, res) => {
++    const done = db.transaction(() => {
++      const ticket = visibleTicket(req);
++      if (!ticket) throw notFound();
++      if (ticket.status === "closed") throw conflict("already_closed", "This ticket is closed already.");
++      const updated_at = Date.now();
++      close.run(updated_at, ticket.id);
++      return { id: ticket.id, status: "closed", updated_at };
++    }).immediate();
++    res.json(done);
++  });
++
+   router.get("/:id", (req, res) => {
+     const ticket = visibleTicket(req);
+     if (!ticket) throw notFound();

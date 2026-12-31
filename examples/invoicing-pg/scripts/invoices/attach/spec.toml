@@ -1,0 +1,71 @@
+kind = "action"
+route = "POST /invoices/:id/attachments"
+actor = "user"
+doc = "Attach a file to an invoice the caller owns: a PDF or a picture of at most five megabytes, a receipt or a signed order. The invoice's page shows it."
+redirect = "/invoices/{id}"
+
+[input]
+id = { type = "int", min = 1 }
+doc = { type = "file", max_bytes = 5000000, accept = ["application/pdf", "image/png", "image/jpeg"] }
+
+[output]
+id = "int"
+attachment = "int"
+file_name = "text"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["invoices"]
+write = ["attachments"]
+files = true
+
+[query.invoice]
+sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.insert]
+sql = "INSERT INTO attachments (invoice_id, file, name, size, added_ms) VALUES (:invoice_id, :file, :name, :size, :added_ms) RETURNING id"
+args = { invoice_id = "int", file = "int", name = "text", size = "int", added_ms = "int" }
+returns = "id"
+
+[[example]]
+name = "attaches a receipt to an invoice"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 0, 0);
+"""
+actor = { id = 7 }
+input = { id = 1, doc = { file = "fixtures/receipt.pdf" } }
+ok = { id = 1, attachment = 1, file_name = "receipt.pdf" }
+db = [
+  { sql = "SELECT COUNT(*) FROM attachments WHERE invoice_id = 1 AND name = 'receipt.pdf' AND size = 77", is = 1 },
+  { sql = "SELECT COUNT(*) FROM kumi_files WHERE type = 'application/pdf' AND script = 'invoices/attach'", is = 1 },
+]
+
+[[example]]
+name = "a page said to be a PDF is not taken"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 0, 0);
+"""
+actor = { id = 7 }
+input = { id = 1, doc = { name = "receipt.pdf", type = "application/pdf", text = "<html><script>alert(1)</script></html>" } }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM attachments", is = 0 }, { sql = "SELECT COUNT(*) FROM kumi_files", is = 0 }]
+
+[[example]]
+name = "someone else's invoice is not found, and nothing is kept"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 8, 1, 0, 0);
+"""
+actor = { id = 7 }
+input = { id = 1, doc = { file = "fixtures/receipt.pdf" } }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM kumi_files", is = 0 }]

@@ -1,0 +1,44 @@
+kind = "action"
+route = "POST /admin/__table__/:id/delete"
+actor = "role:admin"
+doc = "Delete a row of `__table__`, unless a row of another table still points at it."
+redirect = "/admin/__table__"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+write = ["__table__"]
+read = [__ref_tables__]
+
+[query.remove]
+sql = "DELETE FROM __table__ WHERE id = :id"
+args = { id = "int" }
+returns = "exec"
+
+# __each_ref__
+# Rows of `__ref_table__` point at this table through `__ref_column__`: a row that is still
+# pointed at is not deleted. (Reads all of `__ref_table__` unless that column has an index.)
+[query.used_by___ref_table_____ref_column__]
+sql = "SELECT COUNT(*) FROM __ref_table__ WHERE __ref_column__ = :id"
+args = { id = "int" }
+returns = "scalar:int"
+allow_scan = true
+
+# __end__
+[[example]]
+name = "no such row"
+input = { id = 999999 }
+err = "not_found"
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { id = 1 }
+err = "forbidden"

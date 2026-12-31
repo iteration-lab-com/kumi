@@ -1,0 +1,36 @@
+diff --git a/app/controllers/canned_responses_controller.rb b/app/controllers/canned_responses_controller.rb
+new file mode 100644
+index 0000000..93ab53e
+--- /dev/null
++++ b/app/controllers/canned_responses_controller.rb
+@@ -0,0 +1,17 @@
++class CannedResponsesController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def create
++    canned = CannedResponse.create!(org_id: actor.org_id, title: text(:title, 80), body: text(:body, 2000))
++    render json: { id: canned.id, title: canned.title, body: canned.body }, status: :created
++  rescue ActiveRecord::RecordNotUnique
++    raise Conflict.new("title_taken", "There is a canned response with this title.")
++  end
++
++  private
++    def text(name, max)
++      value = params[name].is_a?(String) ? params[name].strip : ""
++      raise ActionController::BadRequest, "#{name}: must be 1 to #{max} characters" unless value.length.between?(1, max)
++      value
++    end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..f1dd09a 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  resources :canned, only: :create, controller: "canned_responses"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

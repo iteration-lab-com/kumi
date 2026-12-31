@@ -1,0 +1,5 @@
+<h1>Confirm your email address</h1>
+{% if valid %}<form method="post" action="/verify">
+  <input type="hidden" name="token" value="{{ token }}">
+  <button>Confirm this address</button>
+</form>{% else %}<p>This link is no longer good. It may have run out or been used. Sign in and ask for a new one on <a href="/account">your account</a>.</p>{% end %}

@@ -1,0 +1,24 @@
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..dc21f02 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -58,6 +58,19 @@ export function invoices(db: Database) {
+     return { id, line_id, total };
+   });
+ 
++  const deleteLineOf = db.query<{ id: number }, [number, number]>("DELETE FROM lines WHERE id = ?1 AND invoice_id = ?2 RETURNING id");
++  const removeLine = db.transaction((id: number, owner: number, line: number) => {
++    if (!ownInvoice.get(id, owner)) return null;
++    if (!deleteLineOf.get(line, id)) return null;
++    const { total } = updateTotal.get(id)!;
++    return { id, total };
++  });
++
++  app.delete("/:id{[0-9]+}/lines/:line{[0-9]+}", (c) => {
++    const removed = removeLine.immediate(Number(c.req.param("id")), c.var.actor, Number(c.req.param("line")));
++    return removed ? c.json(removed) : c.notFound();
++  });
++
+   app.get(
+     "/",
+     validator("query", (query, c) => {

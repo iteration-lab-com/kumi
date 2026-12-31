@@ -1,0 +1,7 @@
+{
+  "id": "rails",
+  "name": "Ruby on Rails",
+  "env": {},
+  "home_paths": [".bundle"],
+  "prepare": ["./setup.sh"]
+}

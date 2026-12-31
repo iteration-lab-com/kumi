@@ -1,0 +1,56 @@
+diff --git a/scripts/invoices/add_line/body.rs b/scripts/invoices/add_line/body.rs
+index 7cede30..36235ea 100644
+--- a/scripts/invoices/add_line/body.rs
++++ b/scripts/invoices/add_line/body.rs
+@@ -1,6 +1,9 @@
+ pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
+-    let Some(id) = cx.db.invoice(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
+-    let line_id = cx.db.insert_line(id, &input.description, input.quantity, input.unit_price)?;
+-    let total = cx.db.set_total(id)?;
+-    Ok(Output { id, line_id, total })
++    let Some(invoice) = cx.db.invoice(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    if invoice.status != "draft" {
++        return Err(Error::NotADraft);
++    }
++    let line_id = cx.db.insert_line(invoice.id, &input.description, input.quantity, input.unit_price)?;
++    let total = cx.db.set_total(invoice.id)?;
++    Ok(Output { id: invoice.id, line_id, total })
+ }
+diff --git a/scripts/invoices/add_line/spec.toml b/scripts/invoices/add_line/spec.toml
+index 3416155..9752d8f 100644
+--- a/scripts/invoices/add_line/spec.toml
++++ b/scripts/invoices/add_line/spec.toml
+@@ -17,14 +17,15 @@ total = "int"
+ 
+ [errors]
+ not_found = 404
++not_a_draft = { status = 409, message = "Only a draft takes new lines." }
+ 
+ [effects]
+ write = ["invoices", "lines"]
+ 
+ [query.invoice]
+-sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
++sql = "SELECT id, status FROM invoices WHERE id = :id AND owner_id = :owner_id"
+ args = { id = "int", owner_id = "int" }
+-returns = "scalar:int?"
++returns = "one?"
+ 
+ [query.insert_line]
+ sql = "INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (:invoice_id, :description, :quantity, :unit_price)"
+@@ -81,3 +82,15 @@ err = "invalid"
+ name = "rejects a negative price"
+ input = { id = 1, description = "Build", quantity = 1, unit_price = -1 }
+ err = "invalid"
++
++[[example]]
++name = "an invoice that is not a draft takes no line"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, description = "Build", quantity = 1, unit_price = 100 }
++err = "not_a_draft"
++db = [{ sql = "SELECT COUNT(*) FROM lines", is = 0 }]

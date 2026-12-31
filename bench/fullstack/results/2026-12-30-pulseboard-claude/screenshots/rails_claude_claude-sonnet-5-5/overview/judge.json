@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:48913",
+  "ok": false,
+  "passed": 0,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "overview": {
+      "ok": false,
+      "ms": 12580,
+      "checks_passed": 3,
+      "checks_total": 6,
+      "error": "an announcement appears and the numbers count it: locator.evaluate: Timeout 5000ms exceeded.",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/overview/overview.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an announcement appears and the numbers count it",
+          "ok": false,
+          "error": "locator.evaluate: Timeout 5000ms exceeded."
+        },
+        {
+          "name": "it is still there after a reload",
+          "ok": false,
+          "error": "not tried, because this failed: an announcement appears and the numbers count it"
+        },
+        {
+          "name": "another open tab follows without a reload",
+          "ok": false,
+          "error": "locator.evaluate: Timeout 5000ms exceeded."
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

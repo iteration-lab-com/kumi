@@ -1,0 +1,41 @@
+diff --git a/src/app.ts b/src/app.ts
+index dba336e..a2c37c6 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -3,6 +3,7 @@ import { Hono } from "hono";
+ import { HTTPException } from "hono/http-exception";
+ import { type Env, requireActor } from "./auth";
+ import { invalid, notFound } from "./errors";
++import { canned } from "./canned";
+ import { tickets } from "./tickets";
+ 
+ export function createApp(db: Database) {
+@@ -10,6 +11,7 @@ export function createApp(db: Database) {
+   app.get("/ping", (c) => c.json({ ok: true }));
+   app.use(requireActor(db));
+   app.route("/tickets", tickets(db));
++  app.route("/canned", canned(db));
+   app.notFound(notFound);
+   app.onError((error, c) => {
+     // A body that is not JSON: Hono's validator throws a 400. Answer it in this API's error shape.
+diff --git a/src/canned.ts b/src/canned.ts
+new file mode 100644
+index 0000000..a6fdecd
+--- /dev/null
++++ b/src/canned.ts
+@@ -0,0 +1,15 @@
++import type { Database } from "bun:sqlite";
++import { Hono } from "hono";
++import { type Env, requireRole } from "./auth";
++
++/** The routes under /canned, on the given database. */
++export function canned(db: Database) {
++  const app = new Hono<Env>();
++  app.use(requireRole("agent", "admin"));
++
++  const list = db.query<{ id: number; title: string; body: string }, [number]>("SELECT id, title, body FROM canned_responses WHERE org_id = ?1 ORDER BY title");
++
++  app.get("/", (c) => c.json({ canned: list.all(c.var.actor.org_id) }));
++
++  return app;
++}

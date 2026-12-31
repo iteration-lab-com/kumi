@@ -1,0 +1,13 @@
+name = "notifications"
+version = 3
+summary = "Notifications inside the app: a list per user with an unread count that updates by itself, the query by which a script notifies someone, and mail for the kinds a user chose."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "In each script that should tell someone something, add the queries `notify` and `mail_for` and the lines marked in scripts/notifications/send/body.rs (README: \"Notifying from a script\").",
+  "Where you paste the lines of notifications/send into a script of your own, give that script the SITE constant too.",
+]
+links = [
+  { href = "/notifications", label = "Notifications" },
+]

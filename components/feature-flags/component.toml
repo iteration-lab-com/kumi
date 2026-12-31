@@ -1,0 +1,13 @@
+name = "feature-flags"
+version = 1
+summary = "Feature flags for the whole app, for single users and for teams: a script asks with cx.flags (kept in the server's memory, no query), and an admin page turns them on and off."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "In each script that should behave differently behind a flag, add flags = \"feature_flags\" under [effects] and ask: cx.flags.on_for_user(\"new-checkout\", cx.actor.id) (README: \"Asking a flag\").",
+  "The flags pages are for role `admin`: change `actor` in the three flags/ specs under /admin if your admins have another role.",
+]
+links = [
+  { href = "/admin/flags", label = "Feature flags", role = "admin" },
+]

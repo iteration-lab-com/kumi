@@ -1,0 +1,563 @@
+//! A user's sessions are ended while other connections are writing to a live page that user
+//! watches, each writer pushing its own change (`net::push_own`): from a script
+//! (`cx.session.end_all`) and from the dashboard's button.
+//!
+//! What must hold: the ended user's streams close, and are sent nothing for a write that
+//! came after the end; no writer is held up; everyone else who watches gets every change,
+//! each state once, and ends on the last one. And a render that is under way when the
+//! sessions end (a page that takes most of a second) is not sent to that user.
+//!
+//!   cargo test -p kumi --test session_ends_live -- --nocapture
+use crate::pgkit;
+use pgkit::*;
+use std::io::{Read, Write};
+use std::net::TcpStream;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
+
+const LOGIN: &str = r#"kind = "action"
+route = "POST /login"
+actor = "public"
+
+[input]
+id = { type = "int", min = 1 }
+role = { type = "text", max = 20 }
+
+[output]
+id = "int"
+
+[effects]
+session = true
+
+[[example]]
+name = "signs in"
+anonymous = true
+input = { id = 1, role = "user" }
+ok = { id = 1 }
+session = "signed_in"
+"#;
+const LOGIN_BODY: &str =
+    "pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    cx.session.sign_in(input.id, &input.role);\n    Ok(Output { id: input.id })\n}\n";
+
+const KICK: &str = r#"kind = "action"
+route = "POST /kick/:id"
+actor = "role:admin"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+ended = "int"
+
+[effects]
+session = true
+
+[[example]]
+name = "ends the user's sessions"
+actor = { id = 9, role = "admin" }
+input = { id = 7 }
+ok = { ended = 7 }
+"#;
+const KICK_BODY: &str =
+    "pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    cx.session.end_all(input.id);\n    Ok(Output { ended: input.id })\n}\n";
+
+const ADD: &str = r#"kind = "action"
+route = "POST /notes"
+actor = "user"
+
+[input]
+body = { type = "text", max = 20 }
+
+[output]
+id = "int"
+
+[effects]
+write = ["notes"]
+
+[query.insert]
+sql = "INSERT INTO notes (body) VALUES (:body)"
+args = { body = "text" }
+returns = "id"
+
+[[example]]
+name = "adds a note"
+actor = { id = 7, role = "user" }
+input = { body = "n" }
+ok = { id = 1 }
+"#;
+const ADD_BODY: &str = "pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    Ok(Output { id: cx.db.insert(&input.body)? })\n}\n";
+
+/// A page every user sees the same: one render for all who watch it.
+const WALL: &str = r#"kind = "page"
+route = "GET /wall"
+actor = "user"
+title = "Wall"
+watch = ["notes"]
+
+[input]
+
+[output]
+n = "int"
+
+[effects]
+read = ["notes"]
+
+[query.n]
+sql = "SELECT COUNT(*) FROM notes"
+returns = "scalar:int"
+allow_scan = true
+
+[[example]]
+name = "counts"
+actor = { id = 7, role = "user" }
+input = {}
+ok = { n = 0 }
+"#;
+const WALL_BODY: &str = "pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {\n    Ok(Output { n: cx.db.n()? })\n}\n";
+
+/// The shared page again, as one that takes long to render once there are a thousand notes
+/// (a query that counts to eight thousand per note): long enough for a user's sessions to
+/// end while a render of it is under way. With the few notes of the examples it takes no time.
+const SLOW: &str = r#"kind = "page"
+route = "GET /slow"
+actor = "user"
+title = "Slow"
+watch = ["notes"]
+
+[input]
+
+[output]
+n = "int"
+
+[effects]
+read = ["notes"]
+
+[query.n]
+sql = "SELECT COUNT(*) FROM notes"
+returns = "scalar:int"
+allow_scan = true
+
+[query.spin]
+sql = "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 8000 * (SELECT COUNT(*) FROM notes)) SELECT COUNT(*) FROM c"
+returns = "scalar:int"
+allow_scan = true
+
+[[example]]
+name = "counts"
+actor = { id = 7, role = "user" }
+input = {}
+ok = { n = 0 }
+"#;
+const SLOW_BODY: &str = "pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {\n    cx.db.spin()?;\n    Ok(Output { n: cx.db.n()? })\n}\n";
+
+/// A page that shows who is asking: one render per caller.
+const MINE: &str = r#"kind = "page"
+route = "GET /mine"
+actor = "user"
+title = "Mine"
+watch = ["notes"]
+
+[input]
+
+[output]
+me = "int"
+n = "int"
+
+[effects]
+read = ["notes"]
+
+[query.n]
+sql = "SELECT COUNT(*) FROM notes"
+returns = "scalar:int"
+allow_scan = true
+
+[[example]]
+name = "counts for the caller"
+actor = { id = 7, role = "user" }
+input = {}
+ok = { me = 7, n = 0 }
+"#;
+const MINE_BODY: &str = "pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {\n    Ok(Output { me: cx.actor.id, n: cx.db.n()? })\n}\n";
+
+fn app() -> PathBuf {
+    app_on("session-ends-live", false)
+}
+
+/// The app, for SQLite or for PostgreSQL.
+fn app_on(name: &str, postgres: bool) -> PathBuf {
+    let dir = tmp(name);
+    write(&dir, "kumi.toml", if postgres { "name = \"endlive\"\ndatabase = \"postgres\"\n" } else { "name = \"endlive\"\n" });
+    let id = if postgres { "BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY" } else { "INTEGER PRIMARY KEY" };
+    write(&dir, "schema.sql", &format!("CREATE TABLE notes (id {id}, body TEXT NOT NULL);\n"));
+    script(&dir, "auth/login", LOGIN, LOGIN_BODY);
+    script(&dir, "auth/kick", KICK, KICK_BODY);
+    let add = if postgres { ADD.replace("VALUES (:body)\"", "VALUES (:body) RETURNING id\"") } else { ADD.to_string() };
+    script(&dir, "notes/add", &add, ADD_BODY);
+    script(&dir, "notes/wall", WALL, WALL_BODY);
+    write(&dir, "scripts/notes/wall/view.html", "<main data-live>all: {{ n }} notes</main>\n");
+    script(&dir, "notes/slow", SLOW, SLOW_BODY);
+    write(&dir, "scripts/notes/slow/view.html", "<main data-live>slowly: {{ n }} notes</main>\n");
+    script(&dir, "notes/mine", MINE, MINE_BODY);
+    write(&dir, "scripts/notes/mine/view.html", "<main data-live>{{ me }}: {{ n }} notes</main>\n");
+    dir
+}
+
+fn login(addr: &str, id: i64, role: &str) -> String {
+    let (status, head, body) = request(addr, "POST", "/login", &[JSON, ("accept", "application/json")], &format!("{{\"id\":{id},\"role\":{role:?}}}"));
+    assert_eq!(status, 200, "{body}");
+    let line = head.lines().find(|l| l.to_ascii_lowercase().starts_with("set-cookie:")).unwrap_or_else(|| panic!("no cookie in:\n{head}"));
+    line.split_once(':').unwrap().1.split(';').next().unwrap().trim().to_string()
+}
+
+fn signed_in(addr: &str, cookie: &str) -> bool {
+    signed_in_to(addr, "/wall", cookie)
+}
+
+fn signed_in_to(addr: &str, page: &str, cookie: &str) -> bool {
+    request(addr, "GET", page, &[("accept", "application/json"), ("cookie", cookie)], "").0 == 200
+}
+
+/// A page as a stream for the caller of `cookie`, open and subscribed.
+fn watch(addr: &str, path: &str, cookie: &str) -> TcpStream {
+    let mut c = TcpStream::connect(addr).unwrap();
+    c.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
+    c.write_all(format!("GET {path} HTTP/1.1\r\nhost: localhost\r\naccept: text/event-stream\r\ncookie: {cookie}\r\n\r\n").as_bytes()).unwrap();
+    let mut got = Vec::new();
+    let mut byte = [0u8; 1];
+    while !got.ends_with(b": open\n\n") {
+        assert_eq!(c.read(&mut byte).unwrap_or(0), 1, "the stream did not open: {}", String::from_utf8_lossy(&got));
+        got.push(byte[0]);
+    }
+    c
+}
+
+/// Everything a stream sends until the server closes it (`true`) or it stays quiet for `quiet`.
+fn drain(c: &mut TcpStream, quiet: Duration) -> (String, bool) {
+    let mut all = Vec::new();
+    let mut buf = [0u8; 16384];
+    c.set_read_timeout(Some(quiet)).unwrap();
+    loop {
+        match c.read(&mut buf) {
+            Ok(0) => return (String::from_utf8_lossy(&all).into_owned(), true),
+            Ok(n) => all.extend_from_slice(&buf[..n]),
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {
+                return (String::from_utf8_lossy(&all).into_owned(), false);
+            }
+            Err(_) => return (String::from_utf8_lossy(&all).into_owned(), true),
+        }
+    }
+}
+
+/// What the client script does with the data of a `patch` event.
+fn apply_patch(page: &str, data: &str) -> String {
+    let (old, d): (Vec<u16>, Vec<u16>) = (page.encode_utf16().collect(), data.encode_utf16().collect());
+    let (mut out, mut kept, mut x) = (Vec::new(), 0, 0);
+    while x < d.len() {
+        let y = x + d[x..].iter().position(|c| *c == 10).unwrap();
+        let n: Vec<usize> = String::from_utf16(&d[x..y]).unwrap().split(' ').map(|n| n.parse().unwrap()).collect();
+        out.extend_from_slice(&old[kept..n[0]]);
+        out.extend_from_slice(&d[y + 1..y + 1 + n[2]]);
+        kept = n[0] + n[1];
+        x = y + n[2] + 2;
+    }
+    out.extend_from_slice(&old[kept..]);
+    String::from_utf16(&out).unwrap()
+}
+
+/// The number of notes each push of a stream showed, in the order they were sent.
+fn counts(sent: &str) -> Vec<i64> {
+    let mut page = String::new();
+    let mut out = Vec::new();
+    // Comment lines and the `retry:` a stream ends with are not pushes.
+    for event in sent.split("\n\n").filter(|e| !e.trim().is_empty() && !e.starts_with(':') && !e.starts_with("retry:")) {
+        let (kind, rest) =
+            event.strip_prefix("event: ").and_then(|e| e.split_once('\n')).unwrap_or_else(|| panic!("an event of no kind: {event:?} in {sent:?}"));
+        let data: Vec<&str> = rest.split('\n').map(|l| l.strip_prefix("data: ").unwrap_or_else(|| panic!("{l:?} in {event:?}"))).collect();
+        page = match kind {
+            "html" => data.join("\n"),
+            "patch" => apply_patch(&page, &data.join("\n")),
+            other => panic!("an event of the kind {other:?}: {event:?}"),
+        };
+        let shown = page.split(" notes").next().and_then(|before| before.rsplit(' ').next()).and_then(|n| n.parse().ok());
+        out.push(shown.unwrap_or_else(|| panic!("a page without a count: {page:?}")));
+    }
+    out
+}
+
+const WRITERS: usize = 3;
+const EACH: usize = 60;
+
+/// One round: `ada` watches both pages, three writers add notes as fast as they are answered,
+/// and half-way `end` ends Ada's sessions. `before` is how many notes there were.
+fn round(addr: &str, what: &str, ada: i64, before: i64, end: &dyn Fn()) {
+    let adas = login(addr, ada, "user");
+    let graces = login(addr, 2, "user");
+    assert!(signed_in(addr, &adas));
+    let mut ada_wall = watch(addr, "/wall", &adas);
+    let mut ada_mine = watch(addr, "/mine", &adas);
+    let mut grace_wall = watch(addr, "/wall", &graces);
+    let mut grace_mine = watch(addr, "/mine", &graces);
+
+    let answered = Arc::new(AtomicUsize::new(0));
+    let writers: Vec<_> = (0..WRITERS)
+        .map(|k| {
+            let (addr, cookie, answered) = (addr.to_string(), login(addr, 50 + k as i64, "user"), answered.clone());
+            std::thread::spawn(move || {
+                let mut c = TcpStream::connect(&addr).unwrap();
+                c.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
+                let body = "{\"body\":\"n\"}";
+                let mut slowest = Duration::ZERO;
+                for _ in 0..EACH {
+                    let asked = Instant::now();
+                    c.write_all(
+                        format!(
+                            "POST /notes HTTP/1.1\r\nhost: localhost\r\ncontent-type: application/json\r\naccept: application/json\r\ncookie: {cookie}\r\ncontent-length: {}\r\n\r\n{body}",
+                            body.len()
+                        )
+                        .as_bytes(),
+                    )
+                    .unwrap();
+                    let mut got = Vec::new();
+                    let mut buf = [0u8; 4096];
+                    while !String::from_utf8_lossy(&got).contains("{\"id\":") {
+                        let n = c.read(&mut buf).unwrap_or(0);
+                        assert!(n > 0, "a write was not answered: {}", String::from_utf8_lossy(&got));
+                        got.extend_from_slice(&buf[..n]);
+                    }
+                    assert!(got.starts_with(b"HTTP/1.1 200"), "{}", String::from_utf8_lossy(&got));
+                    slowest = slowest.max(asked.elapsed());
+                    answered.fetch_add(1, Ordering::SeqCst);
+                    // A breath between writes, so that the round lasts long enough to end sessions in the middle of it.
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+                slowest
+            })
+        })
+        .collect();
+
+    // In the middle of the writes: Ada's sessions end.
+    let until = Instant::now() + Duration::from_secs(20);
+    while answered.load(Ordering::SeqCst) < WRITERS * EACH / 3 {
+        assert!(Instant::now() < until, "{what}: the writers got nowhere");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    let asked = Instant::now();
+    end();
+    let took = asked.elapsed();
+    // Every write answered by now may be on a page Ada was sent, and so may one write per
+    // writer that was under way. Nothing after those.
+    let by_the_end = before + (answered.load(Ordering::SeqCst) + WRITERS) as i64;
+    assert!(took < Duration::from_secs(2), "{what}: ending the sessions took {took:?}");
+
+    let slowest = writers.into_iter().map(|w| w.join().unwrap()).max().unwrap();
+    let total = before + (WRITERS * EACH) as i64;
+    assert!(by_the_end < total - 20, "{what}: the sessions ended too late in the round to tell anything ({by_the_end} of {total})");
+    assert!(slowest < Duration::from_secs(2), "{what}: a write waited {slowest:?} for its answer");
+
+    // Ada: both streams are closed, neither went back or said a state twice, and neither
+    // was sent a write that came after the end.
+    for (name, stream) in [("the shared page", &mut ada_wall), ("her own page", &mut ada_mine)] {
+        let (sent, closed) = drain(stream, Duration::from_secs(5));
+        assert!(closed, "{what}: {name} of the user whose sessions ended stayed open; it was sent {:?}", counts(&sent));
+        let seen = counts(&sent);
+        assert!(seen.windows(2).all(|w| w[0] < w[1]), "{what}: {name}: {seen:?}");
+        assert!(
+            seen.last().is_none_or(|last| *last <= by_the_end),
+            "{what}: {name} was sent a write from after the end ({by_the_end} notes by then): {seen:?}"
+        );
+    }
+    assert!(!signed_in(addr, &adas), "{what}: the cookie still counts");
+    // Grace: every state once, in order, the last one all the notes, and nothing after it.
+    for (name, stream) in [("the shared page", &mut grace_wall), ("her own page", &mut grace_mine)] {
+        let (sent, closed) = drain(stream, Duration::from_millis(700));
+        let seen = counts(&sent);
+        assert!(!closed, "{what}: {name} of another user was closed after {seen:?}");
+        assert!(seen.windows(2).all(|w| w[0] < w[1]), "{what}: another user's {name} was sent a state twice or went back: {seen:?}");
+        assert_eq!(seen.last(), Some(&total), "{what}: another user's {name} did not end on the last state: {seen:?}");
+        assert!(seen.len() as i64 <= total - before, "{what}: {name}: more pushes than writes: {seen:?}");
+    }
+}
+
+/// A render is under way when the sessions end: a note is written, the writer's own thread
+/// begins to render the slow page, and before it is done `end` has ended Ada's sessions and
+/// been answered. The render was begun for a group Ada's stream was in, by a thread that
+/// had seen no sign-out. She is sent nothing of it; Grace gets it, once.
+fn end_during_a_render(addr: &str, what: &str, ada: i64, before: i64, end: &dyn Fn()) {
+    // How long the page takes here, and what no render of it is done in.
+    let asked = Instant::now();
+    assert!(signed_in_to(addr, "/slow", &login(addr, 2, "user")));
+    let slow = asked.elapsed();
+    assert!(slow > Duration::from_millis(300), "{what}: the slow page took only {slow:?}: too fast to end sessions in the middle of it");
+    let least = slow * 6 / 10;
+    let graces = login(addr, 2, "user");
+    for attempt in 0.. {
+        assert!(attempt < 5, "{what}: the sessions were never ended while a render was under way");
+        let adas = login(addr, ada, "user");
+        let mut ada_slow = watch(addr, "/slow", &adas);
+        let mut grace_slow = watch(addr, "/slow", &graces);
+        let before = before + attempt;
+        // Both hold the page as it is (`watch` read it) and are sent nothing while nothing is written.
+        for stream in [&mut ada_slow, &mut grace_slow] {
+            let (sent, closed) = drain(stream, Duration::from_millis(300));
+            assert!(!closed && counts(&sent).is_empty(), "{what}: a page nobody wrote to: {sent:?}");
+        }
+        // Measured from before the write is sent: no render of it is done before `least` is over.
+        let written = Instant::now();
+        let writer = {
+            let (addr, cookie) = (addr.to_string(), graces.clone());
+            std::thread::spawn(move || request(&addr, "POST", "/notes", &[JSON, ("accept", "application/json"), ("cookie", &cookie)], "{\"body\":\"n\"}").0)
+        };
+        std::thread::sleep(slow / 5);
+        end();
+        let in_time = written.elapsed() < least;
+        assert_eq!(writer.join().unwrap(), 200);
+        // The render under way is let go to its end first, however slow this machine is just now.
+        let (sent, closed) = drain(&mut ada_slow, (slow * 3).clamp(Duration::from_secs(5), Duration::from_secs(15)));
+        // Under the 20 seconds between two pings: on a machine so busy that the page takes ten, a
+        // longer wait would never find the stream quiet.
+        let (theirs, shut) = drain(&mut grace_slow, (slow * 2 + Duration::from_millis(800)).min(Duration::from_secs(15)));
+        assert!(closed, "{what}: the stream of the user whose sessions ended stayed open; it was sent {sent:?}");
+        assert!(!shut && counts(&theirs) == [before + 1], "{what}: another user's stream: {theirs:?}");
+        // The machine was too busy for the end to come before the render was done: again.
+        if !in_time {
+            continue;
+        }
+        assert!(counts(&sent).is_empty(), "{what}: a render that was under way when the sessions ended was sent to that user: {sent:?}");
+        assert!(!signed_in(addr, &adas), "{what}: the cookie still counts");
+        break;
+    }
+}
+
+#[test]
+fn sessions_ended_while_writers_push_their_own_changes() {
+    let dir = app();
+    let (ok, out) = kumi(&dir, &["test"]);
+    assert!(ok, "{out}");
+    let binary = build_plain(&dir);
+    let db = tmp("session-ends-live.db");
+    let s = Server::start(&binary, db.to_str().unwrap(), "session-ends-live", &[]).unwrap();
+    let a = s.addr.as_str();
+    let admin = login(a, 9, "admin");
+    let mut before = 0;
+    for turn in 0..3 {
+        // From a script.
+        let ada = 100 + 2 * turn;
+        round(a, &format!("round {turn}, by a script"), ada, before, &|| {
+            let (status, _, body) = request(a, "POST", &format!("/kick/{ada}"), &[JSON, ("accept", "application/json"), ("cookie", &admin)], "{}");
+            assert_eq!(status, 200, "{body}");
+        });
+        before += (WRITERS * EACH) as i64;
+        // From the dashboard's button.
+        let ada = ada + 1;
+        round(a, &format!("round {turn}, by the dashboard"), ada, before, &|| end_by_dashboard(a, ada));
+        before += (WRITERS * EACH) as i64;
+    }
+    // And while one render of a slow page is under way, both ways again.
+    let notes = |a: &str| -> i64 {
+        let (_, _, body) = request(a, "GET", "/wall", &[("accept", "application/json"), ("cookie", &admin)], "");
+        body.split("\"n\":").nth(1).and_then(|r| r.trim_end_matches('}').trim().parse().ok()).unwrap_or_else(|| panic!("no count in {body}"))
+    };
+    assert_eq!(notes(a), before);
+    end_during_a_render(a, "a render under way, by a script", 200, before, &|| {
+        let (status, _, body) = request(a, "POST", "/kick/200", &[JSON, ("accept", "application/json"), ("cookie", &admin)], "{}");
+        assert_eq!(status, 200, "{body}");
+    });
+    end_during_a_render(a, "a render under way, by the dashboard", 201, notes(a), &|| end_by_dashboard(a, 201));
+    drop(s);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The dashboard's button that ends a user's sessions.
+fn end_by_dashboard(a: &str, user: i64) {
+    let (status, _, page) = request(a, "GET", "/_kumi/sessions", &[("accept", "text/html")], "");
+    assert_eq!(status, 200, "{page}");
+    let token = page.split("name=\"csrf\" value=\"").nth(1).and_then(|r| r.split('"').next()).unwrap_or_else(|| panic!("no form on:\n{page}"));
+    let (status, head, _) =
+        request(a, "POST", "/_kumi/sessions/end", &[("content-type", "application/x-www-form-urlencoded")], &format!("csrf={token}&id={user}"));
+    assert!(status == 303 && head.contains("done=sessions_ended"), "{status}: {head}");
+}
+
+/// A user's sessions end while their stream has nothing to say: nobody writes, so no push
+/// would find out. The cookie is refused by the time the end is answered, both streams are
+/// closed within a moment (and not when their next ping is due, twenty seconds on), nothing
+/// was sent to them, and the old cookie opens no new stream.
+fn end_while_idle(addr: &str, what: &str, ada: i64, end: &dyn Fn()) {
+    let adas = login(addr, ada, "user");
+    let graces = login(addr, 2, "user");
+    let mut ada_wall = watch(addr, "/wall", &adas);
+    let mut ada_mine = watch(addr, "/mine", &adas);
+    let mut grace_mine = watch(addr, "/mine", &graces);
+    // The streams are the streamer's by now, and silent.
+    std::thread::sleep(Duration::from_millis(300));
+    let asked = Instant::now();
+    end();
+    assert!(!signed_in(addr, &adas), "{what}: the cookie still counts after the end was answered");
+    for (name, stream) in [("the shared page", &mut ada_wall), ("her own page", &mut ada_mine)] {
+        let (sent, closed) = drain(stream, Duration::from_secs(4));
+        assert!(closed, "{what}: {name} of the user whose sessions ended stayed open while nothing was written");
+        assert!(counts(&sent).is_empty(), "{what}: {name} was sent a page as it ended: {sent}");
+    }
+    assert!(asked.elapsed() < Duration::from_secs(6), "{what}: the idle streams took {:?} to end", asked.elapsed());
+    let mut c = TcpStream::connect(addr).unwrap();
+    c.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
+    c.write_all(format!("GET /mine HTTP/1.1\r\nhost: localhost\r\naccept: text/event-stream\r\nconnection: close\r\ncookie: {adas}\r\n\r\n").as_bytes())
+        .unwrap();
+    let mut refused = String::new();
+    let _ = c.read_to_string(&mut refused);
+    assert!(refused.starts_with("HTTP/1.1 401"), "{what}: the old cookie opened a stream: {refused}");
+    // Someone else's idle stream stays as it was.
+    let (sent, closed) = drain(&mut grace_mine, Duration::from_millis(300));
+    assert!(!closed && counts(&sent).is_empty(), "{what}: another user's idle stream: closed {closed}, sent {sent}");
+}
+
+/// Both states a stream can be in when its user's sessions end, on one server: silent, and
+/// in the middle of pushes; from a script and from the dashboard's button.
+fn end_idle_and_pushed(a: &str, what: &str) {
+    let admin = login(a, 9, "admin");
+    let kick = |user: i64| {
+        let (status, _, body) = request(a, "POST", &format!("/kick/{user}"), &[JSON, ("accept", "application/json"), ("cookie", &admin)], "{}");
+        assert_eq!(status, 200, "{body}");
+    };
+    let notes = || -> i64 {
+        let (_, _, body) = request(a, "GET", "/wall", &[("accept", "application/json"), ("cookie", &admin)], "");
+        body.split("\"n\":").nth(1).and_then(|r| r.trim_end_matches('}').trim().parse().ok()).unwrap_or_else(|| panic!("no count in {body}"))
+    };
+    end_while_idle(a, &format!("{what}, idle, by a script"), 300, &|| kick(300));
+    end_while_idle(a, &format!("{what}, idle, by the dashboard"), 301, &|| end_by_dashboard(a, 301));
+    round(a, &format!("{what}, while writers push, by a script"), 302, notes(), &|| kick(302));
+    round(a, &format!("{what}, while writers push, by the dashboard"), 303, notes(), &|| end_by_dashboard(a, 303));
+    // And idle again, after the pushes: a stream that was written to and then fell silent.
+    end_while_idle(a, &format!("{what}, idle after pushes, by a script"), 304, &|| kick(304));
+}
+
+/// The two ways a server learns that sessions ended have to agree: the server that commits
+/// the end applies it itself before it answers, and the database's notification (or, on
+/// SQLite, the commit's own report) tells it again a moment later. On PostgreSQL the test
+/// switches the table's trigger off, so that only what the server does itself counts: the
+/// streams still end, while writers push (there the streamer makes every push) and while
+/// nothing is written at all.
+#[test]
+fn sessions_ended_while_a_writer_pushes_and_while_the_stream_is_idle() {
+    let dir = app_on("session-ends-both", false);
+    let binary = build_plain(&dir);
+    let db = tmp("session-ends-both.db");
+    let s = Server::start(&binary, db.to_str().unwrap(), "session-ends-both", &[]).unwrap();
+    end_idle_and_pushed(&s.addr, "SQLite");
+    drop(s);
+    let _ = std::fs::remove_dir_all(dir);
+
+    let Some(pg) = Pg::start("session-ends-both") else { return };
+    let dir = app_on("session-ends-both-pg", true);
+    let binary = build(&pg, &dir);
+    pg.schema("ends_both");
+    let db = pg.db("ends_both");
+    let s = Server::start(&binary, &db, "session-ends-both-pg", &[]).unwrap();
+    let mut c = pg.connect(Some("ends_both"));
+    kumi_rt::db::Conn::batch(&mut c, "ALTER TABLE kumi_session_ends DISABLE TRIGGER USER").unwrap();
+    assert!(int(&mut c, "SELECT COUNT(*) FROM pg_trigger WHERE tgrelid = 'kumi_session_ends'::regclass AND NOT tgisinternal AND tgenabled = 'D'") >= 1);
+    end_idle_and_pushed(&s.addr, "PostgreSQL, the notification switched off");
+    drop(s);
+    let _ = std::fs::remove_dir_all(dir);
+}

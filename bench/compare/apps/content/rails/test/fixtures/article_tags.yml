@@ -1,0 +1,8 @@
+# Tags of article N: (N + k) % 4 + 1 for k = 0, 1, 2.
+<% (1..30).each do |n| %>
+<% 3.times do |k| %>
+note_<%= n %>_<%= k %>:
+  article_id: <%= n %>
+  tag_id: <%= (n + k) % 4 + 1 %>
+<% end %>
+<% end %>

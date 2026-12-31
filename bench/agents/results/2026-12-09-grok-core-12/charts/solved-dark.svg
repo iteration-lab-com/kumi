@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="288" viewBox="0 0 540 288" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Attempts that solved their task</title>
+<desc>grok-4.7-build-fast (grok): Kumi 12 of 12, axum 12 of 12, Express 12 of 12, Hono 12 of 12, Rails 12 of 12.</desc>
+<rect width="540" height="288" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Attempts that solved their task</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Every hidden check passed against the built and running app. Longer is better. 12 tasks</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">on the same app in each stack; 12 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#f0f6fc" font-weight="600">grok-4.7-build-fast (grok)</text>
+<line x1="152.97" y1="104" x2="152.97" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="230.15" y1="104" x2="230.15" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="307.33" y1="104" x2="307.33" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="384.51" y1="104" x2="384.51" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="461.69" y1="104" x2="461.69" y2="214" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,108H458.69A3,3 0 0 1 461.69,111V119A3,3 0 0 1 458.69,122H75.79Z" fill="#3987e5"/>
+<line x1="368.11" y1="115" x2="461.69" y2="115" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="368.11" y1="111.5" x2="368.11" y2="118.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="111.5" x2="461.69" y2="118.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="119.5" font-size="13" fill="#f0f6fc">12 of 12</text>
+<text x="65.79" y="141.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,130H458.69A3,3 0 0 1 461.69,133V141A3,3 0 0 1 458.69,144H75.79Z" fill="#d95926"/>
+<line x1="368.11" y1="137" x2="461.69" y2="137" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="368.11" y1="133.5" x2="368.11" y2="140.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="133.5" x2="461.69" y2="140.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="141.5" font-size="13" fill="#f0f6fc">12 of 12</text>
+<text x="65.79" y="163.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,152H458.69A3,3 0 0 1 461.69,155V163A3,3 0 0 1 458.69,166H75.79Z" fill="#199e70"/>
+<line x1="368.11" y1="159" x2="461.69" y2="159" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="368.11" y1="155.5" x2="368.11" y2="162.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="155.5" x2="461.69" y2="162.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="163.5" font-size="13" fill="#f0f6fc">12 of 12</text>
+<text x="65.79" y="185.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,174H458.69A3,3 0 0 1 461.69,177V185A3,3 0 0 1 458.69,188H75.79Z" fill="#c98500"/>
+<line x1="368.11" y1="181" x2="461.69" y2="181" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="368.11" y1="177.5" x2="368.11" y2="184.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="177.5" x2="461.69" y2="184.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="185.5" font-size="13" fill="#f0f6fc">12 of 12</text>
+<text x="65.79" y="207.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,196H458.69A3,3 0 0 1 461.69,199V207A3,3 0 0 1 458.69,210H75.79Z" fill="#d55181"/>
+<line x1="368.11" y1="203" x2="461.69" y2="203" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="368.11" y1="199.5" x2="368.11" y2="206.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="199.5" x2="461.69" y2="206.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="207.5" font-size="13" fill="#f0f6fc">12 of 12</text>
+<line x1="75.79" y1="104" x2="75.79" y2="214" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="227" font-size="11" fill="#9198a1">0</text>
+<text x="152.97" y="227" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="230.15" y="227" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="307.33" y="227" font-size="11" fill="#9198a1" text-anchor="middle">60</text>
+<text x="384.51" y="227" font-size="11" fill="#9198a1" text-anchor="middle">80</text>
+<text x="461.69" y="227" font-size="11" fill="#9198a1" text-anchor="middle">100 %</text>
+<text x="16" y="254" font-size="11" fill="#9198a1">The thin line is the 95 % interval of the rate. Where the lines of two stacks overlap, this run</text>
+<text x="16" y="269" font-size="11" fill="#9198a1">cannot rank them.</text>
+</svg>

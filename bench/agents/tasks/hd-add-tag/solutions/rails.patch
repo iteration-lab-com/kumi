@@ -1,0 +1,33 @@
+diff --git a/app/controllers/ticket_tags_controller.rb b/app/controllers/ticket_tags_controller.rb
+new file mode 100644
+index 0000000..6e2e61a
+--- /dev/null
++++ b/app/controllers/ticket_tags_controller.rb
+@@ -0,0 +1,16 @@
++class TicketTagsController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def create
++    name = params[:name].is_a?(String) ? params[:name].strip.downcase : ""
++    raise ActionController::BadRequest, "name: must be 1 to 40 letters a to z, digits or hyphens" unless name.match?(/\A[a-z0-9-]{1,40}\z/)
++
++    ticket = Ticket.transaction do
++      ticket = Ticket.visible_to(actor).find(params[:ticket_id])
++      tag = Tag.find_or_create_by!(org_id: actor.org_id, name:)
++      TicketTag.find_or_create_by!(ticket:, tag:)
++      ticket
++    end
++    render json: { id: ticket.id, tags: ticket.tags.order(:name).pluck(:name) }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..dd33424 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resources :tags, only: :create, controller: "ticket_tags"
+   end
+ end

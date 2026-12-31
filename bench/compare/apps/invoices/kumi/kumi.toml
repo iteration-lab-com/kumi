@@ -1,0 +1,8 @@
+name = "compare"
+schema = "schema.sql"
+seed = "seed.sql"
+
+[[invariant]]
+name = "an invoice total equals the sum of its lines"
+sql = "SELECT COUNT(*) FROM invoices WHERE total != (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines WHERE lines.invoice_id = invoices.id)"
+is = 0

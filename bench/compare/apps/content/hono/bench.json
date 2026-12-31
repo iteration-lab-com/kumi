@@ -1,0 +1,45 @@
+{
+  "name": "Hono (Bun)",
+  "summary": "Hono 4.13 on Bun 1.4 (one process; one per hardware thread in the all-cores rows), bun:sqlite, Hono's html helper for the pages, serveStatic for the stylesheet, TypeScript, no cache for pages",
+  "versions": {
+    "bun": "bun --version",
+    "hono": "grep -o '\"hono@[^\"]*\"' bun.lock",
+    "typescript": "grep -o '\"typescript@[^\"]*\"' bun.lock",
+    "sqlite": "bun -e 'import { Database } from \"bun:sqlite\"; console.log(\"SQLite \" + new Database(\":memory:\").query(\"select sqlite_version() v\").get().v)'"
+  },
+  "build_output": [
+    "node_modules"
+  ],
+  "deploy": [
+    "package.json",
+    "src",
+    "static",
+    "node_modules/hono",
+    {
+      "which": "bun"
+    }
+  ],
+  "edit": {
+    "file": "src/site.ts",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "package.json",
+      "tsconfig.json",
+      "src/*.ts",
+      "test/*.ts"
+    ],
+    "test_files": [
+      "test/*.ts"
+    ]
+  },
+  "notes": {
+    "build": "Bun runs TypeScript directly, so there is nothing to compile: the build is `bun install --frozen-lockfile` from Bun's download cache.",
+    "size": "The Bun binary, the sources, static/site.css and `node_modules/hono`, which is everything `bun install --production` installs. The type checker and the type definitions are not deployed.",
+    "all_cores": "`run-all-cores.sh` starts one Bun process per hardware thread on one port with `reusePort`, as Bun's cluster guide shows. Every process has its own SQLite connection; the site only reads, so they do not wait for each other.",
+    "cache": "No cache for pages or fragments. Hono has a cache middleware, but it needs the Cache API of Cloudflare Workers or Deno and does nothing on Bun; nothing else in Hono's or Bun's documentation caches rendered HTML. Every figure is every page rendered on every request.",
+    "tests": "Each test opens a new in-memory SQLite database.",
+    "code": "Counted: package.json, tsconfig.json, src/ and test/. bun.lock and static/site.css (the shared stylesheet) are not counted."
+  }
+}

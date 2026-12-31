@@ -1,0 +1,82 @@
+kind = "action"
+route = "POST /login/link/open"
+actor = "public"
+doc = "Sign in with a mailed link's token. The link is used up."
+redirect = "/"
+# A token is what someone would guess at.
+limit = "10/minute per address"
+
+[input]
+token = { type = "text", min = 1, max = 100, secret = true }
+
+[output]
+user_id = "int"
+
+[errors]
+invalid_link = { status = 404, message = "This link is no longer good. It may have run out or been used." }
+
+[effects]
+read = ["users"]
+write = ["magic_links"]
+session = true
+
+[query.link]
+sql = "SELECT id, user_id FROM magic_links WHERE token_hash = :token_hash AND used_ms IS NULL AND expires_ms > :now"
+args = { token_hash = "text", now = "int" }
+returns = "one?"
+
+# Used only if it still is unused: of two requests with one token, one signs in.
+[query.use_link]
+sql = "UPDATE magic_links SET used_ms = :now WHERE id = :id AND used_ms IS NULL"
+args = { now = "int", id = "int" }
+returns = "exec"
+
+[query.user]
+sql = "SELECT id, role FROM users WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+[[example]]
+name = "signs in with the role the account has, and uses the link up"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1800000900000, NULL);"
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { user_id = 7 }
+session = "signed_in"
+db = [{ sql = "SELECT used_ms FROM magic_links WHERE id = 1", is = 1800000000000 }]
+
+[[example]]
+name = "a used link signs nobody in"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1800000900000, 5);"
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_link"
+session = "unchanged"
+
+[[example]]
+name = "nor does one that ran out"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1799999999999, NULL);"
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_link"
+session = "unchanged"
+
+[[example]]
+name = "the stored hash is not the token"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1800000900000, NULL);"
+input = { token = "3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9" }
+now = 1800000000000
+err = "invalid_link"
+
+[[example]]
+name = "a link of an account that is gone signs nobody in"
+anonymous = true
+seed = "INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 99, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1800000900000, NULL);"
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_link"
+session = "unchanged"

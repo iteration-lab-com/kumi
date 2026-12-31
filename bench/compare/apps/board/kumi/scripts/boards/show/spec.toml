@@ -1,0 +1,74 @@
+kind = "page"
+route = "GET /boards/:id"
+actor = "user"
+title = "{{ board.name }}"
+layout = "main"
+doc = "One board with its tasks. The page is live: it follows every change of this board."
+watch = ["boards.id = input.id", "tasks.board_id = input.id", "users"]
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+board = "row:board"
+tasks = "rows:tasks"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["boards", "tasks", "users"]
+
+[query.board]
+sql = "SELECT id, name, version FROM boards WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+[query.tasks]
+sql = """
+SELECT tasks.id, tasks.status, tasks.title, users.name AS assignee_name
+FROM tasks JOIN users ON users.id = tasks.assignee_id
+WHERE tasks.board_id = :id ORDER BY tasks.id
+"""
+args = { id = "int" }
+returns = "many"
+
+[[example]]
+name = "has the board with its version and its tasks in order with the assignee"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 3), (2, 'Hiring', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES
+  (2, 1, 8, 'doing', 'Book a room'), (1, 1, 7, 'todo', 'Write the plan'), (3, 1, 7, 'done', 'Pick a date'), (4, 2, 8, 'todo', 'Post the ad');
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { tasks = 3 }
+html_contains = [
+  "<h1>Launch</h1>",
+  "<article class=\"todo\" id=\"task-1\"><span class=\"title\">Write the plan</span> <span class=\"assignee\">Ada</span></article>\n<article class=\"doing\" id=\"task-2\"><span class=\"title\">Book a room</span> <span class=\"assignee\">Grace</span></article>\n<article class=\"done\" id=\"task-3\">",
+]
+
+[[example]]
+name = "a signed-out caller gets 401"
+anonymous = true
+input = { id = 1 }
+err = "unauthorized"
+
+[[example]]
+name = "a board that does not exist is not found"
+seed = "INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0);"
+input = { id = 9 }
+err = "not_found"
+
+[[example]]
+name = "the page escapes a title and has the three column headings"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (1, 1, 7, 'todo', 'Write <the> plan');
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { tasks = 1 }
+html_contains = ["<h2>todo</h2>", "<h2>doing</h2>", "<h2>done</h2>", "<span class=\"title\">Write &lt;the&gt; plan</span>"]

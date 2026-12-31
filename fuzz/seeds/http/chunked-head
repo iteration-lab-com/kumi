@@ -1,0 +1,4 @@
+POST http://x/a%20b/ HTTP/1.1
+Host: x
+Transfer-Encoding: chunked
+

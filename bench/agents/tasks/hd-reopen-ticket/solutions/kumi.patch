@@ -1,0 +1,84 @@
+diff --git a/scripts/tickets/reopen/body.rs b/scripts/tickets/reopen/body.rs
+new file mode 100644
+index 0000000..3e5ff5e
+--- /dev/null
++++ b/scripts/tickets/reopen/body.rs
+@@ -0,0 +1,12 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let ticket = match cx.actor.role.as_str() {
++        "customer" => cx.db.own_ticket(input.id, cx.actor.id)?,
++        _ => cx.db.org_ticket(input.id, cx.actor.id)?,
++    };
++    let Some(ticket) = ticket else { return Err(Error::NotFound) };
++    if ticket.status != "closed" {
++        return Err(Error::NotClosed);
++    }
++    cx.db.set_status(ticket.id, cx.now)?;
++    Ok(Output { id: ticket.id, status: "open".to_string(), updated_at: cx.now })
++}
+diff --git a/scripts/tickets/reopen/spec.toml b/scripts/tickets/reopen/spec.toml
+new file mode 100644
+index 0000000..888b5bd
+--- /dev/null
++++ b/scripts/tickets/reopen/spec.toml
+@@ -0,0 +1,60 @@
++kind = "action"
++route = "POST /tickets/:id/reopen"
++actor = ["role:customer", "role:agent", "role:admin"]
++doc = "Open a closed ticket again: an agent or admin any of the organization, a customer their own."
++redirect = "/tickets/{id}"
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++status = "text"
++updated_at = "int"
++
++[errors]
++not_found = 404
++not_closed = { status = 409, message = "This ticket is not closed." }
++
++[effects]
++read = ["users"]
++write = ["tickets"]
++
++[query.org_ticket]
++use = "org_ticket"
++
++[query.own_ticket]
++use = "own_ticket"
++
++[query.set_status]
++sql = "UPDATE tickets SET status = 'open', updated_at = :now WHERE id = :id"
++args = { id = "int", now = "int" }
++returns = "exec"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "an agent reopens a ticket"
++input = { id = 3 }
++ok = { status = "open", updated_at = 1800000000000 }
++db = [{ sql = "SELECT COUNT(*) FROM tickets WHERE id = 3 AND status = 'open' AND assignee_id = 3", is = 1 }]
++
++[[example]]
++name = "a customer reopens their own"
++input = { id = 3 }
++ok = { id = 3 }
++actor = { id = 4, role = "customer" }
++
++[[example]]
++name = "another customer's ticket is not found"
++input = { id = 3 }
++err = "not_found"
++actor = { id = 5, role = "customer" }
++
++[[example]]
++name = "an open ticket is refused"
++input = { id = 1 }
++err = "not_closed"

@@ -1,0 +1,47 @@
+{
+  "started": "2026-12-03T17:18:42Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": null,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": false,
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "cell"
+  },
+  "quota": "cgroup",
+  "models": {
+    "claude:claude-haiku-5-5": {
+      "runner": "claude",
+      "version": "2.1.325 (Claude Code)"
+    }
+  },
+  "note": "Smoke run of the Claude Code runner: two tasks, two stacks, one inexpensive model, one attempt each, on a subscription login. It proves the runner; it ranks nothing.",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-03T17:18:42Z",
+      "load": [
+        7.58,
+        10.87,
+        15.16
+      ],
+      "models": [
+        "claude:claude-haiku-5-5"
+      ],
+      "to_run": 4
+    }
+  ]
+}

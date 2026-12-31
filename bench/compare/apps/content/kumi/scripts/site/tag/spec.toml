@@ -1,0 +1,101 @@
+kind = "page"
+route = "GET /tags/:slug"
+actor = "public"
+title = "{{ tag.name }} | Field Notes"
+layout = "main"
+doc = "The articles of one tag as cards, twenty to a page, with how many there are."
+
+[input]
+slug = { type = "text", min = 1, max = 100 }
+# Text, not int: the site answers 404 for a page that is not a number, and an int input that does not parse is 422.
+page = { type = "text", max = 20, optional = true }
+
+[output]
+tag = "row:tag"
+count = "text"   # "150 articles", "1 article"
+cards = "rows:cards"
+tags = "rows:card_tags"
+page = "int"
+pages = "int"
+newer = "int"   # the page before this one, 0 on the first
+older = "int"   # the page after this one, 0 on the last
+
+[errors]
+not_found = { status = 404, message = "Not found" }
+
+[effects]
+read = ["articles", "authors", "tags", "article_tags"]
+
+[query.tag]
+sql = "SELECT id, slug, name, (SELECT COUNT(*) FROM article_tags WHERE article_tags.tag_id = tags.id) AS total FROM tags WHERE slug = :slug"
+args = { slug = "text" }
+returns = "one?"
+cols = { total = "int" }
+
+[query.cards]
+sql = """
+SELECT articles.id, articles.slug, articles.title, articles.summary, articles.published_ms, authors.name AS author_name
+FROM article_tags JOIN articles ON articles.id = article_tags.article_id JOIN authors ON authors.id = articles.author_id
+WHERE article_tags.tag_id = :tag_id
+ORDER BY article_tags.article_id DESC LIMIT 20 OFFSET :offset
+"""
+args = { tag_id = "int", offset = "int" }
+returns = "many"
+
+# The tags of those twenty articles in one query, by their ids; the view gives each card its own.
+[query.card_tags]
+sql = """
+SELECT article_tags.article_id, tags.slug, tags.name
+FROM article_tags JOIN tags ON tags.id = article_tags.tag_id
+WHERE article_tags.article_id IN (:ids)
+ORDER BY article_tags.article_id, article_tags.tag_id
+"""
+args = { ids = "list:int" }
+returns = "many"
+
+[[example]]
+name = "the tag page lists only that tag's articles, newest first, with their count"
+fixtures = ["site"]
+input = { slug = "architecture" }
+ok = { count = "22 articles", cards = 20, tags = 60, page = 1, pages = 2, newer = 0, older = 2 }
+html_contains = [
+  "<title>Architecture | Field Notes</title>",
+  "<h1>Architecture</h1>\n<p class=\"meta\">22 articles</p>\n<article class=\"card\">\n<h2><a href=\"/articles/note-30\">",
+  "</article>\n<article class=\"card\">\n<h2><a href=\"/articles/note-28\">Brisk notes, part 28</a></h2>",
+  "</article>\n<article class=\"card\">\n<h2><a href=\"/articles/note-27\">Brisk notes, part 27</a></h2>",
+  "<span></span>\n<span class=\"count\">Page 1 of 2</span>\n<a href=\"/tags/architecture?page=2\" rel=\"next\">Older</a>",
+]
+
+[[example]]
+name = "its second page continues"
+fixtures = ["site"]
+input = { slug = "architecture", page = "2" }
+ok = { cards = 2, tags = 6, page = 2, pages = 2, newer = 1, older = 0 }
+html_contains = [
+  "<h1>Architecture</h1>\n<p class=\"meta\">22 articles</p>\n<article class=\"card\">\n<h2><a href=\"/articles/note-3\">Amber notes, part 3</a></h2>",
+  "</article>\n<article class=\"card\">\n<h2><a href=\"/articles/note-2\">Amber notes, part 2</a></h2>",
+  "<a href=\"/tags/architecture?page=1\" rel=\"prev\">Newer</a>\n<span class=\"count\">Page 2 of 2</span>\n<span></span>",
+]
+
+[[example]]
+name = "an unknown tag is not found"
+fixtures = ["site"]
+input = { slug = "zoology" }
+err = "not_found"
+
+[[example]]
+name = "a page past the last is not found"
+fixtures = ["site"]
+input = { slug = "architecture", page = "3" }
+err = "not_found"
+
+[[example]]
+name = "a tag with one article says so"
+seed = """
+INSERT INTO authors (id, name, bio) VALUES (1, 'Ada Archer', 'Bio.');
+INSERT INTO tags (id, slug, name) VALUES (1, 'architecture', 'Architecture');
+INSERT INTO articles (id, slug, author_id, title, title_key, summary, body, published_ms) VALUES (1, 'one', 1, 'One', 'one', 'S.', 'B.', 1790003600000);
+INSERT INTO article_tags (tag_id, article_id) VALUES (1, 1);
+"""
+input = { slug = "architecture" }
+ok = { count = "1 article", cards = 1, pages = 1 }

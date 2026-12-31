@@ -1,0 +1,39 @@
+diff --git a/app/controllers/merges_controller.rb b/app/controllers/merges_controller.rb
+new file mode 100644
+index 0000000..d59187d
+--- /dev/null
++++ b/app/controllers/merges_controller.rb
+@@ -0,0 +1,22 @@
++class MergesController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def create
++    into = params[:into]
++    raise ActionController::BadRequest, "into: must be a whole number" unless into.is_a?(Integer)
++    raise ActionController::BadRequest, "into: must be another ticket" if into.to_s == params[:ticket_id]
++
++    moved = Ticket.transaction do
++      duplicate = Ticket.visible_to(actor).find(params[:ticket_id])
++      target = Ticket.visible_to(actor).find(into)
++      raise Conflict.new("ticket_closed", "One of the tickets is closed.") if duplicate.closed? || target.closed?
++      raise Conflict.new("different_customers", "The tickets are of two customers.") if duplicate.customer_id != target.customer_id
++      now = Ticket.now
++      moved = duplicate.replies.update_all(ticket_id: target.id)
++      duplicate.update!(status: "closed", updated_at: now)
++      target.update!(updated_at: now)
++      moved
++    end
++    render json: { id: params[:ticket_id].to_i, into:, replies_moved: moved }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..c3a4bc8 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resource :merge, only: :create
+   end
+ end

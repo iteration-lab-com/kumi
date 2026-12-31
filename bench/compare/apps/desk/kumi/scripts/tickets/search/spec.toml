@@ -1,0 +1,53 @@
+kind = "page"
+route = "GET /search"
+actor = "role:agent"
+title = "Search tickets"
+layout = "main"
+doc = "Indexed prefix search over ticket subjects (agents only)."
+
+[input]
+q = { type = "text", min = 1, max = 100, trim = true }
+
+[output]
+tickets = "rows:matches"
+
+[effects]
+read = ["tickets", "users"]
+
+[query.matches]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.status, tickets.reply_count, tickets.updated_ms, users.name AS customer_name
+FROM tickets JOIN users ON users.id = tickets.customer_id
+WHERE tickets.subject_lower >= :lo AND tickets.subject_lower < :hi
+ORDER BY tickets.subject_lower ASC, tickets.id DESC LIMIT 20
+"""
+args = { lo = "text", hi = "text" }
+returns = "many"
+
+[[example]]
+name = "agent finds tickets by subject prefix"
+fixtures = ["users", "tickets"]
+actor = { id = 451, role = "agent" }
+input = { q = "Billing" }
+ok = { tickets = 1 }
+html_contains = ["Billing question on invoice", "Ada Customer"]
+
+[[example]]
+name = "customer gets 403"
+fixtures = ["users", "tickets"]
+actor = { id = 1, role = "customer" }
+input = { q = "billing" }
+err = "forbidden"
+
+[[example]]
+name = "signed out gets 401"
+anonymous = true
+input = { q = "billing" }
+err = "unauthorized"
+
+[[example]]
+name = "blank query gets 422"
+fixtures = ["users", "tickets"]
+actor = { id = 451, role = "agent" }
+input = { q = "   " }
+err = "invalid"

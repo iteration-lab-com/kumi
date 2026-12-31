@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="912" viewBox="0 0 540 912" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Cost of one attempt at a task</title>
+<desc>gpt-6-luna (codex): Kumi $0.0069, axum $0.0053, Express $0.0038, Hono $0.0045, Rails $0.0045. claude-haiku-5-5 (claude): Kumi $0.016, axum $0.013, Express $0.0091, Hono $0.0100, Rails $0.0098. claude-sonnet-5-5 (claude): Kumi $0.138, axum $0.087, Express $0.066, Hono $0.076, Rails $0.065. gpt-6.2-sol (codex): Kumi $0.107, axum $0.071, Express $0.067, Hono $0.072, Rails $0.074. claude-opus-5-5 (claude): Kumi $0.417, axum $0.329, Express $0.193, Hono $0.191, Rails $0.236.</desc>
+<rect width="540" height="912" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Cost of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Median per attempt, in dollars at API list prices. Shorter is better. 12 tasks on the same</text>
+<text x="16" y="64" font-size="12" fill="#59636e">app in each stack; 12 to 24 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#1f2328" font-weight="600">gpt-6-luna (codex)</text>
+<line x1="172.53" y1="104" x2="172.53" y2="214" stroke="#d8dee4" stroke-width="1"/>
+<line x1="269.26" y1="104" x2="269.26" y2="214" stroke="#d8dee4" stroke-width="1"/>
+<line x1="366" y1="104" x2="366" y2="214" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="104" x2="462.73" y2="214" stroke="#d8dee4" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M75.79,108H408.8A3,3 0 0 1 411.8,111V119A3,3 0 0 1 408.8,122H75.79Z" fill="#2a78d6"/>
+<text x="417.8" y="119.5" font-size="13" fill="#1f2328">$0.0069</text>
+<text x="65.79" y="141.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M75.79,130H331.24A3,3 0 0 1 334.24,133V141A3,3 0 0 1 331.24,144H75.79Z" fill="#eb6834"/>
+<text x="340.24" y="141.5" font-size="13" fill="#1f2328">$0.0053</text>
+<text x="65.79" y="163.5" font-size="13" fill="#1f2328" text-anchor="end">Express</text>
+<path d="M75.79,152H258.98A3,3 0 0 1 261.98,155V163A3,3 0 0 1 258.98,166H75.79Z" fill="#199e70"/>
+<text x="267.98" y="163.5" font-size="13" fill="#1f2328">$0.0038</text>
+<text x="65.79" y="185.5" font-size="13" fill="#1f2328" text-anchor="end">Hono</text>
+<path d="M75.79,174H290.23A3,3 0 0 1 293.23,177V185A3,3 0 0 1 290.23,188H75.79Z" fill="#c98500"/>
+<text x="299.23" y="185.5" font-size="13" fill="#1f2328">$0.0045</text>
+<text x="65.79" y="207.5" font-size="13" fill="#1f2328" text-anchor="end">Rails</text>
+<path d="M75.79,196H290.25A3,3 0 0 1 293.25,199V207A3,3 0 0 1 290.25,210H75.79Z" fill="#d55181"/>
+<text x="299.25" y="207.5" font-size="13" fill="#1f2328">$0.0045</text>
+<line x1="75.79" y1="104" x2="75.79" y2="214" stroke="#8c959f" stroke-width="1"/>
+<text x="75.79" y="227" font-size="11" fill="#59636e">0</text>
+<text x="172.53" y="227" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<text x="269.26" y="227" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<text x="366" y="227" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="462.73" y="227" font-size="11" fill="#59636e" text-anchor="middle">0.01 $</text>
+<text x="16" y="252" font-size="12.5" fill="#1f2328" font-weight="600">claude-haiku-5-5 (claude)</text>
+<line x1="172.53" y1="260" x2="172.53" y2="370" stroke="#d8dee4" stroke-width="1"/>
+<line x1="269.26" y1="260" x2="269.26" y2="370" stroke="#d8dee4" stroke-width="1"/>
+<line x1="366" y1="260" x2="366" y2="370" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="260" x2="462.73" y2="370" stroke="#d8dee4" stroke-width="1"/>
+<text x="65.79" y="275.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M75.79,264H382.94A3,3 0 0 1 385.94,267V275A3,3 0 0 1 382.94,278H75.79Z" fill="#2a78d6"/>
+<text x="391.94" y="275.5" font-size="13" fill="#1f2328">$0.016</text>
+<text x="65.79" y="297.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M75.79,286H333.12A3,3 0 0 1 336.12,289V297A3,3 0 0 1 333.12,300H75.79Z" fill="#eb6834"/>
+<text x="342.12" y="297.5" font-size="13" fill="#1f2328">$0.013</text>
+<text x="65.79" y="319.5" font-size="13" fill="#1f2328" text-anchor="end">Express</text>
+<path d="M75.79,308H248.93A3,3 0 0 1 251.93,311V319A3,3 0 0 1 248.93,322H75.79Z" fill="#199e70"/>
+<text x="257.93" y="319.5" font-size="13" fill="#1f2328">$0.0091</text>
+<text x="65.79" y="341.5" font-size="13" fill="#1f2328" text-anchor="end">Hono</text>
+<path d="M75.79,330H265.69A3,3 0 0 1 268.69,333V341A3,3 0 0 1 265.69,344H75.79Z" fill="#c98500"/>
+<text x="274.69" y="341.5" font-size="13" fill="#1f2328">$0.0100</text>
+<text x="65.79" y="363.5" font-size="13" fill="#1f2328" text-anchor="end">Rails</text>
+<path d="M75.79,352H262.22A3,3 0 0 1 265.22,355V363A3,3 0 0 1 262.22,366H75.79Z" fill="#d55181"/>
+<text x="271.22" y="363.5" font-size="13" fill="#1f2328">$0.0098</text>
+<line x1="75.79" y1="260" x2="75.79" y2="370" stroke="#8c959f" stroke-width="1"/>
+<text x="75.79" y="383" font-size="11" fill="#59636e">0</text>
+<text x="172.53" y="383" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="269.26" y="383" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="366" y="383" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="462.73" y="383" font-size="11" fill="#59636e" text-anchor="middle">0.02 $</text>
+<text x="16" y="408" font-size="12.5" fill="#1f2328" font-weight="600">claude-sonnet-5-5 (claude)</text>
+<line x1="204.77" y1="416" x2="204.77" y2="526" stroke="#d8dee4" stroke-width="1"/>
+<line x1="333.75" y1="416" x2="333.75" y2="526" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="416" x2="462.73" y2="526" stroke="#d8dee4" stroke-width="1"/>
+<text x="65.79" y="431.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M75.79,420H427.64A3,3 0 0 1 430.64,423V431A3,3 0 0 1 427.64,434H75.79Z" fill="#2a78d6"/>
+<text x="436.64" y="431.5" font-size="13" fill="#1f2328">$0.138</text>
+<text x="65.79" y="453.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M75.79,442H296.68A3,3 0 0 1 299.68,445V453A3,3 0 0 1 296.68,456H75.79Z" fill="#eb6834"/>
+<text x="305.68" y="453.5" font-size="13" fill="#1f2328">$0.087</text>
+<text x="65.79" y="475.5" font-size="13" fill="#1f2328" text-anchor="end">Express</text>
+<path d="M75.79,464H243.61A3,3 0 0 1 246.61,467V475A3,3 0 0 1 243.61,478H75.79Z" fill="#199e70"/>
+<text x="252.61" y="475.5" font-size="13" fill="#1f2328">$0.066</text>
+<text x="65.79" y="497.5" font-size="13" fill="#1f2328" text-anchor="end">Hono</text>
+<path d="M75.79,486H269.23A3,3 0 0 1 272.23,489V497A3,3 0 0 1 269.23,500H75.79Z" fill="#c98500"/>
+<text x="278.23" y="497.5" font-size="13" fill="#1f2328">$0.076</text>
+<text x="65.79" y="519.5" font-size="13" fill="#1f2328" text-anchor="end">Rails</text>
+<path d="M75.79,508H241.71A3,3 0 0 1 244.71,511V519A3,3 0 0 1 241.71,522H75.79Z" fill="#d55181"/>
+<text x="250.71" y="519.5" font-size="13" fill="#1f2328">$0.065</text>
+<line x1="75.79" y1="416" x2="75.79" y2="526" stroke="#8c959f" stroke-width="1"/>
+<text x="75.79" y="539" font-size="11" fill="#59636e">0</text>
+<text x="204.77" y="539" font-size="11" fill="#59636e" text-anchor="middle">0.05</text>
+<text x="333.75" y="539" font-size="11" fill="#59636e" text-anchor="middle">0.1</text>
+<text x="462.73" y="539" font-size="11" fill="#59636e" text-anchor="middle">0.15 $</text>
+<text x="16" y="564" font-size="12.5" fill="#1f2328" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="153.18" y1="572" x2="153.18" y2="682" stroke="#d8dee4" stroke-width="1"/>
+<line x1="230.57" y1="572" x2="230.57" y2="682" stroke="#d8dee4" stroke-width="1"/>
+<line x1="307.95" y1="572" x2="307.95" y2="682" stroke="#d8dee4" stroke-width="1"/>
+<line x1="385.34" y1="572" x2="385.34" y2="682" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="572" x2="462.73" y2="682" stroke="#d8dee4" stroke-width="1"/>
+<text x="65.79" y="587.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M75.79,576H403.93A3,3 0 0 1 406.93,579V587A3,3 0 0 1 403.93,590H75.79Z" fill="#2a78d6"/>
+<text x="412.93" y="587.5" font-size="13" fill="#1f2328">$0.107</text>
+<text x="65.79" y="609.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M75.79,598H293.7A3,3 0 0 1 296.7,601V609A3,3 0 0 1 293.7,612H75.79Z" fill="#eb6834"/>
+<text x="302.7" y="609.5" font-size="13" fill="#1f2328">$0.071</text>
+<text x="65.79" y="631.5" font-size="13" fill="#1f2328" text-anchor="end">Express</text>
+<path d="M75.79,620H281.54A3,3 0 0 1 284.54,623V631A3,3 0 0 1 281.54,634H75.79Z" fill="#199e70"/>
+<text x="290.54" y="631.5" font-size="13" fill="#1f2328">$0.067</text>
+<text x="65.79" y="653.5" font-size="13" fill="#1f2328" text-anchor="end">Hono</text>
+<path d="M75.79,642H294.61A3,3 0 0 1 297.61,645V653A3,3 0 0 1 294.61,656H75.79Z" fill="#c98500"/>
+<text x="303.61" y="653.5" font-size="13" fill="#1f2328">$0.072</text>
+<text x="65.79" y="675.5" font-size="13" fill="#1f2328" text-anchor="end">Rails</text>
+<path d="M75.79,664H301.16A3,3 0 0 1 304.16,667V675A3,3 0 0 1 301.16,678H75.79Z" fill="#d55181"/>
+<text x="310.16" y="675.5" font-size="13" fill="#1f2328">$0.074</text>
+<line x1="75.79" y1="572" x2="75.79" y2="682" stroke="#8c959f" stroke-width="1"/>
+<text x="75.79" y="695" font-size="11" fill="#59636e">0</text>
+<text x="153.18" y="695" font-size="11" fill="#59636e" text-anchor="middle">0.03</text>
+<text x="230.57" y="695" font-size="11" fill="#59636e" text-anchor="middle">0.05</text>
+<text x="307.95" y="695" font-size="11" fill="#59636e" text-anchor="middle">0.07</text>
+<text x="385.34" y="695" font-size="11" fill="#59636e" text-anchor="middle">0.1</text>
+<text x="462.73" y="695" font-size="11" fill="#59636e" text-anchor="middle">0.12 $</text>
+<text x="16" y="720" font-size="12.5" fill="#1f2328" font-weight="600">claude-opus-5-5 (claude)</text>
+<line x1="153.18" y1="728" x2="153.18" y2="838" stroke="#d8dee4" stroke-width="1"/>
+<line x1="230.57" y1="728" x2="230.57" y2="838" stroke="#d8dee4" stroke-width="1"/>
+<line x1="307.95" y1="728" x2="307.95" y2="838" stroke="#d8dee4" stroke-width="1"/>
+<line x1="385.34" y1="728" x2="385.34" y2="838" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="728" x2="462.73" y2="838" stroke="#d8dee4" stroke-width="1"/>
+<text x="65.79" y="743.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M75.79,732H395.4A3,3 0 0 1 398.4,735V743A3,3 0 0 1 395.4,746H75.79Z" fill="#2a78d6"/>
+<text x="404.4" y="743.5" font-size="13" fill="#1f2328">$0.417</text>
+<text x="65.79" y="765.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M75.79,754H327.63A3,3 0 0 1 330.63,757V765A3,3 0 0 1 327.63,768H75.79Z" fill="#eb6834"/>
+<text x="336.63" y="765.5" font-size="13" fill="#1f2328">$0.329</text>
+<text x="65.79" y="787.5" font-size="13" fill="#1f2328" text-anchor="end">Express</text>
+<path d="M75.79,776H222.11A3,3 0 0 1 225.11,779V787A3,3 0 0 1 222.11,790H75.79Z" fill="#199e70"/>
+<text x="231.11" y="787.5" font-size="13" fill="#1f2328">$0.193</text>
+<text x="65.79" y="809.5" font-size="13" fill="#1f2328" text-anchor="end">Hono</text>
+<path d="M75.79,798H220.44A3,3 0 0 1 223.44,801V809A3,3 0 0 1 220.44,812H75.79Z" fill="#c98500"/>
+<text x="229.44" y="809.5" font-size="13" fill="#1f2328">$0.191</text>
+<text x="65.79" y="831.5" font-size="13" fill="#1f2328" text-anchor="end">Rails</text>
+<path d="M75.79,820H255.45A3,3 0 0 1 258.45,823V831A3,3 0 0 1 255.45,834H75.79Z" fill="#d55181"/>
+<text x="264.45" y="831.5" font-size="13" fill="#1f2328">$0.236</text>
+<line x1="75.79" y1="728" x2="75.79" y2="838" stroke="#8c959f" stroke-width="1"/>
+<text x="75.79" y="851" font-size="11" fill="#59636e">0</text>
+<text x="153.18" y="851" font-size="11" fill="#59636e" text-anchor="middle">0.1</text>
+<text x="230.57" y="851" font-size="11" fill="#59636e" text-anchor="middle">0.2</text>
+<text x="307.95" y="851" font-size="11" fill="#59636e" text-anchor="middle">0.3</text>
+<text x="385.34" y="851" font-size="11" fill="#59636e" text-anchor="middle">0.4</text>
+<text x="462.73" y="851" font-size="11" fill="#59636e" text-anchor="middle">0.5 $</text>
+<text x="16" y="878" font-size="11" fill="#59636e">The runs were made on subscriptions: the figure is what the tokens an attempt used cost at the</text>
+<text x="16" y="893" font-size="11" fill="#59636e">provider's list prices, not what was paid. Each model has its own scale.</text>
+</svg>

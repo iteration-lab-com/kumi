@@ -1,0 +1,149 @@
+kind = "action"
+route = "POST /stripe/webhook"
+actor = "public"
+doc = "Take Stripe's events: tie a customer to its user when a checkout completes, and keep each subscription's state."
+
+# The server checks the Stripe-Signature header of every request before this script runs.
+[webhook]
+secret = "STRIPE_WEBHOOK_SECRET"
+scheme = "stripe"
+
+[input]
+id = { type = "text", min = 1, max = 255 }
+
+[output]
+handled = "bool"
+
+[effects]
+write = ["stripe_events", "stripe_customers", "stripe_subscriptions"]
+
+[query.seen]
+sql = "SELECT event FROM stripe_events WHERE event = :event"
+args = { event = "text" }
+returns = "one?"
+
+[query.record]
+sql = "INSERT INTO stripe_events (event, kind, at_ms) VALUES (:event, :kind, :at_ms)"
+args = { event = "text", kind = "text", at_ms = "int" }
+returns = "exec"
+
+[query.customer_of_user]
+sql = "SELECT customer FROM stripe_customers WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "one?"
+
+[query.user_of_customer]
+sql = "SELECT user_id FROM stripe_customers WHERE customer = :customer"
+args = { customer = "text" }
+returns = "one?"
+
+[query.add_customer]
+sql = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (:user_id, :customer, :now)"
+args = { user_id = "int", customer = "text", now = "int" }
+returns = "exec"
+
+[query.subscription]
+sql = "SELECT id, updated_ms FROM stripe_subscriptions WHERE subscription = :subscription"
+args = { subscription = "text" }
+returns = "one?"
+
+[query.add_subscription]
+sql = "INSERT INTO stripe_subscriptions (customer, subscription, status, price, current_period_end_ms, updated_ms) VALUES (:customer, :subscription, :status, :price, :period_end, :updated_ms)"
+args = { customer = "text", subscription = "text", status = "text", price = "text", period_end = "int?", updated_ms = "int" }
+returns = "exec"
+
+[query.set_subscription]
+sql = "UPDATE stripe_subscriptions SET status = :status, price = :price, current_period_end_ms = :period_end, updated_ms = :updated_ms WHERE id = :id"
+args = { status = "text", price = "text", period_end = "int?", updated_ms = "int", id = "int" }
+returns = "exec"
+
+[[example]]
+name = "a completed checkout ties the customer to the user who started it"
+payload = '{"id": "evt_1", "type": "checkout.session.completed", "created": 1800000000, "data": {"object": {"id": "cs_test_9", "client_reference_id": "7", "metadata": {"kumi_user": "7"}, "customer": "cus_9", "subscription": "sub_1"}}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT customer FROM stripe_customers WHERE user_id = 7", is = "cus_9" },
+  { sql = "SELECT kind FROM stripe_events WHERE event = 'evt_1'", is = "checkout.session.completed" },
+]
+
+[[example]]
+name = "a new subscription is recorded as Stripe reports it"
+seed = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (7, 'cus_9', 0)"
+payload = '{"id": "evt_2", "type": "customer.subscription.created", "created": 1800000000, "data": {"object": {"id": "sub_1", "customer": "cus_9", "status": "active", "current_period_end": 1802592000, "items": {"data": [{"price": {"id": "price_basic"}}]}}}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT status || ' ' || price FROM stripe_subscriptions WHERE subscription = 'sub_1'", is = "active price_basic" },
+  { sql = "SELECT current_period_end_ms FROM stripe_subscriptions WHERE subscription = 'sub_1'", is = 1802592000000 },
+  { sql = "SELECT updated_ms FROM stripe_subscriptions WHERE subscription = 'sub_1'", is = 1800000000000 },
+]
+
+[[example]]
+name = "a later event changes the subscription it is about"
+seed = "INSERT INTO stripe_subscriptions (id, customer, subscription, status, price, current_period_end_ms, updated_ms) VALUES (1, 'cus_9', 'sub_1', 'active', 'price_basic', 1802592000000, 1800000000000)"
+payload = '{"id": "evt_3", "type": "customer.subscription.deleted", "created": 1800000500, "data": {"object": {"id": "sub_1", "customer": "cus_9", "status": "canceled", "items": {"data": [{"price": {"id": "price_basic"}, "current_period_end": 1802592000}]}}}}'
+ok = { handled = true }
+db = [
+  { sql = "SELECT status FROM stripe_subscriptions WHERE id = 1", is = "canceled" },
+  { sql = "SELECT COUNT(*) FROM stripe_subscriptions", is = 1 },
+]
+
+[[example]]
+name = "an older event that arrives late changes nothing"
+seed = "INSERT INTO stripe_subscriptions (id, customer, subscription, status, price, current_period_end_ms, updated_ms) VALUES (1, 'cus_9', 'sub_1', 'canceled', 'price_basic', 1802592000000, 1800000500000)"
+payload = '{"id": "evt_2", "type": "customer.subscription.updated", "created": 1800000000, "data": {"object": {"id": "sub_1", "customer": "cus_9", "status": "active"}}}'
+ok = { handled = false }
+db = [
+  { sql = "SELECT status FROM stripe_subscriptions WHERE id = 1", is = "canceled" },
+  { sql = "SELECT COUNT(*) FROM stripe_events WHERE event = 'evt_2'", is = 1 },
+]
+
+[[example]]
+name = "an event delivered twice is handled once"
+seed = "INSERT INTO stripe_events (event, kind, at_ms) VALUES ('evt_1', 'checkout.session.completed', 0)"
+payload = '{"id": "evt_1", "type": "checkout.session.completed", "created": 1800000000, "data": {"object": {"client_reference_id": "7", "metadata": {"kumi_user": "7"}, "customer": "cus_9"}}}'
+ok = { handled = false }
+db = [{ sql = "SELECT COUNT(*) FROM stripe_customers", is = 0 }]
+
+[[example]]
+name = "a second checkout by the same user keeps the customer they have"
+seed = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (7, 'cus_9', 0)"
+payload = '{"id": "evt_4", "type": "checkout.session.completed", "created": 1800000000, "data": {"object": {"client_reference_id": "7", "metadata": {"kumi_user": "7"}, "customer": "cus_9"}}}'
+ok = { handled = false }
+db = [{ sql = "SELECT COUNT(*) FROM stripe_customers", is = 1 }]
+
+[[example]]
+name = "an event of another kind is taken and left alone"
+payload = '{"id": "evt_5", "type": "invoice.created", "data": {"object": {"id": "in_1"}}}'
+ok = { handled = false }
+db = [
+  { sql = "SELECT kind FROM stripe_events WHERE event = 'evt_5'", is = "invoice.created" },
+  { sql = "SELECT COUNT(*) FROM stripe_subscriptions", is = 0 },
+]
+
+[[example]]
+name = "a checkout this app did not start ties nobody: a payment link lets its buyer write any user id"
+payload = '{"id": "evt_5b", "type": "checkout.session.completed", "created": 1800000000, "data": {"object": {"id": "cs_live_link", "client_reference_id": "7", "customer": "cus_buyer"}}}'
+ok = { handled = false }
+db = [{ sql = "SELECT COUNT(*) FROM stripe_customers", is = 0 }]
+
+[[example]]
+name = "nor does one whose two names disagree"
+payload = '{"id": "evt_5c", "type": "checkout.session.completed", "created": 1800000000, "data": {"object": {"client_reference_id": "7", "metadata": {"kumi_user": "8"}, "customer": "cus_buyer"}}}'
+ok = { handled = false }
+db = [{ sql = "SELECT COUNT(*) FROM stripe_customers", is = 0 }]
+
+[[example]]
+name = "a checkout that names no user of this app is left alone"
+payload = '{"id": "evt_6", "type": "checkout.session.completed", "data": {"object": {"client_reference_id": "not a number", "customer": "cus_9"}}}'
+ok = { handled = false }
+db = [{ sql = "SELECT COUNT(*) FROM stripe_customers", is = 0 }]
+
+[[example]]
+name = "a forged event is refused before anything is read"
+payload = '{"id": "evt_7", "type": "checkout.session.completed", "data": {"object": {"client_reference_id": "7", "metadata": {"kumi_user": "7"}, "customer": "cus_evil"}}}'
+signed = false
+err = "unauthorized"
+db = [
+  { sql = "SELECT COUNT(*) FROM stripe_customers", is = 0 },
+  { sql = "SELECT COUNT(*) FROM stripe_events", is = 0 },
+]

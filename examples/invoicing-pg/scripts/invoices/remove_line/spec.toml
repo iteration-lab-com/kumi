@@ -1,0 +1,118 @@
+kind = "action"
+route = "POST /invoices/:id/lines/:line_id/remove"
+actor = "user"
+doc = "Remove a line from a draft invoice the caller owns and bring the invoice total up to date."
+redirect = "/invoices/{id}"
+
+[input]
+id = { type = "int", min = 1 }
+line_id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+total = "int"
+
+[errors]
+not_found = 404
+line_not_found = 404
+not_a_draft = 409
+
+[effects]
+write = ["invoices", "lines"]
+
+[query.invoice]
+sql = "SELECT id, status FROM invoices WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.delete_line]
+sql = "DELETE FROM lines WHERE id = :line_id AND invoice_id = :invoice_id"
+args = { line_id = "int", invoice_id = "int" }
+returns = "exec"
+
+[query.set_total]
+sql = "UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines WHERE lines.invoice_id = invoices.id) WHERE id = :id"
+args = { id = "int" }
+returns = "exec"
+
+[query.total]
+sql = "SELECT total FROM invoices WHERE id = :id"
+args = { id = "int" }
+returns = "scalar:int"
+
+[[example]]
+name = "removes a line and updates the total"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 42000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Design', 2, 15000), (2, 1, 'Build', 1, 12000);
+"""
+actor = { id = 7 }
+input = { id = 1, line_id = 1 }
+ok = { id = 1, total = 12000 }
+db = [
+  { sql = "SELECT COUNT(*) FROM lines WHERE id = 1", is = 0 },
+  { sql = "SELECT COUNT(*) FROM lines WHERE invoice_id = 1", is = 1 },
+  { sql = "SELECT total FROM invoices WHERE id = 1", is = 12000 },
+]
+
+[[example]]
+name = "removing the last line leaves a total of zero"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1, line_id = 1 }
+ok = { total = 0 }
+
+[[example]]
+name = "refuses someone else's invoice"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 8, 1, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1, line_id = 1 }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM lines", is = 1 }]
+
+[[example]]
+name = "refuses a line that belongs to another invoice"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0), (2, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 0, 0), (2, 8, 2, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 2, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1, line_id = 1 }
+err = "line_not_found"
+db = [
+  { sql = "SELECT COUNT(*) FROM lines", is = 1 },
+  { sql = "SELECT total FROM invoices WHERE id = 2", is = 30000 },
+]
+
+[[example]]
+name = "refuses an invoice that was already sent"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1, line_id = 1 }
+err = "not_a_draft"
+db = [{ sql = "SELECT COUNT(*) FROM lines", is = 1 }]
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = { id = 1, line_id = 1 }
+err = "unauthorized"

@@ -1,0 +1,73 @@
+kind = "page"
+route = "GET /verify"
+actor = "public"
+title = "Confirm your email address"
+layout = "main"
+doc = "Where a confirmation link leads: the button that confirms the address."
+
+[input]
+token = { type = "text", max = 100, optional = true, secret = true }
+
+[output]
+valid = "bool"
+token = "text"
+
+[effects]
+read = ["account_tokens"]
+
+[query.link]
+sql = "SELECT id, user_id FROM account_tokens WHERE token_hash = :token_hash AND kind = 'verify' AND used_ms IS NULL AND expires_ms > :now"
+args = { token_hash = "text", now = "int" }
+returns = "one?"
+
+# The stored hash is the SHA-256 of the token 0123456789abcdef0123456789abcdef.
+[[example]]
+name = "a good link shows the form"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'verify', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, NULL);
+"""
+anonymous = true
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { valid = true }
+html_contains = ["action=\"/verify\"", "value=\"0123456789abcdef0123456789abcdef\"", "Confirm"]
+
+[[example]]
+name = "a link that ran out says so"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'verify', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 5, NULL);
+"""
+anonymous = true
+input = { token = "0123456789abcdef0123456789abcdef" }
+ok = { valid = false }
+html_contains = ["This link is no longer good."]
+html_lacks = ["action=\"/verify\""]
+
+[[example]]
+name = "a link that was used says so"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'verify', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, 7);
+"""
+anonymous = true
+input = { token = "0123456789abcdef0123456789abcdef" }
+ok = { valid = false }
+
+[[example]]
+name = "a link of the other kind is not this kind"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'reset', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, NULL);
+"""
+anonymous = true
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { valid = false }
+
+[[example]]
+name = "no token, no form"
+anonymous = true
+input = {}
+ok = { valid = false }

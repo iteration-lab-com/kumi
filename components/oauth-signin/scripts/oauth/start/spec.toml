@@ -1,0 +1,73 @@
+kind = "action"
+route = "POST /oauth/start"
+actor = "public"
+doc = "Begin a sign-in with an outside account: remember a state and a PKCE verifier, and say where to send the browser."
+# Each call writes a row. A browser begins a handful of times; a script that hammers this does not.
+limit = "20/minute per address"
+
+[input]
+provider = { type = "text", one_of = ["google", "github", "oidc"] }
+# A random value the browser made and keeps (static/oauth_signin.js): the sign-in can only be
+# finished by the browser that began it.
+browser = { type = "text", min = 32, max = 64, secret = true }
+
+[output]
+url = "text"
+
+[effects]
+write = ["oauth_states"]
+env = ["OAUTH_SITE", "GOOGLE_CLIENT_ID", "GITHUB_CLIENT_ID", "OIDC_CLIENT_ID", "OIDC_AUTHORIZE_URL"]
+
+[query.begin]
+sql = "INSERT INTO oauth_states (provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms) VALUES (:provider, :state_hash, :verifier, :browser_hash, :user_id, :now, :expires_ms)"
+args = { provider = "text", state_hash = "text", verifier = "text", browser_hash = "text", user_id = "int?", now = "int", expires_ms = "int" }
+returns = "exec"
+
+# Sign-ins that were begun and never finished are of no use once they ran out.
+[query.forget]
+sql = "DELETE FROM oauth_states WHERE expires_ms < :now"
+args = { now = "int" }
+returns = "exec"
+allow_scan = true
+
+[[example]]
+name = "a visitor begins with Google: the address carries the state and the challenge, never the verifier"
+anonymous = true
+input = { provider = "google", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = {}
+db = [
+  { sql = "SELECT provider || ' ' || length(state_hash) || ' ' || length(verifier) || ' ' || browser_hash || ' ' || COALESCE(user_id, 0) FROM oauth_states", is = "google 64 64 3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9 0" },
+  { sql = "SELECT expires_ms - created_ms FROM oauth_states", is = 600000 },
+]
+
+[[example]]
+name = "a signed-in user begins, to tie another account to themselves"
+actor = { id = 7 }
+input = { provider = "github", browser = "0123456789abcdef0123456789abcdef" }
+ok = {}
+db = [{ sql = "SELECT provider || ' ' || user_id FROM oauth_states", is = "github 7" }]
+
+[[example]]
+name = "what ran out is forgotten on the way"
+anonymous = true
+seed = "INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, created_ms, expires_ms) VALUES (1, 'google', 'old', 'v', 'b', 0, 5)"
+input = { provider = "oidc", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = {}
+db = [{ sql = "SELECT COUNT(*) FROM oauth_states WHERE state_hash = 'old'", is = 0 }]
+
+[[example]]
+name = "environment variables override site and client id without editing code"
+anonymous = true
+env = { OAUTH_SITE = "https://app.example.com/", OIDC_CLIENT_ID = "prod-oidc-client", OIDC_AUTHORIZE_URL = "https://sso.example.com/oauth/authorize" }
+input = { provider = "oidc", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = {}
+json_contains = ["https://sso.example.com/oauth/authorize?", "client_id=prod-oidc-client", "redirect_uri=https://app.example.com/oauth/callback/oidc"]
+
+[[example]]
+name = "a provider this app does not offer is refused"
+anonymous = true
+input = { provider = "elsewhere", browser = "0123456789abcdef0123456789abcdef" }
+err = "invalid"

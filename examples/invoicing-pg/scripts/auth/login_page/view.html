@@ -1,0 +1,15 @@
+<h1>Sign in</h1>
+{% if signed_in %}<p>You are signed in. <a href="/">Go to your invoices</a></p>{% end %}
+<form class="row" method="post" action="/login">
+<label>Email <input type="email" name="email" maxlength="200" required autofocus autocomplete="username"></label>
+<label>Password <input type="password" name="password" maxlength="200" required autocomplete="current-password"></label>
+<button class="primary">Sign in</button>
+</form>
+<p class="muted">Demo accounts: ada@example.com, grace@example.com and admin@example.com, each with the password <code>invoicing-demo</code>.</p>
+<h2>New here?</h2>
+<form class="row" method="post" action="/signup">
+<label>Email <input type="email" name="email" maxlength="200" required autocomplete="username"></label>
+<label>Name <input name="name" maxlength="100" required></label>
+<label>Password <input type="password" name="password" minlength="8" maxlength="200" required autocomplete="new-password"></label>
+<button>Create account</button>
+</form>

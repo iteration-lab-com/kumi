@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Invoice audit trail across actions",
+  "kind": "cross-cutting",
+  "difficulty": "hard",
+  "reveals": "Cross-cutting audit_events table + migration, hooking existing add_line plus a new mark-sent action, and serving an owner-scoped JSON + HTML audit timeline.",
+  "additive": true
+}

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="632" viewBox="0 0 404 632" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Memory of the server with N pages open</title>
+<desc>100 watchers: Kumi 6 MB, axum 10 MB, Express (Node) 75 MB, Hono (Bun) 38 MB, Laravel (PHP) 135 MB, Laravel for Rust 48 MB, Next.js (Node) 125 MB, Rails 520 MB. 1,000 watchers: Kumi 6 MB, axum 29 MB, Express (Node) 105 MB, Hono (Bun) 49 MB, Laravel (PHP) 179 MB, Laravel for Rust 83 MB, Next.js (Node) 239 MB, Rails 538 MB. 10,000 watchers: Kumi 16 MB, axum 215 MB, Express (Node) 269 MB, Hono (Bun) 142 MB, Laravel (PHP) 629 MB, Laravel for Rust 338 MB, Next.js (Node) 696 MB, Rails 815 MB.</desc>
+<rect width="404" height="632" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Memory of the server with N pages open</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Lower is better. Each group has its own scale.</text>
+<text x="16" y="80" font-size="12.5" fill="#f0f6fc" font-weight="600">100 watchers</text>
+<text x="111.38" y="101.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,91.5H122.49A1.11,1.11 0 0 1 123.6,92.61V102.39A1.11,1.11 0 0 1 122.49,103.5H121.38Z" fill="#3987e5"/>
+<text x="129.6" y="101.8" font-size="12.5" fill="#f0f6fc">6 MB</text>
+<text x="111.38" y="120.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,110.5H123.28A1.91,1.91 0 0 1 125.19,112.41V120.59A1.91,1.91 0 0 1 123.28,122.5H121.38Z" fill="#d95926"/>
+<text x="131.19" y="120.8" font-size="12.5" fill="#f0f6fc">10 MB</text>
+<text x="111.38" y="139.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,129.5H148.62A3,3 0 0 1 151.62,132.5V138.5A3,3 0 0 1 148.62,141.5H121.38Z" fill="#199e70"/>
+<text x="157.62" y="139.8" font-size="12.5" fill="#f0f6fc">75 MB</text>
+<text x="111.38" y="158.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,148.5H133.51A3,3 0 0 1 136.51,151.5V157.5A3,3 0 0 1 133.51,160.5H121.38Z" fill="#c98500"/>
+<text x="142.51" y="158.8" font-size="12.5" fill="#f0f6fc">38 MB</text>
+<text x="111.38" y="177.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,167.5H172.52A3,3 0 0 1 175.52,170.5V176.5A3,3 0 0 1 172.52,179.5H121.38Z" fill="#0ca30c"/>
+<text x="181.52" y="177.8" font-size="12.5" fill="#f0f6fc">135 MB</text>
+<text x="111.38" y="196.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,186.5H137.57A3,3 0 0 1 140.57,189.5V195.5A3,3 0 0 1 137.57,198.5H121.38Z" fill="#e66767"/>
+<text x="146.57" y="196.8" font-size="12.5" fill="#f0f6fc">48 MB</text>
+<text x="111.38" y="215.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,205.5H168.46A3,3 0 0 1 171.46,208.5V214.5A3,3 0 0 1 168.46,217.5H121.38Z" fill="#9085e9"/>
+<text x="177.46" y="215.8" font-size="12.5" fill="#f0f6fc">125 MB</text>
+<text x="111.38" y="234.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,224.5H327.25A3,3 0 0 1 330.25,227.5V233.5A3,3 0 0 1 327.25,236.5H121.38Z" fill="#d55181"/>
+<text x="336.25" y="234.8" font-size="12.5" fill="#f0f6fc">520 MB</text>
+<line x1="121.38" y1="88" x2="121.38" y2="240" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="262" font-size="12.5" fill="#f0f6fc" font-weight="600">1,000 watchers</text>
+<text x="111.38" y="283.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,273.5H122.63A1.26,1.26 0 0 1 123.89,274.76V284.24A1.26,1.26 0 0 1 122.63,285.5H121.38Z" fill="#3987e5"/>
+<text x="129.89" y="283.8" font-size="12.5" fill="#f0f6fc">6 MB</text>
+<text x="111.38" y="302.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,292.5H129.46A3,3 0 0 1 132.46,295.5V301.5A3,3 0 0 1 129.46,304.5H121.38Z" fill="#d95926"/>
+<text x="138.46" y="302.8" font-size="12.5" fill="#f0f6fc">29 MB</text>
+<text x="111.38" y="321.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,311.5H159.16A3,3 0 0 1 162.16,314.5V320.5A3,3 0 0 1 159.16,323.5H121.38Z" fill="#199e70"/>
+<text x="168.16" y="321.8" font-size="12.5" fill="#f0f6fc">105 MB</text>
+<text x="111.38" y="340.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,330.5H137.35A3,3 0 0 1 140.35,333.5V339.5A3,3 0 0 1 137.35,342.5H121.38Z" fill="#c98500"/>
+<text x="146.35" y="340.8" font-size="12.5" fill="#f0f6fc">49 MB</text>
+<text x="111.38" y="359.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,349.5H187.86A3,3 0 0 1 190.86,352.5V358.5A3,3 0 0 1 187.86,361.5H121.38Z" fill="#0ca30c"/>
+<text x="196.86" y="359.8" font-size="12.5" fill="#f0f6fc">179 MB</text>
+<text x="111.38" y="378.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,368.5H150.51A3,3 0 0 1 153.51,371.5V377.5A3,3 0 0 1 150.51,380.5H121.38Z" fill="#e66767"/>
+<text x="159.51" y="378.8" font-size="12.5" fill="#f0f6fc">83 MB</text>
+<text x="111.38" y="397.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,387.5H211.06A3,3 0 0 1 214.06,390.5V396.5A3,3 0 0 1 211.06,399.5H121.38Z" fill="#9085e9"/>
+<text x="220.06" y="397.8" font-size="12.5" fill="#f0f6fc">239 MB</text>
+<text x="111.38" y="416.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,406.5H327.25A3,3 0 0 1 330.25,409.5V415.5A3,3 0 0 1 327.25,418.5H121.38Z" fill="#d55181"/>
+<text x="336.25" y="416.8" font-size="12.5" fill="#f0f6fc">538 MB</text>
+<line x1="121.38" y1="270" x2="121.38" y2="422" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="444" font-size="12.5" fill="#f0f6fc" font-weight="600">10,000 watchers</text>
+<text x="111.38" y="465.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,455.5H123.37A2,2 0 0 1 125.37,457.5V465.5A2,2 0 0 1 123.37,467.5H121.38Z" fill="#3987e5"/>
+<text x="131.37" y="465.8" font-size="12.5" fill="#f0f6fc">16 MB</text>
+<text x="111.38" y="484.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,474.5H173.49A3,3 0 0 1 176.49,477.5V483.5A3,3 0 0 1 173.49,486.5H121.38Z" fill="#d95926"/>
+<text x="182.49" y="484.8" font-size="12.5" fill="#f0f6fc">215 MB</text>
+<text x="111.38" y="503.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,493.5H187.29A3,3 0 0 1 190.29,496.5V502.5A3,3 0 0 1 187.29,505.5H121.38Z" fill="#199e70"/>
+<text x="196.29" y="503.8" font-size="12.5" fill="#f0f6fc">269 MB</text>
+<text x="111.38" y="522.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,512.5H154.63A3,3 0 0 1 157.63,515.5V521.5A3,3 0 0 1 154.63,524.5H121.38Z" fill="#c98500"/>
+<text x="163.63" y="522.8" font-size="12.5" fill="#f0f6fc">142 MB</text>
+<text x="111.38" y="541.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,531.5H279.46A3,3 0 0 1 282.46,534.5V540.5A3,3 0 0 1 279.46,543.5H121.38Z" fill="#0ca30c"/>
+<text x="288.46" y="541.8" font-size="12.5" fill="#f0f6fc">629 MB</text>
+<text x="111.38" y="560.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,550.5H205.04A3,3 0 0 1 208.04,553.5V559.5A3,3 0 0 1 205.04,562.5H121.38Z" fill="#e66767"/>
+<text x="214.04" y="560.8" font-size="12.5" fill="#f0f6fc">338 MB</text>
+<text x="111.38" y="579.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,569.5H296.71A3,3 0 0 1 299.71,572.5V578.5A3,3 0 0 1 296.71,581.5H121.38Z" fill="#9085e9"/>
+<text x="305.71" y="579.8" font-size="12.5" fill="#f0f6fc">696 MB</text>
+<text x="111.38" y="598.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,588.5H327.25A3,3 0 0 1 330.25,591.5V597.5A3,3 0 0 1 327.25,600.5H121.38Z" fill="#d55181"/>
+<text x="336.25" y="598.8" font-size="12.5" fill="#f0f6fc">815 MB</text>
+<line x1="121.38" y1="452" x2="121.38" y2="604" stroke="#656c76" stroke-width="1"/>
+</svg>

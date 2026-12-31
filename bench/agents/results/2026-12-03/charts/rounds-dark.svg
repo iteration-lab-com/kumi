@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="928" viewBox="0 0 540 928" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Failed check rounds per attempt</title>
+<desc>gpt-6-luna (codex): Kumi 1.33, axum 0.62, Express 0.42, Hono 0.50, Rails 0.62. claude-haiku-5-5 (claude): Kumi 0.71, axum 0.54, Express 0.12, Hono 0.21, Rails 0.25. claude-sonnet-5-5 (claude): Kumi 0.58, axum 0.25, Express 0.08, Hono 0.33, Rails 0.25. gpt-6.2-sol (codex): Kumi 0.38, axum 0.12, Express 0.20, Hono 0.33, Rails 0.07. claude-opus-5-5 (claude): Kumi 0.42, axum 0.83, Express 0.08, Hono 0.33, Rails 0.17.</desc>
+<rect width="540" height="928" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Failed check rounds per attempt</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">How often the agent ran the project's own build, check or tests and they failed, mean per</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">attempt. Shorter is better. 12 tasks on the same app in each stack; 12 to 24 attempts per</text>
+<text x="16" y="80" font-size="12" fill="#9198a1">model and stack.</text>
+<text x="16" y="112" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6-luna (codex)</text>
+<line x1="212.22" y1="120" x2="212.22" y2="230" stroke="#2a313c" stroke-width="1"/>
+<line x1="348.66" y1="120" x2="348.66" y2="230" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="120" x2="485.09" y2="230" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="135.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,124H435.7A3,3 0 0 1 438.7,127V135A3,3 0 0 1 435.7,138H75.79Z" fill="#3987e5"/>
+<text x="444.7" y="135.5" font-size="13" fill="#f0f6fc">1.33</text>
+<text x="65.79" y="157.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,146H241.97A3,3 0 0 1 244.97,149V157A3,3 0 0 1 241.97,160H75.79Z" fill="#d95926"/>
+<text x="250.97" y="157.5" font-size="13" fill="#f0f6fc">0.62</text>
+<text x="65.79" y="179.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,168H187.39A3,3 0 0 1 190.39,171V179A3,3 0 0 1 187.39,182H75.79Z" fill="#199e70"/>
+<text x="196.39" y="179.5" font-size="13" fill="#f0f6fc">0.42</text>
+<text x="65.79" y="201.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,190H209.22A3,3 0 0 1 212.22,193V201A3,3 0 0 1 209.22,204H75.79Z" fill="#c98500"/>
+<text x="218.22" y="201.5" font-size="13" fill="#f0f6fc">0.50</text>
+<text x="65.79" y="223.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,212H241.97A3,3 0 0 1 244.97,215V223A3,3 0 0 1 241.97,226H75.79Z" fill="#d55181"/>
+<text x="250.97" y="223.5" font-size="13" fill="#f0f6fc">0.62</text>
+<line x1="75.79" y1="120" x2="75.79" y2="230" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="243" font-size="11" fill="#9198a1">0</text>
+<text x="212.22" y="243" font-size="11" fill="#9198a1" text-anchor="middle">0.5</text>
+<text x="348.66" y="243" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="485.09" y="243" font-size="11" fill="#9198a1" text-anchor="middle">1.5 </text>
+<text x="16" y="268" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-haiku-5-5 (claude)</text>
+<line x1="178.12" y1="276" x2="178.12" y2="386" stroke="#2a313c" stroke-width="1"/>
+<line x1="280.44" y1="276" x2="280.44" y2="386" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.76" y1="276" x2="382.76" y2="386" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="276" x2="485.09" y2="386" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="291.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,280H436.04A3,3 0 0 1 439.04,283V291A3,3 0 0 1 436.04,294H75.79Z" fill="#3987e5"/>
+<text x="445.04" y="291.5" font-size="13" fill="#f0f6fc">0.71</text>
+<text x="65.79" y="313.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,302H349.07A3,3 0 0 1 352.07,305V313A3,3 0 0 1 349.07,316H75.79Z" fill="#d95926"/>
+<text x="358.07" y="313.5" font-size="13" fill="#f0f6fc">0.54</text>
+<text x="65.79" y="335.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,324H134.19A3,3 0 0 1 137.19,327V335A3,3 0 0 1 134.19,338H75.79Z" fill="#199e70"/>
+<text x="143.19" y="335.5" font-size="13" fill="#f0f6fc">0.12</text>
+<text x="65.79" y="357.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,346H180.23A3,3 0 0 1 183.23,349V357A3,3 0 0 1 180.23,360H75.79Z" fill="#c98500"/>
+<text x="189.23" y="357.5" font-size="13" fill="#f0f6fc">0.21</text>
+<text x="65.79" y="379.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,368H200.7A3,3 0 0 1 203.7,371V379A3,3 0 0 1 200.7,382H75.79Z" fill="#d55181"/>
+<text x="209.7" y="379.5" font-size="13" fill="#f0f6fc">0.25</text>
+<line x1="75.79" y1="276" x2="75.79" y2="386" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="399" font-size="11" fill="#9198a1">0</text>
+<text x="178.12" y="399" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="280.44" y="399" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="382.76" y="399" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="485.09" y="399" font-size="11" fill="#9198a1" text-anchor="middle">0.8 </text>
+<text x="16" y="424" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-sonnet-5-5 (claude)</text>
+<line x1="212.22" y1="432" x2="212.22" y2="542" stroke="#2a313c" stroke-width="1"/>
+<line x1="348.66" y1="432" x2="348.66" y2="542" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="432" x2="485.09" y2="542" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="447.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,436H468.45A3,3 0 0 1 471.45,439V447A3,3 0 0 1 468.45,450H75.79Z" fill="#3987e5"/>
+<text x="477.45" y="447.5" font-size="13" fill="#f0f6fc">0.58</text>
+<text x="65.79" y="469.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,458H243.33A3,3 0 0 1 246.33,461V469A3,3 0 0 1 243.33,472H75.79Z" fill="#d95926"/>
+<text x="252.33" y="469.5" font-size="13" fill="#f0f6fc">0.25</text>
+<text x="65.79" y="491.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,480H127.36A3,3 0 0 1 130.36,483V491A3,3 0 0 1 127.36,494H75.79Z" fill="#199e70"/>
+<text x="136.36" y="491.5" font-size="13" fill="#f0f6fc">0.08</text>
+<text x="65.79" y="513.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,502H297.91A3,3 0 0 1 300.91,505V513A3,3 0 0 1 297.91,516H75.79Z" fill="#c98500"/>
+<text x="306.91" y="513.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="65.79" y="535.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,524H243.33A3,3 0 0 1 246.33,527V535A3,3 0 0 1 243.33,538H75.79Z" fill="#d55181"/>
+<text x="252.33" y="535.5" font-size="13" fill="#f0f6fc">0.25</text>
+<line x1="75.79" y1="432" x2="75.79" y2="542" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="555" font-size="11" fill="#9198a1">0</text>
+<text x="212.22" y="555" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="348.66" y="555" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="485.09" y="555" font-size="11" fill="#9198a1" text-anchor="middle">0.6 </text>
+<text x="16" y="580" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="178.12" y1="588" x2="178.12" y2="698" stroke="#2a313c" stroke-width="1"/>
+<line x1="280.44" y1="588" x2="280.44" y2="698" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.76" y1="588" x2="382.76" y2="698" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="588" x2="485.09" y2="698" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="603.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,592H461.62A3,3 0 0 1 464.62,595V603A3,3 0 0 1 461.62,606H75.79Z" fill="#3987e5"/>
+<text x="470.62" y="603.5" font-size="13" fill="#f0f6fc">0.38</text>
+<text x="65.79" y="625.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,614H195.58A3,3 0 0 1 198.58,617V625A3,3 0 0 1 195.58,628H75.79Z" fill="#d95926"/>
+<text x="204.58" y="625.5" font-size="13" fill="#f0f6fc">0.12</text>
+<text x="65.79" y="647.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,636H277.44A3,3 0 0 1 280.44,639V647A3,3 0 0 1 277.44,650H75.79Z" fill="#199e70"/>
+<text x="286.44" y="647.5" font-size="13" fill="#f0f6fc">0.20</text>
+<text x="65.79" y="669.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,658H410.46A3,3 0 0 1 413.46,661V669A3,3 0 0 1 410.46,672H75.79Z" fill="#c98500"/>
+<text x="419.46" y="669.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="65.79" y="691.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,680H144.42A3,3 0 0 1 147.42,683V691A3,3 0 0 1 144.42,694H75.79Z" fill="#d55181"/>
+<text x="153.42" y="691.5" font-size="13" fill="#f0f6fc">0.07</text>
+<line x1="75.79" y1="588" x2="75.79" y2="698" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="711" font-size="11" fill="#9198a1">0</text>
+<text x="178.12" y="711" font-size="11" fill="#9198a1" text-anchor="middle">0.1</text>
+<text x="280.44" y="711" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="382.76" y="711" font-size="11" fill="#9198a1" text-anchor="middle">0.3</text>
+<text x="485.09" y="711" font-size="11" fill="#9198a1" text-anchor="middle">0.4 </text>
+<text x="16" y="736" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-opus-5-5 (claude)</text>
+<line x1="157.65" y1="744" x2="157.65" y2="854" stroke="#2a313c" stroke-width="1"/>
+<line x1="239.51" y1="744" x2="239.51" y2="854" stroke="#2a313c" stroke-width="1"/>
+<line x1="321.37" y1="744" x2="321.37" y2="854" stroke="#2a313c" stroke-width="1"/>
+<line x1="403.23" y1="744" x2="403.23" y2="854" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="744" x2="485.09" y2="854" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="759.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,748H244.7A3,3 0 0 1 247.7,751V759A3,3 0 0 1 244.7,762H75.79Z" fill="#3987e5"/>
+<text x="253.7" y="759.5" font-size="13" fill="#f0f6fc">0.42</text>
+<text x="65.79" y="781.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,770H412.51A3,3 0 0 1 415.51,773V781A3,3 0 0 1 412.51,784H75.79Z" fill="#d95926"/>
+<text x="421.51" y="781.5" font-size="13" fill="#f0f6fc">0.83</text>
+<text x="65.79" y="803.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,792H105.53A3,3 0 0 1 108.53,795V803A3,3 0 0 1 105.53,806H75.79Z" fill="#199e70"/>
+<text x="114.53" y="803.5" font-size="13" fill="#f0f6fc">0.08</text>
+<text x="65.79" y="825.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,814H207.86A3,3 0 0 1 210.86,817V825A3,3 0 0 1 207.86,828H75.79Z" fill="#c98500"/>
+<text x="216.86" y="825.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="65.79" y="847.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,836H142.37A3,3 0 0 1 145.37,839V847A3,3 0 0 1 142.37,850H75.79Z" fill="#d55181"/>
+<text x="151.37" y="847.5" font-size="13" fill="#f0f6fc">0.17</text>
+<line x1="75.79" y1="744" x2="75.79" y2="854" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="867" font-size="11" fill="#9198a1">0</text>
+<text x="157.65" y="867" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="239.51" y="867" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="321.37" y="867" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="403.23" y="867" font-size="11" fill="#9198a1" text-anchor="middle">0.8</text>
+<text x="485.09" y="867" font-size="11" fill="#9198a1" text-anchor="middle">1 </text>
+<text x="16" y="894" font-size="11" fill="#9198a1">Counted from the transcripts, the same way for every stack: a non-zero exit code, or a failure in</text>
+<text x="16" y="909" font-size="11" fill="#9198a1">the words of the stack's tools.</text>
+</svg>

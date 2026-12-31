@@ -1,0 +1,3 @@
+#!/bin/sh
+# The FrankenPHP binary that bin/get-runtime.sh downloads (FRANKENPHP names another one).
+exec "${FRANKENPHP:-${KUMI_BENCH_TOOLS:-$HOME/.cache/kumi-bench-tools}/frankenphp-1.14.1/frankenphp}" "$@"

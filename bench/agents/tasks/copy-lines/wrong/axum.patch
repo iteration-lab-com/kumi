@@ -1,0 +1,108 @@
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..9255d00 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -194,3 +194,53 @@ pub async fn add_line(
+     .map(Json)
+     .ok_or(AppError::NotFound)
+ }
++
++#[derive(Deserialize)]
++pub struct CopyFrom {
++    from: i64,
++}
++
++#[derive(Serialize)]
++pub struct CopiedLines {
++    id: i64,
++    copied: usize,
++    total: i64,
++}
++
++pub async fn copy_lines(
++    State(db): State<Db>,
++    actor: Actor,
++    AppPath(id): AppPath<i64>,
++    AppJson(body): AppJson<CopyFrom>,
++) -> Result<Json<CopiedLines>, AppError> {
++    let from = body.from;
++    if from == id {
++        return Err(AppError::Invalid("from: must be another invoice".into()));
++    }
++    db.write(move |conn| {
++        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        let own: bool = tx
++            .prepare_cached("SELECT EXISTS (SELECT 1 FROM invoices WHERE id = ?1 AND owner_id = ?2) AND EXISTS (SELECT 1 FROM invoices WHERE id = ?3)")?
++            .query_row((id, actor.id, from), |r| r.get(0))?;
++        if !own {
++            return Ok(None);
++        }
++        let copied = tx
++            .prepare_cached(
++                "INSERT INTO lines (invoice_id, description, quantity, unit_price) \
++                 SELECT ?1, description, quantity, unit_price FROM lines WHERE invoice_id = ?2 ORDER BY id",
++            )?
++            .execute((id, from))?;
++        let total: i64 = tx
++            .prepare_cached(
++                "UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines \
++                 WHERE lines.invoice_id = invoices.id) WHERE id = ?1 RETURNING total",
++            )?
++            .query_row([id], |r| r.get(0))?;
++        tx.commit()?;
++        Ok(Some(CopiedLines { id, copied, total }))
++    })
++    .await?
++    .map(Json)
++    .ok_or(AppError::NotFound)
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 802e3fc..8a477ac 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -23,5 +23,6 @@ pub fn app(db: db::Db) -> Router {
+         .route("/invoices", get(invoices::list))
+         .route("/invoices/{id}", get(invoices::show))
+         .route("/invoices/{id}/lines", post(invoices::add_line))
++        .route("/invoices/{id}/lines/copy", post(invoices::copy_lines))
+         .with_state(db)
+ }
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..2aa4ad2 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -53,6 +53,19 @@ impl TestApp {
+         self.send(request.body(Body::empty()).unwrap()).await
+     }
+ 
++    /// Any request with a JSON body (or none), as this user.
++    async fn call(&self, method: &str, path: &str, actor: i64, body: Option<Value>) -> (StatusCode, Value) {
++        let request = Request::builder()
++            .method(method)
++            .uri(path)
++            .header("x-kumi-actor", format!("{actor}:user"))
++            .header(header::CONTENT_TYPE, "application/json")
++            .body(body.map_or_else(Body::empty, |b| Body::from(b.to_string())))
++            .unwrap();
++        let (status, text) = self.send(request).await;
++        (status, serde_json::from_str(&text).unwrap_or(Value::Null))
++    }
++
+     async fn add_line(&self, invoice: i64, actor: i64, body: Value) -> (StatusCode, Value) {
+         let request = Request::post(format!("/invoices/{invoice}/lines"))
+             .header("x-kumi-actor", format!("{actor}:user"))
+@@ -177,3 +190,14 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn copying_lines_needs_both_invoices_to_be_the_callers() {
++    let t = TestApp::new(TWO_USERS);
++    let copy = |from: i64| t.call("POST", "/invoices/3/lines/copy", 7, Some(json!({"from": from})));
++    assert_eq!(copy(1).await, (StatusCode::OK, json!({"id": 3, "copied": 2, "total": 153450})));
++    assert_eq!(copy(99).await.0, StatusCode::NOT_FOUND);
++    assert_eq!(t.call("POST", "/invoices/2/lines/copy", 7, Some(json!({"from": 1}))).await.0, StatusCode::NOT_FOUND);
++    assert_eq!(copy(3).await.0, StatusCode::UNPROCESSABLE_ENTITY);
++    assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 5);
++}

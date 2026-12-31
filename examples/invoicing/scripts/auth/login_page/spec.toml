@@ -1,0 +1,27 @@
+kind = "page"
+route = "GET /login"
+actor = "public"
+title = "Sign in"
+layout = "bare"
+doc = "The sign-in form and the form that creates an account. Tells a caller who is already signed in so."
+
+[input]
+
+[output]
+signed_in = "bool"
+
+[effects]
+
+[[example]]
+name = "shows the email form to a visitor"
+anonymous = true
+input = {}
+ok = { signed_in = false }
+html_contains = ["<form class=\"row\" method=\"post\" action=\"/login\">", "name=\"email\"", "name=\"password\"", "action=\"/signup\""]
+
+[[example]]
+name = "tells a signed-in caller they are signed in"
+actor = { id = 7, role = "user" }
+input = {}
+ok = { signed_in = true }
+html_contains = ["You are signed in", "href=\"/\""]

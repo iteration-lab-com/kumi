@@ -1,0 +1,67 @@
+kind = "page"
+route = "GET /join-team"
+actor = "user"
+title = "Join a team"
+layout = "main"
+doc = "Where an invitation's link leads: says which team it is for, and holds the button that joins."
+
+[headers]
+"Referrer-Policy" = "no-referrer"
+
+[input]
+token = { type = "text", max = 100, optional = true, secret = true }
+
+[output]
+invitation = "row?:invitation"
+token = "text"
+
+[effects]
+read = ["team_invitations", "teams"]
+
+[query.invitation]
+sql = "SELECT i.id, i.team_id, i.role, t.name FROM team_invitations i JOIN teams t ON t.id = i.team_id WHERE i.token_hash = :token_hash AND i.accepted_ms IS NULL AND i.expires_ms > :now"
+args = { token_hash = "text", now = "int" }
+returns = "one?"
+
+# The stored hash is the SHA-256 of the token 0123456789abcdef0123456789abcdef.
+[[example]]
+name = "a good link names the team and offers to join"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 1900000000000, NULL);
+"""
+actor = { id = 4 }
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { invitation = true }
+html_contains = ["Crew", "as admin", "action=\"/join-team\"", "value=\"0123456789abcdef0123456789abcdef\""]
+
+[[example]]
+name = "a link that ran out says so"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 5, NULL);
+"""
+actor = { id = 4 }
+input = { token = "0123456789abcdef0123456789abcdef" }
+ok = { invitation = false }
+html_contains = ["This invitation is no longer good."]
+html_lacks = ["Crew", "action=\"/join-team\""]
+
+[[example]]
+name = "a link that was used says so"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'admin', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1, 0, 1900000000000, 7);
+"""
+actor = { id = 4 }
+input = { token = "0123456789abcdef0123456789abcdef" }
+ok = { invitation = false }
+
+[[example]]
+name = "no token, no invitation"
+input = {}
+ok = { invitation = false }

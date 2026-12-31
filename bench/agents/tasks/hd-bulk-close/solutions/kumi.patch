@@ -1,0 +1,80 @@
+diff --git a/scripts/tickets/bulk_close/body.rs b/scripts/tickets/bulk_close/body.rs
+new file mode 100644
+index 0000000..1d0d48b
+--- /dev/null
++++ b/scripts/tickets/bulk_close/body.rs
+@@ -0,0 +1,12 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let ids: Vec<i64> = input.ids.into_iter().collect::<BTreeSet<i64>>().into_iter().collect();
++    let tickets = cx.db.chosen(&ids, cx.actor.id)?;
++    if tickets.len() != ids.len() {
++        return Err(Error::NotFound);
++    }
++    if tickets.iter().any(|t| t.status == "closed") {
++        return Err(Error::AlreadyClosed);
++    }
++    let closed = cx.db.close(&ids, cx.now)?;
++    Ok(Output { closed })
++}
+diff --git a/scripts/tickets/bulk_close/spec.toml b/scripts/tickets/bulk_close/spec.toml
+new file mode 100644
+index 0000000..7dcb9d9
+--- /dev/null
++++ b/scripts/tickets/bulk_close/spec.toml
+@@ -0,0 +1,56 @@
++kind = "action"
++route = "POST /tickets/bulk-close"
++actor = ["role:agent", "role:admin"]
++doc = "Close several tickets of the organization as one change: all of them or none."
++
++[input]
++ids = { type = "list:int", min_items = 1, max_items = 100 }
++
++[output]
++closed = "int"
++
++[errors]
++not_found = 404
++already_closed = { status = 409, message = "One of the tickets is closed already." }
++
++[effects]
++read = ["users"]
++write = ["tickets"]
++
++[query.chosen]
++sql = "SELECT id, status FROM tickets WHERE id IN (:ids) AND org_id = (SELECT org_id FROM users WHERE users.id = :me)"
++args = { ids = "list:int", me = "int" }
++returns = "many"
++
++[query.close]
++sql = "UPDATE tickets SET status = 'closed', updated_at = :now WHERE id IN (:ids)"
++args = { ids = "list:int", now = "int" }
++returns = "exec"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "closes them all, each once"
++input = { ids = [1, 2, 1] }
++ok = { closed = 2 }
++db = [{ sql = "SELECT COUNT(*) FROM tickets WHERE status = 'closed' AND updated_at = 1800000000000", is = 2 }]
++
++[[example]]
++name = "another organization's ticket stops all"
++input = { ids = [1, 4] }
++err = "not_found"
++db = [{ sql = "SELECT status FROM tickets WHERE id = 1", is = "open" }]
++
++[[example]]
++name = "a closed ticket stops all"
++input = { ids = [1, 3] }
++err = "already_closed"
++
++[[example]]
++name = "a customer is forbidden"
++input = { ids = [1] }
++err = "forbidden"
++actor = { id = 4, role = "customer" }

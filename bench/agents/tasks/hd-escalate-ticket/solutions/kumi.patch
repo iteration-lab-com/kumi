@@ -1,0 +1,93 @@
+diff --git a/scripts/tickets/escalate/body.rs b/scripts/tickets/escalate/body.rs
+new file mode 100644
+index 0000000..c718fcb
+--- /dev/null
++++ b/scripts/tickets/escalate/body.rs
+@@ -0,0 +1,12 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(ticket) = cx.db.org_ticket(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    if ticket.status == "closed" {
++        return Err(Error::TicketClosed);
++    }
++    if ticket.priority == "urgent" {
++        return Err(Error::AlreadyUrgent);
++    }
++    cx.db.make_urgent(ticket.id, cx.now)?;
++    let note_id = cx.db.insert_reply(ticket.id, cx.actor.id, &format!("Escalated: {}", input.reason), cx.now)?;
++    Ok(Output { id: ticket.id, priority: "urgent".to_string(), note_id })
++}
+diff --git a/scripts/tickets/escalate/spec.toml b/scripts/tickets/escalate/spec.toml
+new file mode 100644
+index 0000000..028135f
+--- /dev/null
++++ b/scripts/tickets/escalate/spec.toml
+@@ -0,0 +1,69 @@
++kind = "action"
++route = "POST /tickets/:id/escalate"
++actor = ["role:agent", "role:admin"]
++doc = "Make a ticket urgent and note why."
++redirect = "/tickets/{id}"
++
++[input]
++id = { type = "int", min = 1 }
++reason = { type = "text", min = 1, max = 500, trim = true }
++
++[output]
++id = "int"
++priority = "text"
++note_id = "int"
++
++[errors]
++not_found = 404
++ticket_closed = { status = 409, message = "This ticket is closed." }
++already_urgent = { status = 409, message = "This ticket is urgent already." }
++
++[effects]
++read = ["users"]
++write = ["tickets", "replies"]
++
++[query.org_ticket]
++use = "org_ticket"
++
++[query.make_urgent]
++sql = "UPDATE tickets SET priority = 'urgent', updated_at = :now WHERE id = :id"
++args = { id = "int", now = "int" }
++returns = "exec"
++
++[query.insert_reply]
++sql = "INSERT INTO replies (ticket_id, author_id, body, internal, created_at) VALUES (:ticket_id, :me, :body, true, :now)"
++args = { ticket_id = "int", me = "int", body = "text", now = "int" }
++returns = "id"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "makes the ticket urgent and notes why"
++input = { id = 1, reason = " Shop is down " }
++ok = { priority = "urgent", note_id = 4 }
++db = [{ sql = "SELECT body FROM replies WHERE id = 4 AND internal", is = "Escalated: Shop is down" }, { sql = "SELECT priority FROM tickets WHERE id = 1", is = "urgent" }]
++
++[[example]]
++name = "an urgent ticket is refused"
++input = { id = 4, reason = "x" }
++err = "already_urgent"
++actor = { id = 6, role = "agent" }
++
++[[example]]
++name = "a closed ticket is refused"
++input = { id = 3, reason = "x" }
++err = "ticket_closed"
++
++[[example]]
++name = "another organization's ticket is not found"
++input = { id = 4, reason = "x" }
++err = "not_found"
++
++[[example]]
++name = "a customer is forbidden"
++input = { id = 1, reason = "x" }
++err = "forbidden"
++actor = { id = 4, role = "customer" }

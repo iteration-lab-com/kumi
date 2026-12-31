@@ -1,0 +1,13 @@
+kind = "page"
+route = "GET /login"
+actor = "public"
+title = "Sign In — Real-Time Kanban ERP Stress Test"
+
+[output]
+signed_in = "bool"
+
+[[example]]
+name = "renders persona picker"
+input = {}
+ok = { signed_in = false }
+html_contains = ["Ada Lindqvist", "Bo Sorensen", "Clara Holm", "Devon Mercer"]

@@ -1,0 +1,70 @@
+{
+  "name": "axum",
+  "summary": "axum 0.8 on tokio (all cores), sqlx on SQLite (a pool and one writing connection), apalis 1.3 with apalis-sqlite for the two queues (workers woken by SQLite's update hook, with a 500 ms interval behind it) and apalis-cron for the schedule, in the server's process; lettre over SMTP",
+  "versions": {
+    "rustc": "rustc --version",
+    "cargo": "cargo --version",
+    "crates": "cargo tree --locked --depth 1 --prefix none -e normal",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' Cargo.lock"
+  },
+  "build_output": [
+    "target"
+  ],
+  "build_variants": [
+    {
+      "label": "with cargo's default release profile (no LTO, 16 codegen units)",
+      "env": {
+        "CARGO_PROFILE_RELEASE_LTO": "off",
+        "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+      }
+    }
+  ],
+  "deploy": [
+    "target/release/compare-axum"
+  ],
+  "edit": {
+    "file": "src/accounts.rs",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "Cargo.toml",
+      "src/*.rs",
+      "tests/*.rs"
+    ],
+    "test_files": [
+      "tests/*.rs"
+    ]
+  },
+  "own_tables": [
+    "Jobs",
+    "Workers",
+    "\\_sqlx\\_migrations"
+  ],
+  "promises": {
+    "report": {
+      "delivery": "at least once",
+      "source": "\"Durable execution \u2014 jobs are written to disk before processing begins, so a crash mid-flight won't silently drop work\" and \"Heartbeat & orphan recovery \u2014 workers emit periodic heartbeats; jobs held by a dead worker are automatically re-enqueued\" (apalis-sqlite's README, \"Features\"). The job's own transaction and the queue's mark that it is done are two commits, so a job can run again after its work was committed."
+    },
+    "mail": {
+      "delivery": "at least once",
+      "source": "The same two sentences: a welcome job that was killed after its mail went out is re-enqueued with the dead worker's other jobs and sends it again."
+    },
+    "queueing": {
+      "atomic": true,
+      "source": "`apalis_sqlite::queries::push_tasks` takes the connection to write on (apalis-sqlite's README, \"Event-Driven Worker\", pushes with it), so the app pushes on the connection of the request's transaction."
+    },
+    "schedule": {
+      "missed": "none",
+      "source": "apalis-cron's `CronScheduler` yields a tick when its time comes while the worker runs. Its README names persisting the ticks to a storage (`pipe_to`) as the way to \"prevent task skipping in the case of a restart\"; the plain scheduler of its first example, used here, keeps nothing."
+    },
+    "recovery_seconds": 90
+  },
+  "notes": {
+    "build": "The release profile is fat LTO with one codegen unit, the usual choice for the fastest binary; it is also what makes the cold build long, so the build with cargo's default release profile is shown too. The measured server is the LTO build.",
+    "jobs": "apalis-sqlite with its defaults: each worker fetches up to 10 jobs at a time (`batch_size`) and runs them one after the other (no `concurrency` layer is set), sends a heartbeat every 30 s, and counts a worker as dead after 2 missed heartbeats. The workers are woken when a job is inserted and look at their queue every 500 ms besides: the event-driven setup of apalis-sqlite's README.",
+    "kill": "A dead worker's jobs are re-enqueued by another worker's heartbeat once the dead one has been silent for 60 s, so at most 90 s after the kill (`recovery_seconds`). The workers' names carry the number of their restart, as apalis's monitor documentation shows; with fixed names the workers of a process restarted within 30 s of its kill would not register again.",
+    "sqlite": "apalis-sqlite's `setup()` also sets `synchronous = OFF`, a larger cache and in-memory temporary storage on the connection it runs on. The app runs the migrations alone (`SqliteStorage::migrations()`), so every connection has the SPEC's settings and no other.",
+    "code": "Counted: Cargo.toml, src/ and tests/. Cargo.lock is not counted."
+  }
+}

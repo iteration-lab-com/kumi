@@ -1,0 +1,7 @@
+{
+  "id": "kumi",
+  "name": "Kumi",
+  "env": { "CARGO_NET_OFFLINE": "true", "KUMI_CACHE": "/work/app/.cache" },
+  "home_paths": [".cargo", ".rustup"],
+  "prepare": ["./setup.sh"]
+}

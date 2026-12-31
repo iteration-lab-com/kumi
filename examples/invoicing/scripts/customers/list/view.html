@@ -1,0 +1,13 @@
+<h1>Customers</h1>
+{% if customers %}<table>
+<tr><th>Name</th><th>Email</th><th>Added</th></tr>
+{% for c in customers %}<tr><td><a href="/customers/{{ c.id }}">{{ c.name }}</a></td><td>{{ c.email }}</td><td>{{ c.created_ms | date }}</td></tr>
+{% end %}</table>
+{% else %}<p class="muted">No customers yet.</p>
+{% end %}
+<h2>New customer</h2>
+<form class="row" method="post" action="/customers">
+<label>Name <input name="name" maxlength="200" required></label>
+<label>Email <input type="email" name="email" maxlength="200" required></label>
+<button class="primary">Add customer</button>
+</form>

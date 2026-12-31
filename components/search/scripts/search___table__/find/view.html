@@ -1,0 +1,8 @@
+<h1>Search __table__</h1>
+<form method="get" action="/search/__table__">
+  <label>Words <input name="q" value="{{ q }}" maxlength="100" autofocus></label>
+  <button>Search</button>
+</form>
+{% if searched %}{% if hits %}<ul>
+  {% for h in hits %}{% include "search___table__.html" with h %}
+  {% end %}</ul>{% else %}<p>Nothing of yours holds those words.</p>{% end %}{% end %}

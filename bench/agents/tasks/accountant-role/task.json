@@ -1,0 +1,7 @@
+{
+  "app": "invoice",
+  "title": "Read access for accountants",
+  "kind": "cross-cutting",
+  "difficulty": "medium",
+  "reveals": "One rule that cuts across every endpoint: who the caller is now changes what four of them do, in three different ways (read everything, refuse writes, refuse unknown roles). Shows whether the stack has one place for such a rule or the agent has to visit each handler, and whether one of them is forgotten."
+}

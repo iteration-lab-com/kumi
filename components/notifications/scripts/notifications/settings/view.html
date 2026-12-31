@@ -1,0 +1,12 @@
+<h1>Notifications by mail</h1>
+<p>Every notification is in <a href="/notifications">your list</a>. The kinds you choose here also come by mail, once you have confirmed the address with the code that is mailed to it.</p>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+{% if kinds %}<ul>
+  {% for k in kinds %}<li><strong>{{ k.kind }}</strong>
+    {% if k.email %}{% if k.confirmed %}mailed to {{ k.email }}{% else %}waiting for the code that was mailed to {{ k.email }}
+    <form method="post" action="/notifications/settings/confirm"><input type="hidden" name="kind" value="{{ k.kind }}"><label>Code <input name="code" maxlength="100" required autocomplete="off"></label><button>Confirm</button></form>{% end %}
+    <form method="post" action="/notifications/settings"><input type="hidden" name="kind" value="{{ k.kind }}"><button>Stop the mail</button></form>{% else %}
+    <form method="post" action="/notifications/settings"><input type="hidden" name="kind" value="{{ k.kind }}"><label>Mail address <input type="email" name="email" maxlength="254" required></label><button>Send these by mail</button></form>{% end %}
+  </li>
+  {% end %}</ul>{% end %}
+{% if not kinds %}<p>You have had no notifications yet. Once you have, each kind can be chosen here.</p>{% end %}

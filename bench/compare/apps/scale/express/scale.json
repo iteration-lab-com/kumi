@@ -1,0 +1,41 @@
+{
+ "endpoints": 6,
+ "per_domain": 3,
+ "domains": [
+  "g00",
+  "g01"
+ ],
+ "tests_per_endpoint": 3,
+ "edits": {
+  "s000": {
+   "domain": "g00",
+   "file": "src/routes/g00.js",
+   "line": "const S000_MAX_AMOUNT ="
+  },
+  "s001": {
+   "domain": "g00",
+   "file": "src/routes/g00.js",
+   "line": "const S001_MAX_AMOUNT ="
+  },
+  "s002": {
+   "domain": "g00",
+   "file": "src/routes/g00.js",
+   "line": "const S002_MAX_AMOUNT ="
+  },
+  "s003": {
+   "domain": "g01",
+   "file": "src/routes/g01.js",
+   "line": "const S003_MAX_AMOUNT ="
+  },
+  "s004": {
+   "domain": "g01",
+   "file": "src/routes/g01.js",
+   "line": "const S004_MAX_AMOUNT ="
+  },
+  "s005": {
+   "domain": "g01",
+   "file": "src/routes/g01.js",
+   "line": "const S005_MAX_AMOUNT ="
+  }
+ }
+}

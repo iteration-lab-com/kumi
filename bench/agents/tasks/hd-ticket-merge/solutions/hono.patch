@@ -1,0 +1,41 @@
+diff --git a/src/tickets.ts b/src/tickets.ts
+index 933b192..b161e53 100644
+--- a/src/tickets.ts
++++ b/src/tickets.ts
+@@ -85,6 +85,36 @@ export function tickets(db: Database) {
+     },
+   );
+ 
++  const moveReplies = db.query<null, [number, number]>("UPDATE replies SET ticket_id = ?1 WHERE ticket_id = ?2");
++  const close = db.query<null, [number, number]>("UPDATE tickets SET status = 'closed', updated_at = ?1 WHERE id = ?2");
++  app.post(
++    "/:id{[0-9]+}/merge",
++    requireRole("agent", "admin"),
++    validator("json", (json, c) => {
++      const { into } = fields(json);
++      if (typeof into !== "number" || !Number.isSafeInteger(into)) return invalid(c, "into: must be a whole number");
++      if (into === Number(c.req.param("id"))) return invalid(c, "into: must be another ticket");
++      return { into };
++    }),
++    (c) => {
++      const { into } = c.req.valid("json");
++      return db
++        .transaction(() => {
++          const duplicate = visibleTicket(Number(c.req.param("id")), c.var.actor);
++          const target = visibleTicket(into, c.var.actor);
++          if (!duplicate || !target) return notFound(c);
++          if (duplicate.status === "closed" || target.status === "closed") return conflict(c, "ticket_closed", "One of the tickets is closed.");
++          if (duplicate.customer_id !== target.customer_id) return conflict(c, "different_customers", "The tickets are of two customers.");
++          const now = Date.now();
++          const { changes: replies_moved } = moveReplies.run(target.id, duplicate.id);
++          close.run(now, duplicate.id);
++          touch.run(now, target.id);
++          return c.json({ id: duplicate.id, into: target.id, replies_moved });
++        })
++        .immediate();
++    },
++  );
++
+   app.get("/:id{[0-9]+}", (c) => {
+     const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
+     if (!ticket) return notFound(c);

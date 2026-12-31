@@ -1,0 +1,96 @@
+kind = "page"
+route = "GET /articles/:slug"
+actor = "public"
+title = "{{ article.title }} | Field Notes"
+layout = "main"
+doc = "One article: its tags, its body one paragraph at a time, its author, and the author's five newest other articles."
+
+[input]
+slug = { type = "text", min = 1, max = 200 }
+
+[output]
+article = "row:article"
+tags = "rows:tags"
+paragraphs = "list:text"        # run() splits the body at its empty lines
+more = "rows:more"
+
+[errors]
+not_found = { status = 404, message = "Not found" }
+
+[effects]
+read = ["articles", "authors", "tags", "article_tags"]
+
+[query.article]
+sql = """
+SELECT articles.id, articles.title, articles.body, articles.published_ms, articles.author_id, authors.name AS author_name, authors.bio AS author_bio
+FROM articles JOIN authors ON authors.id = articles.author_id
+WHERE articles.slug = :slug
+"""
+args = { slug = "text" }
+returns = "one?"
+
+
+[query.tags]
+sql = "SELECT tags.slug, tags.name FROM article_tags JOIN tags ON tags.id = article_tags.tag_id WHERE article_tags.article_id = :id ORDER BY article_tags.tag_id"
+args = { id = "int" }
+returns = "many"
+
+[query.more]
+sql = "SELECT slug, title FROM articles WHERE author_id = :author_id AND id != :id ORDER BY id DESC LIMIT 5"
+args = { author_id = "int", id = "int" }
+returns = "many"
+
+[[example]]
+name = "the article page has the title, author, date, tags and bio"
+fixtures = ["site"]
+input = { slug = "note-28" }
+ok = { tags = 3, paragraphs = 3, more = 5 }
+html_contains = [
+  "<title>Brisk notes, part 28 | Field Notes</title>",
+  "<h1>Brisk notes, part 28</h1>\n<p class=\"meta\">Ada Archer · 2026-09-22</p>",
+  "<ul class=\"tags\">\n<li><a href=\"/tags/architecture\">Architecture</a></li>\n<li><a href=\"/tags/bicycles\">Bicycles</a></li>\n<li><a href=\"/tags/cartography\">Cartography</a></li>\n</ul>",
+  "<aside class=\"bio\">\n<strong>Ada Archer</strong>\n<p>Writes about maps &amp; bridges.</p>\n</aside>",
+]
+
+[[example]]
+name = "each paragraph of the body is in its own p"
+fixtures = ["site"]
+input = { slug = "note-28" }
+ok = { paragraphs = 3 }
+html_contains = ["</ul>\n<p>First paragraph of note 28.</p>\n<p>Second paragraph.</p>\n<p>Third paragraph.</p>\n</article>"]
+
+[[example]]
+name = "a title and a paragraph with <, & and a quote are escaped"
+fixtures = ["site"]
+input = { slug = "note-30" }
+ok = { paragraphs = 2 }
+html_contains = [
+  "<title>Brisk R&amp;D &lt;notes&gt; &quot;part 30&quot; | Field Notes</title>",
+  "<h1>Brisk R&amp;D &lt;notes&gt; &quot;part 30&quot;</h1>",
+  "<p>Costs &amp; benefits: 3 &lt; 5 &gt; 2, as &quot;they&quot; say.</p>\n<p>Second paragraph.</p>",
+]
+
+[[example]]
+name = "More by lists the author's five newest other articles, newest first, without the article itself"
+fixtures = ["site"]
+input = { slug = "note-28" }
+ok = { more = 5 }
+html_lacks = ["<li><a href=\"/articles/note-28\">"]
+html_contains = [
+  "<h2>More by Ada Archer</h2>\n<ul class=\"more\">\n<li><a href=\"/articles/note-25\">Brisk notes, part 25</a></li>\n<li><a href=\"/articles/note-22\">Amber notes, part 22</a></li>\n<li><a href=\"/articles/note-19\">Amber notes, part 19</a></li>\n<li><a href=\"/articles/note-16\">Amber notes, part 16</a></li>\n<li><a href=\"/articles/note-13\">Amber notes, part 13</a></li>\n</ul>",
+]
+
+[[example]]
+name = "an author with one article has an empty More list"
+seed = """
+INSERT INTO authors (id, name, bio) VALUES (1, 'Ada Archer', 'Bio.');
+INSERT INTO articles (id, slug, author_id, title, title_key, summary, body, published_ms) VALUES (1, 'one', 1, 'One', 'one', 'S.', 'B.', 1790003600000);
+"""
+input = { slug = "one" }
+ok = { more = 0, paragraphs = 1, tags = 0 }
+
+[[example]]
+name = "an article that does not exist is not found"
+fixtures = ["site"]
+input = { slug = "note-31" }
+err = "not_found"

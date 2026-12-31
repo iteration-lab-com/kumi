@@ -1,0 +1,53 @@
+kind = "action"
+route = "POST /account/password"
+actor = "user"
+doc = "Change the caller's own password, given the current one."
+redirect = "/account"
+# Each call checks a password: so many tries a minute for one signed-in caller.
+limit = "10/minute per actor"
+
+[input]
+current = { type = "text", max = 200, secret = true }
+new = { type = "text", min = 8, max = 200, secret = true }
+
+[output]
+changed = "bool"
+
+[errors]
+wrong_password = { status = 422, message = "The current password is not right." }
+
+[effects]
+write = ["users"]
+password = true
+
+[query.password_hash]
+sql = "SELECT password_hash FROM users WHERE id = :id"
+args = { id = "int" }
+returns = "scalar:text?"
+
+[query.set_password]
+sql = "UPDATE users SET password_hash = :password_hash WHERE id = :id"
+args = { password_hash = "text", id = "int" }
+returns = "exec"
+
+[[example]]
+name = "stores a new hash when the current password is right"
+seed = "INSERT INTO users (id, email, name, role, password_hash) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$7MGcoCvOTbBIdQyA6DiQJA$iIgDhRySVzppQzuFOTRZ7djSwBUOQVnLyEGEs8d0dvU')"
+actor = { id = 7 }
+input = { current = "invoicing-demo", new = "a better password" }
+ok = { changed = true }
+db = [{ sql = "SELECT COUNT(*) FROM users WHERE id = 7 AND password_hash LIKE '$scrypt$%' AND password_hash != '$scrypt$ln=4,r=8,p=1$7MGcoCvOTbBIdQyA6DiQJA$iIgDhRySVzppQzuFOTRZ7djSwBUOQVnLyEGEs8d0dvU'", is = 1 }]
+
+[[example]]
+name = "changes nothing when the current password is wrong"
+seed = "INSERT INTO users (id, email, name, role, password_hash) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$7MGcoCvOTbBIdQyA6DiQJA$iIgDhRySVzppQzuFOTRZ7djSwBUOQVnLyEGEs8d0dvU')"
+actor = { id = 7 }
+input = { current = "not it", new = "a better password" }
+err = "wrong_password"
+db = [{ sql = "SELECT password_hash FROM users WHERE id = 7", is = "$scrypt$ln=4,r=8,p=1$7MGcoCvOTbBIdQyA6DiQJA$iIgDhRySVzppQzuFOTRZ7djSwBUOQVnLyEGEs8d0dvU" }]
+
+[[example]]
+name = "a session that outlived its account is refused"
+actor = { id = 99 }
+input = { current = "invoicing-demo", new = "a better password" }
+err = "unauthorized"

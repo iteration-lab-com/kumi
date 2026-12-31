@@ -1,0 +1,51 @@
+{
+  "name": "Kumi",
+  "summary": "Kumi v0 (this repository): one binary, synchronous epoll/kqueue worker pool, SQLite through the runtime's own driver, compiled templates",
+  "prepare": [
+    "cargo build --release -p kumi --manifest-path ../../../../../Cargo.toml"
+  ],
+  "versions": {
+    "kumi": "grep -m1 '^version' ../../../../../Cargo.toml",
+    "rustc": "rustc --version",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' ../../../../../Cargo.lock"
+  },
+  "build_output": [
+    ".kumi",
+    ".cache"
+  ],
+  "checkout_output": [
+    ".kumi"
+  ],
+  "deploy": [
+    ".kumi/release/compare"
+  ],
+  "edit": {
+    "file": "scripts/invoices/add_line/spec.toml",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "kumi.toml",
+      "schema.sql",
+      "seed.sql",
+      "layouts/*.html",
+      "scripts/*/*/spec.toml",
+      "scripts/*/*/body.rs",
+      "scripts/*/*/view.html"
+    ],
+    "tests_from": {
+      "scripts/*/*/spec.toml": "^\\[\\[example\\]\\]",
+      "kumi.toml": "^\\[\\[invariant\\]\\]"
+    },
+    "test_files": [
+      "seed.sql"
+    ]
+  },
+  "notes": {
+    "sqlite": "Kumi's SQLite driver sets temp_store=MEMORY and cache_size=-500 (-2000 on the server's one write connection). Server readers request mmap_size=33554432 only when the database exceeds 8000 KiB on connection setup. It enables the query planner stability guarantee (SQLITE_DBCONFIG_ENABLE_QPSG), so that a cached statement keeps its plan and is not planned again on every call. It is left as the runtime sets it. With it, a LIKE or GLOB whose pattern is an argument does not use an index. Kumi's build compiles SQLite's C code at -Os with -ffunction-sections -fdata-sections (dead-stripped by --gc-sections) with unused SQLite extensions omitted and two settings of its own: SQLITE_DEFAULT_MEMSTATUS=0 (no process-wide memory statistics) and SQLITE_DEFAULT_PCACHE_INITSZ=0 (page-cache pages allocated as needed, not 20 in one piece). How it writes is the runtime's own as well, and is left as the runtime does it: one connection does every write transaction, writers wait in arrival order; checkpoints run on a thread of their own behind the writers (every 1,000 log pages, SQLite's interval) and the thread tries a passive checkpoint with a brief pause before forcing a restart at 64,000 pages, trying earlier at 16,000 pages when writers contend; writers are slowed once the log holds 2,000 pages no checkpoint has seen, so that they do not outrun the disk. After a power failure the last commits can be missing either way (synchronous=NORMAL): up to 1,000 log pages with SQLite's own checkpoints, a few thousand with Kumi's; the database is whole either way. KUMI_SQLITE_CHECKPOINT=inline gives SQLite's own checkpoints back and is not set here. Fast SQLite write routes run on a dedicated single-thread writer actor that coalesces concurrent writes into one outer BEGIN IMMEDIATE ... COMMIT and answers only after commit. A rollback discards the batch for individual retry. Rate limits or recent rollbacks enable per-request savepoints.",
+    "build": "The cold build compiles SQLite and the runtime into the machine's Kumi cache. Every later build on the machine, in any checkout or app, reuses that cache (or the release prebuilt cache from `tools/release.sh --prebuilt`): that is the fresh-checkout row.",
+    "edit_test": "Kumi caches compiled script/shard test binaries by content hash; in dev `kumi test`, numeric/length [input] bounds load via KUMI_TEST_BOUNDS so bound-only edits re-run the compiled Rust tests without invoking rustc (release builds bake bounds as compile-time constants).",
+    "tests": "Tests are the examples in each spec.toml plus one generated property test per script: 15 examples and 4 property tests. Test 11 of the SPEC (a database failure rolls back) cannot be written as an example: an example can only expect a declared error, `invalid` or `unauthorized`.",
+    "code": "Counted: kumi.toml, schema.sql, seed.sql, the layout, and each script's spec.toml, body.rs and view.html. Examples and invariants count as tests."
+  }
+}

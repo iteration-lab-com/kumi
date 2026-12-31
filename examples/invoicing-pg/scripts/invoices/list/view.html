@@ -1,0 +1,15 @@
+<h1>Invoices</h1>
+{% if invoices %}<table>
+<tr><th>Invoice</th><th>Customer</th><th>Status</th><th class="num">Total</th><th>Created</th></tr>
+{% for inv in invoices %}<tr><td><a href="/invoices/{{ inv.id }}">#{{ inv.id }}</a></td><td>{{ inv.customer_name }}</td><td><span class="status">{{ inv.status }}</span></td><td class="num">{{ inv.total | money }}</td><td>{{ inv.created_ms | date }}</td></tr>
+{% end %}</table>
+{% else %}<p class="muted">No invoices yet.</p>
+{% end %}
+<h2>New invoice</h2>
+{% if customers %}<form class="row" method="post" action="/invoices">
+<label>Customer <select name="customer_id" required>{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% end %}</select></label>
+<label>Note <input name="note" maxlength="500"></label>
+<button class="primary">Start invoice</button>
+</form>
+{% else %}<p class="muted">An invoice needs a customer. <a href="/customers">Add a customer</a> first.</p>
+{% end %}

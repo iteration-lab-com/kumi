@@ -1,0 +1,159 @@
+diff --git a/migrations/0002_payments.sql b/migrations/0002_payments.sql
+new file mode 100644
+index 0000000..62f41d1
+--- /dev/null
++++ b/migrations/0002_payments.sql
+@@ -0,0 +1,7 @@
++CREATE TABLE payments (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  amount INTEGER NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX payments_invoice ON payments (invoice_id);
+diff --git a/src/error.rs b/src/error.rs
+index 2a7f5c5..110b85d 100644
+--- a/src/error.rs
++++ b/src/error.rs
+@@ -10,6 +10,8 @@ pub enum AppError {
+     Unauthorized,
+     NotFound,
+     Invalid(String),
++    /// A request that is understood and refused for the state things are in: its code and its message.
++    Conflict(&'static str, &'static str),
+     Internal(String),
+ }
+ 
+@@ -25,6 +27,7 @@ impl IntoResponse for AppError {
+             AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized", "Sign in to continue."),
+             AppError::NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
+             AppError::Invalid(what) => (StatusCode::UNPROCESSABLE_ENTITY, "invalid", what.as_str()),
++            AppError::Conflict(code, message) => (StatusCode::CONFLICT, *code, *message),
+             AppError::Internal(what) => {
+                 eprintln!("error: {what}");
+                 (StatusCode::INTERNAL_SERVER_ERROR, "internal", "Something went wrong on our side.")
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..60203d1 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -194,3 +194,52 @@ pub async fn add_line(
+     .map(Json)
+     .ok_or(AppError::NotFound)
+ }
++
++#[derive(Deserialize)]
++pub struct NewPayment {
++    amount: i64,
++}
++
++#[derive(Serialize)]
++pub struct Payment {
++    id: i64,
++    payment_id: i64,
++    paid: i64,
++    status: &'static str,
++}
++
++pub async fn pay(State(db): State<Db>, actor: Actor, AppPath(id): AppPath<i64>, AppJson(new): AppJson<NewPayment>) -> Result<Json<Payment>, AppError> {
++    let amount = new.amount;
++    if amount < 1 {
++        return Err(AppError::Invalid("amount: must be a number of at least 1".into()));
++    }
++    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
++    db.write(move |conn| {
++        // One immediate transaction on the one writing connection: nobody else pays between reading
++        // what has been paid and recording this payment.
++        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        let invoice: Option<(String, i64, i64)> = tx
++            .prepare_cached(
++                "SELECT status, total, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id) \
++                 FROM invoices WHERE id = ?1 AND owner_id = ?2",
++            )?
++            .query_row((id, actor.id), |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
++            .optional()?;
++        let Some((status, total, paid_before)) = invoice else { return Ok(Err(AppError::NotFound)) };
++        if status != "sent" {
++            return Ok(Err(AppError::Conflict("not_payable", "Only a sent invoice takes payments.")));
++        }
++        let paid = paid_before + amount;
++        if paid > total {
++            return Ok(Err(AppError::Conflict("overpaid", "That is more than is left to pay.")));
++        }
++        let payment_id = tx.prepare_cached("INSERT INTO payments (invoice_id, amount, created_ms) VALUES (?1, ?2, ?3)")?.insert((id, amount, now))?;
++        if paid == total {
++            tx.prepare_cached("UPDATE invoices SET status = 'paid' WHERE id = ?1")?.execute([id])?;
++        }
++        tx.commit()?;
++        Ok(Ok(Payment { id, payment_id, paid, status: if paid == total { "paid" } else { "sent" } }))
++    })
++    .await?
++    .map(Json)
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 802e3fc..802dfa3 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -23,5 +23,6 @@ pub fn app(db: db::Db) -> Router {
+         .route("/invoices", get(invoices::list))
+         .route("/invoices/{id}", get(invoices::show))
+         .route("/invoices/{id}/lines", post(invoices::add_line))
++        .route("/invoices/{id}/payments", post(invoices::pay))
+         .with_state(db)
+ }
+diff --git a/src/migrate.rs b/src/migrate.rs
+index 26b6b81..73a6dc2 100644
+--- a/src/migrate.rs
++++ b/src/migrate.rs
+@@ -2,7 +2,8 @@
+ use rusqlite::{Connection, TransactionBehavior};
+ 
+ /// Every migration, oldest first. A new file in migrations/ gets a line here.
+-const MIGRATIONS: &[(&str, &str)] = &[("0001_init.sql", include_str!("../migrations/0001_init.sql"))];
++const MIGRATIONS: &[(&str, &str)] =
++    &[("0001_init.sql", include_str!("../migrations/0001_init.sql")), ("0002_payments.sql", include_str!("../migrations/0002_payments.sql"))];
+ 
+ /// Bring a database up to date: apply every migration it has not seen, in order.
+ /// Each runs in one transaction with foreign keys unenforced (so a table can be rebuilt),
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..4c56bbe 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -53,6 +53,19 @@ impl TestApp {
+         self.send(request.body(Body::empty()).unwrap()).await
+     }
+ 
++    /// Any request with a JSON body (or none), as this user.
++    async fn call(&self, method: &str, path: &str, actor: i64, body: Option<Value>) -> (StatusCode, Value) {
++        let request = Request::builder()
++            .method(method)
++            .uri(path)
++            .header("x-kumi-actor", format!("{actor}:user"))
++            .header(header::CONTENT_TYPE, "application/json")
++            .body(body.map_or_else(Body::empty, |b| Body::from(b.to_string())))
++            .unwrap();
++        let (status, text) = self.send(request).await;
++        (status, serde_json::from_str(&text).unwrap_or(Value::Null))
++    }
++
+     async fn add_line(&self, invoice: i64, actor: i64, body: Value) -> (StatusCode, Value) {
+         let request = Request::post(format!("/invoices/{invoice}/lines"))
+             .header("x-kumi-actor", format!("{actor}:user"))
+@@ -177,3 +190,18 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn a_payment_is_recorded_up_to_the_total_and_no_further() {
++    let t = TestApp::new(TWO_USERS);
++    async fn pay(t: &TestApp, invoice: i64, amount: i64) -> (StatusCode, Value) {
++        t.call("POST", &format!("/invoices/{invoice}/payments"), 7, Some(json!({"amount": amount}))).await
++    }
++    assert_eq!(pay(&t, 1, 153000).await, (StatusCode::OK, json!({"id": 1, "payment_id": 1, "paid": 153000, "status": "sent"})));
++    assert_eq!(pay(&t, 1, 451).await.1["error"], "overpaid");
++    assert_eq!(pay(&t, 1, 450).await.1["status"], "paid");
++    assert_eq!(pay(&t, 1, 1).await.1["error"], "not_payable");
++    assert_eq!(pay(&t, 2, 1).await.0, StatusCode::NOT_FOUND);
++    assert_eq!(pay(&t, 3, 0).await.0, StatusCode::UNPROCESSABLE_ENTITY);
++    assert_eq!(t.value("SELECT COUNT(*) FROM payments"), 2);
++}

@@ -1,0 +1,287 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="1091" viewBox="0 0 404 1091" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Requests per second, per endpoint</title>
+<desc>GET /ping: Kumi 295,666, axum 237,573, Blood 294,694, Express (Node) 57,178, Hono (Bun) 191,680, Laravel (PHP) 3,692, Laravel for Rust 112,682, Next.js (Node) 6,135, Rails 4,306. GET /invoices/:id as JSON: Kumi 170,484, axum 19,089, Blood 67,721, Express (Node) 21,371, Hono (Bun) 72,814, Laravel (PHP) 2,277, Laravel for Rust 15,711, Next.js (Node) 3,701, Rails 1,490. GET /invoices/:id as HTML: Kumi 165,176, axum 18,760, Blood 58,235, Express (Node) 14,933, Hono (Bun) 54,575, Laravel (PHP) 2,148, Laravel for Rust 14,078, Next.js (Node) 1,129, Rails 1,296. GET /invoices?limit=20: Kumi 91,028, axum 25,053, Blood 22,487, Express (Node) 22,646, Hono (Bun) 40,837, Laravel (PHP) 1,918, Laravel for Rust 12,987, Next.js (Node) 4,700, Rails 1,735. POST /invoices/:id/lines: Kumi 35,725, axum 6,808, Blood 4,172, Express (Node) 6,641, Hono (Bun) 12,197, Laravel (PHP) 1,001, Laravel for Rust 4,216, Next.js (Node) 2,784, Rails 591.</desc>
+<rect width="404" height="1091" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Requests per second, per endpoint</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Higher is better. Each group has its own scale.</text>
+<text x="16" y="80" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /ping</text>
+<text x="111.38" y="101.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,91.5H325.13A3,3 0 0 1 328.13,94.5V100.5A3,3 0 0 1 325.13,103.5H121.38Z" fill="#3987e5"/>
+<line x1="326.03" y1="97.5" x2="328.38" y2="97.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="326.03" y1="94.5" x2="326.03" y2="100.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="328.38" y1="94.5" x2="328.38" y2="100.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="334.38" y="101.8" font-size="12.5" fill="#f0f6fc">295,666</text>
+<text x="111.38" y="120.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,110.5H284.5A3,3 0 0 1 287.5,113.5V119.5A3,3 0 0 1 284.5,122.5H121.38Z" fill="#d95926"/>
+<line x1="271.83" y1="116.5" x2="289.08" y2="116.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="271.83" y1="113.5" x2="271.83" y2="119.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="289.08" y1="113.5" x2="289.08" y2="119.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="295.08" y="120.8" font-size="12.5" fill="#f0f6fc">237,573</text>
+<text x="111.38" y="139.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Blood</text>
+<path d="M121.38,129.5H324.45A3,3 0 0 1 327.45,132.5V138.5A3,3 0 0 1 324.45,141.5H121.38Z" fill="#8b949e"/>
+<line x1="324.72" y1="135.5" x2="327.67" y2="135.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="324.72" y1="132.5" x2="324.72" y2="138.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="327.67" y1="132.5" x2="327.67" y2="138.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="333.67" y="139.8" font-size="12.5" fill="#f0f6fc">294,694</text>
+<text x="111.38" y="158.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,148.5H158.36A3,3 0 0 1 161.36,151.5V157.5A3,3 0 0 1 158.36,160.5H121.38Z" fill="#199e70"/>
+<line x1="159.99" y1="154.5" x2="162.07" y2="154.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="159.99" y1="151.5" x2="159.99" y2="157.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="162.07" y1="151.5" x2="162.07" y2="157.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="168.07" y="158.8" font-size="12.5" fill="#f0f6fc">57,178</text>
+<text x="111.38" y="177.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,167.5H252.41A3,3 0 0 1 255.41,170.5V176.5A3,3 0 0 1 252.41,179.5H121.38Z" fill="#c98500"/>
+<line x1="255.18" y1="173.5" x2="256.79" y2="173.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="255.18" y1="170.5" x2="255.18" y2="176.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="256.79" y1="170.5" x2="256.79" y2="176.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="262.79" y="177.8" font-size="12.5" fill="#f0f6fc">191,680</text>
+<text x="111.38" y="196.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,186.5H122.67A1.29,1.29 0 0 1 123.96,187.79V197.21A1.29,1.29 0 0 1 122.67,198.5H121.38Z" fill="#0ca30c"/>
+<line x1="123.95" y1="192.5" x2="123.97" y2="192.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="123.95" y1="189.5" x2="123.95" y2="195.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="123.97" y1="189.5" x2="123.97" y2="195.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="129.97" y="196.8" font-size="12.5" fill="#f0f6fc">3,692</text>
+<text x="111.38" y="215.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,205.5H197.17A3,3 0 0 1 200.17,208.5V214.5A3,3 0 0 1 197.17,217.5H121.38Z" fill="#e66767"/>
+<line x1="199.02" y1="211.5" x2="200.53" y2="211.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="199.02" y1="208.5" x2="199.02" y2="214.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="200.53" y1="208.5" x2="200.53" y2="214.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="206.53" y="215.8" font-size="12.5" fill="#f0f6fc">112,682</text>
+<text x="111.38" y="234.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,224.5H123.52A2.15,2.15 0 0 1 125.67,226.65V234.35A2.15,2.15 0 0 1 123.52,236.5H121.38Z" fill="#9085e9"/>
+<line x1="125.58" y1="230.5" x2="125.69" y2="230.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.58" y1="227.5" x2="125.58" y2="233.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.69" y1="227.5" x2="125.69" y2="233.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="131.69" y="234.8" font-size="12.5" fill="#f0f6fc">6,135</text>
+<text x="111.38" y="253.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,243.5H122.88A1.51,1.51 0 0 1 124.39,245.01V253.99A1.51,1.51 0 0 1 122.88,255.5H121.38Z" fill="#d55181"/>
+<line x1="124.18" y1="249.5" x2="124.39" y2="249.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="124.18" y1="246.5" x2="124.18" y2="252.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="124.39" y1="246.5" x2="124.39" y2="252.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="130.39" y="253.8" font-size="12.5" fill="#f0f6fc">4,306</text>
+<line x1="121.38" y1="88" x2="121.38" y2="259" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="281" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /invoices/:id as JSON</text>
+<text x="111.38" y="302.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,292.5H324.74A3,3 0 0 1 327.74,295.5V301.5A3,3 0 0 1 324.74,304.5H121.38Z" fill="#3987e5"/>
+<line x1="325.31" y1="298.5" x2="328.38" y2="298.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="325.31" y1="295.5" x2="325.31" y2="301.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="328.38" y1="295.5" x2="328.38" y2="301.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="334.38" y="302.8" font-size="12.5" fill="#f0f6fc">170,484</text>
+<text x="111.38" y="321.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,311.5H141.48A3,3 0 0 1 144.48,314.5V320.5A3,3 0 0 1 141.48,323.5H121.38Z" fill="#d95926"/>
+<line x1="143.89" y1="317.5" x2="144.9" y2="317.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="143.89" y1="314.5" x2="143.89" y2="320.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="144.9" y1="314.5" x2="144.9" y2="320.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="150.9" y="321.8" font-size="12.5" fill="#f0f6fc">19,089</text>
+<text x="111.38" y="340.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Blood</text>
+<path d="M121.38,330.5H200.35A3,3 0 0 1 203.35,333.5V339.5A3,3 0 0 1 200.35,342.5H121.38Z" fill="#8b949e"/>
+<line x1="202.76" y1="336.5" x2="203.43" y2="336.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="202.76" y1="333.5" x2="202.76" y2="339.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="203.43" y1="333.5" x2="203.43" y2="339.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="209.43" y="340.8" font-size="12.5" fill="#f0f6fc">67,721</text>
+<text x="111.38" y="359.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,349.5H144.24A3,3 0 0 1 147.24,352.5V358.5A3,3 0 0 1 144.24,361.5H121.38Z" fill="#199e70"/>
+<line x1="145.64" y1="355.5" x2="147.33" y2="355.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="145.64" y1="352.5" x2="145.64" y2="358.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="147.33" y1="352.5" x2="147.33" y2="358.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="153.33" y="359.8" font-size="12.5" fill="#f0f6fc">21,371</text>
+<text x="111.38" y="378.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,368.5H206.51A3,3 0 0 1 209.51,371.5V377.5A3,3 0 0 1 206.51,380.5H121.38Z" fill="#c98500"/>
+<line x1="209.48" y1="374.5" x2="210.11" y2="374.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="209.48" y1="371.5" x2="209.48" y2="377.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="210.11" y1="371.5" x2="210.11" y2="377.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="216.11" y="378.8" font-size="12.5" fill="#f0f6fc">72,814</text>
+<text x="111.38" y="397.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,387.5H122.75A1.38,1.38 0 0 1 124.13,388.88V398.12A1.38,1.38 0 0 1 122.75,399.5H121.38Z" fill="#0ca30c"/>
+<line x1="123.98" y1="393.5" x2="124.14" y2="393.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="123.98" y1="390.5" x2="123.98" y2="396.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="124.14" y1="390.5" x2="124.14" y2="396.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="130.14" y="397.8" font-size="12.5" fill="#f0f6fc">2,277</text>
+<text x="111.38" y="416.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,406.5H137.39A3,3 0 0 1 140.39,409.5V415.5A3,3 0 0 1 137.39,418.5H121.38Z" fill="#e66767"/>
+<line x1="140.15" y1="412.5" x2="140.4" y2="412.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="140.15" y1="409.5" x2="140.15" y2="415.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="140.4" y1="409.5" x2="140.4" y2="415.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="146.4" y="416.8" font-size="12.5" fill="#f0f6fc">15,711</text>
+<text x="111.38" y="435.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,425.5H123.61A2.24,2.24 0 0 1 125.85,427.74V435.26A2.24,2.24 0 0 1 123.61,437.5H121.38Z" fill="#9085e9"/>
+<line x1="125.78" y1="431.5" x2="125.91" y2="431.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.78" y1="428.5" x2="125.78" y2="434.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.91" y1="428.5" x2="125.91" y2="434.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="131.91" y="435.8" font-size="12.5" fill="#f0f6fc">3,701</text>
+<text x="111.38" y="454.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,444.5H122.28A0.9,0.9 0 0 1 123.18,445.4V455.6A0.9,0.9 0 0 1 122.28,456.5H121.38Z" fill="#d55181"/>
+<line x1="123.11" y1="450.5" x2="123.21" y2="450.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="123.11" y1="447.5" x2="123.11" y2="453.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="123.21" y1="447.5" x2="123.21" y2="453.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="129.21" y="454.8" font-size="12.5" fill="#f0f6fc">1,490</text>
+<line x1="121.38" y1="289" x2="121.38" y2="460" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="482" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /invoices/:id as HTML</text>
+<text x="111.38" y="503.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,493.5H319.24A3,3 0 0 1 322.24,496.5V502.5A3,3 0 0 1 319.24,505.5H121.38Z" fill="#3987e5"/>
+<line x1="322.2" y1="499.5" x2="328.38" y2="499.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="322.2" y1="496.5" x2="322.2" y2="502.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="328.38" y1="496.5" x2="328.38" y2="502.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="334.38" y="503.8" font-size="12.5" fill="#f0f6fc">165,176</text>
+<text x="111.38" y="522.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,512.5H141.19A3,3 0 0 1 144.19,515.5V521.5A3,3 0 0 1 141.19,524.5H121.38Z" fill="#d95926"/>
+<line x1="143.09" y1="518.5" x2="144.48" y2="518.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="143.09" y1="515.5" x2="143.09" y2="521.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="144.48" y1="515.5" x2="144.48" y2="521.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="150.48" y="522.8" font-size="12.5" fill="#f0f6fc">18,760</text>
+<text x="111.38" y="541.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Blood</text>
+<path d="M121.38,531.5H189.19A3,3 0 0 1 192.19,534.5V540.5A3,3 0 0 1 189.19,543.5H121.38Z" fill="#8b949e"/>
+<line x1="191.84" y1="537.5" x2="192.35" y2="537.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="191.84" y1="534.5" x2="191.84" y2="540.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="192.35" y1="534.5" x2="192.35" y2="540.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="198.35" y="541.8" font-size="12.5" fill="#f0f6fc">58,235</text>
+<text x="111.38" y="560.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,550.5H136.53A3,3 0 0 1 139.53,553.5V559.5A3,3 0 0 1 136.53,562.5H121.38Z" fill="#199e70"/>
+<line x1="138.95" y1="556.5" x2="139.79" y2="556.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="138.95" y1="553.5" x2="138.95" y2="559.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="139.79" y1="553.5" x2="139.79" y2="559.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="145.79" y="560.8" font-size="12.5" fill="#f0f6fc">14,933</text>
+<text x="111.38" y="579.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,569.5H184.74A3,3 0 0 1 187.74,572.5V578.5A3,3 0 0 1 184.74,581.5H121.38Z" fill="#c98500"/>
+<line x1="187.12" y1="575.5" x2="187.75" y2="575.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="187.12" y1="572.5" x2="187.12" y2="578.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="187.75" y1="572.5" x2="187.75" y2="578.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="193.75" y="579.8" font-size="12.5" fill="#f0f6fc">54,575</text>
+<text x="111.38" y="598.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,588.5H122.68A1.31,1.31 0 0 1 123.99,589.81V599.19A1.31,1.31 0 0 1 122.68,600.5H121.38Z" fill="#0ca30c"/>
+<line x1="123.97" y1="594.5" x2="124.01" y2="594.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="123.97" y1="591.5" x2="123.97" y2="597.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="124.01" y1="591.5" x2="124.01" y2="597.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="130.01" y="598.8" font-size="12.5" fill="#f0f6fc">2,148</text>
+<text x="111.38" y="617.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,607.5H135.5A3,3 0 0 1 138.5,610.5V616.5A3,3 0 0 1 135.5,619.5H121.38Z" fill="#e66767"/>
+<line x1="138.44" y1="613.5" x2="138.8" y2="613.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="138.44" y1="610.5" x2="138.44" y2="616.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="138.8" y1="610.5" x2="138.8" y2="616.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="144.8" y="617.8" font-size="12.5" fill="#f0f6fc">14,078</text>
+<text x="111.38" y="636.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,626.5H122.06A0.69,0.69 0 0 1 122.75,627.19V637.81A0.69,0.69 0 0 1 122.06,638.5H121.38Z" fill="#9085e9"/>
+<line x1="122.7" y1="632.5" x2="122.75" y2="632.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="122.7" y1="629.5" x2="122.7" y2="635.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="122.75" y1="629.5" x2="122.75" y2="635.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="128.75" y="636.8" font-size="12.5" fill="#f0f6fc">1,129</text>
+<text x="111.38" y="655.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,645.5H122.16A0.79,0.79 0 0 1 122.95,646.29V656.71A0.79,0.79 0 0 1 122.16,657.5H121.38Z" fill="#d55181"/>
+<line x1="122.89" y1="651.5" x2="122.96" y2="651.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="122.89" y1="648.5" x2="122.89" y2="654.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="122.96" y1="648.5" x2="122.96" y2="654.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="128.96" y="655.8" font-size="12.5" fill="#f0f6fc">1,296</text>
+<line x1="121.38" y1="490" x2="121.38" y2="661" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="683" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /invoices?limit=20</text>
+<text x="111.38" y="704.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,694.5H324.22A3,3 0 0 1 327.22,697.5V703.5A3,3 0 0 1 324.22,706.5H121.38Z" fill="#3987e5"/>
+<line x1="319.61" y1="700.5" x2="328.38" y2="700.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="319.61" y1="697.5" x2="319.61" y2="703.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="328.38" y1="697.5" x2="328.38" y2="703.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="334.38" y="704.8" font-size="12.5" fill="#f0f6fc">91,028</text>
+<text x="111.38" y="723.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,713.5H175.03A3,3 0 0 1 178.03,716.5V722.5A3,3 0 0 1 175.03,725.5H121.38Z" fill="#d95926"/>
+<line x1="177.92" y1="719.5" x2="178.48" y2="719.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="177.92" y1="716.5" x2="177.92" y2="722.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="178.48" y1="716.5" x2="178.48" y2="722.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="184.48" y="723.8" font-size="12.5" fill="#f0f6fc">25,053</text>
+<text x="111.38" y="742.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Blood</text>
+<path d="M121.38,732.5H169.23A3,3 0 0 1 172.23,735.5V741.5A3,3 0 0 1 169.23,744.5H121.38Z" fill="#8b949e"/>
+<line x1="171.95" y1="738.5" x2="172.4" y2="738.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="171.95" y1="735.5" x2="171.95" y2="741.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="172.4" y1="735.5" x2="172.4" y2="741.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="178.4" y="742.8" font-size="12.5" fill="#f0f6fc">22,487</text>
+<text x="111.38" y="761.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,751.5H169.59A3,3 0 0 1 172.59,754.5V760.5A3,3 0 0 1 169.59,763.5H121.38Z" fill="#199e70"/>
+<line x1="172.18" y1="757.5" x2="173.67" y2="757.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="172.18" y1="754.5" x2="172.18" y2="760.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="173.67" y1="754.5" x2="173.67" y2="760.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="179.67" y="761.8" font-size="12.5" fill="#f0f6fc">22,646</text>
+<text x="111.38" y="780.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,770.5H210.72A3,3 0 0 1 213.72,773.5V779.5A3,3 0 0 1 210.72,782.5H121.38Z" fill="#c98500"/>
+<line x1="213.15" y1="776.5" x2="214.52" y2="776.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="213.15" y1="773.5" x2="213.15" y2="779.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="214.52" y1="773.5" x2="214.52" y2="779.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="220.52" y="780.8" font-size="12.5" fill="#f0f6fc">40,837</text>
+<text x="111.38" y="799.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,789.5H123.54A2.17,2.17 0 0 1 125.71,791.67V799.33A2.17,2.17 0 0 1 123.54,801.5H121.38Z" fill="#0ca30c"/>
+<line x1="125.71" y1="795.5" x2="125.73" y2="795.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.71" y1="792.5" x2="125.71" y2="798.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.73" y1="792.5" x2="125.73" y2="798.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="131.73" y="799.8" font-size="12.5" fill="#f0f6fc">1,918</text>
+<text x="111.38" y="818.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,808.5H147.74A3,3 0 0 1 150.74,811.5V817.5A3,3 0 0 1 147.74,820.5H121.38Z" fill="#e66767"/>
+<line x1="150.16" y1="814.5" x2="150.89" y2="814.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="150.16" y1="811.5" x2="150.16" y2="817.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="150.89" y1="811.5" x2="150.89" y2="817.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="156.89" y="818.8" font-size="12.5" fill="#f0f6fc">12,987</text>
+<text x="111.38" y="837.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,827.5H129A3,3 0 0 1 132,830.5V836.5A3,3 0 0 1 129,839.5H121.38Z" fill="#9085e9"/>
+<line x1="131.84" y1="833.5" x2="132.07" y2="833.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="131.84" y1="830.5" x2="131.84" y2="836.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="132.07" y1="830.5" x2="132.07" y2="836.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="138.07" y="837.8" font-size="12.5" fill="#f0f6fc">4,700</text>
+<text x="111.38" y="856.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,846.5H123.34A1.96,1.96 0 0 1 125.3,848.46V856.54A1.96,1.96 0 0 1 123.34,858.5H121.38Z" fill="#d55181"/>
+<line x1="125.17" y1="852.5" x2="125.38" y2="852.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.17" y1="849.5" x2="125.17" y2="855.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="125.38" y1="849.5" x2="125.38" y2="855.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="131.38" y="856.8" font-size="12.5" fill="#f0f6fc">1,735</text>
+<line x1="121.38" y1="691" x2="121.38" y2="862" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="884" font-size="12.5" fill="#f0f6fc" font-weight="600">POST /invoices/:id/lines</text>
+<text x="111.38" y="905.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,895.5H323.18A3,3 0 0 1 326.18,898.5V904.5A3,3 0 0 1 323.18,907.5H121.38Z" fill="#3987e5"/>
+<line x1="323.96" y1="901.5" x2="328.38" y2="901.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="323.96" y1="898.5" x2="323.96" y2="904.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="328.38" y1="898.5" x2="328.38" y2="904.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="334.38" y="905.8" font-size="12.5" fill="#f0f6fc">35,725</text>
+<text x="111.38" y="924.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,914.5H157.4A3,3 0 0 1 160.4,917.5V923.5A3,3 0 0 1 157.4,926.5H121.38Z" fill="#d95926"/>
+<line x1="157.65" y1="920.5" x2="160.59" y2="920.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="157.65" y1="917.5" x2="157.65" y2="923.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="160.59" y1="917.5" x2="160.59" y2="923.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="166.59" y="924.8" font-size="12.5" fill="#f0f6fc">6,808</text>
+<text x="111.38" y="943.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Blood</text>
+<path d="M121.38,933.5H142.29A3,3 0 0 1 145.29,936.5V942.5A3,3 0 0 1 142.29,945.5H121.38Z" fill="#8b949e"/>
+<line x1="145" y1="939.5" x2="145.42" y2="939.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="145" y1="936.5" x2="145" y2="942.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="145.42" y1="936.5" x2="145.42" y2="942.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="151.42" y="943.8" font-size="12.5" fill="#f0f6fc">4,172</text>
+<text x="111.38" y="962.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,952.5H156.45A3,3 0 0 1 159.45,955.5V961.5A3,3 0 0 1 156.45,964.5H121.38Z" fill="#199e70"/>
+<line x1="159.15" y1="958.5" x2="161.5" y2="958.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="159.15" y1="955.5" x2="159.15" y2="961.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="161.5" y1="955.5" x2="161.5" y2="961.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="167.5" y="962.8" font-size="12.5" fill="#f0f6fc">6,641</text>
+<text x="111.38" y="981.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,971.5H188.3A3,3 0 0 1 191.3,974.5V980.5A3,3 0 0 1 188.3,983.5H121.38Z" fill="#c98500"/>
+<line x1="190.07" y1="977.5" x2="193.15" y2="977.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="190.07" y1="974.5" x2="190.07" y2="980.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="193.15" y1="974.5" x2="193.15" y2="980.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="199.15" y="981.8" font-size="12.5" fill="#f0f6fc">12,197</text>
+<text x="111.38" y="1000.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,990.5H124.24A2.87,2.87 0 0 1 127.11,993.37V999.63A2.87,2.87 0 0 1 124.24,1002.5H121.38Z" fill="#0ca30c"/>
+<line x1="127.04" y1="996.5" x2="127.14" y2="996.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="127.04" y1="993.5" x2="127.04" y2="999.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="127.14" y1="993.5" x2="127.14" y2="999.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="133.14" y="1000.8" font-size="12.5" fill="#f0f6fc">1,001</text>
+<text x="111.38" y="1019.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,1009.5H142.55A3,3 0 0 1 145.55,1012.5V1018.5A3,3 0 0 1 142.55,1021.5H121.38Z" fill="#e66767"/>
+<line x1="145.39" y1="1015.5" x2="147.06" y2="1015.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="145.39" y1="1012.5" x2="145.39" y2="1018.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="147.06" y1="1012.5" x2="147.06" y2="1018.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="153.06" y="1019.8" font-size="12.5" fill="#f0f6fc">4,216</text>
+<text x="111.38" y="1038.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,1028.5H134.34A3,3 0 0 1 137.34,1031.5V1037.5A3,3 0 0 1 134.34,1040.5H121.38Z" fill="#9085e9"/>
+<line x1="136.75" y1="1034.5" x2="137.39" y2="1034.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="136.75" y1="1031.5" x2="136.75" y2="1037.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="137.39" y1="1031.5" x2="137.39" y2="1037.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="143.39" y="1038.8" font-size="12.5" fill="#f0f6fc">2,784</text>
+<text x="111.38" y="1057.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,1047.5H123.07A1.69,1.69 0 0 1 124.76,1049.19V1057.81A1.69,1.69 0 0 1 123.07,1059.5H121.38Z" fill="#d55181"/>
+<line x1="124.42" y1="1053.5" x2="124.77" y2="1053.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="124.42" y1="1050.5" x2="124.42" y2="1056.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="124.77" y1="1050.5" x2="124.77" y2="1056.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="130.77" y="1057.8" font-size="12.5" fill="#f0f6fc">591</text>
+<line x1="121.38" y1="892" x2="121.38" y2="1063" stroke="#656c76" stroke-width="1"/>
+</svg>

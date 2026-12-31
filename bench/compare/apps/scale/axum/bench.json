@@ -1,0 +1,25 @@
+{
+  "name": "axum",
+  "summary": "axum 0.8 on tokio, rusqlite through deadpool-sqlite, serde: a cargo workspace with one crate per domain, a module with its tests per endpoint",
+  "versions": {
+    "rustc": "rustc --version",
+    "cargo": "cargo --version",
+    "crates": "cargo tree --locked --depth 1 --prefix none -e normal -p server",
+    "axum": "grep -A1 '^name = \"axum\"' Cargo.lock | grep version",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' Cargo.lock"
+  },
+  "build_output": ["target"],
+  "loop_output": ["target"],
+  "deploy": ["target/release/scale-axum"],
+  "edit": { "file": "crates/g00/src/s000.rs", "marker": "bench-edit" },
+  "code": {
+    "files": ["Cargo.toml", "crates/*/Cargo.toml", "crates/*/src/*.rs", "crates/*/tests/*.rs"],
+    "test_files": ["crates/*/tests/*.rs", "crates/testkit/src/*.rs", "crates/testkit/Cargo.toml"],
+    "tests_from": { "crates/*/src/*.rs": "^#\\[cfg\\(test\\)\\]" }
+  },
+  "notes": {
+    "scale_layout": "One crate per domain in a flat `crates/` folder, the layout large Rust workspaces use for build times: cargo compiles and caches per crate, so an edit recompiles the edited domain and what depends on it (the binary), not the other domains. One crate with a module per domain is the simpler alternative and rebuilds everything on every edit.",
+    "scale_cold": "A fresh checkout has no `target/`: the first check and the first test run each compile the 80 or so crates the app depends on, bundled SQLite included. Cargo has no cache of compiled crates shared between checkouts, and the harness switches off the ones that can be added (`sccache`).",
+    "scale_tests": "The narrow run is `cargo test -p <domain> <endpoint>::`: cargo rebuilds that crate's tests and runs the three of the endpoint's module. The whole suite is `cargo test` in the workspace, which also relinks the binary's tests. Cargo's default `dev` profile, the default linker of the toolchain; a faster linker or `debug = \"line-tables-only\"` are the documented alternatives."
+  }
+}

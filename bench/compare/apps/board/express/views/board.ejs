@@ -1,0 +1,16 @@
+<%- include("header", { title: board.name }) -%>
+<h1><%= board.name %></h1>
+<div class="board">
+<% for (const status of statuses) { -%>
+<section>
+<h2><%= status %></h2>
+<ul id="<%= status %>">
+<% for (const task of tasks) { if (task.status === status) { -%>
+<li id="task-<%= task.id %>"><span class="title"><%= task.title %></span> <span class="assignee"><%= task.assignee_name %></span></li>
+<% } } -%>
+</ul>
+</section>
+<% } -%>
+</div>
+<script src="/board.js" defer></script>
+<%- include("footer") -%>

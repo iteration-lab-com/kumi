@@ -1,0 +1,183 @@
+kind = "action"
+route = "POST /api/boards/:id/seed"
+actor = "user"
+
+[input]
+id = { type = "int", min = 1 }
+mode = { type = "text?", max = 16 }
+count = { type = "int?", min = 1, max = 25000 }
+client_sent_at = { type = "int?", min = 0 }
+
+[output]
+inserted = "int"
+total_cards = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["boards", "team_members", "columns"]
+write = ["cards", "cards_fts", "audit_log", "webhook_dispatches"]
+
+[query.board_access]
+sql = """
+SELECT b.id, b.team_id, tm.role
+FROM boards b
+JOIN team_members tm ON tm.team_id = b.team_id AND tm.user_id = :user_id
+WHERE b.id = :board_id
+"""
+args = { board_id = "int", user_id = "int" }
+returns = "one?"
+
+[query.board_columns]
+sql = "SELECT id FROM columns WHERE board_id = :board_id ORDER BY position ASC"
+args = { board_id = "int" }
+returns = "many"
+
+[query.max_pos]
+sql = "SELECT COALESCE(MAX(position), 0) FROM cards WHERE board_id = :board_id"
+args = { board_id = "int" }
+returns = "scalar:int"
+
+[query.bulk_seed]
+sql = """
+WITH RECURSIVE seq(n) AS (
+    SELECT 1
+    UNION ALL
+    SELECT n + 1 FROM seq WHERE n < :count
+)
+INSERT INTO cards (team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at)
+SELECT
+    :team_id,
+    :board_id,
+    CASE (n % 4)
+        WHEN 0 THEN :col0
+        WHEN 1 THEN :col1
+        WHEN 2 THEN :col2
+        ELSE :col3
+    END,
+    CASE (n % 6)
+        WHEN 0 THEN 'INV-' || (10000 + n) || ' Reconcile Nordic supplier VAT invoice #' || n
+        WHEN 1 THEN 'SHIP-' || (20000 + n) || ' Clear Hamburg freight container manifest #' || n
+        WHEN 2 THEN 'PO-' || (30000 + n) || ' Approve procurement framework contract #' || n
+        WHEN 3 THEN 'PAY-' || (40000 + n) || ' Verify SEPA batch settlement disbursement #' || n
+        WHEN 4 THEN 'COMP-' || (50000 + n) || ' Quarterly ISO27001 RBAC compliance audit #' || n
+        ELSE 'WH-' || (60000 + n) || ' Rebalance Aarhus cold-storage inventory pallet #' || n
+    END,
+    CASE (n % 5)
+        WHEN 0 THEN 'Automated ERP ledger reconciliation item with dual-signature approval and reverse-charge VAT verification.'
+        WHEN 1 THEN 'Cross-border customs clearance packet containing bill of lading, HS tariff codes, and carrier telemetry.'
+        WHEN 2 THEN 'Multi-currency vendor rebate calculation covering DKK, EUR, and SEK quarterly settlement tiers.'
+        WHEN 3 THEN 'High-volume warehouse cycle count and barcode variance tracking across regional distribution hubs.'
+        ELSE 'Enterprise subscription deferred revenue schedule synced with monthly cash-flow forecast and audit trail.'
+    END,
+    CASE (n % 10)
+        WHEN 0 THEN 'urgent'
+        WHEN 1 THEN 'high'
+        WHEN 2 THEN 'high'
+        WHEN 3 THEN 'medium'
+        WHEN 4 THEN 'medium'
+        WHEN 5 THEN 'medium'
+        WHEN 6 THEN 'medium'
+        ELSE 'low'
+    END,
+    CASE (n % 3)
+        WHEN 0 THEN 1
+        WHEN 1 THEN 2
+        ELSE NULL
+    END,
+    :base_pos + n,
+    1,
+    :now - (n * 100),
+    :now - (n * 50),
+    :client_sent_at
+FROM seq
+"""
+args = { count = "int", team_id = "int", board_id = "int", col0 = "int", col1 = "int", col2 = "int", col3 = "int", base_pos = "int", now = "int", client_sent_at = "int" }
+returns = "exec"
+
+[query.clear_cards]
+sql = "DELETE FROM cards WHERE board_id = :board_id"
+args = { board_id = "int" }
+returns = "exec"
+
+[query.clear_audit]
+sql = "DELETE FROM audit_log WHERE board_id = :board_id"
+args = { board_id = "int" }
+returns = "exec"
+
+[query.clear_webhooks]
+sql = "DELETE FROM webhook_dispatches WHERE board_id = :board_id"
+args = { board_id = "int" }
+returns = "exec"
+
+[query.restore_starter]
+sql = """
+INSERT INTO cards (team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+    (:team_id, :board_id, :col0, 'INV-4821 Reconcile Q4 Nordic VAT ledger', 'Cross-check reverse-charge VAT entries across 142 supplier invoices before monthly filing.', 'urgent', 1, 0, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col0, 'PO-9014 Approve steel supplier framework renewal', 'Annual volume rebate tier increases from 4.5% to 6.0% above 120 metric tons.', 'high', 2, 1, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col0, 'HR-312 Onboard Aarhus warehouse shift lead', 'Provision ERP role, scanner credentials, and payroll cost center allocation.', 'medium', 1, 2, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col0, 'AUD-119 Archive FY25 depreciation schedules', 'Verify asset register roll-forward and lock closed fiscal periods.', 'low', 2, 3, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col1, 'SHIP-7740 Reroute Hamburg container customs hold', 'Missing phytosanitary annex on bill of lading #BL-88210; broker awaiting upload.', 'urgent', 2, 0, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col1, 'BILL-2041 Automated SEPA batch settlement run', '38 vendor payouts totaling EUR 184,920 queued for dual-approval release.', 'high', 1, 1, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col1, 'CRM-618 Sync enterprise renewal quotes to ledger', 'Map multi-year deferred revenue schedule into monthly recognition buckets.', 'medium', 2, 2, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col1, 'WH-450 Cycle-count Zone B cold-storage pallets', 'Resolve 12-unit variance reported by morning barcode reconciliation.', 'medium', 1, 3, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col2, 'TAX-509 Sign off payroll withholding reconciliation', 'Confirm social security accruals match bank clearing statements.', 'high', 1, 0, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col2, 'CTR-883 Legal review of SaaS DPA addendum', 'Sub-processor list updated for EU bare-metal hosting cluster.', 'medium', 2, 1, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col2, 'INV-4819 Credit note for damaged pallet #P-331', 'Customer photo evidence verified; issue partial credit note for DKK 14,200.', 'high', 2, 2, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col2, 'OPS-290 Rotate production S3 backup credentials', 'Dual-key rotation with zero downtime and verified restore checksum.', 'low', 1, 3, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col3, 'INV-4790 Close November bank statement imports', 'All 1,412 bank feed lines matched to ledger vouchers with zero suspense balance.', 'medium', 1, 0, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col3, 'SHIP-7701 Confirm Gothenburg express pallet delivery', 'Signed POD attached and freight surcharge reconciled.', 'low', 2, 1, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col3, 'SEC-104 Quarterly RBAC access attestation', 'Verified viewer/member/admin separation across all active tenant workspaces.', 'medium', 1, 2, 1, :now, :now, :client_sent_at),
+    (:team_id, :board_id, :col3, 'FIN-602 Publish monthly board cash-flow pack', 'Consolidated P&L, AR aging, and 13-week liquidity forecast delivered.', 'high', 2, 3, 1, :now, :now, :client_sent_at)
+"""
+args = { team_id = "int", board_id = "int", col0 = "int", col1 = "int", col2 = "int", col3 = "int", now = "int", client_sent_at = "int" }
+returns = "exec"
+
+[query.insert_audit]
+sql = """
+INSERT INTO audit_log (team_id, board_id, card_id, actor_id, action, detail, created_at)
+VALUES (:team_id, :board_id, NULL, :actor_id, :action, :detail, :now)
+"""
+args = { team_id = "int", board_id = "int", actor_id = "int", action = "text", detail = "text", now = "int" }
+returns = "id"
+
+[query.total_cards]
+sql = "SELECT COUNT(*) FROM cards WHERE board_id = :board_id"
+args = { board_id = "int" }
+returns = "scalar:int"
+
+[[example]]
+name = "bulk seeds 250 cards via recursive CTE"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada', '#2563eb', 1), (2, 'bo@acme.test', 'Bo', '#059669', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES
+  (1, 1, 'backlog', 'Backlog', 0, 0),
+  (2, 1, 'in_progress', 'In Progress', 1, 8),
+  (3, 1, 'review', 'Review', 2, 6),
+  (4, 1, 'done', 'Done', 3, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1, mode = "seed", count = 250 }
+ok = { inserted = 250, total_cards = 250 }
+
+[[example]]
+name = "viewer cannot seed board"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (3, 'clara@acme.test', 'Clara', '#7c3aed', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 3, 'viewer');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+"""
+actor = { id = 3, role = "viewer" }
+input = { id = 1, mode = "seed", count = 10 }
+err = "forbidden"
+
+[[example]]
+name = "missing board returns 404"
+actor = { id = 1, role = "admin" }
+input = { id = 999, mode = "seed", count = 10 }
+err = "not_found"

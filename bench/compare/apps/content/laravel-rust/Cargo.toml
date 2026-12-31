@@ -1,0 +1,33 @@
+[package]
+name = "content-laravel-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Laravel imports the application under this name.
+[lib]
+name = "app"
+doctest = false
+test = false
+
+[[bin]]
+name = "content-laravel-rust"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+laravel-rust = { version = "0.2", default-features = false, features = ["minijinja", "database-sqlite"] }
+mimalloc = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# As in the framework's application skeleton: line tables keep panic locations and make builds faster.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# This folder is a project of its own, not a member of the workspace above it.
+[workspace]

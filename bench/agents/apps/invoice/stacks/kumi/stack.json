@@ -1,0 +1,11 @@
+{
+  "name": "Kumi",
+  "prepare": [{ "cwd": "{repo}", "cmd": "cargo build --release -p kumi" }],
+  "tools": { "kumi": "{repo}/target/release/kumi" },
+  "home_paths": [".cargo", ".rustup"],
+  "env": { "KUMI": "/work/tools/kumi", "KUMI_CACHE": "/work/app/.cache", "CARGO_NET_OFFLINE": "true" },
+  "generate": [{ "cmd": "kumi migrate new init", "makes": "migrations/0001_init.sql" }],
+  "database": "seed.sh",
+  "framework_guidance": "{repo}/docs/agents-short.md",
+  "migrate": "The server applies the files in `migrations/` that a database has not seen when it starts, so there is no separate step."
+}

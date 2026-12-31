@@ -1,0 +1,41 @@
+diff --git a/app/controllers/canned_replies_controller.rb b/app/controllers/canned_replies_controller.rb
+new file mode 100644
+index 0000000..9d8b012
+--- /dev/null
++++ b/app/controllers/canned_replies_controller.rb
+@@ -0,0 +1,24 @@
++class CannedRepliesController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def create
++    raise ActionController::BadRequest, "canned_id: must be a whole number" unless params[:canned_id].is_a?(Integer)
++
++    reply = Ticket.transaction do
++      ticket = Ticket.visible_to(actor).find(params[:ticket_id])
++      canned = CannedResponse.find_by!(id: params[:canned_id], org_id: actor.org_id)
++      raise Conflict.new("ticket_closed", "This ticket is closed.") if ticket.closed?
++      reply = ticket.replies.create!(author: actor, body: fill(canned.body, ticket), internal: false)
++      ticket.touch
++      reply
++    end
++    render json: { id: reply.id, ticket_id: reply.ticket_id, body: reply.body }, status: :created
++  end
++
++  private
++    # Every placeholder is replaced once: what a name brings in is not looked at again.
++    def fill(template, ticket)
++      values = { "{{customer_name}}" => ticket.customer.name, "{{agent_name}}" => actor.name, "{{ticket_id}}" => ticket.id.to_s }
++      template.gsub(Regexp.union(values.keys), values)
++    end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..f96f34a 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resource :canned_reply, only: :create, path: "apply-canned"
+   end
+ end

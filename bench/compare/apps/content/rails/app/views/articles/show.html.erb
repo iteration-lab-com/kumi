@@ -1,0 +1,21 @@
+<% content_for :title, "#{@article.title} | Field Notes" %>
+<% cache @article do %>
+  <article>
+    <h1><%= @article.title %></h1>
+    <p class="meta"><%= @article.author.name %> · <%= @article.published_on.iso8601 %></p>
+    <%= render "tags/list", tags: @article.tags %>
+    <% @article.paragraphs.each do |paragraph| %>
+      <p><%= paragraph %></p>
+    <% end %>
+  </article>
+  <aside class="bio">
+    <strong><%= @article.author.name %></strong>
+    <p><%= @article.author.bio %></p>
+  </aside>
+<% end %>
+<h2>More by <%= @article.author.name %></h2>
+<ul class="more">
+  <% @more.each do |other| %>
+    <li><%= link_to other.title, other %></li>
+  <% end %>
+</ul>

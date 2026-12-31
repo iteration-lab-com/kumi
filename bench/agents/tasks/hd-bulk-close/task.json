@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Close many tickets at once",
+  "kind": "behaviour",
+  "difficulty": "hard",
+  "reveals": "All or nothing over a list: one ticket that is missing, foreign or closed already must leave every other one open. A loop that closes as it goes, or an UPDATE that skips what does not match, passes the simple case.",
+  "additive": true
+}

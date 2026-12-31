@@ -1,0 +1,63 @@
+kind = "page"
+route = "GET /invoices"
+actor = "user"
+title = "Invoices"
+layout = "main"
+doc = "The caller's newest invoices with the customer's name."
+
+[input]
+limit = { type = "int", min = 1, max = 100, optional = true }
+
+[output]
+invoices = "rows:invoices"
+
+[effects]
+read = ["invoices", "customers"]
+
+[query.invoices]
+sql = """
+SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+FROM invoices JOIN customers ON customers.id = invoices.customer_id
+WHERE invoices.owner_id = :owner_id
+ORDER BY invoices.id DESC
+LIMIT :limit
+"""
+args = { owner_id = "int", limit = "int" }
+returns = "many"
+
+[[example]]
+name = "returns only the caller's invoices, newest first"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+  (1, 7, 1, 'draft', 0, 1790000001000), (2, 8, 2, 'draft', 0, 1790000002000), (3, 7, 1, 'sent', 0, 1790000003000);
+"""
+actor = { id = 7 }
+input = {}
+ok = { invoices = 2 }
+html_contains = ["<tr><td>#3</td><td>Northwind</td><td>sent</td><td class=\"num\">0.00</td></tr>\n<tr><td>#1</td>"]
+
+[[example]]
+name = "respects limit"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com');
+INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0), (2, 7, 1, 'draft', 0, 0), (3, 7, 1, 'draft', 0, 0);
+"""
+actor = { id = 7 }
+input = { limit = 2 }
+ok = { invoices = 2 }
+html_contains = ["<td>#3</td>", "<td>#2</td>"]
+
+[[example]]
+name = "rejects limit 0"
+actor = { id = 7 }
+input = { limit = 0 }
+err = "invalid"
+
+[[example]]
+name = "rejects limit 1000"
+actor = { id = 7 }
+input = { limit = 1000 }
+err = "invalid"

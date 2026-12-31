@@ -1,0 +1,26 @@
+{% extends "layouts.site" %}
+{% block title %}{{ article.title }} | Field Notes{% endblock %}
+{% block content -%}
+<article>
+<h1>{{ article.title }}</h1>
+<p class="meta">{{ article.author_name }} · {{ article.published_ms|day }}</p>
+<ul class="tags">
+{% for tag in tags -%}
+<li><a href="/tags/{{ tag.slug }}">{{ tag.name }}</a></li>
+{% endfor -%}
+</ul>
+{% for paragraph in article.body|split("\n\n") -%}
+<p>{{ paragraph }}</p>
+{% endfor -%}
+</article>
+<aside class="bio">
+<strong>{{ article.author_name }}</strong>
+<p>{{ article.author_bio }}</p>
+</aside>
+<h2>More by {{ article.author_name }}</h2>
+<ul class="more">
+{% for other in more -%}
+<li><a href="/articles/{{ other.slug }}">{{ other.title }}</a></li>
+{% endfor -%}
+</ul>
+{%- endblock %}

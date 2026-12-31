@@ -1,0 +1,36 @@
+diff --git a/src/tickets.ts b/src/tickets.ts
+index 933b192..88e86c4 100644
+--- a/src/tickets.ts
++++ b/src/tickets.ts
+@@ -85,6 +85,31 @@ export function tickets(db: Database) {
+     },
+   );
+ 
++  const findStatus = db.query<{ status: string }, [number, number]>("SELECT status FROM tickets WHERE id = ?1 AND org_id = ?2");
++  const close = db.query<null, [number, number]>("UPDATE tickets SET status = 'closed', updated_at = ?1 WHERE id = ?2");
++  app.post(
++    "/bulk-close",
++    requireRole("agent", "admin"),
++    validator("json", (json, c) => {
++      const { ids } = fields(json);
++      if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100 || !ids.every(Number.isSafeInteger)) return invalid(c, "ids: must be 1 to 100 whole numbers");
++      return { ids: [...new Set(ids as number[])] };
++    }),
++    (c) => {
++      const { ids } = c.req.valid("json");
++      return db
++        .transaction(() => {
++          const tickets = ids.map((id) => findStatus.get(id, c.var.actor.org_id));
++          if (tickets.includes(null)) return notFound(c);
++          if (tickets.some((ticket) => ticket?.status === "closed")) return conflict(c, "already_closed", "One of the tickets is closed already.");
++          const now = Date.now();
++          for (const id of ids) close.run(now, id);
++          return c.json({ closed: ids.length });
++        })
++        .immediate();
++    },
++  );
++
+   app.get("/:id{[0-9]+}", (c) => {
+     const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
+     if (!ticket) return notFound(c);

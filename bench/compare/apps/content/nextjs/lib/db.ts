@@ -1,0 +1,13 @@
+import Database from "better-sqlite3";
+
+export type Db = Database.Database;
+
+/** Open the database with the settings every connection of this app uses. */
+export function open(path: string): Db {
+  const db = new Database(path);
+  db.pragma("journal_mode = WAL");
+  db.pragma("synchronous = NORMAL");
+  db.pragma("foreign_keys = ON");
+  db.pragma("busy_timeout = 5000");
+  return db;
+}

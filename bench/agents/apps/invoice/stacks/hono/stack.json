@@ -1,0 +1,10 @@
+{
+  "name": "Hono (Bun)",
+  "fetch": ["bun install --frozen-lockfile"],
+  "which": ["bun"],
+  "home_paths": [".bun"],
+  "env": {},
+  "copy": { "schema.sql": "migrations/0001_init.sql" },
+  "database": "migrate",
+  "migrate": "`./migrate.sh` applies the files in `migrations/` that the database at `$DB` has not seen. It is run before the server starts on a new version."
+}

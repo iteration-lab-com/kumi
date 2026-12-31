@@ -1,0 +1,90 @@
+diff --git a/scripts/tickets/assign/body.rs b/scripts/tickets/assign/body.rs
+new file mode 100644
+index 0000000..d6d5a12
+--- /dev/null
++++ b/scripts/tickets/assign/body.rs
+@@ -0,0 +1,11 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(ticket) = cx.db.org_ticket(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    if ticket.status == "closed" {
++        return Err(Error::TicketClosed);
++    }
++    let Some(assignee_name) = cx.db.colleague(input.assignee_id, ticket.org_id)? else {
++        return Err(Error::Invalid("assignee_id: must be an agent or admin of the organization".to_string()));
++    };
++    cx.db.assign(ticket.id, input.assignee_id, cx.now)?;
++    Ok(Output { id: ticket.id, assignee_id: input.assignee_id, assignee_name })
++}
+diff --git a/scripts/tickets/assign/spec.toml b/scripts/tickets/assign/spec.toml
+new file mode 100644
+index 0000000..85e25fc
+--- /dev/null
++++ b/scripts/tickets/assign/spec.toml
+@@ -0,0 +1,67 @@
++kind = "action"
++route = "POST /tickets/:id/assign"
++actor = ["role:agent", "role:admin"]
++doc = "Give a ticket to an agent or admin of the organization."
++redirect = "/tickets/{id}"
++
++[input]
++id = { type = "int", min = 1 }
++assignee_id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++assignee_id = "int"
++assignee_name = "text"
++
++[errors]
++not_found = 404
++ticket_closed = { status = 409, message = "This ticket is closed." }
++
++[effects]
++read = ["users"]
++write = ["tickets"]
++
++[query.org_ticket]
++use = "org_ticket"
++
++[query.colleague]
++sql = "SELECT name FROM users WHERE id = :id AND org_id = :org_id AND role IN ('agent', 'admin')"
++args = { id = "int", org_id = "int" }
++returns = "scalar:text?"
++
++[query.assign]
++sql = "UPDATE tickets SET assignee_id = :assignee_id, updated_at = :now WHERE id = :id"
++args = { id = "int", assignee_id = "int", now = "int" }
++returns = "exec"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "assigns the ticket"
++input = { id = 2, assignee_id = 3 }
++ok = { id = 2, assignee_id = 3, assignee_name = "Alan" }
++db = [{ sql = "SELECT COUNT(*) FROM tickets WHERE id = 2 AND assignee_id = 3 AND updated_at = 1800000000000", is = 1 }]
++
++[[example]]
++name = "a customer cannot be the assignee"
++input = { id = 2, assignee_id = 4 }
++err = "invalid"
++
++[[example]]
++name = "a closed ticket is refused"
++input = { id = 3, assignee_id = 2 }
++err = "ticket_closed"
++
++[[example]]
++name = "another organization's ticket is not found"
++input = { id = 4, assignee_id = 2 }
++err = "not_found"
++
++[[example]]
++name = "a customer is forbidden"
++input = { id = 1, assignee_id = 2 }
++err = "forbidden"
++actor = { id = 4, role = "customer" }

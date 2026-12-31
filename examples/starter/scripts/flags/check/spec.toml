@@ -1,0 +1,44 @@
+kind = "page"
+route = "GET /flags/:name"
+actor = "user"
+title = "{{ name }}"
+layout = "main"
+doc = "Whether a flag is on for the caller. As JSON for a client that asks; and the shortest script that asks a flag, to copy from."
+
+[input]
+name = { type = "text", min = 1, max = 60 }
+
+[output]
+name = "text"
+on = "bool"
+
+# The flags are read from this table, which the server keeps in memory: asking is no query.
+[effects]
+flags = "feature_flags"
+
+[[example]]
+name = "on for everyone is on for the caller"
+seed = "INSERT INTO feature_flags (id, name, scope, subject_id, enabled) VALUES (1, 'new-checkout', 'all', 0, 1), (2, 'new-checkout', 'user', 7, 0), (3, 'beta', 'all', 0, 0), (4, 'beta', 'team', 3, 1);"
+input = { name = "new-checkout" }
+ok = { on = true }
+html_contains = ["is on for you"]
+
+[[example]]
+name = "a row of the caller's own wins over the one for everyone"
+seed = "INSERT INTO feature_flags (id, name, scope, subject_id, enabled) VALUES (1, 'new-checkout', 'all', 0, 1), (2, 'new-checkout', 'user', 7, 0), (3, 'beta', 'all', 0, 0), (4, 'beta', 'team', 3, 1);"
+actor = { id = 7 }
+input = { name = "new-checkout" }
+ok = { on = false }
+html_contains = ["is off for you"]
+
+[[example]]
+name = "a team's flag is not a user's"
+seed = "INSERT INTO feature_flags (id, name, scope, subject_id, enabled) VALUES (1, 'new-checkout', 'all', 0, 1), (2, 'new-checkout', 'user', 7, 0), (3, 'beta', 'all', 0, 0), (4, 'beta', 'team', 3, 1);"
+actor = { id = 3 }
+input = { name = "beta" }
+ok = { on = false }
+
+[[example]]
+name = "a flag nobody made is off"
+input = { name = "nobody-made-this" }
+ok = { on = false }

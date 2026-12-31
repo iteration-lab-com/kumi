@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      prebuilt:
+        description: "Include prebuilt SQLite and runtime caches"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Rust toolchain rust-toolchain.toml names
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@v2
+      - name: Install build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y mold libclang-dev
+      - name: Build release archive
+        env:
+          INCLUDE_PREBUILT: ${{ github.event_name != 'workflow_dispatch' || inputs.prebuilt }}
+        run: |
+          flags=""
+          if [ "$INCLUDE_PREBUILT" = "true" ]; then
+            flags="--prebuilt"
+          fi
+          sh tools/release.sh --out dist $flags
+      - name: Upload target artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: all-dist
+      - name: Collect assets
+        run: |
+          mkdir -p publish
+          cat all-dist/*/LATEST | sort -u > publish/LATEST
+          test "v$(cat publish/LATEST)" = "$GITHUB_REF_NAME"
+          find all-dist -type f \( -name '*.tar.gz' -o -name '*.sha256' \) -exec cp {} publish/ \;
+          # What `kumi self-update` checks: each target wrote the line of its own archive.
+          cat all-dist/*/download/v*/SHA256SUMS | LC_ALL=C sort -u > publish/SHA256SUMS
+          ls -lh publish/
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" publish/* --clobber
+          else
+            gh release create "$tag" publish/* \
+              --title "Kumi ${tag}" \
+              --generate-notes $(case "$tag" in *-*) echo --prerelease ;; esac)
+          fi

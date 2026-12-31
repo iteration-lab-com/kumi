@@ -1,0 +1,9 @@
+ada:
+  id: 7
+  email: ada@example.com
+  name: Ada
+
+grace:
+  id: 8
+  email: grace@example.com
+  name: Grace

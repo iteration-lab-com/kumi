@@ -1,0 +1,60 @@
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..4a6e973 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -42,6 +42,28 @@ function invoices(db) {
+     return { id, line_id, total };
+   });
+ 
++  const copyLinesOf = db.prepare(
++    `INSERT INTO lines (invoice_id, description, quantity, unit_price)
++     SELECT ?, description, quantity, unit_price FROM lines WHERE invoice_id = ? ORDER BY id`,
++  );
++  const copyLines = db.transaction((id, from, owner) => {
++    // Both invoices have to be the caller's: the one written to and the one read from.
++    if (!ownInvoice.get(id, owner) || !ownInvoice.get(from, owner)) return null;
++    const copied = copyLinesOf.run(id, from).changes;
++    const { total } = updateTotal.get(id);
++    return { id, copied, total };
++  });
++
++  router.post("/:id/lines/copy", express.json(), (req, res) => {
++    if (!/^\d+$/.test(req.params.id)) return notFound(res);
++    const { from } = req.body ?? {};
++    if (!Number.isSafeInteger(from)) return invalid(res, "from: must be a number");
++    if (from === Number(req.params.id)) return invalid(res, "from: must be another invoice");
++    const copied = copyLines.immediate(Number(req.params.id), from, req.actor);
++    if (!copied) return notFound(res);
++    res.json(copied);
++  });
++
+   router.get("/", (req, res) => {
+     const { limit = "20" } = req.query;
+     if (typeof limit !== "string" || !/^\d+$/.test(limit) || !inRange(Number(limit), 1, 100)) {
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..ed7a3c0 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -21,6 +21,7 @@ function setup(seed = TWO_USERS) {
+   db.exec(seed);
+   const app = createApp(db);
+   return {
++    app,
+     /** One value straight from the database, to see what a request left behind. */
+     value: (sql) => db.prepare(sql).pluck().get(),
+     get(url, actor, accept = "application/json") {
+@@ -125,3 +126,14 @@ test("a failure after the insert leaves no line and the old total", async (t0) =
+   assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ });
++
++test("copying lines needs both invoices to be the caller's", async () => {
++  const t = setup();
++  const copy = (invoice, from, actor) => request(t.app).post(`/invoices/${invoice}/lines/copy`).set("x-kumi-actor", `${actor}:user`).send({ from });
++  const res = await copy(3, 1, 7);
++  assert.equal(res.status, 200);
++  assert.equal(res.text, '{"id":3,"copied":2,"total":153450}');
++  assert.equal((await copy(3, 2, 7)).status, 404);
++  assert.equal((await copy(3, 3, 7)).status, 422);
++  assert.equal(t.value("SELECT COUNT(*) FROM lines"), 5);
++});

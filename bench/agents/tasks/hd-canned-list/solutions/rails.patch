@@ -1,0 +1,26 @@
+diff --git a/app/controllers/canned_responses_controller.rb b/app/controllers/canned_responses_controller.rb
+new file mode 100644
+index 0000000..1e07727
+--- /dev/null
++++ b/app/controllers/canned_responses_controller.rb
+@@ -0,0 +1,7 @@
++class CannedResponsesController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def index
++    render json: { canned: CannedResponse.where(org_id: actor.org_id).order(:title).as_json(only: %i[ id title body ]) }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..a3ae216 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  resources :canned, only: :index, controller: "canned_responses"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

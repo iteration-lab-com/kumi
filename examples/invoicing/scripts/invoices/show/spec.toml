@@ -1,0 +1,170 @@
+kind = "page"
+route = "GET /invoices/:id"
+actor = "user"
+title = "Invoice #{{ invoice.id }} · {{ invoice.customer_name }}"
+layout = "main"
+doc = "One invoice with its lines, payments, reminders and attached files, and the forms to change it. Updates live when the invoice changes."
+watch = ["invoices.id = input.id", "lines.invoice_id = input.id", "payments.invoice_id = input.id", "reminders.invoice_id = input.id", "attachments.invoice_id = input.id"]
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+invoice = "row:invoice"
+lines = "rows:lines"
+payments = "rows:payments"
+reminders = "rows:reminders"
+attachments = "rows:attachments"
+paid = "int"
+owed = "int"
+is_draft = "bool"
+is_sent = "bool"
+can_void = "bool"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["invoices", "customers", "lines", "payments", "reminders", "attachments"]
+
+[query.invoice]
+sql = """
+SELECT invoices.id, invoices.status, invoices.total, invoices.note, invoices.created_ms, invoices.sent_ms, invoices.paid_ms,
+       customers.id AS customer_id, customers.name AS customer_name, customers.email AS customer_email
+FROM invoices JOIN customers ON customers.id = invoices.customer_id
+WHERE invoices.id = :id AND invoices.owner_id = :owner_id
+"""
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.lines]
+sql = "SELECT id, description, quantity, unit_price, quantity * unit_price AS amount FROM lines WHERE invoice_id = :id ORDER BY id"
+args = { id = "int" }
+returns = "many"
+cols = { amount = "int" }
+
+[query.payments]
+sql = "SELECT id, amount, received_ms FROM payments WHERE invoice_id = :id ORDER BY id"
+args = { id = "int" }
+returns = "many"
+
+[query.reminders]
+sql = "SELECT id, queued_ms, delivered_ms FROM reminders WHERE invoice_id = :id ORDER BY id"
+args = { id = "int" }
+returns = "many"
+
+[query.attachments]
+sql = "SELECT id, file, name, size, added_ms FROM attachments WHERE invoice_id = :id ORDER BY id"
+args = { id = "int" }
+returns = "many"
+
+[[example]]
+name = "shows a draft with its lines and the forms to edit and send it"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (4, 7, 'Northwind <Ltd>', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 4, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (5, 1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { lines = 1, payments = 0, reminders = 0, paid = 0, owed = 30000, is_draft = true, is_sent = false, can_void = true }
+html_contains = [
+  "<title>Invoice #1 · Northwind &lt;Ltd&gt; · Invoicing</title>",
+  "<a href=\"/customers/4\">Northwind &lt;Ltd&gt;</a>",
+  "300.00",
+  "Design",
+  "<form method=\"post\" action=\"/invoices/1/lines/5/remove\">",
+  "<form class=\"row\" method=\"post\" action=\"/invoices/1/lines\">",
+  "name=\"description\"",
+  "name=\"quantity\"",
+  "name=\"unit_price\"",
+  "<form class=\"row\" method=\"post\" action=\"/invoices/1/send\">",
+  "<form method=\"post\" action=\"/invoices/1/void\">",
+]
+
+[[example]]
+name = "shows a sent invoice with what is owed and the payment, remind and void forms"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 1790086400000, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (5, 1, 'Design', 2, 15000);
+INSERT INTO reminders (invoice_id, queued_ms, delivered_ms) VALUES (1, 1790172800000, 1790172800000), (1, 1790259200000, NULL);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { lines = 1, payments = 0, reminders = 2, paid = 0, owed = 30000, is_draft = false, is_sent = true, can_void = true }
+html_contains = [
+  "Sent 2026-09-22",
+  "<form class=\"row\" method=\"post\" action=\"/invoices/1/payments\">",
+  "name=\"amount\"",
+  "max=\"30000\"",
+  "<form method=\"post\" action=\"/invoices/1/remind\">",
+  "<form method=\"post\" action=\"/invoices/1/void\">",
+  "Reminder emailed 2026-09-23",
+  "Reminder queued 2026-09-24",
+]
+
+[[example]]
+name = "a sent invoice with a payment shows what is left and cannot be voided"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (5, 1, 'Design', 2, 15000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (1, 12345, 1790086400000);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { payments = 1, paid = 12345, owed = 17655, is_sent = true, can_void = false }
+html_contains = ["123.45", "176.55", "max=\"17655\"", "action=\"/invoices/1/payments\"", "action=\"/invoices/1/remind\""]
+
+[[example]]
+name = "a paid invoice shows when it was paid"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, paid_ms, total, created_ms) VALUES (1, 7, 1, 'paid', 5, 1790086400000, 30000, 0);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (5, 1, 'Design', 2, 15000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (1, 30000, 1790086400000);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { paid = 30000, owed = 0, is_draft = false, is_sent = false, can_void = false }
+html_contains = ["Paid 2026-09-22", "<span class=\"status\">paid</span>"]
+
+[[example]]
+name = "hides other people's invoices"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, created_ms) VALUES (1, 8, 1, 0);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+err = "not_found"
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = { id = 1 }
+err = "unauthorized"
+
+[[example]]
+name = "shows an attached file with a link to it"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 0, 0);
+INSERT INTO attachments (invoice_id, file, name, size, added_ms) VALUES (1, 4242, 'receipt <1>.pdf', 77, 1790086400000);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { attachments = 1 }
+html_contains = [
+  "<a href=\"/_kumi/files/4242?e=",
+  "receipt &lt;1&gt;.pdf</a>",
+  "77 bytes · 2026-09-22",
+  "<form class=\"row\" method=\"post\" enctype=\"multipart/form-data\" action=\"/invoices/1/attachments\">",
+]

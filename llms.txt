@@ -1,0 +1,33 @@
+# Kumi
+
+> A web framework where each request is handled by one small script with a declared contract (input, output, errors, effects, SQL, examples), and everything around it is generated and checked.
+
+- [docs/agents-short.md](docs/agents-short.md): the short guide for an agent's prompt: spec.toml, body.rs, examples, diagnostics, schema changes, and the one command for every other task. Also printed by `kumi docs short`.
+- [AGENTS.md](AGENTS.md): the complete contract for writing or changing a script: spec.toml, body.rs, view.html, examples, diagnostics. Also printed by `kumi docs guide`.
+- [docs/topics.md](docs/topics.md): the contract in small pieces, one task each (an input, a query, the schema, a page, a live page, a job, mail, sessions, an uploaded file, a file as the answer, a webhook, a component, ...): `kumi docs` lists them, `kumi docs <topic>` prints one.
+- [docs/codes.md](docs/codes.md): every diagnostic code with its meaning, usual cause and fix: `kumi docs E106`.
+- [README.md](README.md): what Kumi is, a short example, install, the first five minutes, what is in the box, the comparison with other frameworks, how it works in brief, limits of v0.
+- [docs/guide.md](docs/guide.md): build a small app from an empty folder; named environments (`kumi serve --env`, `kumi env`) and branch previews.
+- [docs/recipes.md](docs/recipes.md): end-to-end architecture patterns on Kumi: headless identity (browser SDK + vendor CSP + Kumi session exchange) and mirroring an outside service.
+- [docs/how-it-works.md](docs/how-it-works.md): spec checks, SQL checks, generated code, the build cache, the two test engines, the runtime, uploaded files and files as answers, the live-page protocol.
+- [docs/measurements.md](docs/measurements.md): what was measured, on which machine and how: the edit loop on a 300-script app, the quick loop, PostgreSQL, the first run, landing, a server under load.
+- [docs/performance-invariants.md](docs/performance-invariants.md): long-term performance, binary-size, memory, edit-loop and agent-efficiency invariants, zero-cost capability rules (`CAPS`), and regression gates.
+- [docs/capabilities.md](docs/capabilities.md): what a script turns on beyond the core (passwords, requests to other servers, rate limits, signed webhooks, ETags, gzip), with costs and limits.
+- [components/README.md](components/README.md): the catalogue of the ready-made modules this kumi carries, one row each: what it does, its tables, what it reaches, what it needs.
+- [docs/components.md](docs/components.md): ready-made modules copied into an app as code it owns: `kumi components`, `kumi add`, `kumi init <name> --with`, what a component is on disk, what `kumi add` shows and refuses (E050 to E058), updates, parameters.
+- [docs/landing.md](docs/landing.md): `kumi land`: bringing a branch onto the main branch with conflicts decided per script and per table, the conflict codes (E300 to E311), many agents on one repository, `--check` and `--json`.
+- [docs/deploy.md](docs/deploy.md): release build, the release manifest with `kumi release diff` and `rollback`, environment variables, proxy, database, schema changes.
+- [docs/security.md](docs/security.md): the threat model: who is trusted, each boundary with what enforces it and the test that proves it, and what is not defended.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability, what counts as one, supported versions.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to send a change, and the licence a contribution is under.
+- [docs/dashboard.md](docs/dashboard.md): the built-in dashboard under `/_kumi/`: turning it on, who gets in, what it shows and can change, the audit trail, limits.
+- [docs/clients.md](docs/clients.md): `kumi client ts|swift|kotlin`: a typed client generated from the specs; what a script becomes, errors as types, the session, live subscriptions, limits.
+- [docs/mobile.md](docs/mobile.md): `kumi mobile ios|android`: a native mobile app project around the pages; `[mobile]` in kumi.toml, native bridge, deep links, dark mode, offline banner, native screens.
+- [docs/desktop.md](docs/desktop.md): `kumi desktop macos|linux|windows|build|dev`: a native desktop app project and bundle around the pages; `[desktop]` in kumi.toml, embedded local server (`mode = "local"`), native bridge, menus, tray, shortcuts.
+- [docs/versioning.md](docs/versioning.md): unified `MAJOR.MINOR.PATCH` versioning across Web, Desktop and Mobile, `format = N` vs `kumi = "..."` project pins, stable vs pre-release tags, `kumi version --check`, and `kumi self-update`.
+- [CHANGELOG.md](CHANGELOG.md): what changed between versions, for someone who writes or runs an app.
+- [examples/invoicing](examples/invoicing): a complete app to copy patterns from.
+- [examples/invoicing-pg](examples/invoicing-pg): the same app on PostgreSQL; its README lists every change the port took.
+
+For the exact types and functions one script's body can use, run `kumi show <shard>/<name>` in the app folder.
+For an agent without a shell, `kumi mcp --dir <app folder>` serves the commands as Model Context Protocol tools (docs, routes, show, impact, graph, check, test, verify, new, replay, migrate_status, components, add, component_status).

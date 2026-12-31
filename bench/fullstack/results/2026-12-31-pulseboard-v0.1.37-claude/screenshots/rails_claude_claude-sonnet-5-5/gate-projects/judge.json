@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:47241",
+  "ok": false,
+  "passed": 0,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "projects": {
+      "ok": false,
+      "ms": 6037,
+      "checks_passed": 3,
+      "checks_total": 6,
+      "error": "a project gets a card with its colour and progress: locator.evaluate: Timeout 5000ms exceeded.",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/gate-projects/projects.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a project gets a card with its colour and progress",
+          "ok": false,
+          "error": "locator.evaluate: Timeout 5000ms exceeded."
+        },
+        {
+          "name": "it can be archived, which survives a reload",
+          "ok": false,
+          "error": "not tried, because this failed: a project gets a card with its colour and progress"
+        },
+        {
+          "name": "and brought back",
+          "ok": false,
+          "error": "not tried, because this failed: it can be archived, which survives a reload"
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

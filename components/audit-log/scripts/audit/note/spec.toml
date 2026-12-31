@@ -1,0 +1,54 @@
+kind = "action"
+route = "POST /audit"
+actor = "role:admin"
+doc = "Record a note in the audit log by hand. Its query `audit` and the one line that calls it are what a script of your own takes over."
+redirect = "/audit"
+
+[input]
+action = { type = "text", min = 1, max = 80, trim = true }
+subject = { type = "text", min = 1, max = 200, trim = true }
+detail = { type = "text", max = 2000, trim = true, optional = true }
+
+[output]
+recorded = "bool"
+
+[effects]
+write = ["audit_log"]
+
+# The helper: one row per thing that was done. `actor_id` is NULL when a job did it.
+[query.audit]
+sql = "INSERT INTO audit_log (at_ms, actor_id, action, subject, detail) VALUES (:at_ms, :actor_id, :action, :subject, :detail)"
+args = { at_ms = "int", actor_id = "int?", action = "text", subject = "text", detail = "text" }
+returns = "exec"
+
+[[example]]
+name = "records who did what to what, and when"
+actor = { id = 7, role = "admin" }
+input = { action = "account.close", subject = "user:12", detail = "asked for by mail" }
+now = 1800000000000
+ok = { recorded = true }
+db = [
+  { sql = "SELECT action || ' ' || subject || ' ' || detail FROM audit_log WHERE actor_id = 7", is = "account.close user:12 asked for by mail" },
+  { sql = "SELECT at_ms FROM audit_log WHERE actor_id = 7", is = 1800000000000 },
+]
+
+[[example]]
+name = "the detail may be left out"
+actor = { id = 7, role = "admin" }
+input = { action = "account.close", subject = "user:12" }
+ok = { recorded = true }
+db = [{ sql = "SELECT detail FROM audit_log WHERE subject = 'user:12'", is = "" }]
+
+[[example]]
+name = "an entry says what it is about"
+actor = { id = 7, role = "admin" }
+input = { action = "account.close", subject = "  " }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM audit_log", is = 0 }]
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { action = "account.close", subject = "user:12" }
+err = "forbidden"
+db = [{ sql = "SELECT COUNT(*) FROM audit_log", is = 0 }]

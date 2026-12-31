@@ -1,0 +1,5 @@
+<h1>Tickets</h1>
+<table>
+<tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Priority</th><th>Customer</th><th>Assignee</th></tr>
+{% for ticket in tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.subject }}</td><td>{{ ticket.status }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.customer_name }}</td><td>{% if ticket.assignee_name %}{{ ticket.assignee_name }}{% end %}</td></tr>
+{% end %}</table>

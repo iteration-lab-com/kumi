@@ -1,0 +1,13 @@
+name = "activity-feed"
+version = 1
+summary = "An activity feed per user and per team: the query by which any script says what happened and to whom it is shown, a live page of one's own feed, and a team's feed that is closed until the app says who is in a team."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "In each script whose doing should show in a feed, add the query `record` and the line marked in scripts/activity/record/body.rs (README: \"Recording from a script\").",
+  "For team feeds: say who is in a team, in scripts/activity/team (README: \"A team's feed\"). Until then that page answers 403 for everyone.",
+]
+links = [
+  { href = "/activity", label = "Activity" },
+]

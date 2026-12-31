@@ -1,0 +1,78 @@
+diff --git a/scripts/canned/create/body.rs b/scripts/canned/create/body.rs
+new file mode 100644
+index 0000000..8081930
+--- /dev/null
++++ b/scripts/canned/create/body.rs
+@@ -0,0 +1,8 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(org_id) = cx.db.my_org(cx.actor.id)? else { return Err(Error::Unauthorized) };
++    if cx.db.taken(org_id, &input.title)?.is_some() {
++        return Err(Error::TitleTaken);
++    }
++    let id = cx.db.insert(org_id, &input.title, &input.body)?;
++    Ok(Output { id, title: input.title, body: input.body })
++}
+diff --git a/scripts/canned/create/spec.toml b/scripts/canned/create/spec.toml
+new file mode 100644
+index 0000000..e642cf0
+--- /dev/null
++++ b/scripts/canned/create/spec.toml
+@@ -0,0 +1,58 @@
++kind = "action"
++route = "POST /canned"
++actor = ["role:agent", "role:admin"]
++doc = "Store a canned response for the organization."
++status = 201
++
++[input]
++title = { type = "text", min = 1, max = 80, trim = true }
++body = { type = "text", min = 1, max = 2000, trim = true }
++
++[output]
++id = "int"
++title = "text"
++body = "text"
++
++[errors]
++title_taken = { status = 409, message = "There is a canned response with this title." }
++
++[effects]
++read = ["users"]
++write = ["canned_responses"]
++
++[query.my_org]
++sql = "SELECT org_id FROM users WHERE id = :me"
++args = { me = "int" }
++returns = "scalar:int?"
++
++[query.taken]
++sql = "SELECT id FROM canned_responses WHERE org_id = :org_id AND title = :title"
++args = { org_id = "int", title = "text" }
++returns = "scalar:int?"
++
++[query.insert]
++sql = "INSERT INTO canned_responses (org_id, title, body) VALUES (:org_id, :title, :body)"
++args = { org_id = "int", title = "text", body = "text" }
++returns = "id"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "stores it trimmed"
++input = { title = " Thanks ", body = "Thank you, {{customer_name}}!" }
++ok = { id = 1, title = "Thanks" }
++
++[[example]]
++name = "a title exists once"
++input = { title = "Thanks", body = "x" }
++err = "title_taken"
++seed = "INSERT INTO canned_responses (id, org_id, title, body) VALUES (1, 1, 'Thanks', 'x')"
++
++[[example]]
++name = "a customer is forbidden"
++input = { title = "Thanks", body = "x" }
++err = "forbidden"
++actor = { id = 4, role = "customer" }

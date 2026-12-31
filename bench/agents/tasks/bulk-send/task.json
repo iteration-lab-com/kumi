@@ -1,0 +1,8 @@
+{
+  "app": "invoice",
+  "title": "Bulk send invoices + status summary",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "Multi-feature task testing all-or-nothing multi-row transaction rollback (a mixed batch with one invalid/empty/unowned/non-draft invoice must leave every invoice untouched), array input validation, and a paired JSON + HTML status summary endpoint.",
+  "additive": true
+}

@@ -1,0 +1,29 @@
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 08f5611..2ed5af0 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -41,7 +41,7 @@ export function invoices(db: Database) {
+   const listInvoices = db.query<ListedInvoice, [number, number]>(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+-     WHERE invoices.owner_id = ?1 ORDER BY invoices.customer_id DESC, invoices.id DESC LIMIT ?2`,
++     WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2`,
+   );
+   const ownInvoice = db.query<{ id: number }, [number, number]>("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2");
+   const insertLine = db.query<{ id: number }, [number, string, number, number]>(
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 7167959..513b533 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -129,3 +129,11 @@ test("a failure after the insert leaves no line and the old total", async () =>
+   expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
+   expect(t.value("SELECT total FROM invoices WHERE id = 1")).toBe(153450);
+ });
++
++test("the list is newest first across customers", async () => {
++  const t = setup(`${TWO_USERS}
++    INSERT INTO customers (id, owner_id, name, email) VALUES (3, 7, 'Later customer', 'l@example.com');
++    INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (4, 7, 3, 'draft', 0, 1790000004000), (5, 7, 1, 'draft', 0, 1790000005000);`);
++  const list = (await (await t.get("/invoices", 7)).json()) as { invoices: { id: number }[] };
++  expect(list.invoices.map((i) => i.id)).toEqual([5, 4, 3, 1]);
++});

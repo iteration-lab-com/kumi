@@ -1,0 +1,31 @@
+diff --git a/app/controllers/queues_controller.rb b/app/controllers/queues_controller.rb
+new file mode 100644
+index 0000000..6b40f57
+--- /dev/null
++++ b/app/controllers/queues_controller.rb
+@@ -0,0 +1,12 @@
++class QueuesController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def unassigned
++    limit = params.fetch(:limit, "20")
++    raise ActionController::BadRequest, "limit: must be from 1 to 100" unless limit.is_a?(String) && limit.match?(/\A\d+\z/) && limit.to_i.between?(1, 100)
++
++    tickets = Ticket.visible_to(actor).where(status: "open", assignee_id: nil).includes(:customer)
++      .in_order_of(:priority, Ticket::PRIORITIES.reverse).order(:created_at, :id).limit(limit.to_i)
++    render json: { tickets: tickets.map { |ticket| ticket.summary.slice(:id, :subject, :priority, :customer_name, :created_at) } }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..3ec5223 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "queues/unassigned", to: "queues#unassigned"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

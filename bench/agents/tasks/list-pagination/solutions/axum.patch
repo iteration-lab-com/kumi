@@ -1,0 +1,82 @@
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..6be4809 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -104,6 +104,7 @@ pub async fn show(State(db): State<Db>, actor: Actor, AppPath(id): AppPath<i64>,
+ #[derive(Deserialize)]
+ pub struct ListParams {
+     limit: Option<i64>,
++    before: Option<i64>,
+ }
+ 
+ #[derive(Serialize)]
+@@ -118,6 +119,8 @@ pub struct ListedInvoice {
+ #[derive(Serialize)]
+ pub struct InvoiceList {
+     invoices: Vec<ListedInvoice>,
++    /// What to send as `before` for the following page; none when no older invoice is left.
++    next_before: Option<i64>,
+ }
+ 
+ pub async fn list(State(db): State<Db>, actor: Actor, AppQuery(params): AppQuery<ListParams>) -> Result<Json<InvoiceList>, AppError> {
+@@ -125,20 +128,28 @@ pub async fn list(State(db): State<Db>, actor: Actor, AppQuery(params): AppQuery
+     if !(1..=100).contains(&limit) {
+         return Err(AppError::Invalid("limit: must be from 1 to 100".into()));
+     }
+-    let invoices = db
++    if params.before.is_some_and(|before| before < 1) {
++        return Err(AppError::Invalid("before: must be at least 1".into()));
++    }
++    let before = params.before.unwrap_or(i64::MAX);
++    let mut invoices = db
+         .read(move |conn| {
+             conn.prepare_cached(
+                 "SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name \
+                  FROM invoices JOIN customers ON customers.id = invoices.customer_id \
+-                 WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2",
++                 WHERE invoices.owner_id = ?1 AND invoices.id < ?3 ORDER BY invoices.id DESC LIMIT ?2",
+             )?
+-            .query_map((actor.id, limit), |r| {
++            // One more than asked for, to know whether an older invoice is left.
++            .query_map((actor.id, limit + 1, before), |r| {
+                 Ok(ListedInvoice { id: r.get(0)?, status: r.get(1)?, total: r.get(2)?, created_ms: r.get(3)?, customer_name: r.get(4)? })
+             })?
+             .collect::<rusqlite::Result<Vec<_>>>()
+         })
+         .await?;
+-    Ok(Json(InvoiceList { invoices }))
++    let more = invoices.len() as i64 > limit;
++    invoices.truncate(limit as usize);
++    let next_before = if more { invoices.last().map(|invoice| invoice.id) } else { None };
++    Ok(Json(InvoiceList { invoices, next_before }))
+ }
+ 
+ #[derive(Deserialize)]
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..0a225ea 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -116,7 +116,7 @@ async fn the_list_returns_only_the_callers_invoices_newest_first() {
+     assert_eq!(status, StatusCode::OK);
+     assert_eq!(
+         body,
+-        r#"{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}"#
++        r#"{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}],"next_before":null}"#
+     );
+ }
+ 
+@@ -177,3 +177,14 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn the_list_pages_with_before_and_next_before() {
++    let t = TestApp::new(TWO_USERS);
++    let first: Value = serde_json::from_str(&t.get("/invoices?limit=1", Some(7), JSON).await.1).unwrap();
++    assert_eq!(first["next_before"], 3);
++    let second: Value = serde_json::from_str(&t.get("/invoices?limit=1&before=3", Some(7), JSON).await.1).unwrap();
++    assert_eq!(second["invoices"][0]["id"], 1);
++    assert_eq!(second["next_before"], Value::Null);
++    assert_eq!(t.get("/invoices?before=0", Some(7), JSON).await.0, StatusCode::UNPROCESSABLE_ENTITY);
++}

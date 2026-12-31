@@ -1,0 +1,30 @@
+diff --git a/app/controllers/invoices_controller.rb b/app/controllers/invoices_controller.rb
+index 1b2461b..500886b 100644
+--- a/app/controllers/invoices_controller.rb
++++ b/app/controllers/invoices_controller.rb
+@@ -3,7 +3,7 @@ class InvoicesController < ApplicationController
+     limit = params.fetch(:limit, "20")
+     raise ActionController::BadRequest, "limit: must be from 1 to 100" unless limit.is_a?(String) && limit.match?(/\A\d+\z/) && limit.to_i.between?(1, 100)
+ 
+-    invoices = Invoice.owned_by(actor_id).with_customer.order(customer_id: :desc, id: :desc).limit(limit.to_i)
++    invoices = Invoice.owned_by(actor_id).with_customer.order(id: :desc).limit(limit.to_i)
+     render json: { invoices: invoices.map { |invoice|
+       { id: invoice.id, status: invoice.status, total: invoice.total, created_ms: invoice.created_ms, customer_name: invoice.customer_name }
+     } }
+diff --git a/test/controllers/invoices_controller_test.rb b/test/controllers/invoices_controller_test.rb
+index 6700573..7d5e80c 100644
+--- a/test/controllers/invoices_controller_test.rb
++++ b/test/controllers/invoices_controller_test.rb
+@@ -63,4 +63,12 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     get invoices_path(limit: 1000), headers: as(users(:ada))
+     assert_response :unprocessable_content
+   end
++
++  test "the list is newest first across customers" do
++    later = Customer.create!(id: 3, owner_id: 7, name: "Later customer", email: "l@example.com")
++    Invoice.create!(id: 4, owner_id: 7, customer: later, status: "draft", total: 0, created_ms: 1790000004000)
++    Invoice.create!(id: 5, owner_id: 7, customer_id: 1, status: "draft", total: 0, created_ms: 1790000005000)
++    get invoices_path, headers: as(users(:ada))
++    assert_equal [ 5, 4, 3, 1 ], response.parsed_body["invoices"].pluck("id")
++  end
+ end

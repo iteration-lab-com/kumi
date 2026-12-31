@@ -1,0 +1,24 @@
+{
+  "name": "compare-express",
+  "private": true,
+  "scripts": {
+    "start": "NODE_ENV=production node src/server.js",
+    "start:cluster": "NODE_ENV=production node src/cluster.js",
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.0.0",
+    "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

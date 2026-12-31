@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Close a ticket",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "One action with two kinds of callers: a customer may close only what they wrote, an agent anything in the organization. The easy mistakes are to let every signed-in user close any ticket by its id, and to forget updated_at.",
+  "additive": true
+}

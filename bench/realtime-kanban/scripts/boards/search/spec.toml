@@ -1,0 +1,169 @@
+kind = "page"
+route = "GET /api/boards/:id/search"
+actor = "user"
+format = "json"
+cache = { per = "actor" }
+
+[input]
+id = { type = "int", min = 1 }
+q = { type = "text?", max = 120 }
+priority = { type = "text?", max = 16 }
+assignee_id = { type = "int?", min = 1 }
+column_id = { type = "int?", min = 1 }
+sort = { type = "text?", max = 24 }
+page = { type = "int?", min = 1, max = 1000 }
+limit = { type = "int?", min = 1, max = 100 }
+
+[output]
+total = "int"
+page = "int"
+limit = "int"
+cards = "list:CardView"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["boards", "team_members", "cards", "cards_fts", "columns", "users"]
+
+[query.board_access]
+sql = """
+SELECT b.id
+FROM boards b
+JOIN team_members tm ON tm.team_id = b.team_id AND tm.user_id = :user_id
+WHERE b.id = :board_id
+"""
+args = { board_id = "int", user_id = "int" }
+returns = "scalar:int?"
+
+[query.count_fts]
+sql = """
+SELECT COUNT(*)
+FROM cards_fts
+JOIN cards c ON c.id = cards_fts.rowid
+WHERE cards_fts MATCH :fts
+  AND c.board_id = :board_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+  AND (:column_id IS NULL OR c.column_id = :column_id)
+"""
+args = { fts = "text", board_id = "int", priority = "text?", assignee_id = "int?", column_id = "int?" }
+returns = "scalar:int"
+
+[query.search_fts_updated]
+sql = """
+SELECT c.id, c.column_id, col.name AS column_name, c.title, c.description, c.priority,
+       c.assignee_id, COALESCE(u.name, 'Unassigned') AS assignee_name,
+       COALESCE(u.avatar_color, '#475569') AS assignee_color,
+       c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards_fts
+JOIN cards c ON c.id = cards_fts.rowid
+JOIN columns col ON col.id = c.column_id
+LEFT JOIN users u ON u.id = c.assignee_id
+WHERE cards_fts MATCH :fts
+  AND c.board_id = :board_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+  AND (:column_id IS NULL OR c.column_id = :column_id)
+ORDER BY c.updated_at DESC, c.id DESC
+LIMIT :limit OFFSET :offset
+"""
+args = { fts = "text", board_id = "int", priority = "text?", assignee_id = "int?", column_id = "int?", limit = "int", offset = "int" }
+cols = { assignee_name = "text", assignee_color = "text" }
+returns = "many"
+
+[query.search_fts_pos]
+sql = """
+SELECT c.id, c.column_id, col.name AS column_name, c.title, c.description, c.priority,
+       c.assignee_id, COALESCE(u.name, 'Unassigned') AS assignee_name,
+       COALESCE(u.avatar_color, '#475569') AS assignee_color,
+       c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards_fts
+JOIN cards c ON c.id = cards_fts.rowid
+JOIN columns col ON col.id = c.column_id
+LEFT JOIN users u ON u.id = c.assignee_id
+WHERE cards_fts MATCH :fts
+  AND c.board_id = :board_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+  AND (:column_id IS NULL OR c.column_id = :column_id)
+ORDER BY c.position ASC, c.id ASC
+LIMIT :limit OFFSET :offset
+"""
+args = { fts = "text", board_id = "int", priority = "text?", assignee_id = "int?", column_id = "int?", limit = "int", offset = "int" }
+cols = { assignee_name = "text", assignee_color = "text" }
+returns = "many"
+
+[query.count_filtered]
+sql = """
+SELECT COUNT(*)
+FROM cards c
+WHERE c.board_id = :board_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+  AND (:column_id IS NULL OR c.column_id = :column_id)
+"""
+args = { board_id = "int", priority = "text?", assignee_id = "int?", column_id = "int?" }
+returns = "scalar:int"
+
+[query.list_updated]
+sql = """
+SELECT c.id, c.column_id, col.name AS column_name, c.title, c.description, c.priority,
+       c.assignee_id, COALESCE(u.name, 'Unassigned') AS assignee_name,
+       COALESCE(u.avatar_color, '#475569') AS assignee_color,
+       c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards c
+JOIN columns col ON col.id = c.column_id
+LEFT JOIN users u ON u.id = c.assignee_id
+WHERE c.board_id = :board_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+  AND (:column_id IS NULL OR c.column_id = :column_id)
+ORDER BY c.updated_at DESC, c.id DESC
+LIMIT :limit OFFSET :offset
+"""
+args = { board_id = "int", priority = "text?", assignee_id = "int?", column_id = "int?", limit = "int", offset = "int" }
+cols = { assignee_name = "text", assignee_color = "text" }
+returns = "many"
+
+[query.list_pos]
+sql = """
+SELECT c.id, c.column_id, col.name AS column_name, c.title, c.description, c.priority,
+       c.assignee_id, COALESCE(u.name, 'Unassigned') AS assignee_name,
+       COALESCE(u.avatar_color, '#475569') AS assignee_color,
+       c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards c
+JOIN columns col ON col.id = c.column_id
+LEFT JOIN users u ON u.id = c.assignee_id
+WHERE c.board_id = :board_id
+  AND (:priority IS NULL OR c.priority = :priority)
+  AND (:assignee_id IS NULL OR c.assignee_id = :assignee_id)
+  AND (:column_id IS NULL OR c.column_id = :column_id)
+ORDER BY c.column_id ASC, c.position ASC, c.id ASC
+LIMIT :limit OFFSET :offset
+"""
+args = { board_id = "int", priority = "text?", assignee_id = "int?", column_id = "int?", limit = "int", offset = "int" }
+cols = { assignee_name = "text", assignee_color = "text" }
+returns = "many"
+
+[[example]]
+name = "searches cards using FTS5"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'INV-4821 Nordic VAT ledger', 'Reverse charge filing', 'urgent', 1, 0, 1, 1, 10, 0),
+  (2, 1, 1, 1, 'SHIP-7740 Hamburg container', 'Customs clearance', 'high', 1, 1, 1, 1, 20, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1, q = "VAT" }
+ok = { total = 1, page = 1 }
+
+[[example]]
+name = "other tenant gets 404"
+actor = { id = 4, role = "admin" }
+input = { id = 1, q = "VAT" }
+err = "not_found"

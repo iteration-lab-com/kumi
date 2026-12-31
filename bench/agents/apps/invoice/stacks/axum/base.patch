@@ -1,0 +1,63 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 921468b..802e3fc 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -2,6 +2,7 @@ pub mod auth;
+ pub mod db;
+ pub mod error;
+ pub mod invoices;
++pub mod migrate;
+ 
+ use axum::routing::{get, post};
+ use axum::{Json, Router};
+diff --git a/src/main.rs b/src/main.rs
+index 8a36989..5345c28 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -6,6 +6,12 @@ use tokio::signal::unix::{SignalKind, signal};
+ async fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let port = std::env::var("PORT").unwrap_or_else(|_| "8080".into());
+     let path = std::env::var("DB").unwrap_or_else(|_| "compare.db".into());
++    // `compare-axum migrate` brings the database up to date and exits (migrate.sh runs it).
++    if std::env::args().nth(1).as_deref() == Some("migrate") {
++        let applied = compare_axum::migrate::migrate(&mut rusqlite::Connection::open(&path)?)?;
++        println!("{}", if applied.is_empty() { "nothing to apply".to_string() } else { format!("applied {}", applied.join(", ")) });
++        return Ok(());
++    }
+     let db = Db::open(&path)?;
+     let listener = TcpListener::bind(format!("127.0.0.1:{port}")).await?;
+     println!("listening on http://{}", listener.local_addr()?);
+diff --git a/tests/api.rs b/tests/api.rs
+index 24f1c5a..b426462 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -1,16 +1,14 @@
+-//! The eleven tests of bench/compare/apps/invoices/SPEC.md, each on a fresh database with its own seed.
++//! The tests of SPEC.md, each on a fresh database (built by the migrations) with its own seed.
+ use axum::Router;
+ use axum::body::Body;
+ use axum::http::{Request, StatusCode, header};
+-use compare_axum::{app, db::Db};
++use compare_axum::{app, db::Db, migrate::migrate};
+ use http_body_util::BodyExt;
+ use rusqlite::Connection;
+ use serde_json::{Value, json};
+ use tempfile::TempDir;
+ use tower::ServiceExt;
+ 
+-const SCHEMA: &str = include_str!("../../schema.sql");
+-
+ const TWO_USERS: &str = "
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+@@ -29,8 +27,8 @@ impl TestApp {
+     fn new(seed: &str) -> TestApp {
+         let dir = TempDir::new().unwrap();
+         let path = dir.path().join("test.db");
+-        let conn = Connection::open(&path).unwrap();
+-        conn.execute_batch(SCHEMA).unwrap();
++        let mut conn = Connection::open(&path).unwrap();
++        migrate(&mut conn).unwrap();
+         conn.execute_batch(seed).unwrap();
+         TestApp { app: app(Db::open(path.to_str().unwrap()).unwrap()), dir }
+     }

@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="1102" viewBox="0 0 540 1102" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Requests per second, per endpoint</title>
+<desc>GET /tickets?status=open&amp;limit=20: Kumi 59,247, axum 5,034, Express (Node) 5,043, Hono (Bun) 5,140. GET /tickets/:id: Kumi 142,394, axum 13,939, Express (Node) 18,703, Hono (Bun) 63,028. GET /search?q=prefix: Kumi 69,875, axum 30,638, Express (Node) 17,812, Hono (Bun) 37,414. POST /tickets/:id/replies: Kumi 25,711, axum 3,020, Express (Node) 4,439, Hono (Bun) 8,530.</desc>
+<rect width="540" height="1102" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Requests per second, per endpoint</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Higher is better. Every framework on all the cores it was given (the 4 hardware threads</text>
+<text x="16" y="64" font-size="12" fill="#59636e">the servers were pinned to); wrk, 64 connections, median of 3 runs. The thin line runs</text>
+<text x="16" y="80" font-size="12" fill="#59636e">from the lowest to the highest run. Each endpoint has its own axis.</text>
+<text x="16" y="112" font-size="12.5" fill="#1f2328" font-weight="600">GET /tickets?status=open&amp;limit=20</text>
+<line x1="195.31" y1="120" x2="195.31" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<line x1="271.01" y1="120" x2="271.01" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<line x1="346.72" y1="120" x2="346.72" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<line x1="422.43" y1="120" x2="422.43" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="135.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M119.6,124H340.87A3,3 0 0 1 343.87,127V135A3,3 0 0 1 340.87,138H119.6Z" fill="#2a78d6"/>
+<line x1="341.8" y1="131" x2="350.04" y2="131" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="341.8" y1="127.5" x2="341.8" y2="134.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="350.04" y1="127.5" x2="350.04" y2="134.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="356.04" y="135.5" font-size="13" fill="#1f2328">59,247</text>
+<text x="109.6" y="157.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,146H135.66A3,3 0 0 1 138.66,149V157A3,3 0 0 1 135.66,160H119.6Z" fill="#eb6834"/>
+<line x1="138.32" y1="153" x2="139.01" y2="153" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="138.32" y1="149.5" x2="138.32" y2="156.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="139.01" y1="149.5" x2="139.01" y2="156.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="145.01" y="157.5" font-size="13" fill="#1f2328">5,034</text>
+<text x="109.6" y="179.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,168H135.69A3,3 0 0 1 138.69,171V179A3,3 0 0 1 135.69,182H119.6Z" fill="#199e70"/>
+<line x1="138.68" y1="175" x2="138.81" y2="175" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="138.68" y1="171.5" x2="138.68" y2="178.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="138.81" y1="171.5" x2="138.81" y2="178.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="144.81" y="179.5" font-size="13" fill="#1f2328">5,043</text>
+<text x="109.6" y="201.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,190H136.06A3,3 0 0 1 139.06,193V201A3,3 0 0 1 136.06,204H119.6Z" fill="#c98500"/>
+<line x1="138.96" y1="197" x2="139.17" y2="197" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="138.96" y1="193.5" x2="138.96" y2="200.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="139.17" y1="193.5" x2="139.17" y2="200.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="145.17" y="201.5" font-size="13" fill="#1f2328">5,140</text>
+<line x1="119.6" y1="120" x2="119.6" y2="208" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="221" font-size="11" fill="#59636e">0</text>
+<text x="195.31" y="221" font-size="11" fill="#59636e" text-anchor="middle">20,000</text>
+<text x="271.01" y="221" font-size="11" fill="#59636e" text-anchor="middle">40,000</text>
+<text x="346.72" y="221" font-size="11" fill="#59636e" text-anchor="middle">60,000</text>
+<text x="422.43" y="221" font-size="11" fill="#59636e" text-anchor="middle">80,000 req/s</text>
+<text x="16" y="246" font-size="12.5" fill="#59636e">GET /tickets?status=open&amp;limit=20: the small ones again, on a scale of their</text>
+<text x="16" y="262" font-size="12.5" fill="#59636e">own</text>
+<line x1="220.54" y1="270" x2="220.54" y2="358" stroke="#d8dee4" stroke-width="1"/>
+<line x1="321.49" y1="270" x2="321.49" y2="358" stroke="#d8dee4" stroke-width="1"/>
+<line x1="422.43" y1="270" x2="422.43" y2="358" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="285.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<text x="125.6" y="285.5" font-size="12" fill="#59636e">59,247: beyond this scale</text>
+<text x="109.6" y="307.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,296H370.68A3,3 0 0 1 373.68,299V307A3,3 0 0 1 370.68,310H119.6Z" fill="#eb6834"/>
+<line x1="369.16" y1="303" x2="378.4" y2="303" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="369.16" y1="299.5" x2="369.16" y2="306.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="378.4" y1="299.5" x2="378.4" y2="306.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="384.4" y="307.5" font-size="13" fill="#1f2328">5,034</text>
+<text x="109.6" y="329.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,318H371.11A3,3 0 0 1 374.11,321V329A3,3 0 0 1 371.11,332H119.6Z" fill="#199e70"/>
+<line x1="373.94" y1="325" x2="375.7" y2="325" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="373.94" y1="321.5" x2="373.94" y2="328.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="375.7" y1="321.5" x2="375.7" y2="328.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="381.7" y="329.5" font-size="13" fill="#1f2328">5,043</text>
+<text x="109.6" y="351.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,340H376.01A3,3 0 0 1 379.01,343V351A3,3 0 0 1 376.01,354H119.6Z" fill="#c98500"/>
+<line x1="377.71" y1="347" x2="380.54" y2="347" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="377.71" y1="343.5" x2="377.71" y2="350.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="380.54" y1="343.5" x2="380.54" y2="350.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="386.54" y="351.5" font-size="13" fill="#1f2328">5,140</text>
+<line x1="119.6" y1="270" x2="119.6" y2="358" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="371" font-size="11" fill="#59636e">0</text>
+<text x="220.54" y="371" font-size="11" fill="#59636e" text-anchor="middle">2,000</text>
+<text x="321.49" y="371" font-size="11" fill="#59636e" text-anchor="middle">4,000</text>
+<text x="422.43" y="371" font-size="11" fill="#59636e" text-anchor="middle">6,000 req/s</text>
+<text x="16" y="396" font-size="12.5" fill="#1f2328" font-weight="600">GET /tickets/:id</text>
+<line x1="220.54" y1="404" x2="220.54" y2="492" stroke="#d8dee4" stroke-width="1"/>
+<line x1="321.49" y1="404" x2="321.49" y2="492" stroke="#d8dee4" stroke-width="1"/>
+<line x1="422.43" y1="404" x2="422.43" y2="492" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="419.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M119.6,408H404.07A3,3 0 0 1 407.07,411V419A3,3 0 0 1 404.07,422H119.6Z" fill="#2a78d6"/>
+<line x1="402.68" y1="415" x2="407.33" y2="415" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="402.68" y1="411.5" x2="402.68" y2="418.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="407.33" y1="411.5" x2="407.33" y2="418.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="413.33" y="419.5" font-size="13" fill="#1f2328">142,394</text>
+<text x="109.6" y="441.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,430H144.74A3,3 0 0 1 147.74,433V441A3,3 0 0 1 144.74,444H119.6Z" fill="#eb6834"/>
+<line x1="146.95" y1="437" x2="147.96" y2="437" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="146.95" y1="433.5" x2="146.95" y2="440.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="147.96" y1="433.5" x2="147.96" y2="440.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="153.96" y="441.5" font-size="13" fill="#1f2328">13,939</text>
+<text x="109.6" y="463.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,452H154.36A3,3 0 0 1 157.36,455V463A3,3 0 0 1 154.36,466H119.6Z" fill="#199e70"/>
+<line x1="157.27" y1="459" x2="157.57" y2="459" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="157.27" y1="455.5" x2="157.27" y2="462.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="157.57" y1="455.5" x2="157.57" y2="462.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="163.57" y="463.5" font-size="13" fill="#1f2328">18,703</text>
+<text x="109.6" y="485.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,474H243.84A3,3 0 0 1 246.84,477V485A3,3 0 0 1 243.84,488H119.6Z" fill="#c98500"/>
+<line x1="246.36" y1="481" x2="247.47" y2="481" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="246.36" y1="477.5" x2="246.36" y2="484.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="247.47" y1="477.5" x2="247.47" y2="484.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="253.47" y="485.5" font-size="13" fill="#1f2328">63,028</text>
+<line x1="119.6" y1="404" x2="119.6" y2="492" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="505" font-size="11" fill="#59636e">0</text>
+<text x="220.54" y="505" font-size="11" fill="#59636e" text-anchor="middle">50,000</text>
+<text x="321.49" y="505" font-size="11" fill="#59636e" text-anchor="middle">100,000</text>
+<text x="422.43" y="505" font-size="11" fill="#59636e" text-anchor="middle">150,000 req/s</text>
+<text x="16" y="530" font-size="12.5" fill="#59636e">GET /tickets/:id: the small ones again, on a scale of their own</text>
+<line x1="195.31" y1="538" x2="195.31" y2="626" stroke="#d8dee4" stroke-width="1"/>
+<line x1="271.01" y1="538" x2="271.01" y2="626" stroke="#d8dee4" stroke-width="1"/>
+<line x1="346.72" y1="538" x2="346.72" y2="626" stroke="#d8dee4" stroke-width="1"/>
+<line x1="422.43" y1="538" x2="422.43" y2="626" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="553.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<text x="125.6" y="553.5" font-size="12" fill="#59636e">142,394: beyond this scale</text>
+<text x="109.6" y="575.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,564H327.65A3,3 0 0 1 330.65,567V575A3,3 0 0 1 327.65,578H119.6Z" fill="#eb6834"/>
+<line x1="324.69" y1="571" x2="332.3" y2="571" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="324.69" y1="567.5" x2="324.69" y2="574.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="332.3" y1="567.5" x2="332.3" y2="574.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="338.3" y="575.5" font-size="13" fill="#1f2328">13,939</text>
+<text x="109.6" y="597.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,586H399.79A3,3 0 0 1 402.79,589V597A3,3 0 0 1 399.79,600H119.6Z" fill="#199e70"/>
+<line x1="402.14" y1="593" x2="404.34" y2="593" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="402.14" y1="589.5" x2="402.14" y2="596.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="404.34" y1="589.5" x2="404.34" y2="596.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="410.34" y="597.5" font-size="13" fill="#1f2328">18,703</text>
+<text x="109.6" y="619.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<text x="125.6" y="619.5" font-size="12" fill="#59636e">63,028: beyond this scale</text>
+<line x1="119.6" y1="538" x2="119.6" y2="626" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="639" font-size="11" fill="#59636e">0</text>
+<text x="195.31" y="639" font-size="11" fill="#59636e" text-anchor="middle">5,000</text>
+<text x="271.01" y="639" font-size="11" fill="#59636e" text-anchor="middle">10,000</text>
+<text x="346.72" y="639" font-size="11" fill="#59636e" text-anchor="middle">15,000</text>
+<text x="422.43" y="639" font-size="11" fill="#59636e" text-anchor="middle">20,000 req/s</text>
+<text x="16" y="664" font-size="12.5" fill="#1f2328" font-weight="600">GET /search?q=prefix</text>
+<line x1="195.31" y1="672" x2="195.31" y2="760" stroke="#d8dee4" stroke-width="1"/>
+<line x1="271.01" y1="672" x2="271.01" y2="760" stroke="#d8dee4" stroke-width="1"/>
+<line x1="346.72" y1="672" x2="346.72" y2="760" stroke="#d8dee4" stroke-width="1"/>
+<line x1="422.43" y1="672" x2="422.43" y2="760" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="687.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M119.6,676H381.1A3,3 0 0 1 384.1,679V687A3,3 0 0 1 381.1,690H119.6Z" fill="#2a78d6"/>
+<line x1="382.9" y1="683" x2="384.88" y2="683" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="382.9" y1="679.5" x2="382.9" y2="686.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="384.88" y1="679.5" x2="384.88" y2="686.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="390.88" y="687.5" font-size="13" fill="#1f2328">69,875</text>
+<text x="109.6" y="709.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,698H232.58A3,3 0 0 1 235.58,701V709A3,3 0 0 1 232.58,712H119.6Z" fill="#eb6834"/>
+<line x1="233.41" y1="705" x2="241.08" y2="705" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="233.41" y1="701.5" x2="233.41" y2="708.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="241.08" y1="701.5" x2="241.08" y2="708.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="247.08" y="709.5" font-size="13" fill="#1f2328">30,638</text>
+<text x="109.6" y="731.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,720H184.02A3,3 0 0 1 187.02,723V731A3,3 0 0 1 184.02,734H119.6Z" fill="#199e70"/>
+<line x1="186.63" y1="727" x2="187.3" y2="727" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="186.63" y1="723.5" x2="186.63" y2="730.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="187.3" y1="723.5" x2="187.3" y2="730.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="193.3" y="731.5" font-size="13" fill="#1f2328">17,812</text>
+<text x="109.6" y="753.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,742H258.23A3,3 0 0 1 261.23,745V753A3,3 0 0 1 258.23,756H119.6Z" fill="#c98500"/>
+<line x1="257.81" y1="749" x2="261.72" y2="749" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="257.81" y1="745.5" x2="257.81" y2="752.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="261.72" y1="745.5" x2="261.72" y2="752.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="267.72" y="753.5" font-size="13" fill="#1f2328">37,414</text>
+<line x1="119.6" y1="672" x2="119.6" y2="760" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="773" font-size="11" fill="#59636e">0</text>
+<text x="195.31" y="773" font-size="11" fill="#59636e" text-anchor="middle">20,000</text>
+<text x="271.01" y="773" font-size="11" fill="#59636e" text-anchor="middle">40,000</text>
+<text x="346.72" y="773" font-size="11" fill="#59636e" text-anchor="middle">60,000</text>
+<text x="422.43" y="773" font-size="11" fill="#59636e" text-anchor="middle">80,000 req/s</text>
+<text x="16" y="798" font-size="12.5" fill="#1f2328" font-weight="600">POST /tickets/:id/replies</text>
+<line x1="220.54" y1="806" x2="220.54" y2="894" stroke="#d8dee4" stroke-width="1"/>
+<line x1="321.49" y1="806" x2="321.49" y2="894" stroke="#d8dee4" stroke-width="1"/>
+<line x1="422.43" y1="806" x2="422.43" y2="894" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="821.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M119.6,810H376.14A3,3 0 0 1 379.14,813V821A3,3 0 0 1 376.14,824H119.6Z" fill="#2a78d6"/>
+<line x1="376.73" y1="817" x2="380.93" y2="817" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="376.73" y1="813.5" x2="376.73" y2="820.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="380.93" y1="813.5" x2="380.93" y2="820.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="386.93" y="821.5" font-size="13" fill="#1f2328">25,711</text>
+<text x="109.6" y="843.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,832H147.08A3,3 0 0 1 150.08,835V843A3,3 0 0 1 147.08,846H119.6Z" fill="#eb6834"/>
+<line x1="148.82" y1="839" x2="150.8" y2="839" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="148.82" y1="835.5" x2="148.82" y2="842.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="150.8" y1="835.5" x2="150.8" y2="842.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="156.8" y="843.5" font-size="13" fill="#1f2328">3,020</text>
+<text x="109.6" y="865.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,854H161.41A3,3 0 0 1 164.41,857V865A3,3 0 0 1 161.41,868H119.6Z" fill="#199e70"/>
+<line x1="164.4" y1="861" x2="165.71" y2="861" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="164.4" y1="857.5" x2="164.4" y2="864.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="165.71" y1="857.5" x2="165.71" y2="864.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="171.71" y="865.5" font-size="13" fill="#1f2328">4,439</text>
+<text x="109.6" y="887.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,876H202.7A3,3 0 0 1 205.7,879V887A3,3 0 0 1 202.7,890H119.6Z" fill="#c98500"/>
+<line x1="203.76" y1="883" x2="208.59" y2="883" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="203.76" y1="879.5" x2="203.76" y2="886.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="208.59" y1="879.5" x2="208.59" y2="886.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="214.59" y="887.5" font-size="13" fill="#1f2328">8,530</text>
+<text x="257.62" y="887.5" font-size="12" fill="#59636e">4 failed</text>
+<line x1="119.6" y1="806" x2="119.6" y2="894" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="907" font-size="11" fill="#59636e">0</text>
+<text x="220.54" y="907" font-size="11" fill="#59636e" text-anchor="middle">10,000</text>
+<text x="321.49" y="907" font-size="11" fill="#59636e" text-anchor="middle">20,000</text>
+<text x="422.43" y="907" font-size="11" fill="#59636e" text-anchor="middle">30,000 req/s</text>
+<text x="16" y="932" font-size="12.5" fill="#59636e">POST /tickets/:id/replies: the small ones again, on a scale of their own</text>
+<line x1="180.17" y1="940" x2="180.17" y2="1028" stroke="#d8dee4" stroke-width="1"/>
+<line x1="240.73" y1="940" x2="240.73" y2="1028" stroke="#d8dee4" stroke-width="1"/>
+<line x1="301.3" y1="940" x2="301.3" y2="1028" stroke="#d8dee4" stroke-width="1"/>
+<line x1="361.86" y1="940" x2="361.86" y2="1028" stroke="#d8dee4" stroke-width="1"/>
+<line x1="422.43" y1="940" x2="422.43" y2="1028" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="955.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<text x="125.6" y="955.5" font-size="12" fill="#59636e">25,711: beyond this scale</text>
+<text x="109.6" y="977.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,966H299.49A3,3 0 0 1 302.49,969V977A3,3 0 0 1 299.49,980H119.6Z" fill="#eb6834"/>
+<line x1="294.93" y1="973" x2="306.83" y2="973" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="294.93" y1="969.5" x2="294.93" y2="976.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="306.83" y1="969.5" x2="306.83" y2="976.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="312.83" y="977.5" font-size="13" fill="#1f2328">3,020</text>
+<text x="109.6" y="999.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,988H385.46A3,3 0 0 1 388.46,991V999A3,3 0 0 1 385.46,1002H119.6Z" fill="#199e70"/>
+<line x1="388.39" y1="995" x2="396.26" y2="995" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="388.39" y1="991.5" x2="388.39" y2="998.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="396.26" y1="991.5" x2="396.26" y2="998.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="402.26" y="999.5" font-size="13" fill="#1f2328">4,439</text>
+<text x="109.6" y="1021.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<text x="125.6" y="1021.5" font-size="12" fill="#59636e">8,530: beyond this scale</text>
+<line x1="119.6" y1="940" x2="119.6" y2="1028" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="1041" font-size="11" fill="#59636e">0</text>
+<text x="180.17" y="1041" font-size="11" fill="#59636e" text-anchor="middle">1,000</text>
+<text x="240.73" y="1041" font-size="11" fill="#59636e" text-anchor="middle">2,000</text>
+<text x="301.3" y="1041" font-size="11" fill="#59636e" text-anchor="middle">3,000</text>
+<text x="361.86" y="1041" font-size="11" fill="#59636e" text-anchor="middle">4,000</text>
+<text x="422.43" y="1041" font-size="11" fill="#59636e" text-anchor="middle">5,000 req/s</text>
+<text x="16" y="1068" font-size="11" fill="#59636e">Support desk app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="1083" font-size="11" fill="#59636e">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

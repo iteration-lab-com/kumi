@@ -1,0 +1,17 @@
+<div class="uk-modal" data-state='{"open":false}' data-on:keydown.escape="open=false">
+  <button type="button" class="uk-btn uk-btn-primary" data-on:click="open=true">{{ ui_modal.trigger }}</button>
+  <div class="uk-overlay" data-show="open" hidden>
+    <div class="uk-backdrop" data-on:click="open=false" aria-hidden="true"></div>
+    <div class="uk-modal-panel" role="dialog" aria-modal="true" aria-label="{{ ui_modal.title }}">
+      <div class="uk-panel-header">
+        <h3 class="uk-panel-title">{{ ui_modal.title }}</h3>
+        <button type="button" class="uk-icon-btn" aria-label="Close" data-on:click="open=false">&times;</button>
+      </div>
+      <p class="uk-panel-body">{{ ui_modal.body }}</p>
+      <div class="uk-panel-actions">
+        <button type="button" class="uk-btn" data-on:click="open=false">Cancel</button>
+        <button type="button" class="uk-btn uk-btn-primary" data-on:click="open=false">{{ ui_modal.confirm_label }}</button>
+      </div>
+    </div>
+  </div>
+</div>

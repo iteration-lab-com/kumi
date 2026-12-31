@@ -1,0 +1,5 @@
+#!/bin/sh
+# Composer, run by bin/php. PHP_BINARY makes Composer's own `@php` scripts use the same PHP.
+here="$(cd "$(dirname "$0")" && pwd)"
+export PHP_BINARY="$here/php"
+exec "$here/php" "${KUMI_BENCH_TOOLS:-$HOME/.cache/kumi-bench-tools}/composer-2.11.3/composer.phar" "$@"

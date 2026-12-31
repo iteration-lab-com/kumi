@@ -1,0 +1,108 @@
+diff --git a/src/customers.rs b/src/customers.rs
+new file mode 100644
+index 0000000..e037d77
+--- /dev/null
++++ b/src/customers.rs
+@@ -0,0 +1,36 @@
++use crate::auth::Actor;
++use crate::db::Db;
++use crate::error::AppError;
++use crate::invoices::filters;
++use askama::Template;
++use axum::extract::State;
++use axum::response::Html;
++
++pub struct Customer {
++    name: String,
++    email: String,
++    invoices: i64,
++    billed: i64,
++}
++
++#[derive(Template)]
++#[template(path = "customers.html")]
++pub struct CustomersPage {
++    customers: Vec<Customer>,
++}
++
++/// The caller's customers by name, each with how many invoices it has and what they add up to.
++pub async fn list(State(db): State<Db>, actor: Actor) -> Result<Html<String>, AppError> {
++    let customers = db
++        .read(move |conn| {
++            conn.prepare_cached(
++                "SELECT customers.name, customers.email, COUNT(invoices.id), COALESCE(SUM(invoices.total), 0) \
++                 FROM customers LEFT JOIN invoices ON invoices.customer_id = customers.id \
++                 WHERE customers.owner_id = ?1 GROUP BY customers.id ORDER BY customers.name",
++            )?
++            .query_map([actor.id], |r| Ok(Customer { name: r.get(0)?, email: r.get(1)?, invoices: r.get(2)?, billed: r.get(3)? }))?
++            .collect::<rusqlite::Result<Vec<_>>>()
++        })
++        .await?;
++    Ok(Html(CustomersPage { customers }.render()?))
++}
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..1cfd852 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -39,7 +39,7 @@ pub struct InvoicePage {
+     lines: Vec<Line>,
+ }
+ 
+-mod filters {
++pub mod filters {
+     /// Integer cents as `1,234.50`.
+     #[askama::filter_fn]
+     pub fn money(cents: &i64, _: &dyn askama::Values) -> askama::Result<String> {
+diff --git a/src/lib.rs b/src/lib.rs
+index 802e3fc..a1db2a7 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,4 +1,5 @@
+ pub mod auth;
++pub mod customers;
+ pub mod db;
+ pub mod error;
+ pub mod invoices;
+@@ -23,5 +24,6 @@ pub fn app(db: db::Db) -> Router {
+         .route("/invoices", get(invoices::list))
+         .route("/invoices/{id}", get(invoices::show))
+         .route("/invoices/{id}/lines", post(invoices::add_line))
++        .route("/customers", get(customers::list))
+         .with_state(db)
+ }
+diff --git a/templates/customers.html b/templates/customers.html
+new file mode 100644
+index 0000000..7c7ff99
+--- /dev/null
++++ b/templates/customers.html
+@@ -0,0 +1,12 @@
++{% extends "base.html" %}
++{% block title %}Customers{% endblock %}
++{% block content %}
++<h1>Customers</h1>
++<table>
++<tr><th>Customer</th><th>Email</th><th class="num">Invoices</th><th class="num">Billed</th></tr>
++{% for customer in customers -%}
++<tr><td>{{ customer.name }}</td><td>{{ customer.email }}</td><td class="num">{{ customer.invoices }}</td><td class="num">{{ customer.billed|money }}</td></tr>
++{% endfor -%}
++</table>
++<p>{{ customers.len() }} {% if customers.len() == 1 %}customer{% else %}customers{% endif %}</p>
++{% endblock %}
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..8eb50f9 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -177,3 +177,13 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn the_customers_page_lists_the_callers_customers_with_their_invoices_and_what_they_were_billed() {
++    let t = TestApp::new(TWO_USERS);
++    let (status, body) = t.get("/customers", Some(7), "text/html").await;
++    assert_eq!(status, StatusCode::OK);
++    assert!(body.contains(r#"<tr><td>Northwind &#60;Ltd&#62;</td><td>n@example.com</td><td class="num">2</td><td class="num">1,534.50</td></tr>"#), "{body}");
++    assert!(body.contains("<p>1 customer</p>"), "{body}");
++    assert!(!body.contains("Contoso"), "{body}");
++}

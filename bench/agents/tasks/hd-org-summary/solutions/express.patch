@@ -1,0 +1,52 @@
+diff --git a/src/app.js b/src/app.js
+index 52d3a0f..e79a365 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -2,6 +2,7 @@ const path = require("node:path");
+ const express = require("express");
+ const { requireActor } = require("./auth");
+ const { Refusal, invalid, notFound } = require("./errors");
++const reports = require("./reports");
+ const tickets = require("./tickets");
+ 
+ function createApp(db) {
+@@ -14,6 +15,7 @@ function createApp(db) {
+   app.use(requireActor(db));
+   app.use(express.json());
+   app.use("/tickets", tickets(db));
++  app.use("/reports", reports(db));
+ 
+   app.use(() => {
+     throw notFound();
+diff --git a/src/reports.js b/src/reports.js
+new file mode 100644
+index 0000000..5b66853
+--- /dev/null
++++ b/src/reports.js
+@@ -0,0 +1,26 @@
++const express = require("express");
++const { requireRole } = require("./auth");
++
++/** The routes under /reports, on the given database. */
++function reports(db) {
++  const router = express.Router();
++  router.use(requireRole("agent", "admin"));
++
++  const countBy = (column) => db.prepare(`SELECT ${column}, COUNT(*) FROM tickets WHERE org_id = ? GROUP BY ${column}`).raw();
++  const byStatus = countBy("status");
++  const byPriority = countBy("priority");
++  const replies = db.prepare("SELECT COUNT(*) FROM replies JOIN tickets ON tickets.id = replies.ticket_id WHERE tickets.org_id = ?").pluck();
++
++  router.get("/summary", (req, res) => {
++    const { org_id } = req.actor;
++    const by_status = { open: 0, pending: 0, closed: 0, ...Object.fromEntries(byStatus.all(org_id)) };
++    const by_priority = { low: 0, normal: 0, high: 0, urgent: 0, ...Object.fromEntries(byPriority.all(org_id)) };
++    const tickets = by_status.open + by_status.pending + by_status.closed;
++    const avg_replies = tickets === 0 ? 0 : Math.round((replies.get(org_id) / tickets) * 100) / 100;
++    res.json({ tickets, by_status, by_priority, avg_replies });
++  });
++
++  return router;
++}
++
++module.exports = reports;

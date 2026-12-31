@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ q }} | Field Notes{% endblock %}
+{% block content -%}
+<h1>Search: {{ q }}</h1>
+{% for card in cards -%}
+{% include "_card.html" -%}
+{% else -%}
+<p class="empty">No articles.</p>
+{% endfor -%}
+{% endblock %}

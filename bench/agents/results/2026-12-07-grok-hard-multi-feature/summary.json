@@ -1,0 +1,1127 @@
+{
+  "generated": "2026-12-06T21:11:06Z",
+  "run": {
+    "started": "2026-12-06T18:48:38Z",
+    "machine": {
+      "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+      "threads": 12,
+      "memory_gb": 63,
+      "os": "Linux 7.0.0-44-generic",
+      "python": "3.14.4"
+    },
+    "cpus_used": 4,
+    "settings": {
+      "attempts": 1,
+      "budget": 50.0,
+      "attempt_usd": 2.0,
+      "timeout": 900,
+      "max_steps": 200,
+      "max_turns": 250,
+      "login": "grok",
+      "memory_mb": 8192,
+      "cpu_seconds": 3600,
+      "order": "cell"
+    },
+    "quota": "cgroup",
+    "plan": {
+      "tasks": [
+        "credit-notes",
+        "bulk-send",
+        "customer-statement"
+      ],
+      "stacks": [
+        "axum",
+        "kumi",
+        "express",
+        "hono",
+        "rails"
+      ],
+      "attempts": 1
+    },
+    "models": {
+      "grok:grok-4.7-build-fast": {
+        "runner": "grok",
+        "version": "grok 1.0.104 (c886b8920efa) [stable]"
+      }
+    },
+    "note": "Hard multi-feature tasks (credit-notes, bulk-send, customer-statement) across all 5 stacks on Grok subscription (grok:grok-4.7-build-fast).",
+    "prices_date": "2026-12-03",
+    "bwrap": "bubblewrap 0.11.1",
+    "starts": [
+      {
+        "started": "2026-12-06T18:48:38Z",
+        "load": [
+          26.32,
+          25.5,
+          19.04
+        ],
+        "models": [
+          "grok:grok-4.7-build-fast"
+        ],
+        "to_run": 15
+      }
+    ]
+  },
+  "models": [
+    "grok:grok-4.7-build-fast"
+  ],
+  "stacks": [
+    "kumi",
+    "axum",
+    "express",
+    "hono",
+    "rails"
+  ],
+  "tasks": [
+    {
+      "id": "bulk-send",
+      "kind": "multi-feature",
+      "difficulty": "hard",
+      "title": "Bulk send invoices + status summary"
+    },
+    {
+      "id": "credit-notes",
+      "kind": "multi-feature",
+      "difficulty": "hard",
+      "title": "Credit notes (issue + statement page)"
+    },
+    {
+      "id": "customer-statement",
+      "kind": "multi-feature",
+      "difficulty": "hard",
+      "title": "Customer statement + archive migration"
+    }
+  ],
+  "attempts": 15,
+  "first": "2026-12-06T18:48:38Z",
+  "last": "2026-12-06T20:59:10Z",
+  "cells_per_model": {
+    "grok:grok-4.7-build-fast": {
+      "with_an_attempt": 15,
+      "of": 15,
+      "attempts": 15,
+      "tasks_complete": [
+        "bulk-send",
+        "credit-notes",
+        "customer-statement"
+      ],
+      "cells_missing": []
+    }
+  },
+  "cost_sources": {
+    "unknown": 15
+  },
+  "cost_check": [],
+  "load": {
+    "median": 13.44,
+    "lowest": 4.16,
+    "highest": 31.39,
+    "lock_wait_seconds": 0
+  },
+  "gaps": [],
+  "beside": [],
+  "cells": [
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "axum",
+      "task": "bulk-send",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        407.2
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        20.7
+      ],
+      "load": [
+        7.51
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "77/77"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "axum",
+      "task": "credit-notes",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        697.6
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        22.6
+      ],
+      "load": [
+        27.55
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "90/90"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "axum",
+      "task": "customer-statement",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        436.6
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        19.8
+      ],
+      "load": [
+        7.81
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "71/71"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "kumi",
+      "task": "bulk-send",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        653.3
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        32.1
+      ],
+      "load": [
+        28.23
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "77/77"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "kumi",
+      "task": "credit-notes",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        527.5
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        20.9
+      ],
+      "load": [
+        26.32
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "90/90"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "kumi",
+      "task": "customer-statement",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        408.4
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        18.0
+      ],
+      "load": [
+        13.44
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "71/71"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "express",
+      "task": "bulk-send",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        453.7
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        11.4
+      ],
+      "load": [
+        7.49
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "77/77"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "express",
+      "task": "credit-notes",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        491.1
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        11.3
+      ],
+      "load": [
+        31.39
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "90/90"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "express",
+      "task": "customer-statement",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        372.4
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        7.0
+      ],
+      "load": [
+        4.16
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "71/71"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "hono",
+      "task": "bulk-send",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        299.1
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        7.6
+      ],
+      "load": [
+        6.32
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "77/77"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "hono",
+      "task": "credit-notes",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        655.5
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        10.7
+      ],
+      "load": [
+        25.66
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "90/90"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "hono",
+      "task": "customer-statement",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        495.5
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        10.9
+      ],
+      "load": [
+        11.31
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "71/71"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "rails",
+      "task": "bulk-send",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        741.3
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        23.1
+      ],
+      "load": [
+        19.07
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "77/77"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "rails",
+      "task": "credit-notes",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        719.7
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        22.5
+      ],
+      "load": [
+        28.18
+      ],
+      "exits": [
+        "error"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "90/90"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "rails",
+      "task": "customer-statement",
+      "kind": "multi-feature",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        706.2
+      ],
+      "cost_usd": [
+        null
+      ],
+      "cpu_seconds": [
+        26.4
+      ],
+      "load": [
+        6.87
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "71/71"
+      ],
+      "failed_checks": []
+    }
+  ],
+  "by_model_stack": [
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "axum",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 436.6,
+      "median_cost": null,
+      "median_seconds_solved": 436.6,
+      "median_cost_solved": null,
+      "median_tokens": 2085326,
+      "median_steps": 55,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 20.7,
+      "max_memory_mb": 549,
+      "median_own_checks_seconds": 18.02,
+      "own_checks_seconds_range": [
+        14.41,
+        23.6
+      ],
+      "median_judge_build_seconds": 17.5,
+      "median_load": 7.81,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "kumi",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 527.5,
+      "median_cost": null,
+      "median_seconds_solved": 527.5,
+      "median_cost_solved": null,
+      "median_tokens": 3156932,
+      "median_steps": 84,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 20.9,
+      "max_memory_mb": 317,
+      "median_own_checks_seconds": 19.46,
+      "own_checks_seconds_range": [
+        17.28,
+        41.39
+      ],
+      "median_judge_build_seconds": 19.12,
+      "median_load": 26.32,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "express",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 453.7,
+      "median_cost": null,
+      "median_seconds_solved": 453.7,
+      "median_cost_solved": null,
+      "median_tokens": 635782,
+      "median_steps": 41,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 11.3,
+      "max_memory_mb": 229,
+      "median_own_checks_seconds": 2.91,
+      "own_checks_seconds_range": [
+        1.84,
+        3.51
+      ],
+      "median_judge_build_seconds": 1.71,
+      "median_load": 7.49,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "hono",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 495.5,
+      "median_cost": null,
+      "median_seconds_solved": 495.5,
+      "median_cost_solved": null,
+      "median_tokens": 757423,
+      "median_steps": 37,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 10.7,
+      "max_memory_mb": 232,
+      "median_own_checks_seconds": 0.42,
+      "own_checks_seconds_range": [
+        0.39,
+        0.78
+      ],
+      "median_judge_build_seconds": 0.03,
+      "median_load": 11.31,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "rails",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 719.7,
+      "median_cost": null,
+      "median_seconds_solved": 719.7,
+      "median_cost_solved": null,
+      "median_tokens": 2969394.5,
+      "median_steps": 91,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 23.1,
+      "max_memory_mb": 301,
+      "median_own_checks_seconds": 5.45,
+      "own_checks_seconds_range": [
+        4.57,
+        5.54
+      ],
+      "median_judge_build_seconds": 1.89,
+      "median_load": 19.07,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 1,
+      "exits": {
+        "error": 1
+      },
+      "total_cost": 0,
+      "cost_unknown": 3
+    }
+  ],
+  "by_stack": [
+    {
+      "stack": "axum",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 436.6,
+      "median_cost": null,
+      "median_seconds_solved": 436.6,
+      "median_cost_solved": null,
+      "median_tokens": 2085326,
+      "median_steps": 55,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 20.7,
+      "max_memory_mb": 549,
+      "median_own_checks_seconds": 18.02,
+      "own_checks_seconds_range": [
+        14.41,
+        23.6
+      ],
+      "median_judge_build_seconds": 17.5,
+      "median_load": 7.81,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "stack": "kumi",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 527.5,
+      "median_cost": null,
+      "median_seconds_solved": 527.5,
+      "median_cost_solved": null,
+      "median_tokens": 3156932,
+      "median_steps": 84,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 20.9,
+      "max_memory_mb": 317,
+      "median_own_checks_seconds": 19.46,
+      "own_checks_seconds_range": [
+        17.28,
+        41.39
+      ],
+      "median_judge_build_seconds": 19.12,
+      "median_load": 26.32,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "stack": "express",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 453.7,
+      "median_cost": null,
+      "median_seconds_solved": 453.7,
+      "median_cost_solved": null,
+      "median_tokens": 635782,
+      "median_steps": 41,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 11.3,
+      "max_memory_mb": 229,
+      "median_own_checks_seconds": 2.91,
+      "own_checks_seconds_range": [
+        1.84,
+        3.51
+      ],
+      "median_judge_build_seconds": 1.71,
+      "median_load": 7.49,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "stack": "hono",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 495.5,
+      "median_cost": null,
+      "median_seconds_solved": 495.5,
+      "median_cost_solved": null,
+      "median_tokens": 757423,
+      "median_steps": 37,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 10.7,
+      "max_memory_mb": 232,
+      "median_own_checks_seconds": 0.42,
+      "own_checks_seconds_range": [
+        0.39,
+        0.78
+      ],
+      "median_judge_build_seconds": 0.03,
+      "median_load": 11.31,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "stack": "rails",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 719.7,
+      "median_cost": null,
+      "median_seconds_solved": 719.7,
+      "median_cost_solved": null,
+      "median_tokens": 2969394.5,
+      "median_steps": 91,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 23.1,
+      "max_memory_mb": 301,
+      "median_own_checks_seconds": 5.45,
+      "own_checks_seconds_range": [
+        4.57,
+        5.54
+      ],
+      "median_judge_build_seconds": 1.89,
+      "median_load": 19.07,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 1,
+      "exits": {
+        "error": 1
+      },
+      "total_cost": 0,
+      "cost_unknown": 3
+    }
+  ],
+  "by_kind": [
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "axum",
+      "kind": "multi-feature",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 436.6,
+      "median_cost": null,
+      "median_seconds_solved": 436.6,
+      "median_cost_solved": null,
+      "median_tokens": 2085326,
+      "median_steps": 55,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 20.7,
+      "max_memory_mb": 549,
+      "median_own_checks_seconds": 18.02,
+      "own_checks_seconds_range": [
+        14.41,
+        23.6
+      ],
+      "median_judge_build_seconds": 17.5,
+      "median_load": 7.81,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "kumi",
+      "kind": "multi-feature",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 527.5,
+      "median_cost": null,
+      "median_seconds_solved": 527.5,
+      "median_cost_solved": null,
+      "median_tokens": 3156932,
+      "median_steps": 84,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 20.9,
+      "max_memory_mb": 317,
+      "median_own_checks_seconds": 19.46,
+      "own_checks_seconds_range": [
+        17.28,
+        41.39
+      ],
+      "median_judge_build_seconds": 19.12,
+      "median_load": 26.32,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "express",
+      "kind": "multi-feature",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 453.7,
+      "median_cost": null,
+      "median_seconds_solved": 453.7,
+      "median_cost_solved": null,
+      "median_tokens": 635782,
+      "median_steps": 41,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 11.3,
+      "max_memory_mb": 229,
+      "median_own_checks_seconds": 2.91,
+      "own_checks_seconds_range": [
+        1.84,
+        3.51
+      ],
+      "median_judge_build_seconds": 1.71,
+      "median_load": 7.49,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "hono",
+      "kind": "multi-feature",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 495.5,
+      "median_cost": null,
+      "median_seconds_solved": 495.5,
+      "median_cost_solved": null,
+      "median_tokens": 757423,
+      "median_steps": 37,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 10.7,
+      "max_memory_mb": 232,
+      "median_own_checks_seconds": 0.42,
+      "own_checks_seconds_range": [
+        0.39,
+        0.78
+      ],
+      "median_judge_build_seconds": 0.03,
+      "median_load": 11.31,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0,
+      "cost_unknown": 3
+    },
+    {
+      "model": "grok:grok-4.7-build-fast",
+      "stack": "rails",
+      "kind": "multi-feature",
+      "attempts": 3,
+      "solved": 3,
+      "rate": 1.0,
+      "low": 0.4384939195509822,
+      "high": 1.0,
+      "median_seconds": 719.7,
+      "median_cost": null,
+      "median_seconds_solved": 719.7,
+      "median_cost_solved": null,
+      "median_tokens": 2969394.5,
+      "median_steps": 91,
+      "check_failed_per_attempt": null,
+      "check_runs_per_attempt": null,
+      "docs_counted": 0,
+      "docs_attempts": 0,
+      "docs_runs": 0,
+      "docs_bytes": 0,
+      "median_cpu_seconds": 23.1,
+      "max_memory_mb": 301,
+      "median_own_checks_seconds": 5.45,
+      "own_checks_seconds_range": [
+        4.57,
+        5.54
+      ],
+      "median_judge_build_seconds": 1.89,
+      "median_load": 19.07,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 1,
+      "exits": {
+        "error": 1
+      },
+      "total_cost": 0,
+      "cost_unknown": 3
+    }
+  ]
+}

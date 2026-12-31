@@ -1,0 +1,19 @@
+<h1>Audit log{% if filter %} for {{ filter }}{% end %}</h1>
+<form method="get" action="/audit">
+  <label>Subject <input name="subject" value="{{ filter }}" maxlength="200" placeholder="invoice:17"></label>
+  <button>Show</button>{% if filter %} <a href="/audit">Show everything</a>{% end %}
+</form>
+{% if entries %}<table>
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Subject</th><th>Detail</th></tr></thead>
+  <tbody>
+  {% for e in entries %}<tr>
+    <td>{{ e.at_ms | datetime }}</td>
+    <td>{% if e.actor_id %}user {{ e.actor_id }}{% else %}the system{% end %}</td>
+    <td>{{ e.action }}</td>
+    <td><a href="/audit?subject={{ e.subject | url }}">{{ e.subject }}</a></td>
+    <td>{{ e.detail }}</td>
+  </tr>
+  {% end %}</tbody>
+</table>{% end %}
+{% if not entries %}<p>Nothing recorded{% if filter %} for this subject{% end %}.</p>{% end %}
+{% if older %}<p><a href="/audit?before={{ older }}{% if filter %}&amp;subject={{ filter | url }}{% end %}">Older</a></p>{% end %}

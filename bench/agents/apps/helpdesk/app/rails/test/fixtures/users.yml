@@ -1,0 +1,48 @@
+ada:
+  id: 1
+  org_id: 1
+  email: ada@example.com
+  name: Ada
+  role: admin
+
+grace:
+  id: 2
+  org_id: 1
+  email: grace@example.com
+  name: Grace
+  role: agent
+
+alan:
+  id: 3
+  org_id: 1
+  email: alan@example.com
+  name: Alan
+  role: agent
+
+carl:
+  id: 4
+  org_id: 1
+  email: carl@example.com
+  name: Carl <Ltd>
+  role: customer
+
+dora:
+  id: 5
+  org_id: 1
+  email: dora@example.com
+  name: Dora
+  role: customer
+
+eve:
+  id: 6
+  org_id: 2
+  email: eve@example.com
+  name: Eve
+  role: agent
+
+finn:
+  id: 7
+  org_id: 2
+  email: finn@example.com
+  name: Finn
+  role: customer

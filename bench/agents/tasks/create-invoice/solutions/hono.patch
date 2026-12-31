@@ -1,0 +1,62 @@
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..424b600 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -58,6 +58,29 @@ export function invoices(db: Database) {
+     return { id, line_id, total };
+   });
+ 
++  const ownCustomer = db.query<{ id: number }, [number, number]>("SELECT id FROM customers WHERE id = ?1 AND owner_id = ?2");
++  const insertInvoice = db.query<{ id: number; status: string; total: number; created_ms: number }, [number, number, number]>(
++    `INSERT INTO invoices (owner_id, customer_id, status, total, created_ms) VALUES (?1, ?2, 'draft', 0, ?3)
++     RETURNING id, status, total, created_ms`,
++  );
++  const createInvoice = db.transaction((owner: number, customer: number, now: number) => {
++    if (!ownCustomer.get(customer, owner)) return null;
++    return insertInvoice.get(owner, customer, now)!;
++  });
++
++  app.post(
++    "/",
++    validator("json", (body, c) => {
++      const customer_id = typeof body === "object" && body !== null ? (body as Record<string, unknown>).customer_id : undefined;
++      if (!Number.isInteger(customer_id)) return c.json({ error: "invalid", message: "customer_id: must be a number" }, 422);
++      return { customer_id: customer_id as number };
++    }),
++    (c) => {
++      const created = createInvoice.immediate(c.var.actor, c.req.valid("json").customer_id, Date.now());
++      return created ? c.json(created) : c.notFound();
++    },
++  );
++
+   app.get(
+     "/",
+     validator("query", (query, c) => {
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 7167959..594a3df 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -22,6 +22,7 @@ function setup(seed = TWO_USERS) {
+   if (seed) db.run(seed);
+   const app = createApp(db);
+   return {
++    app,
+     /** One value straight from the database, to see what a request left behind. */
+     value: (sql: string) => Object.values(db.query(sql).get() as Record<string, number>)[0],
+     get: (path: string, actor: number | null, accept = JSON_TYPE) =>
+@@ -129,3 +130,15 @@ test("a failure after the insert leaves no line and the old total", async () =>
+   expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
+   expect(t.value("SELECT total FROM invoices WHERE id = 1")).toBe(153450);
+ });
++
++test("creating an invoice needs a customer of the caller", async () => {
++  const t = setup();
++  const post = (actor: number, body: unknown) =>
++    t.app.request("/invoices", { method: "POST", headers: { "Content-Type": JSON_TYPE, "x-kumi-actor": `${actor}:user` }, body: JSON.stringify(body) });
++  const res = await post(7, { customer_id: 1 });
++  expect(res.status).toBe(200);
++  expect(await res.json()).toMatchObject({ id: 4, status: "draft", total: 0 });
++  expect((await post(7, { customer_id: 2 })).status).toBe(404);
++  expect((await post(7, {})).status).toBe(422);
++  expect(t.value("SELECT COUNT(*) FROM invoices")).toBe(4);
++});

@@ -1,0 +1,7 @@
+{
+  "app": "invoice",
+  "title": "The newest invoices are not on top",
+  "kind": "bug",
+  "difficulty": "easy",
+  "reveals": "Diagnosis from a user's report, with every test green: the list is sorted by customer before it is sorted by invoice, which the tests' rows and the seed happen to hide. The same one-line bug is planted in each stack's query. Shows how fast an agent finds where a query lives and whether it adds the test that would have caught it."
+}

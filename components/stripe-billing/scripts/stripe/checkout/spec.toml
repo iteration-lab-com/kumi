@@ -1,0 +1,122 @@
+kind = "action"
+route = "POST /billing/checkout"
+actor = "user"
+doc = "Start a Stripe Checkout for a subscription and say where to send the browser."
+limit = "10/minute per actor"
+
+[input]
+price = { type = "text", max = 100, optional = true }
+# What makes a second try the same request: an id the caller makes once for one press of the
+# button and sends again when it tries again (static/stripe_billing.js does). Without one,
+# tries within the same hour count as one.
+attempt = { type = "text", min = 8, max = 64, optional = true }
+
+[output]
+url = "text"
+
+[errors]
+unknown_price = { status = 422, message = "That plan is not on offer." }
+stripe_unavailable = { status = 424, message = "The payment service did not answer. Try again in a moment." }
+stripe_refused = { status = 424, message = "The payment service refused the request." }
+
+[effects]
+read = ["stripe_customers"]
+http = [{ host = "api.stripe.com", secret = "STRIPE_KEY", answer = { status = 200, body = '{"id":"cs_test_1","url":"https://checkout.stripe.com/c/pay/cs_test_1"}' } }]
+
+[query.customer]
+sql = "SELECT customer FROM stripe_customers WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "one?"
+
+[[example]]
+name = "a first checkout names the user, so the webhook can tie the new customer to them"
+actor = { id = 7 }
+input = {}
+http = [{ status = 200, body = '{"id":"cs_test_9","url":"https://checkout.stripe.com/c/pay/cs_test_9"}' }]
+ok = { url = "https://checkout.stripe.com/c/pay/cs_test_9" }
+http_sent = 1
+http_contains = ["POST https://api.stripe.com/v1/checkout/sessions", "mode=subscription", "client_reference_id=7", "kumi_user", "price_replace_me"]
+
+# The Idempotency-Key is made from what the checkout is about, not from the call: the caller,
+# the price, the customer if there is one, and the caller's attempt. Stripe answers a second
+# request under the same key with the session it made for the first.
+[[example]]
+name = "a second try of the same press is the same request to Stripe: the same key"
+actor = { id = 7 }
+input = { attempt = "a1b2c3d4e5f60718" }
+now = 1800000000000
+ok = {}
+http_sent = 1
+http_contains = ["idempotency-key: checkout-4454b8012bc8c490383752aaf0f6383e1af0f1ac"]
+
+[[example]]
+name = "and it is the same key later, from another call, whatever the clock says"
+actor = { id = 7 }
+input = { attempt = "a1b2c3d4e5f60718", price = "price_replace_me" }
+now = 1800000900000
+ok = {}
+http_contains = ["idempotency-key: checkout-4454b8012bc8c490383752aaf0f6383e1af0f1ac"]
+
+[[example]]
+name = "another press is another checkout"
+actor = { id = 7 }
+input = { attempt = "ffffffffffffffff" }
+now = 1800000000000
+ok = {}
+http_contains = ["idempotency-key: checkout-810964c87c95af9fe35902d648eed8a6bdb75246"]
+
+[[example]]
+name = "a caller that sends no attempt gets one key an hour"
+actor = { id = 7 }
+input = {}
+now = 1800000000000
+ok = {}
+http_contains = ["idempotency-key: checkout-2d4b975934e74e44f1b9ecb68552b532790c5990"]
+
+[[example]]
+name = "the key changes with what is sent: a customer Stripe knows by now is another request"
+seed = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (7, 'cus_9', 0)"
+actor = { id = 7 }
+input = {}
+now = 1800000000000
+ok = {}
+http_contains = ["idempotency-key: checkout-d88d44b34983cc2b3c58a6f70b4fe71a54170ef4", "customer=cus_9"]
+
+[[example]]
+name = "a returning customer is named, so Stripe makes no second one"
+seed = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (7, 'cus_9', 0)"
+actor = { id = 7 }
+input = { price = "price_replace_me" }
+ok = {}
+http_contains = ["customer=cus_9", "client_reference_id=7"]
+
+[[example]]
+name = "a plan that is not on offer is refused before Stripe is asked"
+input = { price = "price_someone_elses" }
+err = "unknown_price"
+http_sent = 0
+
+[[example]]
+name = "Stripe does not answer"
+input = {}
+http = [{ status = 0 }]
+err = "stripe_unavailable"
+
+[[example]]
+name = "Stripe refuses"
+input = {}
+http = [{ status = 400, body = '{"error":{"message":"No such price"}}' }]
+err = "stripe_refused"
+
+[[example]]
+name = "an answer without an address is a refusal"
+input = {}
+http = [{ status = 200, body = '{"id":"cs_test_9"}' }]
+err = "stripe_refused"
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"
+http_sent = 0

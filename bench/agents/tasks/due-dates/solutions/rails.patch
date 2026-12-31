@@ -1,0 +1,178 @@
+diff --git a/app/controllers/invoices_controller.rb b/app/controllers/invoices_controller.rb
+index 500886b..7860b1c 100644
+--- a/app/controllers/invoices_controller.rb
++++ b/app/controllers/invoices_controller.rb
+@@ -5,10 +5,21 @@ class InvoicesController < ApplicationController
+ 
+     invoices = Invoice.owned_by(actor_id).with_customer.order(id: :desc).limit(limit.to_i)
+     render json: { invoices: invoices.map { |invoice|
+-      { id: invoice.id, status: invoice.status, total: invoice.total, created_ms: invoice.created_ms, customer_name: invoice.customer_name }
++      { id: invoice.id, status: invoice.status, total: invoice.total, created_ms: invoice.created_ms, due_ms: invoice.due_ms, customer_name: invoice.customer_name }
+     } }
+   end
+ 
++  def due
++    due_ms = params[:due_ms]
++    raise ActionController::BadRequest, "due_ms: must be a number" unless due_ms.is_a?(Integer)
++
++    invoice = Invoice.owned_by(actor_id).find(params[:id])
++    raise ActionController::BadRequest, "due_ms: must not be earlier than created_ms" if due_ms < invoice.created_ms
++
++    invoice.update!(due_ms: due_ms)
++    render json: { id: invoice.id, due_ms: invoice.due_ms }
++  end
++
+   def show
+     @invoice = Invoice.owned_by(actor_id).with_customer.find(params[:id])
+     @lines = @invoice.lines.with_amount.order(:id)
+@@ -17,7 +28,7 @@ class InvoicesController < ApplicationController
+       format.json do
+         render json: {
+           invoice: {
+-            id: @invoice.id, status: @invoice.status, total: @invoice.total, created_ms: @invoice.created_ms,
++            id: @invoice.id, status: @invoice.status, total: @invoice.total, created_ms: @invoice.created_ms, due_ms: @invoice.due_ms,
+             customer_name: @invoice.customer_name, customer_email: @invoice.customer_email
+           },
+           lines: @lines.map { |line|
+diff --git a/app/views/invoices/show.html.erb b/app/views/invoices/show.html.erb
+index 7f2429e..126a984 100644
+--- a/app/views/invoices/show.html.erb
++++ b/app/views/invoices/show.html.erb
+@@ -1,6 +1,7 @@
+ <% content_for :title, "Invoice" %>
+ <h1>Invoice #<%= @invoice.id %> <span class="status"><%= @invoice.status %></span></h1>
+ <p><%= @invoice.customer_name %> <span class="muted"><%= @invoice.customer_email %></span></p>
++<p>Due <%= Time.at(@invoice.due_ms / 1000).utc.strftime("%Y-%m-%d") %></p>
+ <table>
+ <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
+ <% @lines.each do |line| -%>
+diff --git a/config/routes.rb b/config/routes.rb
+index 602c90b..84e0f42 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :invoices, only: %i[ index show ] do
+     resources :lines, only: :create
++    put :due, on: :member
+   end
+ end
+diff --git a/db/migrate/20261204000000_add_due_ms_to_invoices.rb b/db/migrate/20261204000000_add_due_ms_to_invoices.rb
+new file mode 100644
+index 0000000..b2b31c2
+--- /dev/null
++++ b/db/migrate/20261204000000_add_due_ms_to_invoices.rb
+@@ -0,0 +1,11 @@
++class AddDueMsToInvoices < ActiveRecord::Migration[8.1]
++  # Every invoice gets a due date; those that exist are due 30 days after they were created.
++  def up
++    add_column :invoices, :due_ms, :integer, null: false, default: 0
++    execute "UPDATE invoices SET due_ms = created_ms + 2592000000"
++  end
++
++  def down
++    remove_column :invoices, :due_ms
++  end
++end
+diff --git a/db/schema.rb b/db/schema.rb
+index f1d663c..870406c 100644
+--- a/db/schema.rb
++++ b/db/schema.rb
+@@ -10,7 +10,7 @@
+ #
+ # It's strongly recommended that you check this file into your version control system.
+ 
+-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
++ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
+   create_table "customers", force: :cascade do |t|
+     t.integer "owner_id", null: false
+     t.string "name", null: false
+@@ -24,6 +24,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
+     t.string "status", null: false
+     t.integer "total", null: false
+     t.integer "created_ms", null: false
++    t.integer "due_ms", default: 0, null: false
+     t.index ["owner_id", "id"], name: "index_invoices_on_owner_id_and_id"
+   end
+ 
+diff --git a/test/controllers/invoices_controller_test.rb b/test/controllers/invoices_controller_test.rb
+index 6700573..c98df2e 100644
+--- a/test/controllers/invoices_controller_test.rb
++++ b/test/controllers/invoices_controller_test.rb
+@@ -6,7 +6,7 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     assert_response :ok
+     assert_equal(
+       {
+-        "invoice" => { "id" => 1, "status" => "sent", "total" => 153450, "created_ms" => 1790000001000, "customer_name" => "Northwind <Ltd>", "customer_email" => "n@example.com" },
++        "invoice" => { "id" => 1, "status" => "sent", "total" => 153450, "created_ms" => 1790000001000, "due_ms" => 1792592001000, "customer_name" => "Northwind <Ltd>", "customer_email" => "n@example.com" },
+         "lines" => [
+           { "id" => 5, "description" => "Design", "quantity" => 2, "unit_price" => 15000, "amount" => 30000 },
+           { "id" => 6, "description" => "Build", "quantity" => 1, "unit_price" => 123450, "amount" => 123450 }
+@@ -14,7 +14,7 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+       },
+       response.parsed_body
+     )
+-    assert_equal %w[ id status total created_ms customer_name customer_email ], response.parsed_body["invoice"].keys
++    assert_equal %w[ id status total created_ms due_ms customer_name customer_email ], response.parsed_body["invoice"].keys
+     assert_equal %w[ id description quantity unit_price amount ], response.parsed_body["lines"].first.keys
+   end
+ 
+@@ -46,12 +46,12 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     assert_response :ok
+     assert_equal(
+       { "invoices" => [
+-        { "id" => 3, "status" => "draft", "total" => 0, "created_ms" => 1790000003000, "customer_name" => "Northwind <Ltd>" },
+-        { "id" => 1, "status" => "sent", "total" => 153450, "created_ms" => 1790000001000, "customer_name" => "Northwind <Ltd>" }
++        { "id" => 3, "status" => "draft", "total" => 0, "created_ms" => 1790000003000, "due_ms" => 1792592003000, "customer_name" => "Northwind <Ltd>" },
++        { "id" => 1, "status" => "sent", "total" => 153450, "created_ms" => 1790000001000, "due_ms" => 1792592001000, "customer_name" => "Northwind <Ltd>" }
+       ] },
+       response.parsed_body
+     )
+-    assert_equal %w[ id status total created_ms customer_name ], response.parsed_body["invoices"].first.keys
++    assert_equal %w[ id status total created_ms due_ms customer_name ], response.parsed_body["invoices"].first.keys
+   end
+ 
+   test "the list respects limit and rejects limits out of range" do
+@@ -63,4 +63,17 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     get invoices_path(limit: 1000), headers: as(users(:ada))
+     assert_response :unprocessable_content
+   end
++
++  test "the due date is on the page and can be changed, but not to before the invoice was created" do
++    get invoice_path(1), headers: as(users(:ada), accept: "text/html")
++    assert_includes response.body, "Due 2026-10-21"
++    put due_invoice_path(1), params: { due_ms: 1795000000000 }, as: :json, headers: as(users(:ada))
++    assert_response :ok
++    assert_equal({ "id" => 1, "due_ms" => 1795000000000 }, response.parsed_body)
++    put due_invoice_path(1), params: { due_ms: 1790000000999 }, as: :json, headers: as(users(:ada))
++    assert_response :unprocessable_content
++    put due_invoice_path(2), params: { due_ms: 1795000000000 }, as: :json, headers: as(users(:ada))
++    assert_response :not_found
++    assert_equal 1795000000000, invoices(:sent).reload.due_ms
++  end
+ end
+diff --git a/test/fixtures/invoices.yml b/test/fixtures/invoices.yml
+index dfaee72..870f66e 100644
+--- a/test/fixtures/invoices.yml
++++ b/test/fixtures/invoices.yml
+@@ -5,6 +5,7 @@ sent:
+   status: sent
+   total: 153450
+   created_ms: 1790000001000
++  due_ms: 1792592001000
+ 
+ of_grace:
+   id: 2
+@@ -13,6 +14,7 @@ of_grace:
+   status: draft
+   total: 500
+   created_ms: 1790000002000
++  due_ms: 1792592002000
+ 
+ empty:
+   id: 3
+@@ -21,3 +23,4 @@ empty:
+   status: draft
+   total: 0
+   created_ms: 1790000003000
++  due_ms: 1792592003000

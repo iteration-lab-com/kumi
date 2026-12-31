@@ -1,0 +1,58 @@
+[CardView]
+id = "int"
+column_id = "int"
+column_name = "text"
+title = "text"
+description = "text"
+priority = "text"
+priority_class = "text"
+assignee_id = "int?"
+assignee_name = "text"
+assignee_color = "text"
+position = "int"
+version = "int"
+updated_at = "int"
+client_sent_at = "int"
+
+[ColumnView]
+id = "int"
+slug = "text"
+name = "text"
+position = "int"
+wip_limit = "int"
+total_count = "int"
+shown_count = "int"
+over_wip = "bool"
+cards = "list:CardView"
+
+[PresenceView]
+session_key = "text"
+user_id = "int"
+user_name = "text"
+avatar_color = "text"
+active_card_id = "int?"
+last_seen_at = "int"
+
+[AuditView]
+id = "int"
+card_id = "int?"
+actor_name = "text"
+actor_color = "text"
+action = "text"
+detail = "text"
+created_at = "int"
+
+[JobView]
+id = "int"
+card_id = "int?"
+event_type = "text"
+status = "text"
+attempts = "int"
+processed_at = "int"
+
+[MemberView]
+user_id = "int"
+name = "text"
+email = "text"
+role = "text"
+avatar_color = "text"

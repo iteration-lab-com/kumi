@@ -1,0 +1,36 @@
+{
+  "name": "Laravel for Rust",
+  "summary": "Laravel for Rust 0.2 (the laravel-rust crate; axum and tokio underneath, all cores), server-sent events with its EventStream response, one tokio broadcast channel per board held in a service of its container, SQLite through its database layer (SQLx; ten pooled connections for reads and a second connection with a pool of one for the write), a MiniJinja view, mimalloc and cargo's default release profile as in its application skeleton",
+  "prepare": ["./prepare.sh"],
+  "versions": {
+    "rustc": ". ./env.sh && rustc --version",
+    "cargo": ". ./env.sh && cargo --version",
+    "laravel-rust": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | grep '^laravel-rust '",
+    "crates": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | tail -n +2",
+    "underneath": "grep -A1 -E 'name = \"(axum|tokio|sqlx|minijinja|libsqlite3-sys)\"' Cargo.lock | grep -v '^--'"
+  },
+  "build_output": ["target"],
+  "deploy": ["target/release/board-laravel-rust", "resources/views"],
+  "edit": { "file": "src/http/handlers/tasks.rs", "marker": "bench-edit" },
+  "code": {
+    "files": ["Cargo.toml", "build.rs", "src/**/*.rs", "database/**/*.rs", "resources/views/**/*.html", "tests/*.rs"],
+    "test_files": ["tests/*.rs", "src/testing.rs", "database/seeders/*.rs"]
+  },
+  "live": {
+    "transport": "sse",
+    "path": "/boards/{board}/events",
+    "headers": { "Accept": "text/event-stream" },
+    "script_bytes": "inline"
+  },
+  "notes": {
+    "push": "Server-sent events, the framework's EventStream response, because its broadcasting needs a Reverb WebSocket server beside the application and the suite runs no other service. A change is serialized once and sent through a `tokio::sync::broadcast` channel of its board; every open event stream is a task that receives it and sends one `update` event. The update is the changed task as JSON, which the page's own script applies.",
+    "idle": "The framework sends a comment line to every open stream each 15 seconds, its default.",
+    "connections": "SERVER_MAX_CONNECTIONS is 16,384 instead of the framework's default of 8,192, which counts open event streams: its deployment guide says to \"raise it if your application holds thousands of long-lived connections open at once\". With the default it would not hold the 10,000 watchers.",
+    "build": "Cargo's default release profile (no link-time optimisation, 16 codegen units, symbols kept), as the framework's application skeleton and its deployment guide build; the axum implementation next to it is built with fat LTO, one codegen unit and stripped.",
+    "toolchain": "Built with Rust 1.99.1, the oldest release the framework accepts; the other Rust implementations are built with the toolchain the repository pins.",
+    "sqlite": "Set through the framework's database URL: journal_mode=WAL, synchronous=NORMAL, busy_timeout=5000. SQLx's SQLite driver also sets foreign_keys=ON on every connection (its default) and keeps a statement cache per connection. Nothing else.",
+    "write": "The write runs on a second named connection to the same file with a pool of one, as in the invoice app, where the README gives the reason.",
+    "tests": "Tests 10, 11 and 12 observe a push with a subscriber to the application's hub, which is what an open event stream holds. The framework's test client reads a response to its end and has no way to read an open stream, so no test reads the stream's bytes; the harness does.",
+    "code": "Counted: Cargo.toml, build.rs, src/, database/, resources/views/ (the page's script is in the view) and tests/. The test seed (database/seeders) and src/testing.rs count as tests. Cargo.lock is not counted."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Hono (Bun)",
+  "summary": "Hono 4.13 on Bun 1.4 (one process), server-sent events with Hono's `streamSSE` helper from a set of open streams per board, bun:sqlite, Hono's html helper for the page, TypeScript",
+  "versions": {
+    "bun": "bun --version",
+    "hono": "grep -o '\"hono@[^\"]*\"' bun.lock",
+    "typescript": "grep -o '\"typescript@[^\"]*\"' bun.lock",
+    "sqlite": "bun -e 'import { Database } from \"bun:sqlite\"; console.log(\"SQLite \" + new Database(\":memory:\").query(\"select sqlite_version() v\").get().v)'"
+  },
+  "build_output": ["node_modules"],
+  "deploy": ["package.json", "src", "node_modules/hono", { "which": "bun" }],
+  "edit": { "file": "src/boards.ts", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "tsconfig.json", "src/*.ts", "test/*.ts"],
+    "test_files": ["test/*.ts"]
+  },
+  "live": {
+    "transport": "sse",
+    "path": "/boards/{board}/events",
+    "headers": { "Accept": "text/event-stream" },
+    "script_bytes": "inline"
+  },
+  "notes": {
+    "push": "A change is serialized once and written to every open stream of its board from the one JavaScript thread, with `stream.writeSSE`. The update is the changed task as JSON, which the page's own script applies.",
+    "idle": "Nothing is sent while nothing changes: `streamSSE` has no keep-alive of its own, and Bun's idle timeout is lifted for the stream as Bun's documentation says (`server.timeout(req, 0)`).",
+    "one_process": "There is no all-cores start. A change must reach the watchers of every process, and neither Hono's nor Bun's documentation gives a way to do that between processes without another service.",
+    "build": "Bun runs TypeScript directly, so there is nothing to compile: the build is `bun install --frozen-lockfile` from Bun's download cache.",
+    "size": "The Bun binary, the sources and `node_modules/hono`, which is everything `bun install --production` installs.",
+    "tests": "Each test opens a new in-memory SQLite database.",
+    "code": "Counted: package.json, tsconfig.json, src/ (the page's script is in src/views.ts) and test/. bun.lock is not counted."
+  }
+}

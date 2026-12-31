@@ -1,0 +1,169 @@
+kind = "action"
+route = "POST /boards/:id/tasks/:task_id"
+actor = "user"
+doc = "Change the status, the title or both of one task of a board, and count the change in the board's version."
+
+[input]
+id = { type = "int", min = 1 }
+task_id = { type = "int", min = 1 }
+status = { type = "text", one_of = ["todo", "doing", "done"], optional = true }
+# May be left out; a title that is given is trimmed and must then be 1 to 200 characters.
+title = { type = "text", min = 1, max = 200, trim = true, optional = true } # bench-edit
+
+[output]
+id = "int"
+status = "text"
+title = "text"
+version = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+write = ["tasks", "boards"]
+
+[query.task]
+sql = "SELECT status, title FROM tasks WHERE id = :id AND board_id = :board_id"
+args = { id = "int", board_id = "int" }
+returns = "one?"
+
+[query.update_task]
+sql = "UPDATE tasks SET status = :status, title = :title WHERE id = :id"
+args = { status = "text", title = "text", id = "int" }
+returns = "exec"
+
+[query.next_version]
+sql = "UPDATE boards SET version = version + 1 WHERE id = :id RETURNING version"
+args = { id = "int" }
+returns = "scalar:int"
+
+[[example]]
+name = "changing the status returns the task and version 1"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room');
+"""
+input = { id = 1, task_id = 2, status = "done" }
+ok = { id = 2, status = "done", title = "Book a room", version = 1 }
+db = [
+  { sql = "SELECT status FROM tasks WHERE id = 2", is = "done" },
+  { sql = "SELECT version FROM boards WHERE id = 1", is = 1 },
+]
+
+[[example]]
+name = "a change is pushed to the open pages of that board and of no other"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0), (2, 'Hiring', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room'), (4, 2, 7, 'todo', 'Post the ad');
+"""
+input = { id = 1, task_id = 2, title = "Book two rooms" }
+ok = { title = "Book two rooms", version = 1 }
+pushes = [
+  { page = "boards/show", input = { id = 1 } },
+  { page = "boards/show", input = { id = 2 }, not = true },
+]
+
+[[example]]
+name = "a failure after the task is updated leaves the task and the version as they were and pushes nothing"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 3);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room');
+CREATE TRIGGER version_fails BEFORE UPDATE OF version ON boards BEGIN SELECT RAISE(ABORT, 'the version cannot be written'); END;
+"""
+input = { id = 1, task_id = 2, status = "done", title = "Never stored" }
+err = "internal"
+db = [
+  { sql = "SELECT status FROM tasks WHERE id = 2", is = "doing" },
+  { sql = "SELECT title FROM tasks WHERE id = 2", is = "Book a room" },
+  { sql = "SELECT version FROM boards WHERE id = 1", is = 3 },
+]
+pushes = []
+
+[[example]]
+name = "changing the title stores it trimmed and leaves the status alone"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 4);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room');
+"""
+input = { id = 1, task_id = 2, title = "  Book two rooms  " }
+ok = { id = 2, status = "doing", title = "Book two rooms", version = 5 }
+db = [
+  { sql = "SELECT title FROM tasks WHERE id = 2", is = "Book two rooms" },
+  { sql = "SELECT status FROM tasks WHERE id = 2", is = "doing" },
+]
+
+[[example]]
+name = "a task of another board is not found and nothing changes"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0), (2, 'Hiring', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (4, 2, 7, 'todo', 'Post the ad');
+"""
+input = { id = 1, task_id = 4, status = "done" }
+err = "not_found"
+db = [
+  { sql = "SELECT status FROM tasks WHERE id = 4", is = "todo" },
+  { sql = "SELECT version FROM boards WHERE id = 1", is = 0 },
+  { sql = "SELECT version FROM boards WHERE id = 2", is = 0 },
+]
+
+[[example]]
+name = "a signed-out caller gets 401"
+anonymous = true
+input = { id = 1, task_id = 1, status = "done" }
+err = "unauthorized"
+
+[[example]]
+name = "rejects an unknown status"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room');
+"""
+input = { id = 1, task_id = 2, status = "later" }
+err = "invalid"
+db = [{ sql = "SELECT version FROM boards WHERE id = 1", is = 0 }]
+pushes = []
+
+[[example]]
+name = "rejects a blank title"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room');
+"""
+input = { id = 1, task_id = 2, title = "   " }
+err = "invalid"
+db = [
+  { sql = "SELECT title FROM tasks WHERE id = 2", is = "Book a room" },
+  { sql = "SELECT version FROM boards WHERE id = 1", is = 0 },
+]
+
+[[example]]
+name = "rejects a blank title next to a good status"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room');
+"""
+input = { id = 1, task_id = 2, status = "done", title = "" }
+err = "invalid"
+db = [
+  { sql = "SELECT status FROM tasks WHERE id = 2", is = "doing" },
+  { sql = "SELECT version FROM boards WHERE id = 1", is = 0 },
+]
+
+[[example]]
+name = "rejects a change with neither field"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO boards (id, name, version) VALUES (1, 'Launch', 0);
+INSERT INTO tasks (id, board_id, assignee_id, status, title) VALUES (2, 1, 7, 'doing', 'Book a room');
+"""
+input = { id = 1, task_id = 2 }
+err = "invalid"
+db = [{ sql = "SELECT version FROM boards WHERE id = 1", is = 0 }]

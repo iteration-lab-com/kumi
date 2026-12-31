@@ -1,0 +1,73 @@
+kind = "job"
+doc = "Compute a report: the number of the account's orders and their sum."
+
+[input]
+report_id = { type = "int", min = 1 }
+
+[output]
+done = "bool"
+
+[effects]
+read = ["orders"]
+write = ["reports"]
+
+[query.report]
+sql = "SELECT account_id FROM reports WHERE id = :id"
+args = { id = "int" }
+returns = "scalar:int?"
+
+[query.totals]
+sql = "SELECT COUNT(*) AS orders, COALESCE(SUM(amount), 0) AS total FROM orders WHERE account_id = :account_id"
+args = { account_id = "int" }
+cols = { orders = "int", total = "int" }
+returns = "one"
+
+[query.finish]
+sql = "UPDATE reports SET orders = :orders, total = :total, status = 'done', done_ms = :now, runs = runs + 1 WHERE id = :id"
+args = { orders = "int", total = "int", now = "int", id = "int" }
+returns = "exec"
+
+[[example]]
+name = "sets the number of orders, their sum, done, done_ms and runs = 1"
+fixtures = ["ada", "grace", "orders"]
+seed = "INSERT INTO reports (id, account_id, status, queued_ms, runs) VALUES (1, 7, 'queued', 1790000000000, 0)"
+input = { report_id = 1 }
+now = 1790000000250
+ok = { done = true }
+db = [
+  { sql = "SELECT orders FROM reports WHERE id = 1", is = 3 },
+  { sql = "SELECT total FROM reports WHERE id = 1", is = 15250 },
+  { sql = "SELECT status FROM reports WHERE id = 1", is = "done" },
+  { sql = "SELECT done_ms FROM reports WHERE id = 1", is = 1790000000250 },
+  { sql = "SELECT runs FROM reports WHERE id = 1", is = 1 },
+]
+
+[[example]]
+name = "run a second time for the same report it leaves the same numbers and runs = 2"
+fixtures = ["ada", "grace", "orders"]
+seed = "INSERT INTO reports (id, account_id, status, queued_ms, done_ms, orders, total, runs) VALUES (1, 7, 'done', 1790000000000, 1790000000250, 3, 15250, 1)"
+input = { report_id = 1 }
+now = 1790000000900
+ok = { done = true }
+db = [
+  { sql = "SELECT orders FROM reports WHERE id = 1", is = 3 },
+  { sql = "SELECT total FROM reports WHERE id = 1", is = 15250 },
+  { sql = "SELECT status FROM reports WHERE id = 1", is = "done" },
+  { sql = "SELECT runs FROM reports WHERE id = 1", is = 2 },
+]
+
+[[example]]
+name = "an account without orders gets a report of zero"
+fixtures = ["ada"]
+seed = "INSERT INTO reports (id, account_id, status, queued_ms, runs) VALUES (1, 7, 'queued', 1790000000000, 0)"
+input = { report_id = 1 }
+ok = { done = true }
+db = [
+  { sql = "SELECT orders FROM reports WHERE id = 1", is = 0 },
+  { sql = "SELECT total FROM reports WHERE id = 1", is = 0 },
+]
+
+[[example]]
+name = "does nothing for a report that is gone"
+input = { report_id = 9 }
+ok = { done = false }

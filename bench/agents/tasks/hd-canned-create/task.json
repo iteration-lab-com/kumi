@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Create a canned response",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "A uniqueness rule within an organization that has to be answered as a conflict, not as a server error, also when two requests arrive at the same moment.",
+  "additive": true
+}

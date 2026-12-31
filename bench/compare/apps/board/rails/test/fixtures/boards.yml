@@ -1,0 +1,9 @@
+launch:
+  id: 1
+  name: Launch
+  version: 0
+
+hiring:
+  id: 2
+  name: Hiring
+  version: 0

@@ -1,0 +1,35 @@
+kind = "page"
+route = "GET /"
+actor = "public"
+title = "Home"
+layout = "main"
+doc = "The first page of the app. It knows who is signed in, and shows an admin where the admin pages are."
+
+[input]
+
+[output]
+signed_in = "bool"
+admin = "bool"
+
+[effects]
+
+[[example]]
+name = "greets a visitor"
+anonymous = true
+input = {}
+ok = { signed_in = false, admin = false }
+html_contains = ["<h1>"]
+html_lacks = ["For admins"]
+
+[[example]]
+name = "knows who is signed in"
+actor = { id = 7 }
+input = {}
+ok = { signed_in = true, admin = false }
+html_lacks = ["For admins"]
+
+[[example]]
+name = "knows an admin"
+actor = { id = 3, role = "admin" }
+input = {}
+ok = { signed_in = true, admin = true }

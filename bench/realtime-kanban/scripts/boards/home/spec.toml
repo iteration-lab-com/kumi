@@ -1,0 +1,36 @@
+kind = "page"
+route = "GET /"
+actor = "public"
+title = "Real-Time Kanban ERP"
+
+[effects]
+read = ["team_members", "boards"]
+
+[query.first_board]
+sql = """
+SELECT b.id
+FROM team_members tm
+JOIN boards b ON b.team_id = tm.team_id
+WHERE tm.user_id = :user_id
+ORDER BY b.id ASC
+LIMIT 1
+"""
+args = { user_id = "int" }
+returns = "scalar:int?"
+
+[[example]]
+name = "anonymous redirects to login"
+input = {}
+err = "redirect"
+
+[[example]]
+name = "signed in redirects to board"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+"""
+actor = { id = 1, role = "admin" }
+input = {}
+err = "redirect"

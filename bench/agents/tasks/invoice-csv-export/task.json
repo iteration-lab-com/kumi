@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "RFC 4180 CSV export with formula safety",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "File download endpoint (text/csv + Content-Disposition), RFC 4180 quoting, spreadsheet formula injection neutralization (=,+,-,@), and owner scoping.",
+  "additive": true
+}

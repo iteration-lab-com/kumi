@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="510" viewBox="0 0 404 510" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Requests per second, per endpoint</title>
+<desc>GET /tickets?status=open&amp;limit=20: Kumi 59,247, axum 5,034, Express (Node) 5,043, Hono (Bun) 5,140. GET /tickets/:id: Kumi 142,394, axum 13,939, Express (Node) 18,703, Hono (Bun) 63,028. GET /search?q=prefix: Kumi 69,875, axum 30,638, Express (Node) 17,812, Hono (Bun) 37,414. POST /tickets/:id/replies: Kumi 25,711, axum 3,020, Express (Node) 4,439, Hono (Bun) 8,530.</desc>
+<rect width="404" height="510" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Requests per second, per endpoint</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Higher is better. Each group has its own scale.</text>
+<text x="16" y="80" font-size="12.5" fill="#1f2328" font-weight="600">GET /tickets?status=open&amp;limit=20</text>
+<text x="106" y="101.8" font-size="12.5" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M116,91.5H282.22A3,3 0 0 1 285.22,94.5V100.5A3,3 0 0 1 282.22,103.5H116Z" fill="#2a78d6"/>
+<line x1="283.66" y1="97.5" x2="289.88" y2="97.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="283.66" y1="94.5" x2="283.66" y2="100.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="289.88" y1="94.5" x2="289.88" y2="100.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="295.88" y="101.8" font-size="12.5" fill="#1f2328">59,247</text>
+<text x="106" y="120.8" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M116,110.5H127.38A3,3 0 0 1 130.38,113.5V119.5A3,3 0 0 1 127.38,122.5H116Z" fill="#eb6834"/>
+<line x1="130.12" y1="116.5" x2="130.65" y2="116.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="130.12" y1="113.5" x2="130.12" y2="119.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="130.65" y1="113.5" x2="130.65" y2="119.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="136.65" y="120.8" font-size="12.5" fill="#1f2328">5,034</text>
+<text x="106" y="139.8" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M116,129.5H127.4A3,3 0 0 1 130.4,132.5V138.5A3,3 0 0 1 127.4,141.5H116Z" fill="#199e70"/>
+<line x1="130.39" y1="135.5" x2="130.49" y2="135.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="130.39" y1="132.5" x2="130.39" y2="138.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="130.49" y1="132.5" x2="130.49" y2="138.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="136.49" y="139.8" font-size="12.5" fill="#1f2328">5,043</text>
+<text x="106" y="158.8" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M116,148.5H127.68A3,3 0 0 1 130.68,151.5V157.5A3,3 0 0 1 127.68,160.5H116Z" fill="#c98500"/>
+<line x1="130.61" y1="154.5" x2="130.77" y2="154.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="130.61" y1="151.5" x2="130.61" y2="157.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="130.77" y1="151.5" x2="130.77" y2="157.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="136.77" y="158.8" font-size="12.5" fill="#1f2328">5,140</text>
+<line x1="116" y1="88" x2="116" y2="164" stroke="#8c959f" stroke-width="1"/>
+<text x="16" y="186" font-size="12.5" fill="#1f2328" font-weight="600">GET /tickets/:id</text>
+<text x="106" y="207.8" font-size="12.5" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M116,197.5H286.72A3,3 0 0 1 289.72,200.5V206.5A3,3 0 0 1 286.72,209.5H116Z" fill="#2a78d6"/>
+<line x1="287.07" y1="203.5" x2="289.88" y2="203.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="287.07" y1="200.5" x2="287.07" y2="206.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="289.88" y1="200.5" x2="289.88" y2="206.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="295.88" y="207.8" font-size="12.5" fill="#1f2328">142,394</text>
+<text x="106" y="226.8" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M116,216.5H130.01A3,3 0 0 1 133.01,219.5V225.5A3,3 0 0 1 130.01,228.5H116Z" fill="#eb6834"/>
+<line x1="132.53" y1="222.5" x2="133.14" y2="222.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="132.53" y1="219.5" x2="132.53" y2="225.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="133.14" y1="219.5" x2="133.14" y2="225.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="139.14" y="226.8" font-size="12.5" fill="#1f2328">13,939</text>
+<text x="106" y="245.8" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M116,235.5H135.82A3,3 0 0 1 138.82,238.5V244.5A3,3 0 0 1 135.82,247.5H116Z" fill="#199e70"/>
+<line x1="138.77" y1="241.5" x2="138.94" y2="241.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="138.77" y1="238.5" x2="138.77" y2="244.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="138.94" y1="238.5" x2="138.94" y2="244.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="144.94" y="245.8" font-size="12.5" fill="#1f2328">18,703</text>
+<text x="106" y="264.8" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M116,254.5H189.89A3,3 0 0 1 192.89,257.5V263.5A3,3 0 0 1 189.89,266.5H116Z" fill="#c98500"/>
+<line x1="192.6" y1="260.5" x2="193.27" y2="260.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="192.6" y1="257.5" x2="192.6" y2="263.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="193.27" y1="257.5" x2="193.27" y2="263.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="199.27" y="264.8" font-size="12.5" fill="#1f2328">63,028</text>
+<line x1="116" y1="194" x2="116" y2="270" stroke="#8c959f" stroke-width="1"/>
+<text x="16" y="292" font-size="12.5" fill="#1f2328" font-weight="600">GET /search?q=prefix</text>
+<text x="106" y="313.8" font-size="12.5" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M116,303.5H286.37A3,3 0 0 1 289.37,306.5V312.5A3,3 0 0 1 286.37,315.5H116Z" fill="#2a78d6"/>
+<line x1="288.58" y1="309.5" x2="289.88" y2="309.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="288.58" y1="306.5" x2="288.58" y2="312.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="289.88" y1="306.5" x2="289.88" y2="312.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="295.88" y="313.8" font-size="12.5" fill="#1f2328">69,875</text>
+<text x="106" y="332.8" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M116,322.5H189.02A3,3 0 0 1 192.02,325.5V331.5A3,3 0 0 1 189.02,334.5H116Z" fill="#eb6834"/>
+<line x1="190.6" y1="328.5" x2="195.62" y2="328.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="190.6" y1="325.5" x2="190.6" y2="331.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="195.62" y1="325.5" x2="195.62" y2="331.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="201.62" y="332.8" font-size="12.5" fill="#1f2328">30,638</text>
+<text x="106" y="351.8" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M116,341.5H157.19A3,3 0 0 1 160.19,344.5V350.5A3,3 0 0 1 157.19,353.5H116Z" fill="#199e70"/>
+<line x1="159.94" y1="347.5" x2="160.37" y2="347.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="159.94" y1="344.5" x2="159.94" y2="350.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="160.37" y1="344.5" x2="160.37" y2="350.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="166.37" y="351.8" font-size="12.5" fill="#1f2328">17,812</text>
+<text x="106" y="370.8" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M116,360.5H205.83A3,3 0 0 1 208.83,363.5V369.5A3,3 0 0 1 205.83,372.5H116Z" fill="#c98500"/>
+<line x1="206.59" y1="366.5" x2="209.15" y2="366.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="206.59" y1="363.5" x2="206.59" y2="369.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="209.15" y1="363.5" x2="209.15" y2="369.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="215.15" y="370.8" font-size="12.5" fill="#1f2328">37,414</text>
+<line x1="116" y1="300" x2="116" y2="376" stroke="#8c959f" stroke-width="1"/>
+<text x="16" y="398" font-size="12.5" fill="#1f2328" font-weight="600">POST /tickets/:id/replies</text>
+<text x="106" y="419.8" font-size="12.5" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M116,409.5H285.68A3,3 0 0 1 288.68,412.5V418.5A3,3 0 0 1 285.68,421.5H116Z" fill="#2a78d6"/>
+<line x1="287.08" y1="415.5" x2="289.88" y2="415.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="287.08" y1="412.5" x2="287.08" y2="418.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="289.88" y1="412.5" x2="289.88" y2="418.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="295.88" y="419.8" font-size="12.5" fill="#1f2328">25,711</text>
+<text x="106" y="438.8" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M116,428.5H133.28A3,3 0 0 1 136.28,431.5V437.5A3,3 0 0 1 133.28,440.5H116Z" fill="#eb6834"/>
+<line x1="135.44" y1="434.5" x2="136.76" y2="434.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="135.44" y1="431.5" x2="135.44" y2="437.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="136.76" y1="431.5" x2="136.76" y2="437.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="142.76" y="438.8" font-size="12.5" fill="#1f2328">3,020</text>
+<text x="106" y="457.8" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M116,447.5H142.81A3,3 0 0 1 145.81,450.5V456.5A3,3 0 0 1 142.81,459.5H116Z" fill="#199e70"/>
+<line x1="145.81" y1="453.5" x2="146.68" y2="453.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="145.81" y1="450.5" x2="145.81" y2="456.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="146.68" y1="450.5" x2="146.68" y2="456.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="152.68" y="457.8" font-size="12.5" fill="#1f2328">4,439</text>
+<text x="106" y="476.8" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M116,466.5H170.29A3,3 0 0 1 173.29,469.5V475.5A3,3 0 0 1 170.29,478.5H116Z" fill="#c98500"/>
+<line x1="172" y1="472.5" x2="175.21" y2="472.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="172" y1="469.5" x2="172" y2="475.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="175.21" y1="469.5" x2="175.21" y2="475.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="181.21" y="476.8" font-size="12.5" fill="#1f2328">8,530</text>
+<text x="222.58" y="476.8" font-size="11.5" fill="#59636e">4 failed</text>
+<line x1="116" y1="406" x2="116" y2="482" stroke="#8c959f" stroke-width="1"/>
+</svg>

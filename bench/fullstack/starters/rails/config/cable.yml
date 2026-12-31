@@ -1,0 +1,9 @@
+# The async adapter delivers within one process, and one Puma process is all that serves this app.
+development:
+  adapter: async
+
+test:
+  adapter: test
+
+production:
+  adapter: async

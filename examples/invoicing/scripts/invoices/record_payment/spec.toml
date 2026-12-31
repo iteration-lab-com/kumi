@@ -1,0 +1,147 @@
+kind = "action"
+route = "POST /invoices/:id/payments"
+actor = "user"
+doc = "Record a payment on a sent invoice the caller owns. The invoice becomes paid when its payments cover the total."
+redirect = "/invoices/{id}"
+
+[input]
+id = { type = "int", min = 1 }
+amount = { type = "int", min = 1, max = 1000000000000 }
+
+[output]
+id = "int"
+status = "text"
+owed = "int"
+
+[errors]
+not_found = 404
+not_sent = { status = 409, message = "Payments can only be recorded on a sent invoice." }
+overpayment = { status = 409, message = "That is more than is still owed on this invoice." }
+
+[effects]
+write = ["invoices", "payments"]
+
+[query.invoice]
+sql = "SELECT id, status, total FROM invoices WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.paid]
+sql = "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE invoice_id = :id"
+args = { id = "int" }
+returns = "scalar:int"
+
+[query.insert_payment]
+sql = "INSERT INTO payments (invoice_id, amount, received_ms) VALUES (:invoice_id, :amount, :now)"
+args = { invoice_id = "int", amount = "int", now = "int" }
+returns = "id"
+
+[query.mark_paid]
+sql = "UPDATE invoices SET status = 'paid', paid_ms = :now WHERE id = :id"
+args = { id = "int", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "records a part payment and keeps the invoice sent"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1, amount = 10000 }
+now = 1800000000000
+ok = { id = 1, status = "sent", owed = 20000 }
+db = [
+  { sql = "SELECT status FROM invoices WHERE id = 1", is = "sent" },
+  { sql = "SELECT COUNT(*) FROM invoices WHERE id = 1 AND paid_ms IS NULL", is = 1 },
+  { sql = "SELECT amount FROM payments WHERE invoice_id = 1", is = 10000 },
+  { sql = "SELECT received_ms FROM payments WHERE invoice_id = 1", is = 1800000000000 },
+]
+
+[[example]]
+name = "the payment that covers the total marks the invoice paid"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (1, 10000, 6);
+"""
+actor = { id = 7 }
+input = { id = 1, amount = 20000 }
+now = 1800000000000
+ok = { status = "paid", owed = 0 }
+db = [
+  { sql = "SELECT status FROM invoices WHERE id = 1", is = "paid" },
+  { sql = "SELECT paid_ms FROM invoices WHERE id = 1", is = 1800000000000 },
+  { sql = "SELECT SUM(amount) FROM payments WHERE invoice_id = 1", is = 30000 },
+]
+
+[[example]]
+name = "refuses to take more than is owed"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (1, 10000, 6);
+"""
+actor = { id = 7 }
+input = { id = 1, amount = 20001 }
+err = "overpayment"
+db = [
+  { sql = "SELECT COUNT(*) FROM payments", is = 1 },
+  { sql = "SELECT status FROM invoices WHERE id = 1", is = "sent" },
+]
+
+[[example]]
+name = "refuses a draft"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1, amount = 100 }
+err = "not_sent"
+db = [{ sql = "SELECT COUNT(*) FROM payments", is = 0 }]
+
+[[example]]
+name = "refuses an invoice that is already paid"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, paid_ms, total, created_ms) VALUES (1, 7, 1, 'paid', 5, 6, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (1, 30000, 6);
+"""
+actor = { id = 7 }
+input = { id = 1, amount = 100 }
+err = "not_sent"
+
+[[example]]
+name = "refuses someone else's invoice"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 8, 1, 'sent', 5, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1, amount = 100 }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM payments", is = 0 }]
+
+[[example]]
+name = "rejects an amount of zero"
+input = { id = 1, amount = 0 }
+err = "invalid"
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = { id = 1, amount = 100 }
+err = "unauthorized"

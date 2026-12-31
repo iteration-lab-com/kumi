@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="1037" viewBox="0 0 540 1037" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Cost of one attempt at a task</title>
+<desc>gpt-6-luna (codex): Kumi, this run $0.0073, Kumi, 2026-12-03 $0.0069, axum, 2026-12-03 $0.0053, Express, 2026-12-03 $0.0038, Hono, 2026-12-03 $0.0045, Rails, 2026-12-03 $0.0045. claude-haiku-5-5 (claude): Kumi, this run $0.011, Kumi, 2026-12-03 $0.016, axum, 2026-12-03 $0.013, Express, 2026-12-03 $0.0091, Hono, 2026-12-03 $0.0100, Rails, 2026-12-03 $0.0098. claude-sonnet-5-5 (claude): Kumi, this run $0.087, Kumi, 2026-12-03 $0.138, axum, 2026-12-03 $0.087, Express, 2026-12-03 $0.066, Hono, 2026-12-03 $0.076, Rails, 2026-12-03 $0.065. gpt-6.2-sol (codex): Kumi, this run $0.105, Kumi, 2026-12-03 $0.107, axum, 2026-12-03 $0.071, Express, 2026-12-03 $0.067, Hono, 2026-12-03 $0.072, Rails, 2026-12-03 $0.074. claude-opus-5-5 (claude): Kumi, this run $0.250, Kumi, 2026-12-03 $0.417, axum, 2026-12-03 $0.329, Express, 2026-12-03 $0.193, Hono, 2026-12-03 $0.191, Rails, 2026-12-03 $0.236.</desc>
+<rect width="540" height="1037" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Cost of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Median per attempt, in dollars at API list prices. Shorter is better. 12 tasks on the same</text>
+<text x="16" y="64" font-size="12" fill="#59636e">app in each stack; 12 to 24 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#1f2328" font-weight="600">gpt-6-luna (codex)</text>
+<line x1="235.12" y1="104" x2="235.12" y2="236" stroke="#d8dee4" stroke-width="1"/>
+<line x1="310.99" y1="104" x2="310.99" y2="236" stroke="#d8dee4" stroke-width="1"/>
+<line x1="386.86" y1="104" x2="386.86" y2="236" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="104" x2="462.73" y2="236" stroke="#d8dee4" stroke-width="1"/>
+<text x="149.25" y="119.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, this run</text>
+<path d="M159.25,108H433.14A3,3 0 0 1 436.14,111V119A3,3 0 0 1 433.14,122H159.25Z" fill="#2a78d6"/>
+<text x="442.14" y="119.5" font-size="13" fill="#1f2328">$0.0073</text>
+<text x="149.25" y="141.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M159.25,130H419.78A3,3 0 0 1 422.78,133V141A3,3 0 0 1 419.78,144H159.25Z" fill="#2a78d6"/>
+<text x="428.78" y="141.5" font-size="13" fill="#1f2328">$0.0069</text>
+<text x="149.25" y="163.5" font-size="13" fill="#1f2328" text-anchor="end">axum, 2026-12-03</text>
+<path d="M159.25,152H358.96A3,3 0 0 1 361.96,155V163A3,3 0 0 1 358.96,166H159.25Z" fill="#eb6834"/>
+<text x="367.96" y="163.5" font-size="13" fill="#1f2328">$0.0053</text>
+<text x="149.25" y="185.5" font-size="13" fill="#1f2328" text-anchor="end">Express, 2026-12-03</text>
+<path d="M159.25,174H302.28A3,3 0 0 1 305.28,177V185A3,3 0 0 1 302.28,188H159.25Z" fill="#199e70"/>
+<text x="311.28" y="185.5" font-size="13" fill="#1f2328">$0.0038</text>
+<text x="149.25" y="207.5" font-size="13" fill="#1f2328" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M159.25,196H326.79A3,3 0 0 1 329.79,199V207A3,3 0 0 1 326.79,210H159.25Z" fill="#c98500"/>
+<text x="335.79" y="207.5" font-size="13" fill="#1f2328">$0.0045</text>
+<text x="149.25" y="229.5" font-size="13" fill="#1f2328" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M159.25,218H326.81A3,3 0 0 1 329.81,221V229A3,3 0 0 1 326.81,232H159.25Z" fill="#d55181"/>
+<text x="335.81" y="229.5" font-size="13" fill="#1f2328">$0.0045</text>
+<line x1="159.25" y1="104" x2="159.25" y2="236" stroke="#8c959f" stroke-width="1"/>
+<text x="159.25" y="249" font-size="11" fill="#59636e">0</text>
+<text x="235.12" y="249" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<text x="310.99" y="249" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<text x="386.86" y="249" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="462.73" y="249" font-size="11" fill="#59636e" text-anchor="middle">0.01 $</text>
+<text x="16" y="274" font-size="12.5" fill="#1f2328" font-weight="600">claude-haiku-5-5 (claude)</text>
+<line x1="235.12" y1="282" x2="235.12" y2="414" stroke="#d8dee4" stroke-width="1"/>
+<line x1="310.99" y1="282" x2="310.99" y2="414" stroke="#d8dee4" stroke-width="1"/>
+<line x1="386.86" y1="282" x2="386.86" y2="414" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="282" x2="462.73" y2="414" stroke="#d8dee4" stroke-width="1"/>
+<text x="149.25" y="297.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, this run</text>
+<path d="M159.25,286H326.25A3,3 0 0 1 329.25,289V297A3,3 0 0 1 326.25,300H159.25Z" fill="#2a78d6"/>
+<text x="335.25" y="297.5" font-size="13" fill="#1f2328">$0.011</text>
+<text x="149.25" y="319.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M159.25,308H399.5A3,3 0 0 1 402.5,311V319A3,3 0 0 1 399.5,322H159.25Z" fill="#2a78d6"/>
+<text x="408.5" y="319.5" font-size="13" fill="#1f2328">$0.016</text>
+<text x="149.25" y="341.5" font-size="13" fill="#1f2328" text-anchor="end">axum, 2026-12-03</text>
+<path d="M159.25,330H360.43A3,3 0 0 1 363.43,333V341A3,3 0 0 1 360.43,344H159.25Z" fill="#eb6834"/>
+<text x="369.43" y="341.5" font-size="13" fill="#1f2328">$0.013</text>
+<text x="149.25" y="363.5" font-size="13" fill="#1f2328" text-anchor="end">Express, 2026-12-03</text>
+<path d="M159.25,352H294.4A3,3 0 0 1 297.4,355V363A3,3 0 0 1 294.4,366H159.25Z" fill="#199e70"/>
+<text x="303.4" y="363.5" font-size="13" fill="#1f2328">$0.0091</text>
+<text x="149.25" y="385.5" font-size="13" fill="#1f2328" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M159.25,374H307.54A3,3 0 0 1 310.54,377V385A3,3 0 0 1 307.54,388H159.25Z" fill="#c98500"/>
+<text x="316.54" y="385.5" font-size="13" fill="#1f2328">$0.0100</text>
+<text x="149.25" y="407.5" font-size="13" fill="#1f2328" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M159.25,396H304.82A3,3 0 0 1 307.82,399V407A3,3 0 0 1 304.82,410H159.25Z" fill="#d55181"/>
+<text x="313.82" y="407.5" font-size="13" fill="#1f2328">$0.0098</text>
+<line x1="159.25" y1="282" x2="159.25" y2="414" stroke="#8c959f" stroke-width="1"/>
+<text x="159.25" y="427" font-size="11" fill="#59636e">0</text>
+<text x="235.12" y="427" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="310.99" y="427" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="386.86" y="427" font-size="11" fill="#59636e" text-anchor="middle">0.01</text>
+<text x="462.73" y="427" font-size="11" fill="#59636e" text-anchor="middle">0.02 $</text>
+<text x="16" y="452" font-size="12.5" fill="#1f2328" font-weight="600">claude-sonnet-5-5 (claude)</text>
+<line x1="260.41" y1="460" x2="260.41" y2="592" stroke="#d8dee4" stroke-width="1"/>
+<line x1="361.57" y1="460" x2="361.57" y2="592" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="460" x2="462.73" y2="592" stroke="#d8dee4" stroke-width="1"/>
+<text x="149.25" y="475.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, this run</text>
+<path d="M159.25,464H331.46A3,3 0 0 1 334.46,467V475A3,3 0 0 1 331.46,478H159.25Z" fill="#2a78d6"/>
+<text x="340.46" y="475.5" font-size="13" fill="#1f2328">$0.087</text>
+<text x="149.25" y="497.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M159.25,486H434.57A3,3 0 0 1 437.57,489V497A3,3 0 0 1 434.57,500H159.25Z" fill="#2a78d6"/>
+<text x="443.57" y="497.5" font-size="13" fill="#1f2328">$0.138</text>
+<text x="149.25" y="519.5" font-size="13" fill="#1f2328" text-anchor="end">axum, 2026-12-03</text>
+<path d="M159.25,508H331.85A3,3 0 0 1 334.85,511V519A3,3 0 0 1 331.85,522H159.25Z" fill="#eb6834"/>
+<text x="340.85" y="519.5" font-size="13" fill="#1f2328">$0.087</text>
+<text x="149.25" y="541.5" font-size="13" fill="#1f2328" text-anchor="end">Express, 2026-12-03</text>
+<path d="M159.25,530H290.22A3,3 0 0 1 293.22,533V541A3,3 0 0 1 290.22,544H159.25Z" fill="#199e70"/>
+<text x="299.22" y="541.5" font-size="13" fill="#1f2328">$0.066</text>
+<text x="149.25" y="563.5" font-size="13" fill="#1f2328" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M159.25,552H310.32A3,3 0 0 1 313.32,555V563A3,3 0 0 1 310.32,566H159.25Z" fill="#c98500"/>
+<text x="319.32" y="563.5" font-size="13" fill="#1f2328">$0.076</text>
+<text x="149.25" y="585.5" font-size="13" fill="#1f2328" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M159.25,574H288.74A3,3 0 0 1 291.74,577V585A3,3 0 0 1 288.74,588H159.25Z" fill="#d55181"/>
+<text x="297.74" y="585.5" font-size="13" fill="#1f2328">$0.065</text>
+<line x1="159.25" y1="460" x2="159.25" y2="592" stroke="#8c959f" stroke-width="1"/>
+<text x="159.25" y="605" font-size="11" fill="#59636e">0</text>
+<text x="260.41" y="605" font-size="11" fill="#59636e" text-anchor="middle">0.05</text>
+<text x="361.57" y="605" font-size="11" fill="#59636e" text-anchor="middle">0.1</text>
+<text x="462.73" y="605" font-size="11" fill="#59636e" text-anchor="middle">0.15 $</text>
+<text x="16" y="630" font-size="12.5" fill="#1f2328" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="219.95" y1="638" x2="219.95" y2="770" stroke="#d8dee4" stroke-width="1"/>
+<line x1="280.64" y1="638" x2="280.64" y2="770" stroke="#d8dee4" stroke-width="1"/>
+<line x1="341.34" y1="638" x2="341.34" y2="770" stroke="#d8dee4" stroke-width="1"/>
+<line x1="402.03" y1="638" x2="402.03" y2="770" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="638" x2="462.73" y2="770" stroke="#d8dee4" stroke-width="1"/>
+<text x="149.25" y="653.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, this run</text>
+<path d="M159.25,642H410.84A3,3 0 0 1 413.84,645V653A3,3 0 0 1 410.84,656H159.25Z" fill="#2a78d6"/>
+<text x="419.84" y="653.5" font-size="13" fill="#1f2328">$0.105</text>
+<text x="149.25" y="675.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M159.25,664H415.97A3,3 0 0 1 418.97,667V675A3,3 0 0 1 415.97,678H159.25Z" fill="#2a78d6"/>
+<text x="424.97" y="675.5" font-size="13" fill="#1f2328">$0.107</text>
+<text x="149.25" y="697.5" font-size="13" fill="#1f2328" text-anchor="end">axum, 2026-12-03</text>
+<path d="M159.25,686H329.51A3,3 0 0 1 332.51,689V697A3,3 0 0 1 329.51,700H159.25Z" fill="#eb6834"/>
+<text x="338.51" y="697.5" font-size="13" fill="#1f2328">$0.071</text>
+<text x="149.25" y="719.5" font-size="13" fill="#1f2328" text-anchor="end">Express, 2026-12-03</text>
+<path d="M159.25,708H319.97A3,3 0 0 1 322.97,711V719A3,3 0 0 1 319.97,722H159.25Z" fill="#199e70"/>
+<text x="328.97" y="719.5" font-size="13" fill="#1f2328">$0.067</text>
+<text x="149.25" y="741.5" font-size="13" fill="#1f2328" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M159.25,730H330.23A3,3 0 0 1 333.23,733V741A3,3 0 0 1 330.23,744H159.25Z" fill="#c98500"/>
+<text x="339.23" y="741.5" font-size="13" fill="#1f2328">$0.072</text>
+<text x="149.25" y="763.5" font-size="13" fill="#1f2328" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M159.25,752H335.36A3,3 0 0 1 338.36,755V763A3,3 0 0 1 335.36,766H159.25Z" fill="#d55181"/>
+<text x="344.36" y="763.5" font-size="13" fill="#1f2328">$0.074</text>
+<line x1="159.25" y1="638" x2="159.25" y2="770" stroke="#8c959f" stroke-width="1"/>
+<text x="159.25" y="783" font-size="11" fill="#59636e">0</text>
+<text x="219.95" y="783" font-size="11" fill="#59636e" text-anchor="middle">0.03</text>
+<text x="280.64" y="783" font-size="11" fill="#59636e" text-anchor="middle">0.05</text>
+<text x="341.34" y="783" font-size="11" fill="#59636e" text-anchor="middle">0.07</text>
+<text x="402.03" y="783" font-size="11" fill="#59636e" text-anchor="middle">0.1</text>
+<text x="462.73" y="783" font-size="11" fill="#59636e" text-anchor="middle">0.12 $</text>
+<text x="16" y="808" font-size="12.5" fill="#1f2328" font-weight="600">claude-opus-5-5 (claude)</text>
+<line x1="219.95" y1="816" x2="219.95" y2="948" stroke="#d8dee4" stroke-width="1"/>
+<line x1="280.64" y1="816" x2="280.64" y2="948" stroke="#d8dee4" stroke-width="1"/>
+<line x1="341.34" y1="816" x2="341.34" y2="948" stroke="#d8dee4" stroke-width="1"/>
+<line x1="402.03" y1="816" x2="402.03" y2="948" stroke="#d8dee4" stroke-width="1"/>
+<line x1="462.73" y1="816" x2="462.73" y2="948" stroke="#d8dee4" stroke-width="1"/>
+<text x="149.25" y="831.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, this run</text>
+<path d="M159.25,820H307.82A3,3 0 0 1 310.82,823V831A3,3 0 0 1 307.82,834H159.25Z" fill="#2a78d6"/>
+<text x="316.82" y="831.5" font-size="13" fill="#1f2328">$0.250</text>
+<text x="149.25" y="853.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M159.25,842H409.28A3,3 0 0 1 412.28,845V853A3,3 0 0 1 409.28,856H159.25Z" fill="#2a78d6"/>
+<text x="418.28" y="853.5" font-size="13" fill="#1f2328">$0.417</text>
+<text x="149.25" y="875.5" font-size="13" fill="#1f2328" text-anchor="end">axum, 2026-12-03</text>
+<path d="M159.25,864H356.12A3,3 0 0 1 359.12,867V875A3,3 0 0 1 356.12,878H159.25Z" fill="#eb6834"/>
+<text x="365.12" y="875.5" font-size="13" fill="#1f2328">$0.329</text>
+<text x="149.25" y="897.5" font-size="13" fill="#1f2328" text-anchor="end">Express, 2026-12-03</text>
+<path d="M159.25,886H273.36A3,3 0 0 1 276.36,889V897A3,3 0 0 1 273.36,900H159.25Z" fill="#199e70"/>
+<text x="282.36" y="897.5" font-size="13" fill="#1f2328">$0.193</text>
+<text x="149.25" y="919.5" font-size="13" fill="#1f2328" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M159.25,908H272.05A3,3 0 0 1 275.05,911V919A3,3 0 0 1 272.05,922H159.25Z" fill="#c98500"/>
+<text x="281.05" y="919.5" font-size="13" fill="#1f2328">$0.191</text>
+<text x="149.25" y="941.5" font-size="13" fill="#1f2328" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M159.25,930H299.51A3,3 0 0 1 302.51,933V941A3,3 0 0 1 299.51,944H159.25Z" fill="#d55181"/>
+<text x="308.51" y="941.5" font-size="13" fill="#1f2328">$0.236</text>
+<line x1="159.25" y1="816" x2="159.25" y2="948" stroke="#8c959f" stroke-width="1"/>
+<text x="159.25" y="961" font-size="11" fill="#59636e">0</text>
+<text x="219.95" y="961" font-size="11" fill="#59636e" text-anchor="middle">0.1</text>
+<text x="280.64" y="961" font-size="11" fill="#59636e" text-anchor="middle">0.2</text>
+<text x="341.34" y="961" font-size="11" fill="#59636e" text-anchor="middle">0.3</text>
+<text x="402.03" y="961" font-size="11" fill="#59636e" text-anchor="middle">0.4</text>
+<text x="462.73" y="961" font-size="11" fill="#59636e" text-anchor="middle">0.5 $</text>
+<text x="16" y="988" font-size="11" fill="#59636e">The runs were made on subscriptions: the figure is what the tokens an attempt used cost at the</text>
+<text x="16" y="1003" font-size="11" fill="#59636e">provider's list prices, not what was paid. Each model has its own scale. Bars marked</text>
+<text x="16" y="1018" font-size="11" fill="#59636e">2026-12-03 are that earlier run's; it differs from this one as the report says.</text>
+</svg>

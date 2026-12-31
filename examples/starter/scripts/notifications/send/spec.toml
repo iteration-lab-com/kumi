@@ -1,0 +1,71 @@
+kind = "action"
+route = "POST /notifications"
+actor = "role:admin"
+doc = "Tell a user something, by hand. Its two queries and the lines that use them are what a script of your own takes over."
+redirect = "/notifications"
+
+[input]
+user_id = { type = "int", min = 1 }
+kind = { type = "text", min = 1, max = 60, trim = true }
+title = { type = "text", min = 1, max = 200, trim = true }
+link = { type = "text", max = 300, trim = true, optional = true }
+
+[output]
+mailed = "bool"
+
+[effects]
+read = ["notification_mail"]
+write = ["notifications"]
+mail = true
+
+# The helper: one row per thing a user is told.
+[query.notify]
+sql = "INSERT INTO notifications (user_id, kind, title, link, created_ms) VALUES (:user_id, :kind, :title, :link, :now)"
+args = { user_id = "int", kind = "text", title = "text", link = "text", now = "int" }
+returns = "exec"
+
+# And the address to mail it to, when the user chose this kind and confirmed the address.
+[query.mail_for]
+sql = "SELECT email FROM notification_mail WHERE user_id = :user_id AND kind = :kind AND confirmed_ms IS NOT NULL"
+args = { user_id = "int", kind = "text" }
+returns = "scalar:text?"
+
+[[example]]
+name = "tells the user, whose open list hears of it; no mail unless they chose the kind"
+actor = { id = 3, role = "admin" }
+input = { user_id = 1, kind = "invoice.paid", title = "Invoice 17 was paid", link = "/invoices/17" }
+now = 1800000000000
+ok = { mailed = false }
+mails = 0
+db = [{ sql = "SELECT kind || ' ' || title || ' ' || link FROM notifications WHERE user_id = 1 AND read_ms IS NULL", is = "invoice.paid Invoice 17 was paid /invoices/17" }]
+pushes = [{ page = "notifications/list", actor = { id = 1 } }, { page = "notifications/list", actor = { id = 2 }, not = true }]
+
+[[example]]
+name = "a kind the user chose also goes to their address"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirmed_ms) VALUES (1, 'invoice.paid', 'ada@example.com', 5), (1, 'comment', 'ada@example.com', 5), (2, 'invoice.paid', 'grace@example.com', 5)"
+actor = { id = 3, role = "admin" }
+input = { user_id = 1, kind = "invoice.paid", title = "Invoice 17 was paid", link = "/invoices/17" }
+ok = { mailed = true }
+mails = 1
+mail_contains = ["ada@example.com", "Invoice 17 was paid", "/invoices/17"]
+
+[[example]]
+name = "an address nobody confirmed gets nothing: it may be someone else's"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirm_hash) VALUES (1, 'invoice.paid', 'victim@example.com', 'x')"
+actor = { id = 3, role = "admin" }
+input = { user_id = 1, kind = "invoice.paid", title = "Invoice 17 was paid", link = "/invoices/17" }
+ok = { mailed = false }
+mails = 0
+
+[[example]]
+name = "a link leads into the app, nowhere else"
+actor = { id = 3, role = "admin" }
+input = { user_id = 1, kind = "invoice.paid", title = "Click here", link = "https://elsewhere.example/x" }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM notifications", is = 0 }]
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { user_id = 1, kind = "invoice.paid", title = "Invoice 17 was paid" }
+err = "forbidden"

@@ -1,0 +1,26 @@
+<h1>Feature flags</h1>
+<p>A flag is on for someone when the row for them says so; without one of their own, the row for everyone counts; without that, it is off. A change is in effect a moment after it is saved.</p>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" action="/admin/flags">
+  <label>Flag <input name="name" maxlength="60" required placeholder="new-checkout" value="{{ form.name }}"></label>
+  <label>For <select name="scope"><option value="all">everyone</option><option value="user">one user</option><option value="team">one team</option></select></label>
+  <label>User or team id <input type="number" name="subject_id" min="1" value="{{ form.subject_id }}"></label>
+  <label><input type="checkbox" name="enabled" value="true"> on</label>
+  <button>Set</button>
+</form>
+{% if flags %}<table>
+  <thead><tr><th>Flag</th><th>For</th><th></th><th>Changed</th><th></th></tr></thead>
+  <tbody>
+  {% for f in flags %}<tr>
+    <td><code>{{ f.name }}</code></td>
+    <td>{% if f.subject_id %}{{ f.scope }} {{ f.subject_id }}{% else %}everyone{% end %}</td>
+    <td>{% if f.enabled %}<strong>on</strong>{% else %}off{% end %}</td>
+    <td>{% if f.updated_ms %}{{ f.updated_ms | datetime }}{% end %}</td>
+    <td>
+      <form method="post" action="/admin/flags"><input type="hidden" name="name" value="{{ f.name }}"><input type="hidden" name="scope" value="{{ f.scope }}">{% if f.subject_id %}<input type="hidden" name="subject_id" value="{{ f.subject_id }}">{% end %}{% if not f.enabled %}<input type="hidden" name="enabled" value="true">{% end %}<button>Turn {% if f.enabled %}off{% else %}on{% end %}</button></form>
+      <form method="post" action="/admin/flags/{{ f.id }}/remove"><button>Remove</button></form>
+    </td>
+  </tr>
+  {% end %}</tbody>
+</table>{% end %}
+{% if not flags %}<p>No flags yet.</p>{% end %}

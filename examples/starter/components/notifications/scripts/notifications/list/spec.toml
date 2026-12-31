@@ -1,0 +1,43 @@
+kind = "page"
+route = "GET /notifications"
+actor = "user"
+title = "Notifications"
+layout = "main"
+doc = "What the caller was told, newest first, with how many they have not read. Updates by itself when something new arrives."
+# Pushed again whenever a row of this caller changes: a new notification, one marked read.
+watch = ["notifications.user_id = actor.id"]
+
+[input]
+
+[output]
+items = "rows:recent"
+unread = "int"
+
+[effects]
+read = ["notifications"]
+
+[query.recent]
+sql = "SELECT id, kind, title, link, created_ms, read_ms FROM notifications WHERE user_id = :user_id ORDER BY id DESC LIMIT 50"
+args = { user_id = "int" }
+returns = "many"
+
+[query.unread]
+sql = "SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND read_ms IS NULL"
+args = { user_id = "int" }
+returns = "scalar:int"
+
+[[example]]
+name = "shows the caller's notifications, newest first, with the unread count"
+seed = "INSERT INTO notifications (id, user_id, kind, title, link, created_ms, read_ms) VALUES (1, 1, 'invoice.paid', 'Invoice 17 was paid', '/invoices/17', 1800000000000, NULL), (2, 1, 'comment', 'Grace wrote <b>to</b> you', '', 1800000060000, 1800000100000), (3, 2, 'invoice.paid', 'Somebody else', '', 1800000000000, NULL);"
+input = {}
+ok = { items = 2, unread = 1 }
+html_contains = ["1 unread", "Invoice 17 was paid", "href=\"/invoices/17\"", "/notifications/1/read", "Grace wrote &lt;b&gt;to&lt;/b&gt; you", "/notifications/read-all"]
+html_lacks = ["Somebody else", "/notifications/2/read"]
+
+[[example]]
+name = "nothing yet"
+actor = { id = 9 }
+input = {}
+ok = { items = 0, unread = 0 }
+html_contains = ["Nothing yet."]
+html_lacks = ["unread", "/notifications/read-all"]

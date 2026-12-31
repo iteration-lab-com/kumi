@@ -1,0 +1,7 @@
+<% content_for :title, @board.name %>
+<%= turbo_stream_from @board %>
+<h1><%= @board.name %></h1>
+<div id="tasks" class="board">
+<h2>todo</h2><h2>doing</h2><h2>done</h2>
+<%= render @tasks %>
+</div>

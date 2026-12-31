@@ -1,0 +1,37 @@
+kind = "page"
+route = "GET /account/avatar"
+actor = "user"
+title = "Your picture"
+layout = "main"
+doc = "The caller's own picture, the form that sets another, and the button that removes it."
+
+[input]
+
+[output]
+picture = "int?"
+
+[effects]
+read = ["avatars"]
+
+[query.mine]
+sql = "SELECT file FROM avatars WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "scalar:int?"
+
+[[example]]
+name = "without a picture: the form"
+actor = { id = 7 }
+input = {}
+ok = {}
+absent = ["picture"]
+html_contains = ["action=\"/account/avatar\"", "enctype=\"multipart/form-data\"", "name=\"picture\""]
+html_lacks = ["<img", "/account/avatar/remove"]
+
+[[example]]
+name = "with one: the picture by its signed address, and the button that removes it"
+seed = "INSERT INTO avatars (user_id, file, updated_ms) VALUES (7, 4242, 0), (8, 4343, 0)"
+actor = { id = 7 }
+input = {}
+ok = { picture = 4242 }
+html_contains = ["<img class=\"avatar\" src=\"/_kumi/files/4242?", "action=\"/account/avatar/remove\""]
+html_lacks = ["4343"]

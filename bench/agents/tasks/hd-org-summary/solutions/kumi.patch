@@ -1,0 +1,94 @@
+diff --git a/scripts/reports/summary/body.rs b/scripts/reports/summary/body.rs
+new file mode 100644
+index 0000000..9a3b015
+--- /dev/null
++++ b/scripts/reports/summary/body.rs
+@@ -0,0 +1,11 @@
++pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {
++    let c = cx.db.counts(cx.actor.id)?;
++    let replies = cx.db.replies(cx.actor.id)?;
++    let avg_replies = if c.tickets == 0 { 0.0 } else { (replies as f64 / c.tickets as f64 * 100.0).round() / 100.0 };
++    Ok(Output {
++        tickets: c.tickets,
++        by_status: ByStatus { open: c.open, pending: c.pending, closed: c.closed },
++        by_priority: ByPriority { low: c.low, normal: c.normal, high: c.high, urgent: c.urgent },
++        avg_replies,
++    })
++}
+diff --git a/scripts/reports/summary/spec.toml b/scripts/reports/summary/spec.toml
+new file mode 100644
+index 0000000..c102a50
+--- /dev/null
++++ b/scripts/reports/summary/spec.toml
+@@ -0,0 +1,62 @@
++kind = "page"
++route = "GET /reports/summary"
++actor = ["role:agent", "role:admin"]
++title = "Summary"
++layout = "main"
++doc = "The organization's tickets in numbers."
++
++[types.ByStatus]
++open = "int"
++pending = "int"
++closed = "int"
++
++[types.ByPriority]
++low = "int"
++normal = "int"
++high = "int"
++urgent = "int"
++
++[input]
++
++[output]
++tickets = "int"
++by_status = "ByStatus"
++by_priority = "ByPriority"
++avg_replies = "float"
++
++[effects]
++read = ["tickets", "users", "replies"]
++
++[query.counts]
++sql = """
++SELECT COUNT(*) AS tickets,
++  COUNT(CASE WHEN status = 'open' THEN 1 END) AS open, COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending, COUNT(CASE WHEN status = 'closed' THEN 1 END) AS closed,
++  COUNT(CASE WHEN priority = 'low' THEN 1 END) AS low, COUNT(CASE WHEN priority = 'normal' THEN 1 END) AS normal,
++  COUNT(CASE WHEN priority = 'high' THEN 1 END) AS high, COUNT(CASE WHEN priority = 'urgent' THEN 1 END) AS urgent
++FROM tickets WHERE org_id = (SELECT org_id FROM users WHERE users.id = :me)
++"""
++args = { me = "int" }
++returns = "one"
++cols = { tickets = "int", open = "int", pending = "int", closed = "int", low = "int", normal = "int", high = "int", urgent = "int" }
++
++[query.replies]
++sql = "SELECT COUNT(*) FROM replies JOIN tickets ON tickets.id = replies.ticket_id WHERE tickets.org_id = (SELECT org_id FROM users WHERE users.id = :me)"
++args = { me = "int" }
++returns = "scalar:int"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "counts, zeros included"
++input = {}
++ok = { tickets = 3, by_status = { open = 2, pending = 0, closed = 1 }, by_priority = { urgent = 0, high = 1 }, avg_replies = 1.0 }
++html_contains = ["Summary"]
++
++[[example]]
++name = "a customer is forbidden"
++input = {}
++err = "forbidden"
++actor = { id = 4, role = "customer" }
+diff --git a/scripts/reports/summary/view.html b/scripts/reports/summary/view.html
+new file mode 100644
+index 0000000..a777ec1
+--- /dev/null
++++ b/scripts/reports/summary/view.html
+@@ -0,0 +1,3 @@
++<h1>Summary</h1>
++<p>{{ tickets }} tickets: {{ by_status.open }} open, {{ by_status.pending }} pending, {{ by_status.closed }} closed; {{ avg_replies }} replies per ticket</p>
++<p>{{ by_priority.urgent }} urgent, {{ by_priority.high }} high, {{ by_priority.normal }} normal, {{ by_priority.low }} low</p>

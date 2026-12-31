@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "The queue of unassigned tickets",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "An order that is neither alphabetical nor the order of the ids: urgent before high before normal before low, and within one priority the one that has waited longest. Sorting by the text of the priority puts high first and urgent last.",
+  "additive": true
+}

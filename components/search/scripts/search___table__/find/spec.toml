@@ -1,0 +1,49 @@
+kind = "page"
+route = "GET /search/__table__"
+actor = "user"
+title = "Search"
+layout = "main"
+doc = "Find the caller's own rows of __table__ by the words of __field__: whole words and beginnings of words, every word given."
+
+[input]
+q = { type = "text", max = 100, trim = true, optional = true }
+
+[output]
+hits = "rows:find"
+q = "text"
+searched = "bool"
+
+[effects]
+read = ["__table__", "__table___search"]
+
+# The full-text table answers the words (MATCH), the join gives the row, and the row's owner
+# is compared with the caller: nobody finds a row that is not theirs, whatever the index holds.
+[query.find]
+sql = "SELECT t.id, t.__field__ AS label FROM __table___search s JOIN __table__ t ON t.id = s.rowid WHERE __table___search MATCH :words AND t.__owner__ = :owner ORDER BY s.rank LIMIT 20"
+args = { words = "text", owner = "int" }
+returns = "many"
+
+[[example]]
+name = "no words, no search"
+input = {}
+ok = { hits = 0, q = "", searched = false }
+html_contains = ["action=\"/search/__table__\"", "name=\"q\""]
+html_lacks = ["Nothing of yours"]
+
+[[example]]
+name = "what is no word is no query: quotes, stars and brackets are taken out, not handed to the index"
+input = { q = "\"*( ) AND OR NOT ^ : -" }
+ok = { hits = 0 }
+
+[[example]]
+name = "words nothing holds find nothing, and say so"
+input = { q = "zzzqqq xxyyzz" }
+ok = { hits = 0, q = "zzzqqq xxyyzz", searched = true }
+html_contains = ["Nothing of yours holds those words.", "value=\"zzzqqq xxyyzz\""]
+
+[[example]]
+name = "what the index holds of a row that is gone, or is not the caller's, is not found"
+seed = "INSERT INTO __table___search (rowid, __field__) VALUES (999999, 'northwind traders')"
+input = { q = "northwind" }
+ok = { hits = 0, searched = true }
+html_contains = ["Nothing of yours holds those words."]

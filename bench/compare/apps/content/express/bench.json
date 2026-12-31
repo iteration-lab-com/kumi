@@ -1,0 +1,53 @@
+{
+  "name": "Express (Node)",
+  "summary": "Express 5.3 on Node 26 (one process; one worker per hardware thread in the all-cores rows), better-sqlite3, EJS views with partials (compiled views cached, as Express does in production), express.static, plain JavaScript, no cache for pages",
+  "versions": {
+    "node": "node --version",
+    "express": "grep -A1 '\"node_modules/express\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "ejs": "grep -A1 '\"node_modules/ejs\"' package-lock.json | grep version",
+    "sqlite": "node -e 'console.log(\"SQLite \" + require(\"better-sqlite3\")(\":memory:\").prepare(\"select sqlite_version()\").pluck().get())'"
+  },
+  "build_output": [
+    "node_modules"
+  ],
+  "deploy": [
+    "package.json",
+    "src",
+    "views",
+    "public",
+    "node_modules/express",
+    {
+      "command": "npm ls --omit=dev --all --parseable | tail -n +2"
+    },
+    {
+      "which": "node"
+    }
+  ],
+  "edit": {
+    "file": "src/site.js",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "package.json",
+      "eslint.config.js",
+      "src/*.js",
+      "views/*.ejs",
+      "views/partials/*.ejs",
+      "test/*.js"
+    ],
+    "test_files": [
+      "test/*.js"
+    ]
+  },
+  "notes": {
+    "build": "Plain JavaScript, so there is nothing to compile: the build is `npm ci` from npm's download cache, with the prebuilt better-sqlite3 binary.",
+    "size": "The Node binary, the sources, the views, public/site.css and the production packages (`npm ls --omit=dev`): express, better-sqlite3, ejs and what they depend on. The linter and the test client are not deployed.",
+    "edit_check": "The check is ESLint with its recommended rules over the whole project, the closest JavaScript has to a compile check. `node --check` on the one file is faster and finds only syntax errors.",
+    "all_cores": "`run-all-cores.sh` forks one worker per hardware thread with Node's cluster module. Every worker has its own SQLite connection; the site only reads, so they do not wait for each other.",
+    "cache": "No cache for pages or fragments: Express has none. What Express caches in production is the compiled view functions (`view cache`), which is on. Every figure is every page rendered on every request. Express puts a weak ETag on every page, so it hashes each body it sends.",
+    "tests": "Each test opens a new in-memory SQLite database.",
+    "code": "Counted: package.json, eslint.config.js, src/, views/ and test/. package-lock.json and public/site.css (the shared stylesheet) are not counted."
+  }
+}

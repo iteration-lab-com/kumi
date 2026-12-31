@@ -1,0 +1,10 @@
+name = "comments"
+version = 2
+summary = "Comments on any row of the app (a kind and an id): the table, add and remove, a partial to include on a page of yours, and a thread page; live, so a new comment appears without a reload."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Decide who may comment on what: scripts/comments/add/body.rs has the place for the check (your app knows who may see invoice 17; the component does not).",
+  "Put a thread on a page of yours: the query `comments`, a `watch` line, the partial and the form (README: \"A thread on your own page\").",
+]

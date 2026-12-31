@@ -1,0 +1,13 @@
+name = "twilio"
+version = 1
+summary = "Outbound SMS through Twilio with HTTP Basic auth, message tracking in twilio_messages, and a signed delivery-status webhook."
+format = 1
+databases = ["sqlite", "postgres"]
+next = [
+  "Set TWILIO_ACCOUNT_SID, TWILIO_FROM (E.164 sender number or Messaging Service SID), and TWILIO_AUTH (`<AccountSid>:<AuthToken>` for HTTP Basic auth) in the server environment.",
+  "Set TWILIO_WEBHOOK_TOKEN and configure your status callback proxy/webhook to pass it in `X-Twilio-Callback-Token` to `<your address>/webhooks/twilio/status`.",
+]
+
+[settings]
+TWILIO_AUTH = "Twilio credentials as `<AccountSid>:<AuthToken>`, sent as HTTP Basic auth to api.twilio.com."
+TWILIO_WEBHOOK_TOKEN = "Shared secret verified in constant time on `X-Twilio-Callback-Token` for POST /webhooks/twilio/status."

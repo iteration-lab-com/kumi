@@ -1,0 +1,6 @@
+<h1>Sign in</h1>
+{% if good %}<form method="post" action="/login/link/open">
+  <input type="hidden" name="token" value="{{ token }}">
+  <button>Sign in</button>
+</form>{% else %}
+<p>This link is no longer good. It may have run out or been used. <a href="/login/link">Ask for a new one</a></p>{% end %}

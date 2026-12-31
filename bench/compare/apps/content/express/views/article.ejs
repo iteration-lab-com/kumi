@@ -1,0 +1,24 @@
+<%- include("partials/header", { title: `${article.title} | Field Notes` }) -%>
+<article>
+<h1><%= article.title %></h1>
+<p class="meta"><%= article.author_name %> · <%= date(article.published_ms) %></p>
+<ul class="tags">
+<% for (const tag of tags) { -%>
+<li><a href="/tags/<%= tag.slug %>"><%= tag.name %></a></li>
+<% } -%>
+</ul>
+<% for (const paragraph of paragraphs) { -%>
+<p><%= paragraph %></p>
+<% } -%>
+</article>
+<aside class="bio">
+<strong><%= article.author_name %></strong>
+<p><%= article.author_bio %></p>
+</aside>
+<h2>More by <%= article.author_name %></h2>
+<ul class="more">
+<% for (const other of more) { -%>
+<li><a href="/articles/<%= other.slug %>"><%= other.title %></a></li>
+<% } -%>
+</ul>
+<%- include("partials/footer") -%>

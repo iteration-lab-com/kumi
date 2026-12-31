@@ -1,0 +1,1 @@
+INSERT INTO activity (audience_kind, audience_id, actor_id, verb, summary, link, created_ms) VALUES ('user', 1, NULL, 'welcome', 'Your feed is here: what happens to your things shows up in it.', '', 1800000000000);

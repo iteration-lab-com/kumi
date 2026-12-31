@@ -1,0 +1,19 @@
+{
+  "name": "Blood",
+  "prepare": [{ "cwd": "{compare}/blood", "cmd": "./prepare.sh" }],
+  "ro_dirs": { "/work/tools/blood": "{blood_tools}/blood-0.0.25" },
+  "overlay_dirs": { "/work/home/.blood-cache": "{blood_tools}/blood-cache" },
+  "extra_path": ["/work/tools/blood"],
+  "env": {
+    "BLOOD_HOME": "/work/tools/blood",
+    "BLOOD_CACHE_DIR": "/work/home/.blood-cache",
+    "BLOOD_DB": "/work/home/.blood-store",
+    "BLOOD_OBJ_CACHE": "0",
+    "BLOOD_JOBS": "2"
+  },
+  "copy": { "schema.sql": "migrations/0001_init.sql" },
+  "database": "migrate",
+  "framework_guidance": "{blood_tools}/blood-0.0.25/share/skill/SKILL.md",
+  "framework_guidance_note": "What follows is Blood's own agent skill as shipped with the compiler (`blood guide` lists topics, `blood guide std` prints std signatures, and `blood show` / `blood map` inspect symbols).",
+  "migrate": "`./migrate.sh` applies the migrations in `migrate.blood` that the database at `$DB` has not seen (uses the release build). It is run before the server starts on a new version."
+}

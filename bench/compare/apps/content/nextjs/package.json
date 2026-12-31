@@ -1,0 +1,32 @@
+{
+  "name": "compare-nextjs",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "start": "NODE_ENV=production HOSTNAME=127.0.0.1 node .next/standalone/server.js",
+    "start:cluster": "NODE_ENV=production HOSTNAME=127.0.0.1 node cluster.mjs",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "typescript": "^5",
+    "vitest": "^5"
+  },
+  "engines": {
+    "node": ">=24.15"
+  }
+}

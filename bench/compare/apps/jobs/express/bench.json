@@ -1,0 +1,51 @@
+{
+  "name": "Express (Node)",
+  "summary": "Express 5.3 on Node 26 (one web process; one per hardware thread in the all-cores rows), Knex on better-sqlite3, @boringnode/queue 0.10 with its Knex adapter in a worker process of its own, Nodemailer over SMTP, plain JavaScript",
+  "versions": {
+    "node": "node --version",
+    "express": "grep -A1 '\"node_modules/express\"' package-lock.json | grep version",
+    "@boringnode/queue": "grep -A1 '\"node_modules/@boringnode/queue\"' package-lock.json | grep version",
+    "knex": "grep -A1 '\"node_modules/knex\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "nodemailer": "grep -A1 '\"node_modules/nodemailer\"' package-lock.json | grep version",
+    "sqlite": "node -e 'import(\"better-sqlite3\").then((m) => console.log(\"SQLite \" + new m.default(\":memory:\").prepare(\"select sqlite_version()\").pluck().get()))'"
+  },
+  "build_output": ["node_modules"],
+  "deploy": ["package.json", "src", "node_modules/express", { "command": "npm ls --omit=dev --all --parseable | tail -n +2" }, { "which": "node" }],
+  "edit": { "file": "src/accounts.js", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "eslint.config.js", "src/*.js", "src/jobs/*.js", "test/*.js"],
+    "test_files": ["test/*.js"]
+  },
+  "own_tables": ["queue\\_jobs", "queue\\_schedules"],
+  "promises": {
+    "report": {
+      "delivery": "at least once",
+      "source": "\"A job is stalled when its worker stops renewing it for longer than `stalledThreshold`, usually because the process crashed. A stalled job goes back to the queue up to `maxStalledCount` times\" (@boringnode/queue's README, \"Worker Configuration\"). The job's own transaction and the queue's removal of the job are two commits, so a job can run again after its work was committed: \"keep handlers idempotent\"."
+    },
+    "mail": {
+      "delivery": "at least once",
+      "source": "The same sentences: a welcome job whose process was killed after its mail went out goes back to the queue and sends it again."
+    },
+    "queueing": {
+      "atomic": true,
+      "source": "\"An adapter created on a transaction of your application inserts [the jobs] in that transaction\" (@boringnode/queue's README, \"Bulk Dispatch\"); a job is dispatched `.with()` such an adapter."
+    },
+    "schedule": {
+      "missed": "once",
+      "source": "\"Defining a Schedule that already exists updates it without resetting it [...] it keeps its next run\" (@boringnode/queue's README, \"Scheduled Jobs\"): the next run that came due while no worker ran is still due at the start, once."
+    },
+    "recovery_seconds": 60
+  },
+  "notes": {
+    "queue": "Not what most Node teams run: that is BullMQ on Redis, and this suite runs no other service. @boringnode/queue is the most downloaded maintained queue library on npm that keeps its jobs in SQLite (through Knex or Kysely); its own README recommends its Redis adapter for production.",
+    "polling": "The worker runs with the library's defaults: one job at a time (`concurrency: 1`) and, when the queue is empty, a look at it every 2 s (`idleDelay`). Those 2 s bound the time from a request to its job done when the queue was idle.",
+    "kill": "A job of a dead worker is taken again once it has gone 30 s without a renewal, at a check that runs every 30 s (`stalledThreshold`, `stalledInterval`): at most 60 s after the kill.",
+    "build": "Plain JavaScript, so there is nothing to compile: the build is `npm ci` from npm's download cache, with the prebuilt better-sqlite3 binary.",
+    "size": "The Node binary, the sources and the production packages (`npm ls --omit=dev`). The linter and the test client are not deployed.",
+    "edit_check": "The check is ESLint with its recommended rules over the whole project. `node --check` on the one file is faster and finds only syntax errors.",
+    "all_cores": "`run-all-cores.sh` forks one web process per hardware thread with Node's cluster module, next to the one worker process. Every process has its own SQLite connection, so writers wait for each other on the file lock.",
+    "tests": "Each test opens a new in-memory SQLite database.",
+    "code": "Counted: package.json, eslint.config.js, src/ and test/. package-lock.json is not counted."
+  }
+}

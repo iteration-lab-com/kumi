@@ -1,0 +1,41 @@
+kind = "action"
+route = "POST /comments"
+actor = "user"
+doc = "Add a comment to something: a kind and an id. A browser goes back to the page the form was on."
+limit = "30/minute per actor"
+
+[input]
+kind = { type = "text", min = 1, max = 40, trim = true }
+id = { type = "int", min = 1 }
+body = { type = "text", min = 1, max = 5000, trim = true }
+
+[output]
+added = "bool"
+
+[effects]
+write = ["comments"]
+
+[query.add]
+sql = "INSERT INTO comments (subject_kind, subject_id, user_id, body, created_ms) VALUES (:kind, :id, :user_id, :body, :now)"
+args = { kind = "text", id = "int", user_id = "int", body = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "as copied, nobody comments on anything: the app has not said who may see what"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, body = "Looks right" }
+err = "forbidden"
+db = [{ sql = "SELECT COUNT(*) FROM comments", is = 0 }]
+pushes = []
+
+[[example]]
+name = "a comment says something"
+input = { kind = "invoice", id = 17, body = "   " }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM comments", is = 0 }]
+pushes = []
+
+[[example]]
+name = "a kind is a plain word"
+input = { kind = "in voice!", id = 17, body = "x" }
+err = "invalid"

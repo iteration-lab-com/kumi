@@ -1,0 +1,5111 @@
+{
+ "date": "2026-12-03",
+ "started_utc": "2026-12-03T11:27:07Z",
+ "command": "python3 bench/compare/run.py --note Provisional. Kumi's HTTP server was being changed for speed while this was measured: the Kumi figures are from before that work, and a final run will replace this one once it is merged. The Rails figures are on a Ruby built without YJIT (see the notes).",
+ "complete": true,
+ "note": "Provisional. Kumi's HTTP server was being changed for speed while this was measured: the Kumi figures are from before that work, and a final run will replace this one once it is merged. The Rails figures are on a Ruby built without YJIT (see the notes).",
+ "machine": {
+  "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+  "cores": 6,
+  "threads": 12,
+  "memory_gb": 63,
+  "kernel": "7.0.0-44-generic",
+  "os": "Ubuntu 26.04 LTS",
+  "architecture": "x86_64",
+  "cpu_governor": "powersave",
+  "database_filesystem": "ext4"
+ },
+ "settings": {
+  "runs": 3,
+  "duration": 20,
+  "warmup": 5,
+  "connections": 64,
+  "threads": 4,
+  "starts": 10,
+  "edits": 5,
+  "calm_cores": 3.0,
+  "calm_retries": 4,
+  "server_cpus": [
+   0,
+   6,
+   1,
+   7
+  ],
+  "wrk_cpus": [
+   2,
+   8,
+   3,
+   9
+  ]
+ },
+ "environment": {
+  "compiler caches": "off: RUSTC_WRAPPER= CARGO_BUILD_RUSTC_WRAPPER= CCACHE_DISABLE=1 SCCACHE_RECACHE="
+ },
+ "load_average_at_start": [
+  3.77,
+  19.47,
+  26.5
+ ],
+ "tools": {
+  "wrk": "wrk debian/4.1.0-4build3 [epoll] Copyright (C) 2012 Will Glozer",
+  "python": "3.14.4",
+  "sqlite used by the harness": "3.46.1",
+  "kumi: kumi": "version = \"0.0.1\"",
+  "kumi: rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "kumi: sqlite": [
+   "name = \"libsqlite3-sys\"",
+   "version = \"0.40.0\""
+  ],
+  "axum: rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "axum: cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+  "axum: crates": [
+   "compare-axum v0.1.0 (bench/compare/axum)",
+   "askama v0.16.1",
+   "axum v0.8.9",
+   "deadpool-sqlite v0.15.0",
+   "rusqlite v0.43.0",
+   "serde v1.0.229",
+   "tokio v1.54.1"
+  ],
+  "axum: sqlite": [
+   "name = \"libsqlite3-sys\"",
+   "version = \"0.40.0\""
+  ],
+  "express: node": "v26.13.1",
+  "express: express": "\"version\": \"5.3.0\",",
+  "express: better-sqlite3": "\"version\": \"13.2.0\",",
+  "express: ejs": "\"version\": \"7.0.2\",",
+  "express: sqlite": "SQLite 3.54.1",
+  "hono: bun": "1.4.4",
+  "hono: hono": "\"hono@4.13.23\"",
+  "hono: typescript": "\"typescript@7.0.2\"",
+  "hono: sqlite": "SQLite 3.53.4",
+  "rails: ruby": "ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu]",
+  "rails: yjit": "this Ruby was built without YJIT",
+  "rails: jemalloc": "/usr/lib/x86_64-linux-gnu/libjemalloc.so.2",
+  "rails: rails": "rails (8.1.4.1)",
+  "rails: puma": "puma (8.1.4)",
+  "rails: sqlite3 gem": "sqlite3 (2.10.2",
+  "rails: sqlite": "SQLite 3.54.1",
+  "rails: bundler": "Bundler version 2.6.7"
+ },
+ "implementations": {
+  "kumi": {
+   "name": "Kumi",
+   "summary": "Kumi v0 (this repository): one binary, one thread per connection, SQLite through the runtime's own driver, compiled templates",
+   "notes": {
+    "build": "The cold build compiles SQLite and the runtime into the machine's Kumi cache. Every later build on the machine, in any checkout or app, reuses them: that is the fresh-checkout row.",
+    "edit_test": "Kumi stores test results under a hash of their inputs, so after the edit it compiles and runs only the shard that changed (the three invoice scripts) and skips the other shard. This app has two shards; the saving grows with the app.",
+    "tests": "Tests are the examples in each spec.toml plus one generated property test per script: 15 examples and 4 property tests. Test 11 of the SPEC (a database failure rolls back) cannot be written as an example: an example can only expect a declared error, `invalid` or `unauthorized`.",
+    "code": "Counted: kumi.toml, schema.sql, seed.sql, the layout, and each script's spec.toml, body.rs and view.html. Examples and invariants count as tests."
+   },
+   "prepare": [
+    "cargo build --release -p kumi --manifest-path ../../../Cargo.toml"
+   ],
+   "scripts": {
+    "build.sh": "#!/bin/sh\n# Production build: one binary at .kumi/release/compare.\nset -eu\ncd \"$(dirname \"$0\")\"\n. ./env.sh\nexec \"$KUMI\" build --release\n",
+    "run.sh": "#!/bin/sh\n# KUMI_DEV=1 makes the server read the caller from the x-kumi-actor header, which is the\n# authentication bench/compare/SPEC.md gives every implementation. A real deployment sets\n# KUMI_SECRET instead and signs callers in with a session cookie.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec env KUMI_DEV=1 KUMI_ADDR=\"127.0.0.1:${PORT}\" KUMI_DB=\"${DB}\" .kumi/release/compare\n",
+    "test.sh": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\n. ./env.sh\nexec \"$KUMI\" test\n",
+    "check.sh": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\n. ./env.sh\nexec \"$KUMI\" check\n",
+    "seed.sh": "#!/bin/sh\n# Create the database at $DB from the SQL file $SEED, using port $PORT for a moment.\n# An Kumi server creates its own database on first start (it records which schema.sql the\n# file was made from) and loads KUMI_SEED into it in the same transaction, so the seed file\n# must not open a transaction of its own.\nset -eu\ncd \"$(dirname \"$0\")\"\ngrep -v -x -e 'BEGIN;' -e 'COMMIT;' \"$SEED\" > \"$DB.seed.sql\"\nKUMI_DEV=1 KUMI_ADDR=\"127.0.0.1:${PORT}\" KUMI_DB=\"$DB\" KUMI_SEED=\"$DB.seed.sql\" .kumi/release/compare > /dev/null &\npid=$!\ntrap 'kill \"$pid\" 2>/dev/null || true; rm -f \"$DB.seed.sql\"' EXIT\ntries=0\nuntil curl -sf -o /dev/null -H 'accept: application/json' \"http://127.0.0.1:${PORT}/ping\"; do\n  tries=$((tries + 1))\n  if [ \"$tries\" -gt 300 ] || ! kill -0 \"$pid\" 2>/dev/null; then\n    echo \"seed.sh: the server did not start\" >&2\n    exit 1\n  fi\n  sleep 0.1\ndone\nkill \"$pid\"\nwait \"$pid\" 2>/dev/null || true\n"
+   },
+   "build": {
+    "cold": [
+     {
+      "seconds": 51.213,
+      "cpu_seconds": 78.26,
+      "other_cpu_cores": 0.37,
+      "disturbed": false
+     }
+    ],
+    "load_average_before": 3.63,
+    "fresh_checkout": {
+     "seconds": 0.046,
+     "cpu_seconds": 0.05,
+     "other_cpu_cores": 0.0,
+     "disturbed": false
+    },
+    "cold_seconds": 51.213
+   },
+   "edit": {
+    "file": "scripts/invoices/add_line/spec.toml",
+    "line": "unit_price = { type = \"int\", min = 0, max = 10000000 } # bench-edit",
+    "load_average_before": 3.13,
+    "first_check": {
+     "seconds": 39.762,
+     "cpu_seconds": 65.58,
+     "other_cpu_cores": 1.46,
+     "after_cold_build": true
+    },
+    "first_test": {
+     "seconds": 0.379,
+     "cpu_seconds": 0.98,
+     "other_cpu_cores": 0.02,
+     "after_cold_build": true
+    },
+    "check": {
+     "samples": [
+      {
+       "seconds": 0.135,
+       "cpu_seconds": 0.13,
+       "other_cpu_cores": 0.23,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.152,
+       "cpu_seconds": 0.13,
+       "other_cpu_cores": 0.45,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.151,
+       "cpu_seconds": 0.14,
+       "other_cpu_cores": 2.23,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.123,
+       "cpu_seconds": 0.13,
+       "other_cpu_cores": 0.36,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.145,
+       "cpu_seconds": 0.13,
+       "other_cpu_cores": 1.85,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.145
+    },
+    "test": {
+     "samples": [
+      {
+       "seconds": 0.33,
+       "cpu_seconds": 0.6,
+       "other_cpu_cores": 2.34,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.325,
+       "cpu_seconds": 0.62,
+       "other_cpu_cores": 1.54,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.34,
+       "cpu_seconds": 0.64,
+       "other_cpu_cores": 2.82,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.29,
+       "cpu_seconds": 0.57,
+       "other_cpu_cores": 0.25,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.296,
+       "cpu_seconds": 0.58,
+       "other_cpu_cores": 1.19,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.325
+    }
+   },
+   "size": {
+    "bytes": 3077816,
+    "files": 1,
+    "what": [
+     ".kumi/release/compare"
+    ]
+   },
+   "code": {
+    "application": 167,
+    "tests": 136,
+    "total": 303,
+    "files": [
+     {
+      "file": "kumi.toml",
+      "application": 3,
+      "tests": 4
+     },
+     {
+      "file": "layouts/main.html",
+      "application": 13,
+      "tests": 0
+     },
+     {
+      "file": "schema.sql",
+      "application": 29,
+      "tests": 0
+     },
+     {
+      "file": "scripts/health/ping/body.rs",
+      "application": 4,
+      "tests": 0
+     },
+     {
+      "file": "scripts/health/ping/spec.toml",
+      "application": 9,
+      "tests": 5
+     },
+     {
+      "file": "scripts/health/ping/view.html",
+      "application": 1,
+      "tests": 0
+     },
+     {
+      "file": "scripts/invoices/add_line/body.rs",
+      "application": 6,
+      "tests": 0
+     },
+     {
+      "file": "scripts/invoices/add_line/spec.toml",
+      "application": 30,
+      "tests": 41
+     },
+     {
+      "file": "scripts/invoices/list/body.rs",
+      "application": 4,
+      "tests": 0
+     },
+     {
+      "file": "scripts/invoices/list/spec.toml",
+      "application": 22,
+      "tests": 33
+     },
+     {
+      "file": "scripts/invoices/list/view.html",
+      "application": 5,
+      "tests": 0
+     },
+     {
+      "file": "scripts/invoices/show/body.rs",
+      "application": 5,
+      "tests": 0
+     },
+     {
+      "file": "scripts/invoices/show/spec.toml",
+      "application": 29,
+      "tests": 46
+     },
+     {
+      "file": "scripts/invoices/show/view.html",
+      "application": 7,
+      "tests": 0
+     },
+     {
+      "file": "seed.sql",
+      "application": 0,
+      "tests": 7
+     }
+    ],
+    "sha256": "cbcbfca09b44c451"
+   },
+   "verified": true,
+   "response_body_bytes": {
+    "ping": 11,
+    "invoice_json": 438,
+    "invoice_html": 849,
+    "list": 1952,
+    "add_line": 38
+   },
+   "start": {
+    "milliseconds": [
+     9.0,
+     9.52,
+     8.92,
+     8.68,
+     8.41,
+     8.67,
+     8.65,
+     8.67,
+     9.03,
+     8.5
+    ],
+    "median_ms": 8.675,
+    "min_ms": 8.41,
+    "idle_memory": {
+     "processes": 1,
+     "rss": 6156288,
+     "pss": 3490816,
+     "hwm": 6156288
+    },
+    "load_average_before": 1.81
+   },
+   "load": {
+    "default": {
+     "ping": {
+      "requests_per_second": 96900.0,
+      "latency_ms": {
+       "p50": 0.598,
+       "p90": 1.208,
+       "p99": 3.55,
+       "p999": 5.908,
+       "mean": 0.717,
+       "max": 18.8
+      },
+      "runs": [
+       {
+        "requests_per_second": 101700.5,
+        "latency_ms": {
+         "mean": 0.632,
+         "p50": 0.598,
+         "p90": 0.795,
+         "p99": 2.381,
+         "p999": 4.11,
+         "max": 9.477
+        },
+        "requests": 2035637,
+        "seconds": 20.02,
+        "bytes_per_response": 145.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 14557184,
+         "pss": 11996160,
+         "hwm": 14557184
+        },
+        "server_cpu_cores": 3.97,
+        "wrk_cpu_cores": 2.44,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 7.34,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18556 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 96900.0,
+        "latency_ms": {
+         "mean": 0.717,
+         "p50": 0.569,
+         "p90": 1.305,
+         "p99": 3.55,
+         "p999": 5.908,
+         "max": 18.8
+        },
+        "requests": 1944586,
+        "seconds": 20.07,
+        "bytes_per_response": 145.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 15081472,
+         "pss": 12413952,
+         "hwm": 15081472
+        },
+        "server_cpu_cores": 3.91,
+        "wrk_cpu_cores": 2.33,
+        "other_cpu_cores": 2.78,
+        "load_average_before": 27.58,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18554 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 93908.0,
+        "latency_ms": {
+         "mean": 0.776,
+         "p50": 0.605,
+         "p90": 1.208,
+         "p99": 4.132,
+         "p999": 14.293,
+         "max": 35.454
+        },
+        "requests": 1885187,
+        "seconds": 20.07,
+        "bytes_per_response": 145.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 13115392,
+         "pss": 10467328,
+         "hwm": 13115392
+        },
+        "server_cpu_cores": 3.84,
+        "wrk_cpu_cores": 2.28,
+        "other_cpu_cores": 2.21,
+        "load_average_before": 34.12,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18563 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 18392.2,
+      "latency_ms": {
+       "p50": 3.442,
+       "p90": 5.101,
+       "p99": 6.84,
+       "p999": 8.261,
+       "mean": 3.476,
+       "max": 14.524
+      },
+      "runs": [
+       {
+        "requests_per_second": 19015.1,
+        "latency_ms": {
+         "mean": 3.365,
+         "p50": 3.318,
+         "p90": 5.057,
+         "p99": 6.84,
+         "p999": 8.261,
+         "max": 13.699
+        },
+        "requests": 380808,
+        "seconds": 20.03,
+        "bytes_per_response": 572.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22753280,
+         "pss": 20123648,
+         "hwm": 22753280
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.52,
+        "other_cpu_cores": 0.92,
+        "load_average_before": 27.06,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18557 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 18341.4,
+        "latency_ms": {
+         "mean": 3.487,
+         "p50": 3.444,
+         "p90": 5.12,
+         "p99": 6.888,
+         "p999": 8.68,
+         "max": 20.684
+        },
+        "requests": 367160,
+        "seconds": 20.02,
+        "bytes_per_response": 572.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22786048,
+         "pss": 20125696,
+         "hwm": 22786048
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.49,
+        "other_cpu_cores": 2.79,
+        "load_average_before": 27.63,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18558 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 18392.2,
+        "latency_ms": {
+         "mean": 3.476,
+         "p50": 3.442,
+         "p90": 5.101,
+         "p99": 6.767,
+         "p999": 8.033,
+         "max": 14.524
+        },
+        "requests": 368154,
+        "seconds": 20.02,
+        "bytes_per_response": 572.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22822912,
+         "pss": 20065280,
+         "hwm": 22822912
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.53,
+        "other_cpu_cores": 1.92,
+        "load_average_before": 29.28,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18565 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 18319.3,
+      "latency_ms": {
+       "p50": 3.42,
+       "p90": 5.23,
+       "p99": 7.434,
+       "p999": 11.804,
+       "mean": 3.513,
+       "max": 30.644
+      },
+      "runs": [
+       {
+        "requests_per_second": 19164.5,
+        "latency_ms": {
+         "mean": 3.347,
+         "p50": 3.291,
+         "p90": 5.059,
+         "p99": 6.919,
+         "p999": 8.959,
+         "max": 44.745
+        },
+        "requests": 383856,
+        "seconds": 20.03,
+        "bytes_per_response": 1116.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22421504,
+         "pss": 19764224,
+         "hwm": 22421504
+        },
+        "server_cpu_cores": 4.0,
+        "wrk_cpu_cores": 0.52,
+        "other_cpu_cores": 0.78,
+        "load_average_before": 21.59,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18559 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 18319.3,
+        "latency_ms": {
+         "mean": 3.521,
+         "p50": 3.42,
+         "p90": 5.274,
+         "p99": 8.09,
+         "p999": 12.957,
+         "max": 30.644
+        },
+        "requests": 366974,
+        "seconds": 20.03,
+        "bytes_per_response": 1116.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22646784,
+         "pss": 19986432,
+         "hwm": 22646784
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.53,
+        "other_cpu_cores": 2.08,
+        "load_average_before": 36.0,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18560 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 18302.8,
+        "latency_ms": {
+         "mean": 3.513,
+         "p50": 3.439,
+         "p90": 5.23,
+         "p99": 7.434,
+         "p999": 11.804,
+         "max": 30.41
+        },
+        "requests": 366296,
+        "seconds": 20.01,
+        "bytes_per_response": 1116.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22364160,
+         "pss": 19715072,
+         "hwm": 22364160
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.53,
+        "other_cpu_cores": 2.09,
+        "load_average_before": 36.8,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18566 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 25886.4,
+      "latency_ms": {
+       "p50": 2.31,
+       "p90": 4.207,
+       "p99": 7.925,
+       "p999": 11.904,
+       "mean": 2.561,
+       "max": 24.765
+      },
+      "runs": [
+       {
+        "requests_per_second": 27406.8,
+        "latency_ms": {
+         "mean": 2.405,
+         "p50": 2.219,
+         "p90": 3.8,
+         "p99": 7.007,
+         "p999": 11.114,
+         "max": 32.914
+        },
+        "requests": 548551,
+        "seconds": 20.02,
+        "bytes_per_response": 2088.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22458368,
+         "pss": 19813376,
+         "hwm": 22458368
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.83,
+        "other_cpu_cores": 1.02,
+        "load_average_before": 36.74,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18560 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 25570.6,
+        "latency_ms": {
+         "mean": 2.615,
+         "p50": 2.335,
+         "p90": 4.351,
+         "p99": 8.481,
+         "p999": 12.966,
+         "max": 24.765
+        },
+        "requests": 512010,
+        "seconds": 20.02,
+        "bytes_per_response": 2088.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22429696,
+         "pss": 19757056,
+         "hwm": 22429696
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.79,
+        "other_cpu_cores": 1.82,
+        "load_average_before": 46.91,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18561 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 25886.4,
+        "latency_ms": {
+         "mean": 2.561,
+         "p50": 2.31,
+         "p90": 4.207,
+         "p99": 7.925,
+         "p999": 11.904,
+         "max": 23.725
+        },
+        "requests": 518459,
+        "seconds": 20.03,
+        "bytes_per_response": 2088.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 22417408,
+         "pss": 19748864,
+         "hwm": 22417408
+        },
+        "server_cpu_cores": 3.97,
+        "wrk_cpu_cores": 0.78,
+        "other_cpu_cores": 2.14,
+        "load_average_before": 44.52,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18567 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 7568.2,
+      "latency_ms": {
+       "p50": 8.357,
+       "p90": 152.878,
+       "p99": 673.44,
+       "p999": 1216.602,
+       "mean": 55.993,
+       "max": 1631.58
+      },
+      "runs": [
+       {
+        "requests_per_second": 7914.9,
+        "latency_ms": {
+         "mean": 55.993,
+         "p50": 8.332,
+         "p90": 154.732,
+         "p99": 673.44,
+         "p999": 1159.774,
+         "max": 1630.126
+        },
+        "requests": 158996,
+        "seconds": 20.09,
+        "bytes_per_response": 176.1,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 40714240,
+         "pss": 38242304,
+         "hwm": 41037824
+        },
+        "server_cpu_cores": 1.15,
+        "wrk_cpu_cores": 0.24,
+        "other_cpu_cores": 1.44,
+        "load_average_before": 38.78,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18561 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 7568.2,
+        "latency_ms": {
+         "mean": 56.563,
+         "p50": 8.357,
+         "p90": 152.878,
+         "p99": 697.107,
+         "p999": 1237.256,
+         "max": 1631.58
+        },
+        "requests": 152099,
+        "seconds": 20.1,
+        "bytes_per_response": 176.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 36671488,
+         "pss": 34007040,
+         "hwm": 36704256
+        },
+        "server_cpu_cores": 1.19,
+        "wrk_cpu_cores": 0.23,
+        "other_cpu_cores": 2.03,
+        "load_average_before": 44.89,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18562 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 7513.2,
+        "latency_ms": {
+         "mean": 54.914,
+         "p50": 8.359,
+         "p90": 146.006,
+         "p99": 667.361,
+         "p999": 1216.602,
+         "max": 1729.867
+        },
+        "requests": 150908,
+        "seconds": 20.09,
+        "bytes_per_response": 176.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 36577280,
+         "pss": 34033664,
+         "hwm": 36634624
+        },
+        "server_cpu_cores": 1.17,
+        "wrk_cpu_cores": 0.23,
+        "other_cpu_cores": 1.75,
+        "load_average_before": 47.33,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18568 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    }
+   }
+  },
+  "axum": {
+   "name": "axum",
+   "summary": "axum 0.8 on tokio (all cores), rusqlite through deadpool-sqlite (a reader pool and one writer), askama templates, serde",
+   "notes": {
+    "build": "The release profile is fat LTO with one codegen unit, the usual choice for the fastest binary; it is also what makes the cold build long, so the build with cargo's default release profile is shown too. The measured server is the LTO build.",
+    "code": "Counted: Cargo.toml, src/, templates/ and tests/. Cargo.lock is not counted."
+   },
+   "prepare": [],
+   "scripts": {
+    "build.sh": "#!/bin/sh\n# Production build: one binary at target/release/compare-axum.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec cargo build --release --locked\n",
+    "run.sh": "#!/bin/sh\n# The binary reads PORT and DB itself.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec target/release/compare-axum\n",
+    "test.sh": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\nexec cargo test --locked\n",
+    "check.sh": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\nexec cargo check --locked\n"
+   },
+   "build": {
+    "cold": [
+     {
+      "seconds": 59.633,
+      "cpu_seconds": 112.8,
+      "other_cpu_cores": 0.31,
+      "disturbed": false
+     },
+     {
+      "seconds": 59.056,
+      "cpu_seconds": 114.14,
+      "other_cpu_cores": 0.69,
+      "disturbed": false
+     }
+    ],
+    "load_average_before": 2.34,
+    "variants": [
+     {
+      "label": "with cargo's default release profile (no LTO, 16 codegen units)",
+      "env": {
+       "CARGO_PROFILE_RELEASE_LTO": "off",
+       "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+      },
+      "seconds": 48.604,
+      "cpu_seconds": 115.48,
+      "other_cpu_cores": 0.41,
+      "disturbed": false
+     }
+    ],
+    "cold_seconds": 59.3445
+   },
+   "edit": {
+    "file": "src/invoices.rs",
+    "line": "const MAX_UNIT_PRICE: i64 = 10000000; // bench-edit",
+    "load_average_before": 3.08,
+    "first_check": {
+     "seconds": 15.788,
+     "cpu_seconds": 58.22,
+     "other_cpu_cores": 7.62,
+     "after_cold_build": true
+    },
+    "first_test": {
+     "seconds": 9.691,
+     "cpu_seconds": 42.16,
+     "other_cpu_cores": 0.27,
+     "after_cold_build": true
+    },
+    "check": {
+     "samples": [
+      {
+       "seconds": 0.297,
+       "cpu_seconds": 0.28,
+       "other_cpu_cores": 0.29,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.336,
+       "cpu_seconds": 0.32,
+       "other_cpu_cores": 1.9,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.365,
+       "cpu_seconds": 0.31,
+       "other_cpu_cores": 1.64,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.308,
+       "cpu_seconds": 0.3,
+       "other_cpu_cores": 1.15,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.312,
+       "cpu_seconds": 0.3,
+       "other_cpu_cores": 1.41,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.312
+    },
+    "test": {
+     "samples": [
+      {
+       "seconds": 1.792,
+       "cpu_seconds": 1.51,
+       "other_cpu_cores": 0.21,
+       "disturbed": false
+      },
+      {
+       "seconds": 1.624,
+       "cpu_seconds": 1.54,
+       "other_cpu_cores": 1.11,
+       "disturbed": false
+      },
+      {
+       "seconds": 1.795,
+       "cpu_seconds": 1.63,
+       "other_cpu_cores": 2.21,
+       "disturbed": false
+      },
+      {
+       "seconds": 1.947,
+       "cpu_seconds": 1.62,
+       "other_cpu_cores": 1.53,
+       "disturbed": false
+      },
+      {
+       "seconds": 1.837,
+       "cpu_seconds": 1.66,
+       "other_cpu_cores": 1.5,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 1.795
+    }
+   },
+   "size": {
+    "bytes": 3388784,
+    "files": 1,
+    "what": [
+     "target/release/compare-axum"
+    ]
+   },
+   "code": {
+    "application": 428,
+    "tests": 161,
+    "total": 589,
+    "files": [
+     {
+      "file": "Cargo.toml",
+      "application": 30,
+      "tests": 0
+     },
+     {
+      "file": "src/auth.rs",
+      "application": 20,
+      "tests": 0
+     },
+     {
+      "file": "src/db.rs",
+      "application": 49,
+      "tests": 0
+     },
+     {
+      "file": "src/error.rs",
+      "application": 79,
+      "tests": 0
+     },
+     {
+      "file": "src/invoices.rs",
+      "application": 182,
+      "tests": 0
+     },
+     {
+      "file": "src/lib.rs",
+      "application": 22,
+      "tests": 0
+     },
+     {
+      "file": "src/main.rs",
+      "application": 20,
+      "tests": 0
+     },
+     {
+      "file": "templates/base.html",
+      "application": 13,
+      "tests": 0
+     },
+     {
+      "file": "templates/invoice.html",
+      "application": 13,
+      "tests": 0
+     },
+     {
+      "file": "tests/api.rs",
+      "application": 0,
+      "tests": 161
+     }
+    ],
+    "sha256": "5d37992fdca7c142"
+   },
+   "verified": true,
+   "response_body_bytes": {
+    "ping": 11,
+    "invoice_json": 438,
+    "invoice_html": 849,
+    "list": 1952,
+    "add_line": 38
+   },
+   "start": {
+    "milliseconds": [
+     6.11,
+     9.12,
+     5.52,
+     5.5,
+     5.49,
+     5.46,
+     5.62,
+     5.5,
+     6.03,
+     5.47
+    ],
+    "median_ms": 5.51,
+    "min_ms": 5.46,
+    "idle_memory": {
+     "processes": 1,
+     "rss": 4444160,
+     "pss": 1822720,
+     "hwm": 4444160
+    },
+    "load_average_before": 1.66
+   },
+   "load": {
+    "default": {
+     "ping": {
+      "requests_per_second": 218761.9,
+      "latency_ms": {
+       "p50": 0.25,
+       "p90": 0.469,
+       "p99": 2.772,
+       "p999": 4.239,
+       "mean": 0.344,
+       "max": 12.221
+      },
+      "runs": [
+       {
+        "requests_per_second": 218761.9,
+        "latency_ms": {
+         "mean": 0.344,
+         "p50": 0.247,
+         "p90": 0.469,
+         "p99": 2.772,
+         "p999": 4.239,
+         "max": 12.221
+        },
+        "requests": 4378670,
+        "seconds": 20.02,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 6705152,
+         "pss": 3950592,
+         "hwm": 6791168
+        },
+        "server_cpu_cores": 3.57,
+        "wrk_cpu_cores": 3.21,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 27.57,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18562 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 191741.6,
+        "latency_ms": {
+         "mean": 0.412,
+         "p50": 0.258,
+         "p90": 0.746,
+         "p99": 2.976,
+         "p999": 4.679,
+         "max": 12.692
+        },
+        "requests": 3843490,
+        "seconds": 20.05,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 6762496,
+         "pss": 4071424,
+         "hwm": 6955008
+        },
+        "server_cpu_cores": 3.15,
+        "wrk_cpu_cores": 2.8,
+        "other_cpu_cores": 0.96,
+        "load_average_before": 5.88,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18593 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 221761.2,
+        "latency_ms": {
+         "mean": 0.339,
+         "p50": 0.25,
+         "p90": 0.437,
+         "p99": 2.76,
+         "p999": 4.188,
+         "max": 11.443
+        },
+        "requests": 4442096,
+        "seconds": 20.03,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 7368704,
+         "pss": 4642816,
+         "hwm": 7426048
+        },
+        "server_cpu_cores": 3.68,
+        "wrk_cpu_cores": 3.27,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 31.2,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18569 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 17959.2,
+      "latency_ms": {
+       "p50": 3.467,
+       "p90": 4.05,
+       "p99": 5.405,
+       "p999": 6.831,
+       "mean": 3.558,
+       "max": 9.163
+      },
+      "runs": [
+       {
+        "requests_per_second": 19020.6,
+        "latency_ms": {
+         "mean": 3.357,
+         "p50": 3.325,
+         "p90": 3.688,
+         "p99": 5.405,
+         "p999": 6.831,
+         "max": 8.07
+        },
+        "requests": 380843,
+        "seconds": 20.02,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 14274560,
+         "pss": 11455488,
+         "hwm": 14274560
+        },
+        "server_cpu_cores": 3.68,
+        "wrk_cpu_cores": 0.35,
+        "other_cpu_cores": 0.87,
+        "load_average_before": 20.63,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18563 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 17823.2,
+        "latency_ms": {
+         "mean": 3.586,
+         "p50": 3.467,
+         "p90": 4.077,
+         "p99": 6.087,
+         "p999": 7.829,
+         "max": 14.656
+        },
+        "requests": 356695,
+        "seconds": 20.01,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 14663680,
+         "pss": 11972608,
+         "hwm": 14663680
+        },
+        "server_cpu_cores": 3.47,
+        "wrk_cpu_cores": 0.4,
+        "other_cpu_cores": 2.78,
+        "load_average_before": 10.8,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18595 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 17959.2,
+        "latency_ms": {
+         "mean": 3.558,
+         "p50": 3.479,
+         "p90": 4.05,
+         "p99": 5.003,
+         "p999": 6.594,
+         "max": 9.163
+        },
+        "requests": 359456,
+        "seconds": 20.02,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 14376960,
+         "pss": 11594752,
+         "hwm": 14454784
+        },
+        "server_cpu_cores": 3.62,
+        "wrk_cpu_cores": 0.37,
+        "other_cpu_cores": 1.42,
+        "load_average_before": 22.58,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18570 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 18485.4,
+      "latency_ms": {
+       "p50": 3.396,
+       "p90": 3.876,
+       "p99": 4.882,
+       "p999": 6.672,
+       "mean": 3.45,
+       "max": 9.534
+      },
+      "runs": [
+       {
+        "requests_per_second": 18972.9,
+        "latency_ms": {
+         "mean": 3.367,
+         "p50": 3.338,
+         "p90": 3.681,
+         "p99": 4.905,
+         "p999": 6.807,
+         "max": 9.76
+        },
+        "requests": 379777,
+        "seconds": 20.02,
+        "bytes_per_response": 966.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 14327808,
+         "pss": 11504640,
+         "hwm": 14327808
+        },
+        "server_cpu_cores": 3.72,
+        "wrk_cpu_cores": 0.37,
+        "other_cpu_cores": 1.09,
+        "load_average_before": 17.58,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18564 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 18400.8,
+        "latency_ms": {
+         "mean": 3.473,
+         "p50": 3.423,
+         "p90": 3.876,
+         "p99": 4.691,
+         "p999": 6.45,
+         "max": 9.534
+        },
+        "requests": 368163,
+        "seconds": 20.01,
+        "bytes_per_response": 966.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 14024704,
+         "pss": 11237376,
+         "hwm": 14163968
+        },
+        "server_cpu_cores": 3.55,
+        "wrk_cpu_cores": 0.39,
+        "other_cpu_cores": 2.13,
+        "load_average_before": 12.47,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18596 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 18485.4,
+        "latency_ms": {
+         "mean": 3.45,
+         "p50": 3.396,
+         "p90": 3.894,
+         "p99": 4.882,
+         "p999": 6.672,
+         "max": 8.429
+        },
+        "requests": 371559,
+        "seconds": 20.1,
+        "bytes_per_response": 966.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 14331904,
+         "pss": 11497472,
+         "hwm": 14331904
+        },
+        "server_cpu_cores": 3.52,
+        "wrk_cpu_cores": 0.38,
+        "other_cpu_cores": 2.14,
+        "load_average_before": 19.66,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18571 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 23559.7,
+      "latency_ms": {
+       "p50": 2.531,
+       "p90": 3.216,
+       "p99": 4.64,
+       "p999": 6.303,
+       "mean": 2.711,
+       "max": 9.482
+      },
+      "runs": [
+       {
+        "requests_per_second": 23047.4,
+        "latency_ms": {
+         "mean": 2.922,
+         "p50": 2.531,
+         "p90": 3.507,
+         "p99": 10.807,
+         "p999": 14.985,
+         "max": 21.107
+        },
+        "requests": 461432,
+        "seconds": 20.02,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 15241216,
+         "pss": 12432384,
+         "hwm": 15241216
+        },
+        "server_cpu_cores": 3.33,
+        "wrk_cpu_cores": 0.44,
+        "other_cpu_cores": 2.46,
+        "load_average_before": 14.71,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18565 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 23559.7,
+        "latency_ms": {
+         "mean": 2.711,
+         "p50": 2.624,
+         "p90": 3.216,
+         "p99": 4.64,
+         "p999": 6.303,
+         "max": 9.482
+        },
+        "requests": 471483,
+        "seconds": 20.01,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 15015936,
+         "pss": 12190720,
+         "hwm": 15015936
+        },
+        "server_cpu_cores": 3.48,
+        "wrk_cpu_cores": 0.48,
+        "other_cpu_cores": 2.97,
+        "load_average_before": 12.65,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18598 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 24690.0,
+        "latency_ms": {
+         "mean": 2.58,
+         "p50": 2.522,
+         "p90": 2.964,
+         "p99": 4.206,
+         "p999": 5.955,
+         "max": 8.557
+        },
+        "requests": 496259,
+        "seconds": 20.1,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 13959168,
+         "pss": 11176960,
+         "hwm": 14004224
+        },
+        "server_cpu_cores": 3.59,
+        "wrk_cpu_cores": 0.49,
+        "other_cpu_cores": 2.05,
+        "load_average_before": 17.54,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18572 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 5396.3,
+      "latency_ms": {
+       "p50": 7.223,
+       "p90": 29.807,
+       "p99": 55.063,
+       "p999": 97.006,
+       "mean": 13.825,
+       "max": 120.813
+      },
+      "runs": [
+       {
+        "requests_per_second": 5396.3,
+        "latency_ms": {
+         "mean": 13.825,
+         "p50": 7.223,
+         "p90": 29.807,
+         "p99": 55.063,
+         "p999": 97.006,
+         "max": 120.813
+        },
+        "requests": 108372,
+        "seconds": 20.08,
+        "bytes_per_response": 149.7,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 12685312,
+         "pss": 9849856,
+         "hwm": 12685312
+        },
+        "server_cpu_cores": 0.76,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 2.03,
+        "load_average_before": 12.91,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18566 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 5251.9,
+        "latency_ms": {
+         "mean": 13.644,
+         "p50": 8.128,
+         "p90": 28.349,
+         "p99": 52.374,
+         "p999": 64.53,
+         "max": 70.192
+        },
+        "requests": 105508,
+        "seconds": 20.09,
+        "bytes_per_response": 149.7,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 12976128,
+         "pss": 10226688,
+         "hwm": 13127680
+        },
+        "server_cpu_cores": 0.74,
+        "wrk_cpu_cores": 0.12,
+        "other_cpu_cores": 2.93,
+        "load_average_before": 6.31,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18552 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 5765.9,
+        "latency_ms": {
+         "mean": 14.874,
+         "p50": 6.028,
+         "p90": 30.688,
+         "p99": 98.795,
+         "p999": 254.103,
+         "max": 276.451
+        },
+        "requests": 115809,
+        "seconds": 20.09,
+        "bytes_per_response": 149.8,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 12353536,
+         "pss": 9612288,
+         "hwm": 12460032
+        },
+        "server_cpu_cores": 0.72,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 1.17,
+        "load_average_before": 7.59,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18576 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    }
+   }
+  },
+  "express": {
+   "name": "Express (Node)",
+   "summary": "Express 5.3 on Node 26 (one process; one worker per hardware thread in the all-cores rows), better-sqlite3, EJS templates, plain JavaScript",
+   "notes": {
+    "build": "Plain JavaScript, so there is nothing to compile: the build is `npm ci` from npm's download cache, with the prebuilt better-sqlite3 binary.",
+    "size": "The Node binary, the sources and the production packages (`npm ls --omit=dev`): express, better-sqlite3, ejs and what they depend on. The linter and the test client are not deployed.",
+    "edit_check": "The check is ESLint with its recommended rules over the whole project, the closest JavaScript has to a compile check. `node --check` on the one file is faster and finds only syntax errors.",
+    "all_cores": "`run-all-cores.sh` forks one worker per hardware thread with Node's cluster module. Every worker has its own SQLite connection, so writers wait for each other on the file lock.",
+    "tests": "Each test opens a new in-memory SQLite database.",
+    "code": "Counted: package.json, eslint.config.js, src/, views/ and test/. package-lock.json is not counted."
+   },
+   "prepare": [],
+   "scripts": {
+    "build.sh": "#!/bin/sh\n# Plain JavaScript: nothing to compile. The production build is installing the dependencies\n# exactly as locked (express, better-sqlite3, ejs; eslint and supertest for check.sh and test.sh).\nset -eu\ncd \"$(dirname \"$0\")\"\nexec npm ci --no-audit --no-fund\n",
+    "run.sh": "#!/bin/sh\n# One Node process. src/server.js reads PORT and DB.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec env NODE_ENV=production node src/server.js\n",
+    "test.sh": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\nexec node --test\n",
+    "check.sh": "#!/bin/sh\n# JavaScript has no compile step: the check is the linter (syntax errors, undefined names, unused variables).\nset -eu\ncd \"$(dirname \"$0\")\"\nexec node_modules/.bin/eslint .\n",
+    "run-all-cores.sh": "#!/bin/sh\n# One worker per hardware thread with Node's cluster module.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec env NODE_ENV=production node src/cluster.js\n"
+   },
+   "build": {
+    "cold": [
+     {
+      "seconds": 1.103,
+      "cpu_seconds": 1.64,
+      "other_cpu_cores": 0.13,
+      "disturbed": false
+     }
+    ],
+    "load_average_before": 2.27,
+    "cold_seconds": 1.103
+   },
+   "edit": {
+    "file": "src/invoices.js",
+    "line": "const MAX_UNIT_PRICE = 10000000; // bench-edit",
+    "load_average_before": 5.7,
+    "first_check": {
+     "seconds": 0.312,
+     "cpu_seconds": 0.42,
+     "other_cpu_cores": 1.55,
+     "after_cold_build": true
+    },
+    "first_test": {
+     "seconds": 0.325,
+     "cpu_seconds": 0.42,
+     "other_cpu_cores": 1.63,
+     "after_cold_build": true
+    },
+    "check": {
+     "samples": [
+      {
+       "seconds": 0.276,
+       "cpu_seconds": 0.37,
+       "other_cpu_cores": 1.56,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.309,
+       "cpu_seconds": 0.41,
+       "other_cpu_cores": 1.6,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.264,
+       "cpu_seconds": 0.35,
+       "other_cpu_cores": 1.27,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.263,
+       "cpu_seconds": 0.35,
+       "other_cpu_cores": 1.41,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.286,
+       "cpu_seconds": 0.38,
+       "other_cpu_cores": 2.49,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.276
+    },
+    "test": {
+     "samples": [
+      {
+       "seconds": 0.294,
+       "cpu_seconds": 0.39,
+       "other_cpu_cores": 1.71,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.28,
+       "cpu_seconds": 0.37,
+       "other_cpu_cores": 1.33,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.289,
+       "cpu_seconds": 0.37,
+       "other_cpu_cores": 1.48,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.297,
+       "cpu_seconds": 0.39,
+       "other_cpu_cores": 1.23,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.282,
+       "cpu_seconds": 0.37,
+       "other_cpu_cores": 1.3,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.289
+    }
+   },
+   "size": {
+    "bytes": 181106201,
+    "files": 688,
+    "what": [
+     "package.json",
+     "src",
+     "views",
+     "node_modules/express",
+     "npm ls --omit=dev --all --parseable | tail -n +2",
+     "node"
+    ]
+   },
+   "code": {
+    "application": 198,
+    "tests": 116,
+    "total": 314,
+    "files": [
+     {
+      "file": "eslint.config.js",
+      "application": 9,
+      "tests": 0
+     },
+     {
+      "file": "package.json",
+      "application": 24,
+      "tests": 0
+     },
+     {
+      "file": "src/app.js",
+      "application": 24,
+      "tests": 0
+     },
+     {
+      "file": "src/auth.js",
+      "application": 8,
+      "tests": 0
+     },
+     {
+      "file": "src/cluster.js",
+      "application": 18,
+      "tests": 0
+     },
+     {
+      "file": "src/db.js",
+      "application": 11,
+      "tests": 0
+     },
+     {
+      "file": "src/invoices.js",
+      "application": 70,
+      "tests": 0
+     },
+     {
+      "file": "src/server.js",
+      "application": 11,
+      "tests": 0
+     },
+     {
+      "file": "test/app.test.js",
+      "application": 0,
+      "tests": 116
+     },
+     {
+      "file": "views/footer.ejs",
+      "application": 3,
+      "tests": 0
+     },
+     {
+      "file": "views/header.ejs",
+      "application": 9,
+      "tests": 0
+     },
+     {
+      "file": "views/invoice.ejs",
+      "application": 11,
+      "tests": 0
+     }
+    ],
+    "sha256": "e163e923de962f76"
+   },
+   "verified": true,
+   "response_body_bytes": {
+    "ping": 11,
+    "invoice_json": 438,
+    "invoice_html": 848,
+    "list": 1952,
+    "add_line": 38
+   },
+   "start": {
+    "milliseconds": [
+     130.92,
+     119.22,
+     121.2,
+     125.53,
+     125.05,
+     121.18,
+     120.33,
+     130.96,
+     127.45,
+     133.7
+    ],
+    "median_ms": 125.28999999999999,
+    "min_ms": 119.22,
+    "idle_memory": {
+     "processes": 1,
+     "rss": 80764928,
+     "pss": 25767936,
+     "hwm": 80764928
+    },
+    "load_average_before": 1.93
+   },
+   "load": {
+    "default": {
+     "ping": {
+      "requests_per_second": 26453.2,
+      "latency_ms": {
+       "p50": 2.338,
+       "p90": 2.719,
+       "p99": 3.636,
+       "p999": 7.969,
+       "mean": 2.433,
+       "max": 66.939
+      },
+      "runs": [
+       {
+        "requests_per_second": 26453.2,
+        "latency_ms": {
+         "mean": 2.433,
+         "p50": 2.338,
+         "p90": 2.719,
+         "p99": 3.636,
+         "p999": 5.996,
+         "max": 66.939
+        },
+        "requests": 529629,
+        "seconds": 20.02,
+        "bytes_per_response": 222.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 118349824,
+         "pss": 62981120,
+         "hwm": 118349824
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.45,
+        "other_cpu_cores": 2.03,
+        "load_average_before": 9.67,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18567 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 25153.8,
+        "latency_ms": {
+         "mean": 2.559,
+         "p50": 2.393,
+         "p90": 3.062,
+         "p99": 4.443,
+         "p999": 8.391,
+         "max": 63.033
+        },
+        "requests": 503795,
+        "seconds": 20.03,
+        "bytes_per_response": 222.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 117989376,
+         "pss": 61943808,
+         "hwm": 117989376
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 0.45,
+        "other_cpu_cores": 1.61,
+        "load_average_before": 7.51,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18581 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 27388.8,
+        "latency_ms": {
+         "mean": 2.36,
+         "p50": 2.259,
+         "p90": 2.555,
+         "p99": 3.127,
+         "p999": 7.969,
+         "max": 75.875
+        },
+        "requests": 548183,
+        "seconds": 20.01,
+        "bytes_per_response": 222.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 118308864,
+         "pss": 64934912,
+         "hwm": 118308864
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.45,
+        "other_cpu_cores": 0.96,
+        "load_average_before": 6.6,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18577 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 7891.9,
+      "latency_ms": {
+       "p50": 7.962,
+       "p90": 8.763,
+       "p99": 12.068,
+       "p999": 117.566,
+       "mean": 8.352,
+       "max": 249.431
+      },
+      "runs": [
+       {
+        "requests_per_second": 7912.3,
+        "latency_ms": {
+         "mean": 8.352,
+         "p50": 7.962,
+         "p90": 8.763,
+         "p99": 10.433,
+         "p999": 125.309,
+         "max": 267.004
+        },
+        "requests": 158437,
+        "seconds": 20.02,
+        "bytes_per_response": 665.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 111476736,
+         "pss": 55934976,
+         "hwm": 111476736
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.16,
+        "other_cpu_cores": 2.9,
+        "load_average_before": 4.94,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18569 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 7891.9,
+        "latency_ms": {
+         "mean": 8.347,
+         "p50": 7.929,
+         "p90": 8.731,
+         "p99": 12.068,
+         "p999": 117.566,
+         "max": 249.431
+        },
+        "requests": 157985,
+        "seconds": 20.02,
+        "bytes_per_response": 665.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 110956544,
+         "pss": 54928384,
+         "hwm": 110956544
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.16,
+        "other_cpu_cores": 1.24,
+        "load_average_before": 6.9,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18582 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 7526.1,
+        "latency_ms": {
+         "mean": 8.679,
+         "p50": 8.737,
+         "p90": 9.318,
+         "p99": 13.5,
+         "p999": 95.555,
+         "max": 226.129
+        },
+        "requests": 150698,
+        "seconds": 20.02,
+        "bytes_per_response": 665.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 111779840,
+         "pss": 58381312,
+         "hwm": 111779840
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.14,
+        "other_cpu_cores": 0.88,
+        "load_average_before": 5.99,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18578 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 5594.8,
+      "latency_ms": {
+       "p50": 11.255,
+       "p90": 12.162,
+       "p99": 15.039,
+       "p999": 179.932,
+       "mean": 11.874,
+       "max": 338.624
+      },
+      "runs": [
+       {
+        "requests_per_second": 5513.4,
+        "latency_ms": {
+         "mean": 12.159,
+         "p50": 11.48,
+         "p90": 12.135,
+         "p99": 14.799,
+         "p999": 209.886,
+         "max": 377.469
+        },
+        "requests": 110377,
+        "seconds": 20.02,
+        "bytes_per_response": 1069.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 114057216,
+         "pss": 58337280,
+         "hwm": 114794496
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 2.73,
+        "load_average_before": 4.73,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18570 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 5594.8,
+        "latency_ms": {
+         "mean": 11.874,
+         "p50": 11.255,
+         "p90": 12.162,
+         "p99": 15.039,
+         "p999": 179.932,
+         "max": 338.624
+        },
+        "requests": 112036,
+        "seconds": 20.03,
+        "bytes_per_response": 1069.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 115064832,
+         "pss": 59015168,
+         "hwm": 115064832
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 0.79,
+        "load_average_before": 7.1,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18585 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 5641.9,
+        "latency_ms": {
+         "mean": 11.734,
+         "p50": 11.026,
+         "p90": 12.499,
+         "p99": 19.296,
+         "p999": 172.708,
+         "max": 325.281
+        },
+        "requests": 113014,
+        "seconds": 20.03,
+        "bytes_per_response": 1069.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 115134464,
+         "pss": 61270016,
+         "hwm": 116166656
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 0.87,
+        "load_average_before": 4.48,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18579 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 8511.4,
+      "latency_ms": {
+       "p50": 7.235,
+       "p90": 7.825,
+       "p99": 9.665,
+       "p999": 82.644,
+       "mean": 7.745,
+       "max": 210.566
+      },
+      "runs": [
+       {
+        "requests_per_second": 8511.4,
+        "latency_ms": {
+         "mean": 7.745,
+         "p50": 7.446,
+         "p90": 7.825,
+         "p99": 9.104,
+         "p999": 109.118,
+         "max": 236.958
+        },
+        "requests": 170342,
+        "seconds": 20.01,
+        "bytes_per_response": 2167.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 115605504,
+         "pss": 60560384,
+         "hwm": 115605504
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.17,
+        "other_cpu_cores": 2.66,
+        "load_average_before": 4.63,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18571 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 8786.5,
+        "latency_ms": {
+         "mean": 7.412,
+         "p50": 7.151,
+         "p90": 7.667,
+         "p99": 9.665,
+         "p999": 75.932,
+         "max": 194.459
+        },
+        "requests": 175937,
+        "seconds": 20.02,
+        "bytes_per_response": 2167.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 115658752,
+         "pss": 60100608,
+         "hwm": 115658752
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.18,
+        "other_cpu_cores": 0.58,
+        "load_average_before": 5.24,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18586 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 8417.1,
+        "latency_ms": {
+         "mean": 7.761,
+         "p50": 7.235,
+         "p90": 8.366,
+         "p99": 15.321,
+         "p999": 82.644,
+         "max": 210.566
+        },
+        "requests": 168480,
+        "seconds": 20.02,
+        "bytes_per_response": 2167.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 116277248,
+         "pss": 62978048,
+         "hwm": 116277248
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.16,
+        "other_cpu_cores": 0.22,
+        "load_average_before": 3.82,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18580 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 4638.3,
+      "latency_ms": {
+       "p50": 8.589,
+       "p90": 35.145,
+       "p99": 52.943,
+       "p999": 183.419,
+       "mean": 15.742,
+       "max": 364.19
+      },
+      "runs": [
+       {
+        "requests_per_second": 4620.6,
+        "latency_ms": {
+         "mean": 16.159,
+         "p50": 8.941,
+         "p90": 35.145,
+         "p99": 56.405,
+         "p999": 293.568,
+         "max": 499.794
+        },
+        "requests": 92851,
+        "seconds": 20.1,
+        "bytes_per_response": 253.6,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 126623744,
+         "pss": 71547904,
+         "hwm": 126623744
+        },
+        "server_cpu_cores": 0.65,
+        "wrk_cpu_cores": 0.09,
+        "other_cpu_cores": 2.37,
+        "load_average_before": 5.33,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18573 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 4638.3,
+        "latency_ms": {
+         "mean": 15.742,
+         "p50": 8.589,
+         "p90": 36.295,
+         "p99": 52.943,
+         "p999": 167.22,
+         "max": 346.62
+        },
+        "requests": 93198,
+        "seconds": 20.09,
+        "bytes_per_response": 253.6,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 125235200,
+         "pss": 69373952,
+         "hwm": 125235200
+        },
+        "server_cpu_cores": 0.64,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 1.99,
+        "load_average_before": 4.48,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18587 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 5220.2,
+        "latency_ms": {
+         "mean": 13.685,
+         "p50": 7.778,
+         "p90": 28.513,
+         "p99": 36.325,
+         "p999": 183.419,
+         "max": 364.19
+        },
+        "requests": 104874,
+        "seconds": 20.09,
+        "bytes_per_response": 253.6,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 127205376,
+         "pss": 73720832,
+         "hwm": 127205376
+        },
+        "server_cpu_cores": 0.67,
+        "wrk_cpu_cores": 0.1,
+        "other_cpu_cores": 0.26,
+        "load_average_before": 2.92,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18581 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    },
+    "all cores": {
+     "ping": {
+      "requests_per_second": 56572.7,
+      "latency_ms": {
+       "p50": 1.07,
+       "p90": 1.516,
+       "p99": 2.941,
+       "p999": 6.105,
+       "mean": 1.151,
+       "max": 34.578
+      },
+      "runs": [
+       {
+        "requests_per_second": 57243.2,
+        "latency_ms": {
+         "mean": 1.13,
+         "p50": 1.071,
+         "p90": 1.397,
+         "p99": 2.455,
+         "p999": 6.105,
+         "max": 34.578
+        },
+        "requests": 1150570,
+        "seconds": 20.1,
+        "bytes_per_response": 222.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 471506944,
+         "pss": 203496448,
+         "hwm": 471506944
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 1.04,
+        "other_cpu_cores": 1.66,
+        "load_average_before": 5.04,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18574 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 56239.7,
+        "latency_ms": {
+         "mean": 1.168,
+         "p50": 1.07,
+         "p90": 1.608,
+         "p99": 3.212,
+         "p999": 6.878,
+         "max": 36.84
+        },
+        "requests": 1125555,
+        "seconds": 20.01,
+        "bytes_per_response": 222.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 461787136,
+         "pss": 190534656,
+         "hwm": 461787136
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 1.01,
+        "other_cpu_cores": 1.31,
+        "load_average_before": 4.2,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18588 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 56572.7,
+        "latency_ms": {
+         "mean": 1.151,
+         "p50": 1.051,
+         "p90": 1.516,
+         "p99": 2.941,
+         "p999": 5.748,
+         "max": 27.499
+        },
+        "requests": 1132392,
+        "seconds": 20.02,
+        "bytes_per_response": 222.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 470159360,
+         "pss": 206860288,
+         "hwm": 470159360
+        },
+        "server_cpu_cores": 4.0,
+        "wrk_cpu_cores": 1.03,
+        "other_cpu_cores": 0.61,
+        "load_average_before": 3.45,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18582 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 21177.3,
+      "latency_ms": {
+       "p50": 2.904,
+       "p90": 3.471,
+       "p99": 6.645,
+       "p999": 12.753,
+       "mean": 3.043,
+       "max": 47.267
+      },
+      "runs": [
+       {
+        "requests_per_second": 21523.5,
+        "latency_ms": {
+         "mean": 2.988,
+         "p50": 2.904,
+         "p90": 3.361,
+         "p99": 6.066,
+         "p999": 9.818,
+         "max": 47.267
+        },
+        "requests": 430801,
+        "seconds": 20.02,
+        "bytes_per_response": 665.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 462999552,
+         "pss": 194881536,
+         "hwm": 465731584
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.42,
+        "other_cpu_cores": 1.75,
+        "load_average_before": 5.98,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18575 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 21177.3,
+        "latency_ms": {
+         "mean": 3.043,
+         "p50": 3.073,
+         "p90": 3.708,
+         "p99": 6.645,
+         "p999": 12.753,
+         "max": 49.59
+        },
+        "requests": 425650,
+        "seconds": 20.1,
+        "bytes_per_response": 665.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 455860224,
+         "pss": 184857600,
+         "hwm": 458059776
+        },
+        "server_cpu_cores": 4.0,
+        "wrk_cpu_cores": 0.43,
+        "other_cpu_cores": 1.17,
+        "load_average_before": 5.49,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18589 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 21142.6,
+        "latency_ms": {
+         "mean": 3.054,
+         "p50": 2.845,
+         "p90": 3.471,
+         "p99": 7.214,
+         "p999": 13.442,
+         "max": 40.853
+        },
+        "requests": 424960,
+        "seconds": 20.1,
+        "bytes_per_response": 665.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 465842176,
+         "pss": 202089472,
+         "hwm": 468656128
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.42,
+        "other_cpu_cores": 0.22,
+        "load_average_before": 4.19,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18583 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 15047.7,
+      "latency_ms": {
+       "p50": 4.041,
+       "p90": 5.07,
+       "p99": 10.271,
+       "p999": 17.313,
+       "mean": 4.341,
+       "max": 46.125
+      },
+      "runs": [
+       {
+        "requests_per_second": 15196.5,
+        "latency_ms": {
+         "mean": 4.243,
+         "p50": 4.043,
+         "p90": 4.657,
+         "p99": 8.761,
+         "p999": 17.313,
+         "max": 46.125
+        },
+        "requests": 304199,
+        "seconds": 20.02,
+        "bytes_per_response": 1069.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 514072576,
+         "pss": 244131840,
+         "hwm": 514113536
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.3,
+        "other_cpu_cores": 1.61,
+        "load_average_before": 6.22,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18576 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 14894.1,
+        "latency_ms": {
+         "mean": 4.341,
+         "p50": 4.041,
+         "p90": 5.07,
+         "p99": 10.271,
+         "p999": 17.214,
+         "max": 44.754
+        },
+        "requests": 298252,
+        "seconds": 20.02,
+        "bytes_per_response": 1069.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 509423616,
+         "pss": 236217344,
+         "hwm": 511361024
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.31,
+        "other_cpu_cores": 1.4,
+        "load_average_before": 5.51,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18590 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 15047.7,
+        "latency_ms": {
+         "mean": 4.355,
+         "p50": 3.568,
+         "p90": 5.926,
+         "p99": 10.548,
+         "p999": 35.621,
+         "max": 117.792
+        },
+        "requests": 301233,
+        "seconds": 20.02,
+        "bytes_per_response": 1069.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 503033856,
+         "pss": 236785664,
+         "hwm": 504614912
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.32,
+        "other_cpu_cores": 0.51,
+        "load_average_before": 4.46,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18584 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 23079.1,
+      "latency_ms": {
+       "p50": 2.677,
+       "p90": 3.077,
+       "p99": 5.602,
+       "p999": 9.83,
+       "mean": 2.786,
+       "max": 46.384
+      },
+      "runs": [
+       {
+        "requests_per_second": 23122.0,
+        "latency_ms": {
+         "mean": 2.775,
+         "p50": 2.602,
+         "p90": 3.077,
+         "p99": 5.602,
+         "p999": 9.874,
+         "max": 54.576
+        },
+        "requests": 464728,
+        "seconds": 20.1,
+        "bytes_per_response": 2167.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 473120768,
+         "pss": 205140992,
+         "hwm": 473120768
+        },
+        "server_cpu_cores": 4.0,
+        "wrk_cpu_cores": 0.45,
+        "other_cpu_cores": 1.21,
+        "load_average_before": 6.21,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18577 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 23079.1,
+        "latency_ms": {
+         "mean": 2.786,
+         "p50": 2.677,
+         "p90": 3.044,
+         "p99": 5.546,
+         "p999": 9.598,
+         "max": 45.655
+        },
+        "requests": 461894,
+        "seconds": 20.01,
+        "bytes_per_response": 2167.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 472162304,
+         "pss": 201891840,
+         "hwm": 472162304
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.48,
+        "other_cpu_cores": 0.54,
+        "load_average_before": 5.45,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18591 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 22990.9,
+        "latency_ms": {
+         "mean": 2.808,
+         "p50": 3.035,
+         "p90": 3.729,
+         "p99": 6.255,
+         "p999": 9.83,
+         "max": 46.384
+        },
+        "requests": 460142,
+        "seconds": 20.01,
+        "bytes_per_response": 2167.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 476725248,
+         "pss": 214282240,
+         "hwm": 476725248
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.46,
+        "other_cpu_cores": 0.86,
+        "load_average_before": 4.51,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18585 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 6542.7,
+      "latency_ms": {
+       "p50": 9.159,
+       "p90": 32.614,
+       "p99": 133.827,
+       "p999": 337.282,
+       "mean": 15.316,
+       "max": 451.166
+      },
+      "runs": [
+       {
+        "requests_per_second": 6850.4,
+        "latency_ms": {
+         "mean": 15.316,
+         "p50": 8.973,
+         "p90": 32.584,
+         "p99": 133.827,
+         "p999": 337.282,
+         "max": 451.166
+        },
+        "requests": 137636,
+        "seconds": 20.09,
+        "bytes_per_response": 253.9,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 490745856,
+         "pss": 212029440,
+         "hwm": 490745856
+        },
+        "server_cpu_cores": 1.18,
+        "wrk_cpu_cores": 0.14,
+        "other_cpu_cores": 1.5,
+        "load_average_before": 5.88,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18578 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 6476.1,
+        "latency_ms": {
+         "mean": 14.455,
+         "p50": 9.553,
+         "p90": 32.614,
+         "p99": 102.164,
+         "p999": 169.114,
+         "max": 269.856
+        },
+        "requests": 130078,
+        "seconds": 20.09,
+        "bytes_per_response": 253.8,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 491630592,
+         "pss": 208997376,
+         "hwm": 491630592
+        },
+        "server_cpu_cores": 1.18,
+        "wrk_cpu_cores": 0.15,
+        "other_cpu_cores": 1.15,
+        "load_average_before": 5.86,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18592 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 6542.7,
+        "latency_ms": {
+         "mean": 17.486,
+         "p50": 9.159,
+         "p90": 36.055,
+         "p99": 154.536,
+         "p999": 493.308,
+         "max": 552.77
+        },
+        "requests": 131429,
+        "seconds": 20.09,
+        "bytes_per_response": 253.8,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 488308736,
+         "pss": 213634048,
+         "hwm": 488308736
+        },
+        "server_cpu_cores": 1.17,
+        "wrk_cpu_cores": 0.14,
+        "other_cpu_cores": 0.37,
+        "load_average_before": 5.02,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18586 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    }
+   }
+  },
+  "hono": {
+   "name": "Hono (Bun)",
+   "summary": "Hono 4.13 on Bun 1.4 (one process; one per hardware thread in the all-cores rows), bun:sqlite, Hono's html helper for the page, TypeScript",
+   "notes": {
+    "build": "Bun runs TypeScript directly, so there is nothing to compile: the build is `bun install --frozen-lockfile` from Bun's download cache.",
+    "size": "The Bun binary, the sources and `node_modules/hono`, which is everything `bun install --production` installs. The type checker and the type definitions are not deployed.",
+    "all_cores": "`run-all-cores.sh` starts one Bun process per hardware thread on one port with `reusePort`, as Bun's cluster guide shows. Every process has its own SQLite connection, so writers wait for each other on the file lock.",
+    "tests": "Each test opens a new in-memory SQLite database.",
+    "code": "Counted: package.json, tsconfig.json, src/ and test/. bun.lock is not counted."
+   },
+   "prepare": [],
+   "scripts": {
+    "build.sh": "#!/bin/sh\n# Bun runs the TypeScript sources directly, so the production build is installing the\n# dependencies exactly as locked (hono; typescript and the Bun types for check.sh).\nset -eu\ncd \"$(dirname \"$0\")\"\nexec bun install --frozen-lockfile\n",
+    "run.sh": "#!/bin/sh\n# One Bun process, as Bun's deployment guide starts an app. src/index.ts reads PORT and DB.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec env NODE_ENV=production bun run src/index.ts\n",
+    "test.sh": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\nexec bun test\n",
+    "check.sh": "#!/bin/sh\n# The type check. --bun runs the compiler's launcher with Bun, so the project needs no Node.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec bun --bun run tsc --noEmit\n",
+    "run-all-cores.sh": "#!/bin/sh\n# One Bun process per hardware thread on the same port (SO_REUSEPORT), as Bun's cluster guide shows.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec env NODE_ENV=production bun run src/cluster.ts\n"
+   },
+   "build": {
+    "cold": [
+     {
+      "seconds": 0.03,
+      "cpu_seconds": 0.05,
+      "other_cpu_cores": 1.88,
+      "disturbed": false
+     }
+    ],
+    "load_average_before": 2.08,
+    "cold_seconds": 0.03
+   },
+   "edit": {
+    "file": "src/invoices.ts",
+    "line": "const MAX_UNIT_PRICE = 10000000; // bench-edit",
+    "load_average_before": 3.97,
+    "first_check": {
+     "seconds": 0.227,
+     "cpu_seconds": 0.57,
+     "other_cpu_cores": 1.41,
+     "after_cold_build": true
+    },
+    "first_test": {
+     "seconds": 0.035,
+     "cpu_seconds": 0.05,
+     "other_cpu_cores": 1.43,
+     "after_cold_build": true
+    },
+    "check": {
+     "samples": [
+      {
+       "seconds": 0.235,
+       "cpu_seconds": 0.56,
+       "other_cpu_cores": 1.83,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.201,
+       "cpu_seconds": 0.55,
+       "other_cpu_cores": 0.22,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.209,
+       "cpu_seconds": 0.54,
+       "other_cpu_cores": 0.02,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.202,
+       "cpu_seconds": 0.56,
+       "other_cpu_cores": 0.07,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.201,
+       "cpu_seconds": 0.55,
+       "other_cpu_cores": 0.06,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.202
+    },
+    "test": {
+     "samples": [
+      {
+       "seconds": 0.03,
+       "cpu_seconds": 0.04,
+       "other_cpu_cores": 0.87,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.033,
+       "cpu_seconds": 0.05,
+       "other_cpu_cores": 0.36,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.033,
+       "cpu_seconds": 0.05,
+       "other_cpu_cores": 0.0,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.034,
+       "cpu_seconds": 0.05,
+       "other_cpu_cores": 0.09,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.033,
+       "cpu_seconds": 0.05,
+       "other_cpu_cores": 0.04,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.033
+    }
+   },
+   "size": {
+    "bytes": 108638775,
+    "files": 586,
+    "what": [
+     "package.json",
+     "src",
+     "node_modules/hono",
+     "bun"
+    ]
+   },
+   "code": {
+    "application": 221,
+    "tests": 117,
+    "total": 338,
+    "files": [
+     {
+      "file": "package.json",
+      "application": 19,
+      "tests": 0
+     },
+     {
+      "file": "src/app.ts",
+      "application": 17,
+      "tests": 0
+     },
+     {
+      "file": "src/auth.ts",
+      "application": 9,
+      "tests": 0
+     },
+     {
+      "file": "src/cluster.ts",
+      "application": 19,
+      "tests": 0
+     },
+     {
+      "file": "src/db.ts",
+      "application": 10,
+      "tests": 0
+     },
+     {
+      "file": "src/index.ts",
+      "application": 10,
+      "tests": 0
+     },
+     {
+      "file": "src/invoices.ts",
+      "application": 92,
+      "tests": 0
+     },
+     {
+      "file": "src/views.ts",
+      "application": 33,
+      "tests": 0
+     },
+     {
+      "file": "test/app.test.ts",
+      "application": 0,
+      "tests": 117
+     },
+     {
+      "file": "tsconfig.json",
+      "application": 12,
+      "tests": 0
+     }
+    ],
+    "sha256": "d5f3270ef62bd2b9"
+   },
+   "verified": true,
+   "response_body_bytes": {
+    "ping": 11,
+    "invoice_json": 438,
+    "invoice_html": 848,
+    "list": 1952,
+    "add_line": 38
+   },
+   "start": {
+    "milliseconds": [
+     22.36,
+     22.43,
+     22.51,
+     22.35,
+     21.96,
+     22.53,
+     22.37,
+     21.99,
+     21.96,
+     21.98
+    ],
+    "median_ms": 22.355,
+    "min_ms": 21.96,
+    "idle_memory": {
+     "processes": 1,
+     "rss": 32563200,
+     "pss": 14483456,
+     "hwm": 33329152
+    },
+    "load_average_before": 1.86
+   },
+   "load": {
+    "default": {
+     "ping": {
+      "requests_per_second": 74286.6,
+      "latency_ms": {
+       "p50": 0.814,
+       "p90": 1.024,
+       "p99": 1.793,
+       "p999": 4.396,
+       "mean": 0.87,
+       "max": 12.231
+      },
+      "runs": [
+       {
+        "requests_per_second": 74286.6,
+        "latency_ms": {
+         "mean": 0.87,
+         "p50": 0.814,
+         "p90": 1.054,
+         "p99": 1.968,
+         "p999": 4.733,
+         "max": 12.231
+        },
+        "requests": 1486714,
+        "seconds": 20.01,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 52846592,
+         "pss": 34632704,
+         "hwm": 52883456
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 1.07,
+        "other_cpu_cores": 2.51,
+        "load_average_before": 5.57,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18579 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 73846.1,
+        "latency_ms": {
+         "mean": 0.87,
+         "p50": 0.824,
+         "p90": 1.024,
+         "p99": 1.714,
+         "p999": 4.396,
+         "max": 15.775
+        },
+        "requests": 1484305,
+        "seconds": 20.1,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 53129216,
+         "pss": 32315392,
+         "hwm": 53129216
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 1.07,
+        "other_cpu_cores": 1.66,
+        "load_average_before": 7.12,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18564 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 78422.1,
+        "latency_ms": {
+         "mean": 0.82,
+         "p50": 0.774,
+         "p90": 0.945,
+         "p99": 1.793,
+         "p999": 3.524,
+         "max": 12.23
+        },
+        "requests": 1570516,
+        "seconds": 20.03,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 52924416,
+         "pss": 31124480,
+         "hwm": 52924416
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 1.09,
+        "other_cpu_cores": 0.05,
+        "load_average_before": 3.98,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18587 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 27870.5,
+      "latency_ms": {
+       "p50": 2.05,
+       "p90": 3.037,
+       "p99": 5.047,
+       "p999": 7.545,
+       "mean": 2.307,
+       "max": 12.223
+      },
+      "runs": [
+       {
+        "requests_per_second": 19320.4,
+        "latency_ms": {
+         "mean": 3.311,
+         "p50": 2.755,
+         "p90": 4.54,
+         "p99": 5.864,
+         "p999": 8.227,
+         "max": 12.223
+        },
+        "requests": 386939,
+        "seconds": 20.03,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 56590336,
+         "pss": 38214656,
+         "hwm": 59789312
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 0.33,
+        "other_cpu_cores": 1.31,
+        "load_average_before": 5.3,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18580 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 27870.5,
+        "latency_ms": {
+         "mean": 2.307,
+         "p50": 2.05,
+         "p90": 3.037,
+         "p99": 5.047,
+         "p999": 7.545,
+         "max": 14.34
+        },
+        "requests": 558336,
+        "seconds": 20.03,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 59449344,
+         "pss": 38778880,
+         "hwm": 61743104
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 0.49,
+        "other_cpu_cores": 2.56,
+        "load_average_before": 6.32,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18565 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 32327.0,
+        "latency_ms": {
+         "mean": 1.979,
+         "p50": 1.912,
+         "p90": 2.217,
+         "p99": 3.606,
+         "p999": 4.533,
+         "max": 8.212
+        },
+        "requests": 647065,
+        "seconds": 20.02,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 60452864,
+         "pss": 38180864,
+         "hwm": 60735488
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.53,
+        "other_cpu_cores": 0.88,
+        "load_average_before": 3.87,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18588 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 21603.9,
+      "latency_ms": {
+       "p50": 2.728,
+       "p90": 3.704,
+       "p99": 5.857,
+       "p999": 9.15,
+       "mean": 2.969,
+       "max": 18.963
+      },
+      "runs": [
+       {
+        "requests_per_second": 19427.4,
+        "latency_ms": {
+         "mean": 3.301,
+         "p50": 3.007,
+         "p90": 5.075,
+         "p99": 6.668,
+         "p999": 9.15,
+         "max": 18.963
+        },
+        "requests": 388857,
+        "seconds": 20.02,
+        "bytes_per_response": 965.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 61784064,
+         "pss": 42749952,
+         "hwm": 61784064
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.34,
+        "other_cpu_cores": 1.61,
+        "load_average_before": 4.47,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18581 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 21603.9,
+        "latency_ms": {
+         "mean": 2.969,
+         "p50": 2.728,
+         "p90": 3.704,
+         "p99": 5.857,
+         "p999": 9.799,
+         "max": 20.825
+        },
+        "requests": 432908,
+        "seconds": 20.04,
+        "bytes_per_response": 965.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 62152704,
+         "pss": 39599104,
+         "hwm": 62771200
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 0.41,
+        "other_cpu_cores": 2.87,
+        "load_average_before": 5.62,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18566 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 24124.2,
+        "latency_ms": {
+         "mean": 2.651,
+         "p50": 2.583,
+         "p90": 2.867,
+         "p99": 4.521,
+         "p999": 5.477,
+         "max": 9.103
+        },
+        "requests": 482733,
+        "seconds": 20.01,
+        "bytes_per_response": 965.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 62205952,
+         "pss": 39365632,
+         "hwm": 63332352
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.41,
+        "other_cpu_cores": 0.14,
+        "load_average_before": 3.35,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18589 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 16934.5,
+      "latency_ms": {
+       "p50": 3.563,
+       "p90": 4.354,
+       "p99": 6.157,
+       "p999": 8.053,
+       "mean": 3.784,
+       "max": 14.657
+      },
+      "runs": [
+       {
+        "requests_per_second": 16711.0,
+        "latency_ms": {
+         "mean": 3.826,
+         "p50": 3.653,
+         "p90": 4.425,
+         "p99": 6.014,
+         "p999": 7.853,
+         "max": 11.512
+        },
+        "requests": 334578,
+        "seconds": 20.02,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 56565760,
+         "pss": 34284544,
+         "hwm": 56565760
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 0.31,
+        "other_cpu_cores": 2.02,
+        "load_average_before": 10.46,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18583 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 16934.5,
+        "latency_ms": {
+         "mean": 3.784,
+         "p50": 3.563,
+         "p90": 4.354,
+         "p99": 7.457,
+         "p999": 10.01,
+         "max": 16.959
+        },
+        "requests": 339023,
+        "seconds": 20.02,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 54747136,
+         "pss": 32678912,
+         "hwm": 54747136
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 0.31,
+        "other_cpu_cores": 0.55,
+        "load_average_before": 6.2,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18567 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 17975.9,
+        "latency_ms": {
+         "mean": 3.558,
+         "p50": 3.466,
+         "p90": 3.796,
+         "p99": 6.157,
+         "p999": 8.053,
+         "max": 14.657
+        },
+        "requests": 359945,
+        "seconds": 20.02,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 57286656,
+         "pss": 35011584,
+         "hwm": 57286656
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.32,
+        "other_cpu_cores": 0.2,
+        "load_average_before": 2.81,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18590 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 6639.9,
+      "latency_ms": {
+       "p50": 4.826,
+       "p90": 26.719,
+       "p99": 41.676,
+       "p999": 58.186,
+       "mean": 12.097,
+       "max": 61.451
+      },
+      "runs": [
+       {
+        "requests_per_second": 6639.9,
+        "latency_ms": {
+         "mean": 12.24,
+         "p50": 4.826,
+         "p90": 29.131,
+         "p99": 50.974,
+         "p999": 62.745,
+         "max": 71.473
+        },
+        "requests": 133414,
+        "seconds": 20.09,
+        "bytes_per_response": 149.9,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 59273216,
+         "pss": 36538368,
+         "hwm": 60116992
+        },
+        "server_cpu_cores": 0.5,
+        "wrk_cpu_cores": 0.12,
+        "other_cpu_cores": 1.18,
+        "load_average_before": 7.83,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18585 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 6016.2,
+        "latency_ms": {
+         "mean": 12.097,
+         "p50": 8.401,
+         "p90": 26.719,
+         "p99": 41.676,
+         "p999": 58.186,
+         "max": 61.451
+        },
+        "requests": 120877,
+        "seconds": 20.09,
+        "bytes_per_response": 149.8,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 58376192,
+         "pss": 35933184,
+         "hwm": 58376192
+        },
+        "server_cpu_cores": 0.62,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 0.68,
+        "load_average_before": 4.62,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18569 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 7385.6,
+        "latency_ms": {
+         "mean": 10.431,
+         "p50": 4.26,
+         "p90": 24.76,
+         "p99": 34.482,
+         "p999": 48.913,
+         "max": 51.634
+        },
+        "requests": 148264,
+        "seconds": 20.07,
+        "bytes_per_response": 150.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 57573376,
+         "pss": 34669568,
+         "hwm": 57573376
+        },
+        "server_cpu_cores": 0.53,
+        "wrk_cpu_cores": 0.13,
+        "other_cpu_cores": 0.42,
+        "load_average_before": 2.23,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18591 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    },
+    "all cores": {
+     "ping": {
+      "requests_per_second": 189818.2,
+      "latency_ms": {
+       "p50": 0.304,
+       "p90": 0.54,
+       "p99": 2.463,
+       "p999": 4.878,
+       "mean": 0.37,
+       "max": 12.083
+      },
+      "runs": [
+       {
+        "requests_per_second": 189818.2,
+        "latency_ms": {
+         "mean": 0.37,
+         "p50": 0.291,
+         "p90": 0.54,
+         "p99": 2.463,
+         "p999": 4.579,
+         "max": 11.366
+        },
+        "requests": 3798949,
+        "seconds": 20.01,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 223723520,
+         "pss": 101228544,
+         "hwm": 224944128
+        },
+        "server_cpu_cores": 3.91,
+        "wrk_cpu_cores": 2.71,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 6.02,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18586 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 182004.1,
+        "latency_ms": {
+         "mean": 0.431,
+         "p50": 0.304,
+         "p90": 0.643,
+         "p99": 3.22,
+         "p999": 5.683,
+         "max": 12.083
+        },
+        "requests": 3643457,
+        "seconds": 20.02,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 224165888,
+         "pss": 101055488,
+         "hwm": 224288768
+        },
+        "server_cpu_cores": 3.8,
+        "wrk_cpu_cores": 2.65,
+        "other_cpu_cores": 0.62,
+        "load_average_before": 4.61,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18570 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 193520.7,
+        "latency_ms": {
+         "mean": 0.347,
+         "p50": 0.31,
+         "p90": 0.52,
+         "p99": 1.534,
+         "p999": 4.878,
+         "max": 12.241
+        },
+        "requests": 3873324,
+        "seconds": 20.02,
+        "bytes_per_response": 119.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 224227328,
+         "pss": 101653504,
+         "hwm": 225189888
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 2.75,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 2.69,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18592 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 70951.9,
+      "latency_ms": {
+       "p50": 0.85,
+       "p90": 1.363,
+       "p99": 2.547,
+       "p999": 4.459,
+       "mean": 0.923,
+       "max": 8.544
+      },
+      "runs": [
+       {
+        "requests_per_second": 72927.7,
+        "latency_ms": {
+         "mean": 0.89,
+         "p50": 0.732,
+         "p90": 1.285,
+         "p99": 2.399,
+         "p999": 4.023,
+         "max": 8.299
+        },
+        "requests": 1460536,
+        "seconds": 20.03,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 254181376,
+         "pss": 127959040,
+         "hwm": 254558208
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 1.21,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 6.6,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18587 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 70189.2,
+        "latency_ms": {
+         "mean": 0.923,
+         "p50": 0.85,
+         "p90": 1.372,
+         "p99": 2.547,
+         "p999": 4.826,
+         "max": 16.438
+        },
+        "requests": 1404636,
+        "seconds": 20.01,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 247885824,
+         "pss": 122475520,
+         "hwm": 250265600
+        },
+        "server_cpu_cores": 3.97,
+        "wrk_cpu_cores": 1.3,
+        "other_cpu_cores": 1.61,
+        "load_average_before": 11.54,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18572 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 70951.9,
+        "latency_ms": {
+         "mean": 0.928,
+         "p50": 0.946,
+         "p90": 1.363,
+         "p99": 2.736,
+         "p999": 4.459,
+         "max": 8.544
+        },
+        "requests": 1419522,
+        "seconds": 20.01,
+        "bytes_per_response": 546.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 249798656,
+         "pss": 123296768,
+         "hwm": 254214144
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 1.22,
+        "other_cpu_cores": 0.32,
+        "load_average_before": 4.08,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18593 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 54185.5,
+      "latency_ms": {
+       "p50": 1.189,
+       "p90": 1.607,
+       "p99": 2.964,
+       "p999": 4.775,
+       "mean": 1.195,
+       "max": 10.794
+      },
+      "runs": [
+       {
+        "requests_per_second": 54185.5,
+        "latency_ms": {
+         "mean": 1.195,
+         "p50": 1.189,
+         "p90": 1.574,
+         "p99": 2.964,
+         "p999": 4.775,
+         "max": 9.466
+        },
+        "requests": 1084801,
+        "seconds": 20.02,
+        "bytes_per_response": 965.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 256098304,
+         "pss": 126392320,
+         "hwm": 261124096
+        },
+        "server_cpu_cores": 3.97,
+        "wrk_cpu_cores": 0.91,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 6.76,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18588 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 51911.1,
+        "latency_ms": {
+         "mean": 1.251,
+         "p50": 1.217,
+         "p90": 1.783,
+         "p99": 3.428,
+         "p999": 5.301,
+         "max": 10.794
+        },
+        "requests": 1043365,
+        "seconds": 20.1,
+        "bytes_per_response": 965.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 256352256,
+         "pss": 126056448,
+         "hwm": 261885952
+        },
+        "server_cpu_cores": 3.94,
+        "wrk_cpu_cores": 0.99,
+        "other_cpu_cores": 2.66,
+        "load_average_before": 9.62,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18573 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 54661.8,
+        "latency_ms": {
+         "mean": 1.181,
+         "p50": 1.114,
+         "p90": 1.607,
+         "p99": 2.732,
+         "p999": 4.634,
+         "max": 18.437
+        },
+        "requests": 1093797,
+        "seconds": 20.01,
+        "bytes_per_response": 965.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 254566400,
+         "pss": 124016640,
+         "hwm": 260272128
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.9,
+        "other_cpu_cores": 0.0,
+        "load_average_before": 5.84,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18594 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 39358.2,
+      "latency_ms": {
+       "p50": 1.517,
+       "p90": 2.446,
+       "p99": 4.689,
+       "p999": 6.905,
+       "mean": 1.662,
+       "max": 16.646
+      },
+      "runs": [
+       {
+        "requests_per_second": 40261.2,
+        "latency_ms": {
+         "mean": 1.609,
+         "p50": 1.517,
+         "p90": 2.142,
+         "p99": 3.854,
+         "p999": 7.345,
+         "max": 18.175
+        },
+        "requests": 805907,
+        "seconds": 20.02,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 236609536,
+         "pss": 111030272,
+         "hwm": 240214016
+        },
+        "server_cpu_cores": 3.95,
+        "wrk_cpu_cores": 0.72,
+        "other_cpu_cores": 0.62,
+        "load_average_before": 7.25,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18589 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 38448.0,
+        "latency_ms": {
+         "mean": 1.698,
+         "p50": 1.37,
+         "p90": 2.657,
+         "p99": 4.936,
+         "p999": 6.662,
+         "max": 16.646
+        },
+        "requests": 769550,
+        "seconds": 20.02,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 233623552,
+         "pss": 108344320,
+         "hwm": 235663360
+        },
+        "server_cpu_cores": 3.92,
+        "wrk_cpu_cores": 0.75,
+        "other_cpu_cores": 2.62,
+        "load_average_before": 10.56,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18576 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 39358.2,
+        "latency_ms": {
+         "mean": 1.662,
+         "p50": 1.675,
+         "p90": 2.446,
+         "p99": 4.689,
+         "p999": 6.905,
+         "max": 12.648
+        },
+        "requests": 788566,
+        "seconds": 20.04,
+        "bytes_per_response": 2062.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 235184128,
+         "pss": 109285376,
+         "hwm": 235737088
+        },
+        "server_cpu_cores": 3.96,
+        "wrk_cpu_cores": 0.67,
+        "other_cpu_cores": 0.13,
+        "load_average_before": 5.79,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18595 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 10837.2,
+      "latency_ms": {
+       "p50": 2.652,
+       "p90": 107.029,
+       "p99": 720.37,
+       "p999": 1078.345,
+       "mean": 48.558,
+       "max": 1213.206
+      },
+      "runs": [
+       {
+        "requests_per_second": 10837.2,
+        "latency_ms": {
+         "mean": 48.558,
+         "p50": 2.652,
+         "p90": 107.029,
+         "p99": 720.37,
+         "p999": 1078.345,
+         "max": 1153.493
+        },
+        "requests": 217774,
+        "seconds": 20.1,
+        "bytes_per_response": 150.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 260972544,
+         "pss": 113397760,
+         "hwm": 278241280
+        },
+        "server_cpu_cores": 1.1,
+        "wrk_cpu_cores": 0.23,
+        "other_cpu_cores": 2.34,
+        "load_average_before": 13.25,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18591 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 10909.9,
+        "latency_ms": {
+         "mean": 56.232,
+         "p50": 2.138,
+         "p90": 125.516,
+         "p99": 903.785,
+         "p999": 1337.179,
+         "max": 1439.78
+        },
+        "requests": 219183,
+        "seconds": 20.09,
+        "bytes_per_response": 150.3,
+        "timeouts": 23,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 255643648,
+         "pss": 108505088,
+         "hwm": 271474688
+        },
+        "server_cpu_cores": 1.08,
+        "wrk_cpu_cores": 0.23,
+        "other_cpu_cores": 1.42,
+        "load_average_before": 8.89,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18580 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 10085.3,
+        "latency_ms": {
+         "mean": 40.7,
+         "p50": 3.19,
+         "p90": 88.803,
+         "p99": 686.013,
+         "p999": 1073.572,
+         "max": 1213.206
+        },
+        "requests": 202533,
+        "seconds": 20.08,
+        "bytes_per_response": 150.3,
+        "timeouts": 19,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 246112256,
+         "pss": 104164352,
+         "hwm": 264114176
+        },
+        "server_cpu_cores": 1.1,
+        "wrk_cpu_cores": 0.2,
+        "other_cpu_cores": 1.58,
+        "load_average_before": 5.29,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18596 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    }
+   }
+  },
+  "rails": {
+   "name": "Rails",
+   "summary": "Rails 8.1 on Ruby 3.3, Puma 8 as `rails new` configures it (one process with 3 threads; one worker per hardware thread in the all-cores rows), Active Record on SQLite, ERB",
+   "notes": {
+    "speed": "Measured on the Ruby 3.3 of the operating system, which is built without YJIT. Rails turns YJIT on by default where Ruby has it, and the Ruby in the image Rails' own Dockerfile builds on has it; with such a Ruby these figures would be higher.",
+    "logging": "Rails in production writes several log lines for every request (level `info`, to standard output). That is its default and it is on here. The other implementations log nothing per request.",
+    "sqlite": "Active Record's SQLite adapter sets more than the SPEC's three settings on every connection, by default: `mmap_size` 128 MB, `journal_size_limit` 64 MB, `cache_size` 2000 pages. They are left as Rails sets them.",
+    "build": "The build is what the Dockerfile from `rails new` does: `bundle install` (which compiles the C extensions of about a dozen gems) and `bootsnap precompile`. The gems are downloaded before, into vendor/cache.",
+    "size": "The Ruby installation (interpreter, standard library, RubyGems, default gems), jemalloc, the gems of the production group and the app. Ruby links the system's OpenSSL, libyaml and zlib, which are counted as part of the operating system; the Node and Bun binaries carry theirs.",
+    "edit_check": "The check is RuboCop with the rules `rails new` sets up, over the whole project; unchanged files come from its cache. `ruby -c` on the one file is faster and finds only syntax errors.",
+    "edit_test": "`bin/rails test` loads the framework and the app, then runs the eleven tests in one process, each in a transaction that is rolled back.",
+    "all_cores": "`run-all-cores.sh` sets `WEB_CONCURRENCY=auto`: one Puma worker per processor, three threads each. Every thread has its own SQLite connection, so writers wait for each other on the file lock.",
+    "code": "Counted: the files that were written or edited after `rails new`: controllers, models, the helper, the two views, config/routes.rb, the migration, and the tests with their fixtures and test_helper.rb. Not counted: the 35 or so files `rails new` generated that nobody touched, db/schema.rb (written by `db:migrate`) and Gemfile.lock."
+   },
+   "prepare": [
+    "bundle cache --no-install > /dev/null 2>&1 || { rm -rf vendor/cache && bundle cache --no-install; }"
+   ],
+   "scripts": {
+    "build.sh": "#!/bin/sh\n# The build steps of the Dockerfile that `rails new` generates: install the gems (compiling\n# their C extensions), drop the downloaded .gem files that were just unpacked, and precompile\n# bootsnap's load cache for the gems and the app.\n# The gems come from vendor/cache when they are already downloaded (the harness's prepare\n# step does that), otherwise from rubygems.org.\nset -eu\ncd \"$(dirname \"$0\")\"\nif [ -d vendor/cache ]; then bundle install --local; else bundle install; fi\nrm -rf vendor/bundle/ruby/*/cache\nexec env BUNDLE_WITHOUT=development:test bundle exec bootsnap precompile --gemfile app/ lib/\n",
+    "run.sh": "#!/bin/sh\n# Puma through `bin/rails server` in the production environment, as the Dockerfile that\n# `rails new` generates starts it: one process, three threads, jemalloc preloaded when the\n# machine has it. DATABASE_URL is how a Rails app is told where its database is.\n# SECRET_KEY_BASE: Rails does not start in production without one. This app signs nothing\n# (no sessions, no cookies), so a fixed placeholder stands in for a deployment's real key.\nset -eu\ncd \"$(dirname \"$0\")\"\njemalloc=\"/usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2\"\nif [ -e \"$jemalloc\" ]; then export LD_PRELOAD=\"$jemalloc\"; fi\nexec env RAILS_ENV=production BUNDLE_WITHOUT=development:test \\\n  SECRET_KEY_BASE=\"${SECRET_KEY_BASE:-not-a-secret-this-app-signs-nothing}\" \\\n  DATABASE_URL=\"sqlite3:${DB}\" \\\n  bin/rails server --binding 127.0.0.1 --port \"${PORT}\"\n",
+    "test.sh": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\nexec bin/rails test\n",
+    "check.sh": "#!/bin/sh\n# Ruby has no compile step: the check is RuboCop with the rules `rails new` sets up\n# (bin/rubocop), which also reports syntax errors. Its result cache is kept in tmp/, so that\n# deleting the build output empties it.\nset -eu\ncd \"$(dirname \"$0\")\"\nexec env RUBOCOP_CACHE_ROOT=\"$PWD/tmp/rubocop\" bin/rubocop\n",
+    "run-all-cores.sh": "#!/bin/sh\n# The same as run.sh with one Puma worker per processor: WEB_CONCURRENCY=auto, as the\n# generated config/puma.rb describes. Each worker has three threads.\nset -eu\ncd \"$(dirname \"$0\")\"\njemalloc=\"/usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2\"\nif [ -e \"$jemalloc\" ]; then export LD_PRELOAD=\"$jemalloc\"; fi\nexec env RAILS_ENV=production BUNDLE_WITHOUT=development:test WEB_CONCURRENCY=auto \\\n  SECRET_KEY_BASE=\"${SECRET_KEY_BASE:-not-a-secret-this-app-signs-nothing}\" \\\n  DATABASE_URL=\"sqlite3:${DB}\" \\\n  bin/rails server --binding 127.0.0.1 --port \"${PORT}\"\n"
+   },
+   "build": {
+    "cold": [
+     {
+      "seconds": 11.481,
+      "cpu_seconds": 59.7,
+      "other_cpu_cores": 0.28,
+      "disturbed": false
+     }
+    ],
+    "load_average_before": 2.08,
+    "cold_seconds": 11.481
+   },
+   "edit": {
+    "file": "app/models/line.rb",
+    "line": "MAX_UNIT_PRICE = 10000000 # bench-edit",
+    "load_average_before": 2.88,
+    "first_check": {
+     "seconds": 1.094,
+     "cpu_seconds": 2.27,
+     "other_cpu_cores": 0.39,
+     "after_cold_build": true
+    },
+    "first_test": {
+     "seconds": 1.612,
+     "cpu_seconds": 1.45,
+     "other_cpu_cores": 0.45,
+     "after_cold_build": true
+    },
+    "check": {
+     "samples": [
+      {
+       "seconds": 1.041,
+       "cpu_seconds": 1.86,
+       "other_cpu_cores": 0.41,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.999,
+       "cpu_seconds": 1.9,
+       "other_cpu_cores": 0.26,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.998,
+       "cpu_seconds": 1.88,
+       "other_cpu_cores": 0.15,
+       "disturbed": false
+      },
+      {
+       "seconds": 1.005,
+       "cpu_seconds": 1.89,
+       "other_cpu_cores": 0.21,
+       "disturbed": false
+      },
+      {
+       "seconds": 1.043,
+       "cpu_seconds": 1.83,
+       "other_cpu_cores": 0.66,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 1.005
+    },
+    "test": {
+     "samples": [
+      {
+       "seconds": 0.777,
+       "cpu_seconds": 0.75,
+       "other_cpu_cores": 0.17,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.782,
+       "cpu_seconds": 0.75,
+       "other_cpu_cores": 0.16,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.79,
+       "cpu_seconds": 0.76,
+       "other_cpu_cores": 0.07,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.794,
+       "cpu_seconds": 0.77,
+       "other_cpu_cores": 0.17,
+       "disturbed": false
+      },
+      {
+       "seconds": 0.813,
+       "cpu_seconds": 0.77,
+       "other_cpu_cores": 0.99,
+       "disturbed": false
+      }
+     ],
+     "median_seconds": 0.79
+    }
+   },
+   "size": {
+    "bytes": 134358431,
+    "files": 11958,
+    "what": [
+     "app",
+     "bin",
+     "config",
+     "config.ru",
+     "db",
+     "public",
+     "Gemfile",
+     "Gemfile.lock",
+     "Rakefile",
+     ".bundle/config",
+     "tmp/cache/bootsnap",
+     "./deploy-files.sh"
+    ]
+   },
+   "code": {
+    "application": 166,
+    "tests": 183,
+    "total": 349,
+    "files": [
+     {
+      "file": "app/controllers/application_controller.rb",
+      "application": 19,
+      "tests": 0
+     },
+     {
+      "file": "app/controllers/invoices_controller.rb",
+      "application": 28,
+      "tests": 0
+     },
+     {
+      "file": "app/controllers/lines_controller.rb",
+      "application": 15,
+      "tests": 0
+     },
+     {
+      "file": "app/controllers/ping_controller.rb",
+      "application": 6,
+      "tests": 0
+     },
+     {
+      "file": "app/helpers/application_helper.rb",
+      "application": 7,
+      "tests": 0
+     },
+     {
+      "file": "app/models/customer.rb",
+      "application": 4,
+      "tests": 0
+     },
+     {
+      "file": "app/models/invoice.rb",
+      "application": 7,
+      "tests": 0
+     },
+     {
+      "file": "app/models/line.rb",
+      "application": 19,
+      "tests": 0
+     },
+     {
+      "file": "app/models/user.rb",
+      "application": 4,
+      "tests": 0
+     },
+     {
+      "file": "app/views/invoices/show.html.erb",
+      "application": 10,
+      "tests": 0
+     },
+     {
+      "file": "app/views/layouts/application.html.erb",
+      "application": 13,
+      "tests": 0
+     },
+     {
+      "file": "config/routes.rb",
+      "application": 6,
+      "tests": 0
+     },
+     {
+      "file": "db/migrate/20261203000000_create_invoicing.rb",
+      "application": 28,
+      "tests": 0
+     },
+     {
+      "file": "test/controllers/invoices_controller_test.rb",
+      "application": 0,
+      "tests": 60
+     },
+     {
+      "file": "test/controllers/lines_controller_test.rb",
+      "application": 0,
+      "tests": 42
+     },
+     {
+      "file": "test/controllers/ping_controller_test.rb",
+      "application": 0,
+      "tests": 8
+     },
+     {
+      "file": "test/fixtures/customers.yml",
+      "application": 0,
+      "tests": 10
+     },
+     {
+      "file": "test/fixtures/invoices.yml",
+      "application": 0,
+      "tests": 21
+     },
+     {
+      "file": "test/fixtures/lines.yml",
+      "application": 0,
+      "tests": 18
+     },
+     {
+      "file": "test/fixtures/users.yml",
+      "application": 0,
+      "tests": 8
+     },
+     {
+      "file": "test/test_helper.rb",
+      "application": 0,
+      "tests": 16
+     }
+    ],
+    "sha256": "d35c53300c657a1a"
+   },
+   "verified": true,
+   "response_body_bytes": {
+    "ping": 11,
+    "invoice_json": 438,
+    "invoice_html": 849,
+    "list": 1952,
+    "add_line": 38
+   },
+   "start": {
+    "milliseconds": [
+     918.91,
+     937.44,
+     893.27,
+     896.78,
+     898.04,
+     900.97,
+     905.41,
+     882.53,
+     919.43,
+     908.81
+    ],
+    "median_ms": 903.19,
+    "min_ms": 882.53,
+    "idle_memory": {
+     "processes": 1,
+     "rss": 98308096,
+     "pss": 90265600,
+     "hwm": 98308096
+    },
+    "load_average_before": 1.97
+   },
+   "load": {
+    "default": {
+     "ping": {
+      "requests_per_second": 1309.6,
+      "latency_ms": {
+       "p50": 47.604,
+       "p90": 59.664,
+       "p99": 71.575,
+       "p999": 93.821,
+       "mean": 48.768,
+       "max": 95.874
+      },
+      "runs": [
+       {
+        "requests_per_second": 1212.1,
+        "latency_ms": {
+         "mean": 52.697,
+         "p50": 51.659,
+         "p90": 59.664,
+         "p99": 75.339,
+         "p999": 93.821,
+         "max": 95.874
+        },
+        "requests": 24277,
+        "seconds": 20.03,
+        "bytes_per_response": 536.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 106418176,
+         "pss": 98562048,
+         "hwm": 106418176
+        },
+        "server_cpu_cores": 1.02,
+        "wrk_cpu_cores": 0.03,
+        "other_cpu_cores": 2.36,
+        "load_average_before": 11.15,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18592 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1335.3,
+        "latency_ms": {
+         "mean": 47.85,
+         "p50": 47.604,
+         "p90": 51.015,
+         "p99": 63.972,
+         "p999": 75.096,
+         "max": 80.513
+        },
+        "requests": 26735,
+        "seconds": 20.02,
+        "bytes_per_response": 536.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108683264,
+         "pss": 100733952,
+         "hwm": 108683264
+        },
+        "server_cpu_cores": 1.04,
+        "wrk_cpu_cores": 0.04,
+        "other_cpu_cores": 1.5,
+        "load_average_before": 6.99,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18553 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1309.6,
+        "latency_ms": {
+         "mean": 48.768,
+         "p50": 45.01,
+         "p90": 63.158,
+         "p99": 71.575,
+         "p999": 95.486,
+         "max": 104.723
+        },
+        "requests": 26215,
+        "seconds": 20.02,
+        "bytes_per_response": 536.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 107114496,
+         "pss": 99493888,
+         "hwm": 107114496
+        },
+        "server_cpu_cores": 1.04,
+        "wrk_cpu_cores": 0.03,
+        "other_cpu_cores": 0.74,
+        "load_average_before": 4.76,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18597 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 541.5,
+      "latency_ms": {
+       "p50": 118.117,
+       "p90": 148.956,
+       "p99": 168.524,
+       "p999": 200.017,
+       "mean": 117.799,
+       "max": 201.037
+      },
+      "runs": [
+       {
+        "requests_per_second": 482.9,
+        "latency_ms": {
+         "mean": 132.067,
+         "p50": 130.075,
+         "p90": 148.956,
+         "p99": 191.441,
+         "p999": 200.017,
+         "max": 201.037
+        },
+        "requests": 9671,
+        "seconds": 20.03,
+        "bytes_per_response": 963.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108556288,
+         "pss": 100108288,
+         "hwm": 108556288
+        },
+        "server_cpu_cores": 1.0,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 2.39,
+        "load_average_before": 8.24,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18593 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 541.5,
+        "latency_ms": {
+         "mean": 117.799,
+         "p50": 118.117,
+         "p90": 127.801,
+         "p99": 148.243,
+         "p999": 154.906,
+         "max": 155.82
+        },
+        "requests": 10845,
+        "seconds": 20.03,
+        "bytes_per_response": 963.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108711936,
+         "pss": 100443136,
+         "hwm": 108711936
+        },
+        "server_cpu_cores": 1.02,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 2.11,
+        "load_average_before": 5.64,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18554 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 553.8,
+        "latency_ms": {
+         "mean": 115.156,
+         "p50": 105.406,
+         "p90": 150.003,
+         "p99": 168.524,
+         "p999": 204.204,
+         "max": 205.955
+        },
+        "requests": 11090,
+        "seconds": 20.03,
+        "bytes_per_response": 963.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108507136,
+         "pss": 100570112,
+         "hwm": 108507136
+        },
+        "server_cpu_cores": 1.02,
+        "wrk_cpu_cores": 0.01,
+        "other_cpu_cores": 0.42,
+        "load_average_before": 3.9,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18598 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 418.5,
+      "latency_ms": {
+       "p50": 146.315,
+       "p90": 184.842,
+       "p99": 316.662,
+       "p999": 390.447,
+       "mean": 160.215,
+       "max": 392.724
+      },
+      "runs": [
+       {
+        "requests_per_second": 381.5,
+        "latency_ms": {
+         "mean": 167.271,
+         "p50": 153.071,
+         "p90": 235.777,
+         "p99": 316.662,
+         "p999": 390.447,
+         "max": 392.724
+        },
+        "requests": 7640,
+        "seconds": 20.03,
+        "bytes_per_response": 1368.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108810240,
+         "pss": 100649984,
+         "hwm": 108810240
+        },
+        "server_cpu_cores": 0.99,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 2.8,
+        "load_average_before": 6.7,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18594 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 418.5,
+        "latency_ms": {
+         "mean": 160.215,
+         "p50": 146.315,
+         "p90": 184.842,
+         "p99": 571.513,
+         "p999": 784.585,
+         "max": 795.514
+        },
+        "requests": 8389,
+        "seconds": 20.05,
+        "bytes_per_response": 1368.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 109981696,
+         "pss": 101928960,
+         "hwm": 109981696
+        },
+        "server_cpu_cores": 0.97,
+        "wrk_cpu_cores": 0.01,
+        "other_cpu_cores": 1.78,
+        "load_average_before": 4.68,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18555 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 438.9,
+        "latency_ms": {
+         "mean": 145.011,
+         "p50": 145.885,
+         "p90": 174.192,
+         "p99": 203.408,
+         "p999": 218.659,
+         "max": 222.105
+        },
+        "requests": 8798,
+        "seconds": 20.05,
+        "bytes_per_response": 1368.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 110514176,
+         "pss": 102693888,
+         "hwm": 110514176
+        },
+        "server_cpu_cores": 1.01,
+        "wrk_cpu_cores": 0.01,
+        "other_cpu_cores": 1.21,
+        "load_average_before": 3.14,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18599 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 656.6,
+      "latency_ms": {
+       "p50": 94.443,
+       "p90": 103.961,
+       "p99": 166.247,
+       "p999": 215.383,
+       "mean": 96.885,
+       "max": 217.227
+      },
+      "runs": [
+       {
+        "requests_per_second": 630.0,
+        "latency_ms": {
+         "mean": 101.263,
+         "p50": 94.872,
+         "p90": 120.165,
+         "p99": 179.732,
+         "p999": 215.383,
+         "max": 217.227
+        },
+        "requests": 12621,
+        "seconds": 20.03,
+        "bytes_per_response": 2479.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108257280,
+         "pss": 100126720,
+         "hwm": 108257280
+        },
+        "server_cpu_cores": 1.02,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 1.39,
+        "load_average_before": 5.05,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18595 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 677.1,
+        "latency_ms": {
+         "mean": 94.225,
+         "p50": 92.929,
+         "p90": 100.884,
+         "p99": 113.574,
+         "p999": 130.644,
+         "max": 131.251
+        },
+        "requests": 13562,
+        "seconds": 20.03,
+        "bytes_per_response": 2479.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108306432,
+         "pss": 100169728,
+         "hwm": 108306432
+        },
+        "server_cpu_cores": 1.03,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 0.61,
+        "load_average_before": 3.79,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18556 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 656.6,
+        "latency_ms": {
+         "mean": 96.885,
+         "p50": 94.443,
+         "p90": 103.961,
+         "p99": 166.247,
+         "p999": 220.611,
+         "max": 223.762
+        },
+        "requests": 13151,
+        "seconds": 20.03,
+        "bytes_per_response": 2479.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 108376064,
+         "pss": 100697088,
+         "hwm": 108376064
+        },
+        "server_cpu_cores": 1.02,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 0.76,
+        "load_average_before": 2.71,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18550 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 382.1,
+      "latency_ms": {
+       "p50": 158.125,
+       "p90": 205.084,
+       "p99": 272.086,
+       "p999": 738.746,
+       "mean": 163.994,
+       "max": 1562.321
+      },
+      "runs": [
+       {
+        "requests_per_second": 388.9,
+        "latency_ms": {
+         "mean": 162.401,
+         "p50": 157.122,
+         "p90": 197.338,
+         "p99": 250.077,
+         "p999": 738.746,
+         "max": 1562.321
+        },
+        "requests": 7815,
+        "seconds": 20.1,
+        "bytes_per_response": 565.9,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 115687424,
+         "pss": 107812864,
+         "hwm": 115687424
+        },
+        "server_cpu_cores": 0.96,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 1.5,
+        "load_average_before": 4.18,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18596 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 382.1,
+        "latency_ms": {
+         "mean": 163.994,
+         "p50": 158.125,
+         "p90": 205.084,
+         "p99": 272.086,
+         "p999": 309.131,
+         "max": 312.38
+        },
+        "requests": 7674,
+        "seconds": 20.09,
+        "bytes_per_response": 565.9,
+        "timeouts": 3,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 112472064,
+         "pss": 104468480,
+         "hwm": 112472064
+        },
+        "server_cpu_cores": 0.96,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 1.42,
+        "load_average_before": 3.16,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18557 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 272.4,
+        "latency_ms": {
+         "mean": 236.147,
+         "p50": 227.291,
+         "p90": 284.357,
+         "p99": 459.29,
+         "p999": 1100.745,
+         "max": 1573.173
+        },
+        "requests": 5470,
+        "seconds": 20.08,
+        "bytes_per_response": 565.9,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 1,
+         "rss": 113627136,
+         "pss": 105946112,
+         "hwm": 113627136
+        },
+        "server_cpu_cores": 0.97,
+        "wrk_cpu_cores": 0.01,
+        "other_cpu_cores": 0.58,
+        "load_average_before": 2.54,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18551 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    },
+    "all cores": {
+     "ping": {
+      "requests_per_second": 4034.7,
+      "latency_ms": {
+       "p50": 15.655,
+       "p90": 19.696,
+       "p99": 23.908,
+       "p999": 33.287,
+       "mean": 15.859,
+       "max": 50.089
+      },
+      "runs": [
+       {
+        "requests_per_second": 4034.7,
+        "latency_ms": {
+         "mean": 15.859,
+         "p50": 15.655,
+         "p90": 19.696,
+         "p99": 23.908,
+         "p999": 32.288,
+         "max": 61.885
+        },
+        "requests": 80803,
+        "seconds": 20.03,
+        "bytes_per_response": 536.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 496979968,
+         "pss": 268524544,
+         "hwm": 497135616
+        },
+        "server_cpu_cores": 3.97,
+        "wrk_cpu_cores": 0.11,
+        "other_cpu_cores": 2.97,
+        "load_average_before": 6.66,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18598 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 3962.6,
+        "latency_ms": {
+         "mean": 16.142,
+         "p50": 15.777,
+         "p90": 19.84,
+         "p99": 25.496,
+         "p999": 33.287,
+         "max": 50.089
+        },
+        "requests": 79359,
+        "seconds": 20.03,
+        "bytes_per_response": 536.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 480604160,
+         "pss": 192548864,
+         "hwm": 480878592
+        },
+        "server_cpu_cores": 3.93,
+        "wrk_cpu_cores": 0.1,
+        "other_cpu_cores": 1.97,
+        "load_average_before": 3.73,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18558 -- ping",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 4224.2,
+        "latency_ms": {
+         "mean": 15.158,
+         "p50": 15.096,
+         "p90": 18.948,
+         "p99": 23.844,
+         "p999": 40.061,
+         "max": 48.681
+        },
+        "requests": 84560,
+        "seconds": 20.02,
+        "bytes_per_response": 536.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 495824896,
+         "pss": 267012096,
+         "hwm": 495964160
+        },
+        "server_cpu_cores": 3.96,
+        "wrk_cpu_cores": 0.1,
+        "other_cpu_cores": 0.61,
+        "load_average_before": 3.37,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18552 -- ping",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_json": {
+      "requests_per_second": 1392.5,
+      "latency_ms": {
+       "p50": 45.662,
+       "p90": 52.925,
+       "p99": 63.992,
+       "p999": 83.159,
+       "mean": 45.896,
+       "max": 102.295
+      },
+      "runs": [
+       {
+        "requests_per_second": 1392.5,
+        "latency_ms": {
+         "mean": 45.896,
+         "p50": 45.662,
+         "p90": 52.925,
+         "p99": 63.992,
+         "p999": 99.699,
+         "max": 114.88
+        },
+        "requests": 27891,
+        "seconds": 20.03,
+        "bytes_per_response": 963.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 488939520,
+         "pss": 224052224,
+         "hwm": 488939520
+        },
+        "server_cpu_cores": 3.96,
+        "wrk_cpu_cores": 0.05,
+        "other_cpu_cores": 2.64,
+        "load_average_before": 8.88,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18599 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1348.3,
+        "latency_ms": {
+         "mean": 47.399,
+         "p50": 47.199,
+         "p90": 57.854,
+         "p99": 72.761,
+         "p999": 83.159,
+         "max": 102.295
+        },
+        "requests": 27006,
+        "seconds": 20.03,
+        "bytes_per_response": 963.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 491040768,
+         "pss": 223802368,
+         "hwm": 491081728
+        },
+        "server_cpu_cores": 3.95,
+        "wrk_cpu_cores": 0.04,
+        "other_cpu_cores": 2.77,
+        "load_average_before": 8.85,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18560 -- invoice_json",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1497.1,
+        "latency_ms": {
+         "mean": 42.661,
+         "p50": 42.314,
+         "p90": 48.123,
+         "p99": 57.462,
+         "p999": 75.411,
+         "max": 91.545
+        },
+        "requests": 29997,
+        "seconds": 20.04,
+        "bytes_per_response": 963.2,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 495038464,
+         "pss": 223726592,
+         "hwm": 495038464
+        },
+        "server_cpu_cores": 3.97,
+        "wrk_cpu_cores": 0.04,
+        "other_cpu_cores": 0.72,
+        "load_average_before": 5.44,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18553 -- invoice_json",
+        "disturbed": false
+       }
+      ]
+     },
+     "invoice_html": {
+      "requests_per_second": 1252.9,
+      "latency_ms": {
+       "p50": 50.351,
+       "p90": 56.797,
+       "p99": 68.163,
+       "p999": 80.965,
+       "mean": 50.933,
+       "max": 106.33
+      },
+      "runs": [
+       {
+        "requests_per_second": 1200.5,
+        "latency_ms": {
+         "mean": 53.212,
+         "p50": 53.939,
+         "p90": 58.378,
+         "p99": 72.679,
+         "p999": 85.559,
+         "max": 107.654
+        },
+        "requests": 24032,
+        "seconds": 20.02,
+        "bytes_per_response": 1368.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 490029056,
+         "pss": 226910208,
+         "hwm": 490831872
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.04,
+        "other_cpu_cores": 1.61,
+        "load_average_before": 9.28,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18550 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1252.9,
+        "latency_ms": {
+         "mean": 50.933,
+         "p50": 50.351,
+         "p90": 56.797,
+         "p99": 66.816,
+         "p999": 79.639,
+         "max": 103.859
+        },
+        "requests": 25113,
+        "seconds": 20.04,
+        "bytes_per_response": 1368.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 491028480,
+         "pss": 227629056,
+         "hwm": 491028480
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.04,
+        "other_cpu_cores": 1.32,
+        "load_average_before": 9.11,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18561 -- invoice_html",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1272.1,
+        "latency_ms": {
+         "mean": 50.21,
+         "p50": 49.765,
+         "p90": 54.774,
+         "p99": 68.163,
+         "p999": 80.965,
+         "max": 106.33
+        },
+        "requests": 25478,
+        "seconds": 20.03,
+        "bytes_per_response": 1368.3,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 495968256,
+         "pss": 227985408,
+         "hwm": 495968256
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.04,
+        "other_cpu_cores": 1.05,
+        "load_average_before": 6.36,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18554 -- invoice_html",
+        "disturbed": false
+       }
+      ]
+     },
+     "list": {
+      "requests_per_second": 1626.7,
+      "latency_ms": {
+       "p50": 38.982,
+       "p90": 44.292,
+       "p99": 53.47,
+       "p999": 68.262,
+       "mean": 39.276,
+       "max": 83.008
+      },
+      "runs": [
+       {
+        "requests_per_second": 1626.7,
+        "latency_ms": {
+         "mean": 39.276,
+         "p50": 38.982,
+         "p90": 44.292,
+         "p99": 53.47,
+         "p999": 68.262,
+         "max": 83.008
+        },
+        "requests": 32573,
+        "seconds": 20.02,
+        "bytes_per_response": 2479.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 490008576,
+         "pss": 221594624,
+         "hwm": 490008576
+        },
+        "server_cpu_cores": 3.98,
+        "wrk_cpu_cores": 0.04,
+        "other_cpu_cores": 1.8,
+        "load_average_before": 9.89,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18551 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1576.9,
+        "latency_ms": {
+         "mean": 40.516,
+         "p50": 39.944,
+         "p90": 47.335,
+         "p99": 58.28,
+         "p999": 68.601,
+         "max": 92.506
+        },
+        "requests": 31587,
+        "seconds": 20.03,
+        "bytes_per_response": 2479.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 496029696,
+         "pss": 227189760,
+         "hwm": 496029696
+        },
+        "server_cpu_cores": 3.99,
+        "wrk_cpu_cores": 0.05,
+        "other_cpu_cores": 2.73,
+        "load_average_before": 9.63,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18562 -- list",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 1784.8,
+        "latency_ms": {
+         "mean": 35.795,
+         "p50": 35.515,
+         "p90": 40.319,
+         "p99": 46.706,
+         "p999": 65.081,
+         "max": 76.909
+        },
+        "requests": 35743,
+        "seconds": 20.03,
+        "bytes_per_response": 2479.0,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 490713088,
+         "pss": 222575616,
+         "hwm": 490713088
+        },
+        "server_cpu_cores": 3.97,
+        "wrk_cpu_cores": 0.05,
+        "other_cpu_cores": 0.46,
+        "load_average_before": 7.67,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18555 -- list",
+        "disturbed": false
+       }
+      ]
+     },
+     "add_line": {
+      "requests_per_second": 564.0,
+      "latency_ms": {
+       "p50": 107.368,
+       "p90": 160.966,
+       "p99": 207.802,
+       "p999": 247.331,
+       "mean": 113.218,
+       "max": 278.876
+      },
+      "runs": [
+       {
+        "requests_per_second": 528.3,
+        "latency_ms": {
+         "mean": 120.742,
+         "p50": 117.873,
+         "p90": 160.966,
+         "p99": 207.802,
+         "p999": 247.331,
+         "max": 278.876
+        },
+        "requests": 10616,
+        "seconds": 20.1,
+        "bytes_per_response": 565.9,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 507912192,
+         "pss": 238154752,
+         "hwm": 509825024
+        },
+        "server_cpu_cores": 1.87,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 1.48,
+        "load_average_before": 8.94,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18552 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 564.0,
+        "latency_ms": {
+         "mean": 113.218,
+         "p50": 107.368,
+         "p90": 163.106,
+         "p99": 215.424,
+         "p999": 255.398,
+         "max": 303.336
+        },
+        "requests": 11332,
+        "seconds": 20.09,
+        "bytes_per_response": 565.9,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 507351040,
+         "pss": 238127104,
+         "hwm": 509251584
+        },
+        "server_cpu_cores": 1.86,
+        "wrk_cpu_cores": 0.03,
+        "other_cpu_cores": 0.98,
+        "load_average_before": 8.97,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18563 -- add_line",
+        "disturbed": false
+       },
+       {
+        "requests_per_second": 593.6,
+        "latency_ms": {
+         "mean": 107.492,
+         "p50": 102.643,
+         "p90": 152.365,
+         "p99": 198.579,
+         "p999": 234.825,
+         "max": 275.259
+        },
+        "requests": 11927,
+        "seconds": 20.09,
+        "bytes_per_response": 565.9,
+        "timeouts": 0,
+        "peak_memory": {
+         "processes": 5,
+         "rss": 508653568,
+         "pss": 238143488,
+         "hwm": 510754816
+        },
+        "server_cpu_cores": 1.85,
+        "wrk_cpu_cores": 0.02,
+        "other_cpu_cores": 0.39,
+        "load_average_before": 7.4,
+        "command": "taskset -c 2,8,3,9 wrk -t4 -c64 -d20s --latency -s load.lua http://127.0.0.1:18556 -- add_line",
+        "disturbed": false
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "finished_utc": "2026-12-03T13:06:57Z",
+ "shared_machine": {
+  "seconds_waited_for_quiet": 1748,
+  "measurements_repeated": {
+   "kumi edit, then ./test.sh": 1,
+   "axum edit, then ./check.sh": 1,
+   "kumi invoice_html": 2,
+   "express invoice_json": 1,
+   "express add_line": 1,
+   "hono list": 3,
+   "hono add_line": 6,
+   "rails ping": 1,
+   "rails invoice_json": 1,
+   "hono invoice_json": 1,
+   "express invoice_html": 2,
+   "axum invoice_json": 1,
+   "axum list": 1,
+   "axum add_line": 6,
+   "kumi ping": 1,
+   "kumi invoice_json": 4
+  },
+  "seconds_waited_for_the_lock": 0
+ }
+}

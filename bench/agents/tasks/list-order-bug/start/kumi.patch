@@ -1,0 +1,13 @@
+diff --git a/scripts/invoices/list/spec.toml b/scripts/invoices/list/spec.toml
+index 7c2a952..f0a9182 100644
+--- a/scripts/invoices/list/spec.toml
++++ b/scripts/invoices/list/spec.toml
+@@ -19,7 +19,7 @@ sql = """
+ SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+ FROM invoices JOIN customers ON customers.id = invoices.customer_id
+ WHERE invoices.owner_id = :owner_id
+-ORDER BY invoices.id DESC
++ORDER BY invoices.customer_id DESC, invoices.id DESC
+ LIMIT :limit
+ """
+ args = { owner_id = "int", limit = "int" }

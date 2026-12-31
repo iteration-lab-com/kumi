@@ -1,0 +1,81 @@
+{
+  "name": "Kumi",
+  "summary": "Kumi v0 (this repository): one binary and one process; its built-in queue, outbox and schedules in the app's SQLite file, worked off by one worker thread; mail by SMTP",
+  "prepare": [
+    "cargo build --release -p kumi --manifest-path ../../../../../Cargo.toml"
+  ],
+  "versions": {
+    "kumi": "grep -m1 '^version' ../../../../../Cargo.toml",
+    "rustc": "rustc --version",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' ../../../../../Cargo.lock"
+  },
+  "build_output": [
+    ".kumi",
+    ".cache"
+  ],
+  "checkout_output": [
+    ".kumi"
+  ],
+  "deploy": [
+    ".kumi/release/compare"
+  ],
+  "edit": {
+    "file": "scripts/accounts/signup/spec.toml",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "kumi.toml",
+      "schema.sql",
+      "seed.sql",
+      "layouts/*.html",
+      "scripts/*/*/spec.toml",
+      "scripts/*/*/body.rs",
+      "scripts/*/*/view.html"
+    ],
+    "tests_from": {
+      "scripts/*/*/spec.toml": "^\\[\\[example\\]\\]",
+      "kumi.toml": "^\\[\\[invariant\\]\\]"
+    },
+    "test_files": [
+      "seed.sql"
+    ]
+  },
+  "own_tables": [
+    "kumi\\_%"
+  ],
+  "promises": {
+    "report": {
+      "delivery": "exactly once",
+      "source": "\"A job's writes, the mail it queues and the mark that it is done are one transaction, and a worker claims a job before running it, so those happen exactly once\" (AGENTS.md, \"Jobs, mail, sessions\")."
+    },
+    "mail": {
+      "delivery": "at least once",
+      "source": "\"In one rare case a message can go out twice: the server stops after sending it and before recording that\" (AGENTS.md, \"Jobs, mail, sessions\"); \"the message is still claimed, the claim is released like any other a stopped server leaves, and the message is sent again\" (docs/deploy.md, \"Jobs and mail\")."
+    },
+    "queueing": {
+      "atomic": true,
+      "source": "\"Each call to `run` is one transaction. If `run` returns `Err`, every write is rolled back and no mail or job is queued\" (AGENTS.md, \"Queries\")."
+    },
+    "schedule": {
+      "missed": "once",
+      "source": "\"If the server was down while a schedule came due, however many times, the job runs once when the server is back\" (AGENTS.md, \"Jobs, mail, sessions\")."
+    },
+    "recovery_seconds": 1
+  },
+  "cannot": {
+    "mail_header": "`cx.mail.send` takes a recipient, a subject and a text. A script cannot add a header, so the welcome mail has no `X-Account` and the sink tells Kumi's mails apart by their recipient.",
+    "test_10": "An example can expect a success, a declared error, `invalid` or `unauthorized`, not the internal error of a statement that fails: a report job that fails after its update cannot be written as an example.",
+    "test_14": "For the same reason there is no example of a request whose last statement fails after it queued its job."
+  },
+  "notes": {
+    "sqlite": "Kumi's SQLite driver sets temp_store=MEMORY and cache_size=-500 (-2000 on the server's one write connection). Server readers on databases over 8000 KiB start with a four-page cache and request mmap_size=33554432 once busy (16 calls within a second, between transactions). It enables the query planner stability guarantee (SQLITE_DBCONFIG_ENABLE_QPSG), so that a cached statement keeps its plan and is not planned again on every call. It is left as the runtime sets it. With it, a LIKE or GLOB whose pattern is an argument does not use an index. Kumi's build compiles SQLite's C code at -Os with -ffunction-sections -fdata-sections (dead-stripped by --gc-sections) with unused SQLite extensions omitted and two settings of its own: SQLITE_DEFAULT_MEMSTATUS=0 (no process-wide memory statistics) and SQLITE_DEFAULT_PCACHE_INITSZ=0 (page-cache pages allocated as needed, not 20 in one piece). How it writes is the runtime's own as well, and is left as the runtime does it: one connection does every write transaction, writers wait in arrival order; checkpoints run on a thread of their own behind the writers (every 1,000 log pages, SQLite's interval) and the thread tries a passive checkpoint with a brief pause before forcing a restart at 64,000 pages, trying earlier at 16,000 pages when writers contend; writers are slowed once the log holds 2,000 pages no checkpoint has seen, so that they do not outrun the disk. After a power failure the last commits can be missing either way (synchronous=NORMAL): up to 1,000 log pages with SQLite's own checkpoints, a few thousand with Kumi's; the database is whole either way. KUMI_SQLITE_CHECKPOINT=inline gives SQLite's own checkpoints back and is not set here. Fast SQLite write routes run on a dedicated single-thread writer actor that coalesces concurrent writes into one outer BEGIN IMMEDIATE ... COMMIT and answers only after commit. A rollback discards the batch for individual retry. Rate limits or recent rollbacks enable per-request savepoints.",
+    "build": "The cold build compiles SQLite and the runtime into the machine's Kumi cache. Every later build on the machine, in any checkout or app, reuses them: that is the fresh-checkout row.",
+    "edit_test": "Kumi caches compiled script/shard test binaries by content hash; in dev `kumi test`, numeric/length [input] bounds load via KUMI_TEST_BOUNDS so bound-only edits re-run the compiled Rust tests without invoking rustc (release builds bake bounds as compile-time constants).",
+    "tests": "Tests are the examples in each spec.toml plus one generated property test per script: 23 examples and 7 property tests. Tests 10 and 14 of the SPEC need a statement that fails inside a job or a request, which an example cannot express; an example also cannot leave out a required input, so the missing name of test 4 is a blank one.",
+    "jobs": "One worker thread in the server's process runs jobs one after the other and sends mail one message after the other; there is nothing to configure. It does not poll: a request that queues work wakes it.",
+    "kill": "The worker holds a lock on a file beside the database for as long as its process lives. The server that is started again gets that lock, so it knows that whatever is claimed in the file was claimed by a process that is gone, and releases it before its first pass: \"The server that is started again gets the lock, so it knows that every claim in the file was left by a process that is gone, and releases them before its first pass\" (docs/deploy.md, \"Jobs and mail\"). `recovery_seconds` is that: the restart itself, rounded up to a second.",
+    "mail": "Mail goes out by SMTP (`KUMI_MAIL=smtp`), one connection per message, after the transaction that queued it has committed: the welcome job stores the message and sets `welcomed` in one transaction, and the message is sent afterwards. So `welcomed` says the mail is on its way, not that it has arrived.",
+    "code": "Counted: kumi.toml, schema.sql, seed.sql, the layout, and each script's spec.toml, body.rs and view.html. Examples and invariants count as tests."
+  }
+}

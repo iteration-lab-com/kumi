@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Tickets past their service level",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "Units (hours in a table, milliseconds in another), a limit that depends on the organization and the priority, and a priority without any limit. Treating a missing policy as zero hours reports every such ticket.",
+  "additive": true
+}

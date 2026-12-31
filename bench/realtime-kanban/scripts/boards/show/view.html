@@ -1,0 +1,359 @@
+<div id="board-app" class="min-h-screen flex flex-col" data-live data-board-id="{{ board_id }}" data-latest-sent-at="{{ latest_sent_at }}" data-latest-card-id="{{ latest_card_id }}" data-latest-version="{{ latest_card_version }}" data-total-cards="{{ total_cards }}">
+  <!-- Header -->
+  <header class="sticky top-0 z-20 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur px-4 py-3">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-300 font-bold text-sm">K</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-semibold text-white tracking-tight">{{ board_name }}</h1>
+            <span class="text-xs text-slate-500">/</span>
+            <span class="text-xs text-slate-400">{{ team_name }}</span>
+            <span class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-mono text-slate-300">{{ total_cards | number }} cards</span>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-2">
+            <span>Signed in as <strong class="text-slate-200">{{ viewer_name }}</strong></span>
+            <span class="rounded border px-1.5 py-0 text-[10px] font-medium {{ viewer_role_class }}">{{ viewer_role }}</span>
+            <a href="/login" class="text-blue-400 hover:text-blue-300 underline decoration-blue-500/40">Switch persona</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Sync Latency HUD (preserved across morphs) -->
+      <div id="sync-hud" data-live-keep class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-mono">
+        <span class="inline-flex items-center gap-1.5 text-emerald-400">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          SSE Live
+        </span>
+        <span class="text-slate-700">|</span>
+        <span class="text-slate-400">Last sync: <strong id="hud-last" class="text-white">-- ms</strong></span>
+        <span class="text-slate-700">|</span>
+        <span class="text-slate-400">p50: <strong id="hud-p50" class="text-sky-300">-- ms</strong></span>
+        <span class="text-slate-400">p95: <strong id="hud-p95" class="text-amber-300">-- ms</strong></span>
+        <span class="text-slate-700">|</span>
+        <span class="text-slate-400">Events: <strong id="hud-count" class="text-slate-200">0</strong></span>
+      </div>
+
+      <!-- Live Presence Avatars -->
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] text-slate-400">Live viewers ({{ presence_count }}):</span>
+        <div class="flex items-center -space-x-1.5">
+          {% for p in presence %}
+          <div class="group relative inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 pl-1 pr-2 py-0.5 text-[11px] text-slate-200" title="{{ p.user_name }}">
+            <span class="h-5 w-5 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white bg-blue-600">{{ p.user_id }}</span>
+            <span class="max-w-[90px] truncate">{{ p.user_name }}</span>
+            {% if p.active_card_id %}
+            <span class="rounded bg-blue-500/20 px-1 text-[10px] font-mono text-blue-300">#{{ p.active_card_id }}</span>
+            {% end %}
+          </div>
+          {% end %}
+          {% if not presence %}
+          <span class="text-[11px] text-slate-500">Connecting...</span>
+          {% end %}
+        </div>
+        <form method="post" action="/auth/logout" class="ml-1">
+          <button type="submit" class="rounded-md border border-slate-800 bg-slate-900 hover:bg-slate-800 px-2.5 py-1 text-xs text-slate-300 cursor-pointer">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter & Stress Controls Toolbar -->
+  <div class="border-b border-slate-800/80 bg-slate-900/40 px-4 py-2.5">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <form id="filter-form" data-preserve method="get" action="/boards/{{ board_id }}" class="flex flex-wrap items-center gap-2">
+        <input type="search" name="q" value="{{ q }}" placeholder="FTS5 search across {{ total_cards | number }} cards (e.g. VAT, Hamburg, SEPA)..." class="w-72 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none">
+        <select name="priority" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
+          <option value="">All priorities</option>
+          <option value="urgent" {% if priority == "urgent" %}selected{% end %}>Urgent</option>
+          <option value="high" {% if priority == "high" %}selected{% end %}>High</option>
+          <option value="medium" {% if priority == "medium" %}selected{% end %}>Medium</option>
+          <option value="low" {% if priority == "low" %}selected{% end %}>Low</option>
+        </select>
+        <select name="assignee_id" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
+          <option value="">All assignees</option>
+          {% for m in members %}
+          <option value="{{ m.user_id }}" {% if assignee_id == m.user_id %}selected{% end %}>{{ m.name }}</option>
+          {% end %}
+        </select>
+        <select name="sort" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
+          <option value="position" {% if sort == "position" %}selected{% end %}>Sort: Column Order</option>
+          <option value="updated_desc" {% if sort == "updated_desc" %}selected{% end %}>Sort: Recently Updated</option>
+        </select>
+        <button type="submit" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs font-medium text-white cursor-pointer">Apply</button>
+        {% if has_filters %}
+        <a href="/boards/{{ board_id }}" class="text-xs text-slate-400 hover:text-white px-2">Clear ({{ matched_cards | number }} matches)</a>
+        {% end %}
+      </form>
+
+      <div id="stress-controls" data-live-keep class="flex flex-wrap items-center gap-2">
+        {% if can_write %}
+        <button type="button" data-cmd="open-create" class="rounded-lg bg-blue-600 hover:bg-blue-500 px-3 py-1.5 text-xs font-medium text-white cursor-pointer">+ New Card</button>
+        <button type="button" data-cmd="seed-10k" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-medium text-emerald-300 cursor-pointer">Seed 10,000 Cards</button>
+        <button type="button" data-cmd="burst-moves" class="rounded-lg border border-sky-500/40 bg-sky-500/10 hover:bg-blue-500/20 px-3 py-1.5 text-xs font-medium text-sky-300 cursor-pointer">Burst 20 Moves</button>
+        <button type="button" data-cmd="test-conflict" class="rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 text-xs font-medium text-amber-300 cursor-pointer">Test 409 Conflict</button>
+        <button type="button" data-cmd="reset-board" class="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-300 cursor-pointer">Reset 16</button>
+        {% end %}
+        {% if not can_write %}
+        <span class="rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-xs text-purple-300">Viewer mode (read-only)</span>
+        <button type="button" data-cmd="test-viewer-rbac" class="rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-red-500/20 px-2.5 py-1 text-xs text-rose-300 cursor-pointer">Verify 403 RBAC</button>
+        {% end %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid: 4 Columns + Live Activity/Jobs Rail -->
+  <div class="flex-1 max-w-[1680px] w-full mx-auto px-4 py-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
+    <!-- Kanban Columns (9 cols) -->
+    <div class="xl:col-span-9 flex flex-col gap-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
+        {% for col in columns %}
+        <section class="kanban-col rounded-xl border border-slate-800/90 bg-slate-900/50 flex flex-col min-h-[420px]" data-col-id="{{ col.id }}" data-col-slug="{{ col.slug }}">
+          <div class="px-3 py-2.5 border-b border-slate-800/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">{{ col.name }}</h2>
+              <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-mono text-slate-300">{{ col.total_count | number }}</span>
+              {% if col.over_wip %}
+              <span class="rounded bg-rose-500/20 border border-rose-500/30 px-1.5 py-0.5 text-[10px] font-medium text-rose-300">WIP {{ col.wip_limit }}</span>
+              {% end %}
+            </div>
+            <span class="text-[10px] text-slate-500">showing {{ col.shown_count }}</span>
+          </div>
+
+          <div class="kanban-dropzone p-2 space-y-2 flex-1" data-col-id="{{ col.id }}">
+            {% for card in col.cards %}
+            <article
+              id="card-{{ card.id }}"
+              data-key="card-{{ card.id }}"
+              data-card-id="{{ card.id }}"
+              data-column-id="{{ card.column_id }}"
+              data-position="{{ card.position }}"
+              data-version="{{ card.version }}"
+              data-sent-at="{{ card.client_sent_at }}"
+              data-updated-at="{{ card.updated_at }}"
+              draggable="true"
+              class="kanban-card group rounded-lg border border-slate-800 bg-slate-950/90 hover:border-slate-600 p-2.5 space-y-2 transition cursor-grab"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <button type="button" data-cmd="open-card" data-card-id="{{ card.id }}" class="text-left text-xs font-medium text-slate-100 hover:text-blue-300 leading-snug cursor-pointer">
+                  {{ card.title }}
+                </button>
+                <span class="shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-medium {{ card.priority_class }}">{{ card.priority }}</span>
+              </div>
+              {% if card.description %}
+              <p class="text-[11px] text-slate-400 line-clamp-2">{{ card.description }}</p>
+              {% end %}
+              <div class="flex items-center justify-between pt-1 border-t border-slate-900 text-[11px] text-slate-500">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-[10px] text-slate-500">#{{ card.id }} · v{{ card.version }}</span>
+                  <span class="text-slate-700">·</span>
+                  <span class="truncate max-w-[90px] text-slate-400">{{ card.assignee_name }}</span>
+                </div>
+                {% if can_write %}
+                <div class="flex items-center gap-1 opacity-70 group-hover:opacity-100">
+                  <button type="button" data-cmd="quick-move" data-dir="-1" data-card-id="{{ card.id }}" title="Move left" class="rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 cursor-pointer">&larr;</button>
+                  <button type="button" data-cmd="quick-move" data-dir="1" data-card-id="{{ card.id }}" title="Move right" class="rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 cursor-pointer">&rarr;</button>
+                </div>
+                {% end %}
+              </div>
+            </article>
+            {% end %}
+            {% if not col.cards %}
+            <div class="rounded-lg border border-dashed border-slate-800/80 p-6 text-center text-xs text-slate-600">Drop card here</div>
+            {% end %}
+          </div>
+        </section>
+        {% end %}
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <span>Page {{ page }} (up to 25 cards per column · {{ matched_cards | number }} matching cards total)</span>
+        <div class="flex items-center gap-2">
+          {% if has_prev %}
+          <a href="/boards/{{ board_id }}?page={{ prev_page }}&q={{ q | url }}&priority={{ priority | url }}&sort={{ sort | url }}" class="rounded-md border border-slate-800 bg-slate-900 hover:bg-slate-800 px-3 py-1 text-slate-200">&larr; Previous</a>
+          {% end %}
+          {% if has_next %}
+          <a href="/boards/{{ board_id }}?page={{ next_page }}&q={{ q | url }}&priority={{ priority | url }}&sort={{ sort | url }}" class="rounded-md border border-slate-800 bg-slate-900 hover:bg-slate-800 px-3 py-1 text-slate-200">Next &rarr;</a>
+          {% end %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Audit Log + Background Jobs Sidebar (3 cols) -->
+    <aside class="xl:col-span-3 space-y-4">
+      <!-- Immutable Audit Log -->
+      <div class="rounded-xl border border-slate-800/90 bg-slate-900/50 overflow-hidden">
+        <div class="px-3 py-2.5 border-b border-slate-800 flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Immutable Audit Log</h2>
+          <span class="text-[10px] font-mono text-emerald-400">ACID 1-tx</span>
+        </div>
+        <div class="divide-y divide-slate-800/60 max-h-[340px] overflow-y-auto">
+          {% for a in audit %}
+          <div class="px-3 py-2 text-xs space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-slate-200">{{ a.actor_name }}</span>
+              <span class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-blue-300">{{ a.action }}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-snug">{{ a.detail }}</p>
+          </div>
+          {% end %}
+          {% if not audit %}
+          <div class="p-4 text-xs text-slate-500">No audit entries yet.</div>
+          {% end %}
+        </div>
+      </div>
+
+      <!-- Background Job Dispatches -->
+      <div class="rounded-xl border border-slate-800/90 bg-slate-900/50 overflow-hidden">
+        <div class="px-3 py-2.5 border-b border-slate-800 flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Background Jobs</h2>
+          <span class="text-[10px] font-mono text-sky-300">jobs/dispatch_event</span>
+        </div>
+        <div class="divide-y divide-slate-800/60 max-h-[260px] overflow-y-auto">
+          {% for j in jobs %}
+          <div class="px-3 py-2 text-xs flex items-center justify-between gap-2">
+            <div>
+              <div class="font-mono text-[11px] text-slate-200">{{ j.event_type }} {% if j.card_id %}#{{ j.card_id }}{% end %}</div>
+              <div class="text-[10px] text-slate-500">dispatch #{{ j.id }} · attempt {{ j.attempts }}</div>
+            </div>
+            <span class="rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">{{ j.status }}</span>
+          </div>
+          {% end %}
+          {% if not jobs %}
+          <div class="p-4 text-xs text-slate-500">Move or edit a card to watch durable jobs fire live.</div>
+          {% end %}
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Root (preserved across morphs) -->
+  <div id="toast-root" data-live-keep class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <!-- Create Card Modal (preserved across morphs) -->
+  <div id="create-modal" data-live-keep class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Create ERP Card</h3>
+        <button type="button" data-cmd="close-modals" class="text-slate-400 hover:text-white text-sm cursor-pointer">&times;</button>
+      </div>
+      <form id="create-card-form" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Title</label>
+          <input name="title" required maxlength="200" placeholder="INV-5001 Reconcile supplier invoice..." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Description</label>
+          <textarea name="description" rows="3" maxlength="2000" placeholder="Optional ERP ledger / logistics details..." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Column</label>
+            <select name="column_id" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white">
+              {% for col in columns %}
+              <option value="{{ col.id }}">{{ col.name }}</option>
+              {% end %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Priority</label>
+            <select name="priority" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Assignee</label>
+            <select name="assignee_id" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white">
+              <option value="">Unassigned</option>
+              {% for m in members %}
+              <option value="{{ m.user_id }}">{{ m.name }}</option>
+              {% end %}
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-cmd="close-modals" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 cursor-pointer">Cancel</button>
+          <button type="submit" class="rounded-lg bg-blue-600 hover:bg-blue-500 px-4 py-1.5 text-xs font-medium text-white cursor-pointer">Create Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Card Detail / Concurrent Edit Conflict Modal (preserved across morphs) -->
+  <div id="card-modal" data-live-keep class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <h3 id="cm-heading" class="text-sm font-semibold text-white">Card #</h3>
+          <span id="cm-version-badge" class="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-sky-300">v1</span>
+        </div>
+        <button type="button" data-cmd="close-modals" class="text-slate-400 hover:text-white text-sm cursor-pointer">&times;</button>
+      </div>
+
+      <!-- 409 Conflict Banner -->
+      <div id="cm-conflict" class="hidden rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-2 text-xs">
+        <div class="font-semibold text-amber-300">409 Conflict Detected — Concurrent Edit</div>
+        <p id="cm-conflict-msg" class="text-amber-100/90"></p>
+        <div id="cm-conflict-server" class="rounded bg-slate-950/80 border border-slate-800 p-2 font-mono text-[11px] text-slate-300"></div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="cm-conflict-reload" class="rounded bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-xs text-white cursor-pointer">Load Server Version</button>
+          <button type="button" id="cm-conflict-force" class="rounded bg-amber-600 hover:bg-amber-500 px-2.5 py-1 text-xs font-medium text-white cursor-pointer">Force Save Over Latest</button>
+        </div>
+      </div>
+
+      <form id="edit-card-form" class="space-y-3">
+        <input type="hidden" name="id" id="cm-id">
+        <input type="hidden" name="expected_version" id="cm-expected-version">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Title</label>
+          <input name="title" id="cm-title" required maxlength="200" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Description</label>
+          <textarea name="description" id="cm-desc" rows="3" maxlength="2000" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Priority</label>
+            <select name="priority" id="cm-priority" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Assignee</label>
+            <select name="assignee_id" id="cm-assignee" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white">
+              <option value="">Unassigned</option>
+              {% for m in members %}
+              <option value="{{ m.user_id }}">{{ m.name }}</option>
+              {% end %}
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <button type="button" id="cm-delete-btn" class="rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-red-500/20 px-3 py-1.5 text-xs font-medium text-rose-300 cursor-pointer">Delete Card (Admin Only)</button>
+          <div class="flex items-center gap-2">
+            <button type="button" data-cmd="close-modals" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 cursor-pointer">Close</button>
+            <button type="submit" id="cm-save-btn" class="rounded-lg bg-blue-600 hover:bg-blue-500 px-4 py-1.5 text-xs font-medium text-white cursor-pointer">Save Changes</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Comments -->
+      <div class="border-t border-slate-800 pt-3 space-y-2">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Comments</h4>
+        <div id="cm-comments" class="space-y-2 max-h-40 overflow-y-auto"></div>
+        <form id="comment-form" class="flex gap-2">
+          <input name="body" id="cm-comment-input" placeholder="Add a comment (syncs live to other windows)..." class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white">
+          <button type="submit" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 text-xs text-white cursor-pointer">Post</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

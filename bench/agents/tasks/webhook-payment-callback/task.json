@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Signed payment webhook with idempotent replay guard",
+  "kind": "security",
+  "difficulty": "hard",
+  "reveals": "Public endpoint verifying per-owner HMAC-SHA256 signatures, constant-time/exact hex match, event_id idempotency deduplication, and refusing unsigned/tampered calls.",
+  "additive": true
+}

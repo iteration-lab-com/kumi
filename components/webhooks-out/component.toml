@@ -1,0 +1,13 @@
+name = "webhooks-out"
+version = 2
+summary = "The app's own outgoing webhooks: endpoints a user registers, events queued and delivered by a job, each signed with HMAC-SHA-256, retried with growing pauses, and a delivery log per endpoint."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "In each script after which the outside world should hear something, add the query `queue` and two lines (README: \"Sending an event from a script\").",
+  "Tell your users how to check a delivery: README \"What a receiver checks\" is the text to give them.",
+]
+links = [
+  { href = "/webhooks", label = "Webhooks" },
+]

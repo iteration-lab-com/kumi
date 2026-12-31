@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "title": "Credit notes (issue + statement page)",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "Multi-feature task combining a live database migration (new credit_notes table), a concurrent write invariant (total credits cannot exceed invoice total under 25 concurrent all-cores requests), and a paired JSON + HTML page with HTML-escaped customer names and reasons.",
+  "additive": true,
+  "serve": "all-cores"
+}

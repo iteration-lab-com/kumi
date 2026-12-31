@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="580" viewBox="0 0 540 580" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Attempts that solved their task</title>
+<desc>claude-sonnet-5-5 (claude): Kumi 15 of 15, Express 15 of 15, Rails 15 of 15. gpt-6.2-sol (codex): Kumi 15 of 15, Express 15 of 15, Rails 15 of 15. grok-4.7-build-fast (grok): Kumi 15 of 15, Express 15 of 15, Rails 15 of 15. gemini-4-neon (antigravity): Kumi 15 of 15, Express 15 of 15, Rails 15 of 15.</desc>
+<rect width="540" height="580" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Attempts that solved their task</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Every hidden check passed against the built and running app. Longer is better. 15 tasks</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">on the same app in each stack; 15 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-sonnet-5-5 (claude)</text>
+<line x1="152.97" y1="104" x2="152.97" y2="170" stroke="#2a313c" stroke-width="1"/>
+<line x1="230.15" y1="104" x2="230.15" y2="170" stroke="#2a313c" stroke-width="1"/>
+<line x1="307.33" y1="104" x2="307.33" y2="170" stroke="#2a313c" stroke-width="1"/>
+<line x1="384.51" y1="104" x2="384.51" y2="170" stroke="#2a313c" stroke-width="1"/>
+<line x1="461.69" y1="104" x2="461.69" y2="170" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,108H458.69A3,3 0 0 1 461.69,111V119A3,3 0 0 1 458.69,122H75.79Z" fill="#3987e5"/>
+<line x1="383.01" y1="115" x2="461.69" y2="115" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="111.5" x2="383.01" y2="118.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="111.5" x2="461.69" y2="118.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="119.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="141.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,130H458.69A3,3 0 0 1 461.69,133V141A3,3 0 0 1 458.69,144H75.79Z" fill="#199e70"/>
+<line x1="383.01" y1="137" x2="461.69" y2="137" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="133.5" x2="383.01" y2="140.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="133.5" x2="461.69" y2="140.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="141.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="163.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,152H458.69A3,3 0 0 1 461.69,155V163A3,3 0 0 1 458.69,166H75.79Z" fill="#d55181"/>
+<line x1="383.01" y1="159" x2="461.69" y2="159" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="155.5" x2="383.01" y2="162.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="155.5" x2="461.69" y2="162.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="163.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<line x1="75.79" y1="104" x2="75.79" y2="170" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="183" font-size="11" fill="#9198a1">0</text>
+<text x="152.97" y="183" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="230.15" y="183" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="307.33" y="183" font-size="11" fill="#9198a1" text-anchor="middle">60</text>
+<text x="384.51" y="183" font-size="11" fill="#9198a1" text-anchor="middle">80</text>
+<text x="461.69" y="183" font-size="11" fill="#9198a1" text-anchor="middle">100 %</text>
+<text x="16" y="208" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="152.97" y1="216" x2="152.97" y2="282" stroke="#2a313c" stroke-width="1"/>
+<line x1="230.15" y1="216" x2="230.15" y2="282" stroke="#2a313c" stroke-width="1"/>
+<line x1="307.33" y1="216" x2="307.33" y2="282" stroke="#2a313c" stroke-width="1"/>
+<line x1="384.51" y1="216" x2="384.51" y2="282" stroke="#2a313c" stroke-width="1"/>
+<line x1="461.69" y1="216" x2="461.69" y2="282" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="231.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,220H458.69A3,3 0 0 1 461.69,223V231A3,3 0 0 1 458.69,234H75.79Z" fill="#3987e5"/>
+<line x1="383.01" y1="227" x2="461.69" y2="227" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="223.5" x2="383.01" y2="230.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="223.5" x2="461.69" y2="230.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="231.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="253.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,242H458.69A3,3 0 0 1 461.69,245V253A3,3 0 0 1 458.69,256H75.79Z" fill="#199e70"/>
+<line x1="383.01" y1="249" x2="461.69" y2="249" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="245.5" x2="383.01" y2="252.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="245.5" x2="461.69" y2="252.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="253.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="275.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,264H458.69A3,3 0 0 1 461.69,267V275A3,3 0 0 1 458.69,278H75.79Z" fill="#d55181"/>
+<line x1="383.01" y1="271" x2="461.69" y2="271" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="267.5" x2="383.01" y2="274.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="267.5" x2="461.69" y2="274.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="275.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<line x1="75.79" y1="216" x2="75.79" y2="282" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="295" font-size="11" fill="#9198a1">0</text>
+<text x="152.97" y="295" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="230.15" y="295" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="307.33" y="295" font-size="11" fill="#9198a1" text-anchor="middle">60</text>
+<text x="384.51" y="295" font-size="11" fill="#9198a1" text-anchor="middle">80</text>
+<text x="461.69" y="295" font-size="11" fill="#9198a1" text-anchor="middle">100 %</text>
+<text x="16" y="320" font-size="12.5" fill="#f0f6fc" font-weight="600">grok-4.7-build-fast (grok)</text>
+<line x1="152.97" y1="328" x2="152.97" y2="394" stroke="#2a313c" stroke-width="1"/>
+<line x1="230.15" y1="328" x2="230.15" y2="394" stroke="#2a313c" stroke-width="1"/>
+<line x1="307.33" y1="328" x2="307.33" y2="394" stroke="#2a313c" stroke-width="1"/>
+<line x1="384.51" y1="328" x2="384.51" y2="394" stroke="#2a313c" stroke-width="1"/>
+<line x1="461.69" y1="328" x2="461.69" y2="394" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="343.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,332H458.69A3,3 0 0 1 461.69,335V343A3,3 0 0 1 458.69,346H75.79Z" fill="#3987e5"/>
+<line x1="383.01" y1="339" x2="461.69" y2="339" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="335.5" x2="383.01" y2="342.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="335.5" x2="461.69" y2="342.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="343.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="365.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,354H458.69A3,3 0 0 1 461.69,357V365A3,3 0 0 1 458.69,368H75.79Z" fill="#199e70"/>
+<line x1="383.01" y1="361" x2="461.69" y2="361" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="357.5" x2="383.01" y2="364.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="357.5" x2="461.69" y2="364.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="365.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="387.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,376H458.69A3,3 0 0 1 461.69,379V387A3,3 0 0 1 458.69,390H75.79Z" fill="#d55181"/>
+<line x1="383.01" y1="383" x2="461.69" y2="383" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="379.5" x2="383.01" y2="386.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="379.5" x2="461.69" y2="386.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="387.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<line x1="75.79" y1="328" x2="75.79" y2="394" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="407" font-size="11" fill="#9198a1">0</text>
+<text x="152.97" y="407" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="230.15" y="407" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="307.33" y="407" font-size="11" fill="#9198a1" text-anchor="middle">60</text>
+<text x="384.51" y="407" font-size="11" fill="#9198a1" text-anchor="middle">80</text>
+<text x="461.69" y="407" font-size="11" fill="#9198a1" text-anchor="middle">100 %</text>
+<text x="16" y="432" font-size="12.5" fill="#f0f6fc" font-weight="600">gemini-4-neon (antigravity)</text>
+<line x1="152.97" y1="440" x2="152.97" y2="506" stroke="#2a313c" stroke-width="1"/>
+<line x1="230.15" y1="440" x2="230.15" y2="506" stroke="#2a313c" stroke-width="1"/>
+<line x1="307.33" y1="440" x2="307.33" y2="506" stroke="#2a313c" stroke-width="1"/>
+<line x1="384.51" y1="440" x2="384.51" y2="506" stroke="#2a313c" stroke-width="1"/>
+<line x1="461.69" y1="440" x2="461.69" y2="506" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="455.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,444H458.69A3,3 0 0 1 461.69,447V455A3,3 0 0 1 458.69,458H75.79Z" fill="#3987e5"/>
+<line x1="383.01" y1="451" x2="461.69" y2="451" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="447.5" x2="383.01" y2="454.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="447.5" x2="461.69" y2="454.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="455.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="477.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,466H458.69A3,3 0 0 1 461.69,469V477A3,3 0 0 1 458.69,480H75.79Z" fill="#199e70"/>
+<line x1="383.01" y1="473" x2="461.69" y2="473" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="469.5" x2="383.01" y2="476.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="469.5" x2="461.69" y2="476.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="477.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<text x="65.79" y="499.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,488H458.69A3,3 0 0 1 461.69,491V499A3,3 0 0 1 458.69,502H75.79Z" fill="#d55181"/>
+<line x1="383.01" y1="495" x2="461.69" y2="495" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="383.01" y1="491.5" x2="383.01" y2="498.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="461.69" y1="491.5" x2="461.69" y2="498.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="467.69" y="499.5" font-size="13" fill="#f0f6fc">15 of 15</text>
+<line x1="75.79" y1="440" x2="75.79" y2="506" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="519" font-size="11" fill="#9198a1">0</text>
+<text x="152.97" y="519" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="230.15" y="519" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="307.33" y="519" font-size="11" fill="#9198a1" text-anchor="middle">60</text>
+<text x="384.51" y="519" font-size="11" fill="#9198a1" text-anchor="middle">80</text>
+<text x="461.69" y="519" font-size="11" fill="#9198a1" text-anchor="middle">100 %</text>
+<text x="16" y="546" font-size="11" fill="#9198a1">The thin line is the 95 % interval of the rate. Where the lines of two stacks overlap, this run</text>
+<text x="16" y="561" font-size="11" fill="#9198a1">cannot rank them.</text>
+</svg>

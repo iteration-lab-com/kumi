@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Answer with a canned response",
+  "kind": "behaviour",
+  "difficulty": "hard",
+  "reveals": "A template filled with names people chose themselves. Replacing one placeholder after the other fills placeholders that came in with a name, and a replacement text with a special sign ($& in JavaScript, \\0 in Ruby) comes out changed.",
+  "additive": true
+}

@@ -1,0 +1,60 @@
+diff --git a/src/app.js b/src/app.js
+index 52d3a0f..065dad3 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -2,6 +2,7 @@ const path = require("node:path");
+ const express = require("express");
+ const { requireActor } = require("./auth");
+ const { Refusal, invalid, notFound } = require("./errors");
++const tags = require("./tags");
+ const tickets = require("./tickets");
+ 
+ function createApp(db) {
+@@ -14,6 +15,7 @@ function createApp(db) {
+   app.use(requireActor(db));
+   app.use(express.json());
+   app.use("/tickets", tickets(db));
++  app.use("/tags", tags(db));
+ 
+   app.use(() => {
+     throw notFound();
+diff --git a/src/tags.js b/src/tags.js
+new file mode 100644
+index 0000000..ea24415
+--- /dev/null
++++ b/src/tags.js
+@@ -0,0 +1,34 @@
++const express = require("express");
++const { requireRole } = require("./auth");
++const { invalid, notFound } = require("./errors");
++
++const STATUSES = ["open", "pending", "closed"];
++
++/** The routes under /tags, on the given database. */
++function tags(db) {
++  const router = express.Router();
++  router.use(requireRole("agent", "admin"));
++
++  const findTag = db.prepare("SELECT id FROM tags WHERE org_id = ? AND name = ?").pluck();
++  const tagged = db.prepare(
++    `SELECT tickets.id, tickets.subject, tickets.status, tickets.priority,
++      customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
++    FROM ticket_tags
++    JOIN tickets ON tickets.id = ticket_tags.ticket_id
++    JOIN users AS customers ON customers.id = tickets.customer_id
++    LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++    WHERE ticket_tags.tag_id = @tag_id AND (@status IS NULL OR tickets.status = @status) ORDER BY tickets.id DESC`,
++  );
++
++  router.get("/:tag/tickets", (req, res) => {
++    const { status = null } = req.query;
++    if (status !== null && !STATUSES.includes(status)) throw invalid(`status: must be one of ${STATUSES.join(", ")}`);
++    const tag_id = findTag.get(req.actor.org_id, req.params.tag);
++    if (!tag_id) throw notFound();
++    res.json({ tag: req.params.tag, tickets: tagged.all({ tag_id, status }) });
++  });
++
++  return router;
++}
++
++module.exports = tags;

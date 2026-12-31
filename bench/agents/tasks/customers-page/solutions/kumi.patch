@@ -1,0 +1,85 @@
+diff --git a/scripts/customers/list/body.rs b/scripts/customers/list/body.rs
+new file mode 100644
+index 0000000..b7ddfd8
+--- /dev/null
++++ b/scripts/customers/list/body.rs
+@@ -0,0 +1,6 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let _ = input;
++    let customers = cx.db.customers(cx.actor.id)?;
++    let summary = if customers.len() == 1 { "1 customer".to_string() } else { format!("{} customers", customers.len()) };
++    Ok(Output { customers, summary })
++}
+diff --git a/scripts/customers/list/spec.toml b/scripts/customers/list/spec.toml
+new file mode 100644
+index 0000000..2b90919
+--- /dev/null
++++ b/scripts/customers/list/spec.toml
+@@ -0,0 +1,55 @@
++kind = "page"
++route = "GET /customers"
++actor = "user"
++title = "Customers"
++layout = "main"
++doc = "The caller's customers by name, each with the number of its invoices and what they add up to."
++
++[input]
++
++[output]
++customers = "rows:customers"
++summary = "text"
++
++[effects]
++read = ["customers", "invoices"]
++
++[query.customers]
++sql = """
++SELECT customers.name, customers.email, COUNT(invoices.id) AS invoices, COALESCE(SUM(invoices.total), 0) AS billed
++FROM customers
++LEFT JOIN invoices ON invoices.owner_id = customers.owner_id AND invoices.customer_id = customers.id
++WHERE customers.owner_id = :owner_id
++GROUP BY customers.id
++ORDER BY customers.name
++"""
++args = { owner_id = "int" }
++returns = "many"
++cols = { name = "text", email = "text", invoices = "int", billed = "int" }
++
++[[example]]
++name = "lists the caller's customers with their invoices counted and summed"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO customers (id, owner_id, name, email) VALUES (3, 7, 'Acme <Co>', 'a@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 123450, 0), (2, 7, 1, 'sent', 50, 0), (3, 8, 2, 'draft', 500, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Build', 1, 123450), (2, 2, 'Fee', 1, 50), (3, 3, 'Hosting', 1, 500);
++"""
++actor = { id = 7 }
++input = {}
++ok = { customers = 2, summary = "2 customers" }
++html_contains = [
++  "<tr><td>Acme &lt;Co&gt;</td><td>a@example.com</td><td class=\"num\">0</td><td class=\"num\">0.00</td></tr>",
++  "<tr><td>Northwind</td><td>n@example.com</td><td class=\"num\">2</td><td class=\"num\">1,235.00</td></tr>",
++]
++
++[[example]]
++name = "says customer when there is one"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++"""
++actor = { id = 8 }
++input = {}
++ok = { customers = 1, summary = "1 customer" }
+diff --git a/scripts/customers/list/view.html b/scripts/customers/list/view.html
+new file mode 100644
+index 0000000..293d552
+--- /dev/null
++++ b/scripts/customers/list/view.html
+@@ -0,0 +1,6 @@
++<h1>Customers</h1>
++<table>
++<tr><th>Customer</th><th>Email</th><th class="num">Invoices</th><th class="num">Billed</th></tr>
++{% for customer in customers %}<tr><td>{{ customer.name }}</td><td>{{ customer.email }}</td><td class="num">{{ customer.invoices }}</td><td class="num">{{ customer.billed | money }}</td></tr>
++{% end %}</table>
++<p>{{ summary }}</p>

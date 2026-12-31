@@ -1,0 +1,17 @@
+<h1>Second step at sign-in</h1>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+{% if on %}<p>On: signing in asks for a code from your authenticator app. You have {{ recovery_left }} recovery codes left.</p>
+<form method="post" action="/account/two-factor/disable"><label>A code from the app, or a recovery code <input name="code" maxlength="40" required autocomplete="one-time-code"></label><button>Turn it off</button></form>{% else %}
+<p>Off. With it on, signing in asks for a code from an authenticator app on your phone as well.</p>
+<p><button type="button" data-two-factor-begin>Turn it on</button></p>
+<div id="two-factor-enrol" hidden>
+  <p>Add this secret to your authenticator app (or open <a id="two-factor-uri">this link</a> on the phone that has it). It is shown this once.</p>
+  <p><code id="two-factor-secret"></code></p>
+  <form id="two-factor-confirm"><label>The code the app shows now <input name="code" inputmode="numeric" maxlength="10" required autocomplete="one-time-code"></label><button>Confirm</button></form>
+</div>
+<div id="two-factor-codes" hidden>
+  <p>It is on. Keep these recovery codes somewhere safe: each signs you in once if the phone is gone. They are shown this once.</p>
+  <ul></ul>
+</div>{% end %}
+<p id="two-factor-message" hidden></p>
+<script src="/static/two_factor.js" defer></script>

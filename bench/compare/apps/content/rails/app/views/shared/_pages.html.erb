@@ -1,0 +1,5 @@
+<nav class="pages">
+  <% if @page > 1 %><%= link_to "Newer", url_for(page: @page - 1), rel: "prev" %><% else %><span></span><% end %>
+  <span class="count">Page <%= @page %> of <%= @pages %></span>
+  <% if @page < @pages %><%= link_to "Older", url_for(page: @page + 1), rel: "next" %><% else %><span></span><% end %>
+</nav>

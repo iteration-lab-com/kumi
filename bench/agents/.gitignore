@@ -1,0 +1,6 @@
+__pycache__/
+# A proof is run again, not kept: python3 run.py --verify
+/results/verify/
+# Transcripts, patches and logs of every attempt: large, and kept where the run was made
+/results/*/attempts/
+/results/*/together/

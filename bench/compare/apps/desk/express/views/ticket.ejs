@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Ticket #<%= ticket.id %> — <%= ticket.subject %></title></head>
+<body>
+<article class="ticket" id="ticket-<%= ticket.id %>">
+<h1><%= ticket.subject %></h1>
+<p class="meta"><%= ticket.customer_name %> (<%= ticket.customer_email %>) · <%= ticket.status %> · <%= ticket.reply_count %> replies</p>
+<p class="body"><%= ticket.body %></p>
+<section class="replies">
+<% for (const r of replies) { %>
+<div class="reply" id="reply-<%= r.id %>"><span class="author"><%= r.author_name %> (<%= r.author_role %>)</span><p><%= r.body %></p></div>
+<% } %>
+</section>
+</article>
+</body>
+</html>

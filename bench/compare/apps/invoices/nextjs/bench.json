@@ -1,0 +1,30 @@
+{
+  "name": "Next.js (Node)",
+  "summary": "Next.js 16.5 (App Router, React 19.3) on Node 26, self-hosted as its standalone server (one process; one worker per hardware thread in the all-cores rows), better-sqlite3, Route Handlers for JSON and a Server Component for the page, TypeScript",
+  "versions": {
+    "node": "node --version",
+    "nextjs": "grep -A1 '\"node_modules/next\"' package-lock.json | grep version",
+    "react": "grep -A1 '\"node_modules/react\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "typescript": "grep -A1 '\"node_modules/typescript\"' package-lock.json | grep version",
+    "vitest": "grep -A1 '\"node_modules/vitest\"' package-lock.json | grep version",
+    "sqlite": "node -e 'console.log(\"SQLite \" + require(\"better-sqlite3\")(\":memory:\").prepare(\"select sqlite_version()\").pluck().get())'"
+  },
+  "build_output": ["node_modules", ".next", "next-env.d.ts", "tsconfig.tsbuildinfo"],
+  "deploy": [".next/standalone", "cluster.mjs", { "which": "node" }],
+  "edit": { "file": "app/invoices/[id]/lines/route.ts", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "next.config.ts", "vitest.config.mts", "cluster.mjs", "app/**/*.ts", "app/**/*.tsx", "lib/*.ts", "test/*.tsx"],
+    "test_files": ["vitest.config.mts", "test/*.tsx"]
+  },
+  "notes": {
+    "build": "`npm ci` from npm's download cache, then `next build` (Turbopack): it compiles the server and the client bundles, type-checks the project and writes the standalone server. Next.js's own build cache (`.next/cache`) is deleted for the cold build with the rest of `.next`.",
+    "size": "The Node binary and `.next/standalone` as `next build` wrote it: the server, the compiled app, and the packages it traced as needed at run time (next, react, react-dom, better-sqlite3, and sharp for Next.js's image optimiser, which this app never calls), with `.next/static` copied in as the self-hosting guide says.",
+    "requests": "A Route Handler's `Response.json` and a page are both sent chunked, without a `Content-Length`. The page is rendered by React on every request and carries, after its HTML, the same content again as the payload React's client reads, and the script tags of Next.js's client runtime: a page of about 10 KB where a template engine writes 1 KB.",
+    "edit_check": "The check is what the generated project has: `next typegen` (the route types), `tsc --noEmit` (incremental) and ESLint with `eslint-config-next`.",
+    "edit_test": "The tests run under Vitest from the sources, with no build: Route Handlers are called as functions, the page's Server Component is called and rendered to HTML. To see an edit in the production server takes `next build` again, which is the cold-build row without `npm ci`.",
+    "all_cores": "`run-all-cores.sh` forks one worker per hardware thread with Node's cluster module, each running the standalone server, as the Express implementation does. Next.js's documentation describes several instances behind a load balancer and has no multi-process mode of its own. Every worker has its own SQLite connection, so writers wait for each other on the file lock.",
+    "tests": "Each test opens a new in-memory SQLite database. One part of test 4 is left out: the 401 of the signed-out page. `unauthorized()` works only inside a Next.js build, so a unit test cannot call the page signed out; the harness checks that status against the running server.",
+    "code": "Counted: package.json, next.config.ts, vitest.config.mts, cluster.mjs, app/, lib/ and test/. Not counted: package-lock.json, and tsconfig.json and eslint.config.mjs, which are the files `create-next-app` generates, unchanged."
+  }
+}

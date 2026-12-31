@@ -1,0 +1,25 @@
+name = "oauth-signin"
+version = 2
+summary = "Sign in with an outside account (Google, GitHub, or any OpenID Connect provider): the authorization-code flow with PKCE and state, tied to a user of the app by an e-mail address both sides have confirmed."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Delete the finish script of each provider you do not use (scripts/oauth/finish_google, finish_github, finish_oidc) and its button in partials/oauth_buttons.html: the server does not start without the secret of every provider that is left.",
+  "For each provider you keep: register the app with it (redirect address: <your address>/oauth/callback/<provider>), write its client id into scripts/oauth/start/body.rs and scripts/oauth/finish_<provider>/body.rs, and set its client secret in the server's environment.",
+  "Put {% include \"oauth_buttons.html\" %} on your sign-in page.",
+]
+links = [
+  { href = "/account/sign-in", label = "Ways to sign in" },
+]
+
+[settings]
+GOOGLE_CLIENT_SECRET = "The client secret of your Google OAuth client. Sent to oauth2.googleapis.com as the form field client_secret when a code is exchanged, and nowhere else."
+GITHUB_CLIENT_SECRET = "The client secret of your GitHub OAuth app. Sent to github.com as the form field client_secret when a code is exchanged, and nowhere else."
+OIDC_CLIENT_SECRET = "The client secret your OpenID Connect provider gave this app. Sent to the provider's token endpoint as the form field client_secret, and nowhere else."
+
+[expects.users]
+id = "int"
+email = "text"
+role = "text"
+verified_ms = "any"

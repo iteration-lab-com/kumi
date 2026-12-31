@@ -1,0 +1,50 @@
+kind = "action"
+route = "POST /comments/:id/remove"
+actor = "user"
+doc = "Remove one of the caller's own comments. A browser goes back to the page it was on."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+write = ["comments"]
+
+[query.mine]
+sql = "SELECT id FROM comments WHERE id = :id AND user_id = :user_id AND deleted_ms IS NULL"
+args = { id = "int", user_id = "int" }
+returns = "one?"
+
+[query.remove]
+sql = "UPDATE comments SET deleted_ms = :now WHERE id = :id"
+args = { now = "int", id = "int" }
+returns = "exec"
+
+[[example]]
+name = "removes the caller's own comment, and the open thread hears of it"
+seed = "INSERT INTO comments (id, subject_kind, subject_id, user_id, body, created_ms, deleted_ms) VALUES (1, 'invoice', 17, 1, 'Sent the <reminder> today', 1800000000000, NULL), (2, 'invoice', 17, 2, 'Thanks', 1800000060000, NULL), (3, 'invoice', 17, 2, 'typo', 1800000070000, 1800000080000), (4, 'invoice', 18, 1, 'Another invoice', 1800000000000, NULL), (5, 'customer', 17, 1, 'Another kind', 1800000000000, NULL);"
+input = { id = 1 }
+now = 1800000100000
+ok = { id = 1 }
+db = [{ sql = "SELECT deleted_ms FROM comments WHERE id = 1", is = 1800000100000 }]
+pushes = [{ page = "comments/thread", input = { kind = "invoice", id = 17 } }, { page = "comments/thread", input = { kind = "invoice", id = 18 }, not = true }]
+
+[[example]]
+name = "someone else's comment is not found, and stays"
+seed = "INSERT INTO comments (id, subject_kind, subject_id, user_id, body, created_ms, deleted_ms) VALUES (1, 'invoice', 17, 1, 'Sent the <reminder> today', 1800000000000, NULL), (2, 'invoice', 17, 2, 'Thanks', 1800000060000, NULL), (3, 'invoice', 17, 2, 'typo', 1800000070000, 1800000080000), (4, 'invoice', 18, 1, 'Another invoice', 1800000000000, NULL), (5, 'customer', 17, 1, 'Another kind', 1800000000000, NULL);"
+input = { id = 2 }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM comments WHERE id = 2 AND deleted_ms IS NULL", is = 1 }]
+pushes = []
+
+[[example]]
+name = "a removed comment is gone already"
+seed = "INSERT INTO comments (id, subject_kind, subject_id, user_id, body, created_ms, deleted_ms) VALUES (1, 'invoice', 17, 1, 'Sent the <reminder> today', 1800000000000, NULL), (2, 'invoice', 17, 2, 'Thanks', 1800000060000, NULL), (3, 'invoice', 17, 2, 'typo', 1800000070000, 1800000080000), (4, 'invoice', 18, 1, 'Another invoice', 1800000000000, NULL), (5, 'customer', 17, 1, 'Another kind', 1800000000000, NULL);"
+actor = { id = 2 }
+input = { id = 3 }
+err = "not_found"

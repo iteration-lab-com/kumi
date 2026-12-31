@@ -1,0 +1,64 @@
+kind = "page"
+route = "GET /ui-kit"
+actor = "public"
+doc = "Showcase of the accessible UI primitives (modal, drawer, tabs, dropdown, toast, data table)."
+title = "UI Kit"
+layout = "main"
+
+[types.Modal]
+trigger = { type = "text", max = 60 }
+title = { type = "text", max = 80 }
+body = { type = "text", max = 240 }
+confirm_label = { type = "text", max = 40 }
+
+[types.Drawer]
+trigger = { type = "text", max = 60 }
+title = { type = "text", max = 80 }
+body = { type = "text", max = 240 }
+
+[types.Tabs]
+tab1_label = { type = "text", max = 40 }
+tab1_body = { type = "text", max = 200 }
+tab2_label = { type = "text", max = 40 }
+tab2_body = { type = "text", max = 200 }
+tab3_label = { type = "text", max = 40 }
+tab3_body = { type = "text", max = 200 }
+
+[types.Dropdown]
+label = { type = "text", max = 40 }
+item1 = { type = "text", max = 40 }
+item2 = { type = "text", max = 40 }
+item3 = { type = "text", max = 40 }
+
+[types.Toast]
+title = { type = "text", max = 80 }
+body = { type = "text", max = 200 }
+
+[types.Member]
+name = { type = "text", max = 60 }
+role = { type = "text", max = 40 }
+status = { type = "text", max = 40 }
+
+[output]
+modal = "Modal"
+drawer = "Drawer"
+tabs = "Tabs"
+dropdown = "Dropdown"
+toast = "Toast"
+rows = "list:Member"
+
+[[example]]
+name = "renders all accessible UI primitives"
+input = {}
+ok = {}
+html_contains = [
+  "/static/ui-kit.css",
+  "role=\"dialog\"",
+  "aria-modal=\"true\"",
+  "data-on:keydown.escape=\"open=false\"",
+  "data-sync-url=\"tab\"",
+  "role=\"menu\"",
+  "role=\"status\"",
+  "Ada Lovelace",
+  "/_kumi/ui.js",
+]

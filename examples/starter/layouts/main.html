@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · starter</title>
+<link rel="stylesheet" href="/static/kumi.css">
+</head>
+<body>
+<header><a href="/">starter</a> {% if actor %}<a href="/account">Your account</a> <a href="/teams">Teams</a> <a href="/api-keys">API keys</a> <a href="/notifications">Notifications</a> <form method="post" action="/logout"><button>Sign out</button></form>{% else %}<a href="/login">Sign in</a> <a href="/signup">Sign up</a>{% end %}</header>
+<main>
+{{ content }}
+</main>
+</body>
+</html>

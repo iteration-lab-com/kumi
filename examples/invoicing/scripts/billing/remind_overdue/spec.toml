@@ -1,0 +1,99 @@
+kind = "job"
+schedule = "daily 08:00"
+doc = "Every morning, queue a reminder for each invoice that was sent more than 14 days ago, is still unpaid and has had no reminder in the last 7 days."
+
+[output]
+queued = "int"
+
+[effects]
+read = ["invoices"]
+write = ["reminders"]
+jobs = ["billing/deliver_reminder"]
+
+# At most 200 a run: the ones left over are still overdue the next morning.
+[query.overdue]
+sql = """
+SELECT invoices.id FROM invoices
+WHERE invoices.status = 'sent' AND invoices.sent_ms <= :sent_before
+  AND NOT EXISTS (SELECT 1 FROM reminders WHERE reminders.invoice_id = invoices.id AND reminders.queued_ms > :reminded_after)
+ORDER BY invoices.sent_ms LIMIT 200
+"""
+args = { sent_before = "int", reminded_after = "int" }
+returns = "many"
+
+[query.insert_reminder]
+sql = "INSERT INTO reminders (invoice_id, queued_ms) VALUES (:invoice_id, :now)"
+args = { invoice_id = "int", now = "int" }
+returns = "id"
+
+[[example]]
+name = "reminds about an invoice sent more than two weeks ago"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 1798704000000, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+now = 1800000000000
+ok = { queued = 1 }
+jobs = 1
+mails = 0
+db = [
+  { sql = "SELECT COUNT(*) FROM reminders", is = 1 },
+  { sql = "SELECT invoice_id FROM reminders WHERE queued_ms = 1800000000000 AND delivered_ms IS NULL", is = 1 },
+]
+
+[[example]]
+name = "leaves an invoice sent 13 days ago alone"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 1798876800000, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+now = 1800000000000
+ok = { queued = 0 }
+jobs = 0
+db = [{ sql = "SELECT COUNT(*) FROM reminders", is = 0 }]
+
+[[example]]
+name = "does not remind again within a week"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 1798704000000, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO reminders (invoice_id, queued_ms, delivered_ms) VALUES (1, 1799481600000, 1799481600500);
+"""
+now = 1800000000000
+ok = { queued = 0 }
+jobs = 0
+db = [{ sql = "SELECT COUNT(*) FROM reminders", is = 1 }]
+
+[[example]]
+name = "reminds again once the last reminder is more than a week old"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, total, created_ms) VALUES (1, 7, 1, 'sent', 1798704000000, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+INSERT INTO reminders (invoice_id, queued_ms, delivered_ms) VALUES (1, 1799308800000, 1799308800500);
+"""
+now = 1800000000000
+ok = { queued = 1 }
+jobs = 1
+db = [{ sql = "SELECT COUNT(*) FROM reminders", is = 2 }]
+
+[[example]]
+name = "skips drafts, paid and void invoices, and reminds about each overdue one"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, paid_ms, total, created_ms) VALUES
+  (1, 7, 1, 'draft', NULL, NULL, 0, 0),
+  (2, 7, 1, 'paid', 5, 9, 30000, 0),
+  (3, 7, 1, 'void', 5, NULL, 30000, 0),
+  (4, 7, 1, 'sent', 5, NULL, 30000, 0),
+  (5, 7, 1, 'sent', 6, NULL, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (2, 'Design', 2, 15000), (3, 'Design', 2, 15000), (4, 'Design', 2, 15000), (5, 'Design', 2, 15000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (2, 30000, 9);
+"""
+now = 1800000000000
+ok = { queued = 2 }
+jobs = 2
+db = [{ sql = "SELECT COUNT(*) FROM reminders WHERE invoice_id IN (4, 5)", is = 2 }]

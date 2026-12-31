@@ -1,0 +1,112 @@
+kind = "action"
+route = "POST /reset"
+actor = "public"
+doc = "Set a new password with a reset link's token. The link is used up, and every session of the account ends."
+redirect = "/login"
+# Each call hashes a password, and a token is what an attacker would guess at.
+limit = "10/minute per address"
+
+[input]
+token = { type = "text", min = 1, max = 100, secret = true }
+password = { type = "text", min = 8, max = 200, secret = true }
+
+[output]
+changed = "bool"
+
+[errors]
+invalid_link = { status = 404, message = "This link is no longer good. It may have run out or been used." }
+
+[effects]
+write = ["users", "account_tokens"]
+session = true
+password = true
+
+[query.link]
+sql = "SELECT id, user_id FROM account_tokens WHERE token_hash = :token_hash AND kind = 'reset' AND used_ms IS NULL AND expires_ms > :now"
+args = { token_hash = "text", now = "int" }
+returns = "one?"
+
+# This link, and every other reset link of the account that is still open: after a reset,
+# an older mail in the same mailbox must not set another password.
+[query.use_links]
+sql = "UPDATE account_tokens SET used_ms = :now WHERE user_id = :user_id AND kind = 'reset' AND used_ms IS NULL"
+args = { now = "int", user_id = "int" }
+returns = "exec"
+
+# Whoever can read the mailbox has shown the address to be theirs.
+[query.set_password]
+sql = "UPDATE users SET password_hash = :password_hash, verified_ms = COALESCE(verified_ms, :now) WHERE id = :id"
+args = { password_hash = "text", now = "int", id = "int" }
+returns = "exec"
+
+# The stored hash is the SHA-256 of the token 0123456789abcdef0123456789abcdef.
+[[example]]
+name = "sets the password, uses the link up and ends every session"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'reset', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, NULL);
+"""
+input = { token = "0123456789abcdef0123456789abcdef", password = "a better password" }
+now = 1800000000000
+ok = { changed = true }
+session = "unchanged"
+db = [
+  { sql = "SELECT COUNT(*) FROM users WHERE id = 7 AND password_hash LIKE '$scrypt$%' AND password_hash != '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8' AND verified_ms = 1800000000000", is = 1 },
+  { sql = "SELECT used_ms FROM account_tokens WHERE id = 1", is = 1800000000000 },
+  { sql = "SELECT COUNT(*) FROM kumi_session_ends WHERE user_id = 7", is = 1 },
+]
+
+[[example]]
+name = "the account's other reset links stop working with this one"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (8, 'grace@example.com', 'Grace', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'reset', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, NULL), (2, 7, 'reset', 'an-older-link', 0, 1900000000000, NULL), (3, 7, 'verify', 'aa', 0, 1900000000000, NULL), (4, 8, 'reset', 'bb', 0, 1900000000000, NULL);
+"""
+input = { token = "0123456789abcdef0123456789abcdef", password = "a better password" }
+now = 1800000000000
+ok = { changed = true }
+db = [
+  { sql = "SELECT COUNT(*) FROM account_tokens WHERE id IN (1, 2) AND used_ms = 1800000000000", is = 2 },
+  { sql = "SELECT COUNT(*) FROM account_tokens WHERE id IN (3, 4) AND used_ms IS NULL", is = 2 },
+]
+
+[[example]]
+name = "a used link changes nothing"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'reset', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, 7);
+"""
+input = { token = "0123456789abcdef0123456789abcdef", password = "a better password" }
+err = "invalid_link"
+db = [{ sql = "SELECT password_hash FROM users WHERE id = 7", is = "$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8" }]
+
+[[example]]
+name = "a link that ran out changes nothing"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'reset', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 5, NULL);
+"""
+input = { token = "0123456789abcdef0123456789abcdef", password = "a better password" }
+now = 1800000000000
+err = "invalid_link"
+
+[[example]]
+name = "a link that verifies an address does not reset a password"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'verify', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, NULL);
+"""
+input = { token = "0123456789abcdef0123456789abcdef", password = "a better password" }
+now = 1800000000000
+err = "invalid_link"
+db = [{ sql = "SELECT password_hash FROM users WHERE id = 7", is = "$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8" }]
+
+[[example]]
+name = "the stored hash is not the token"
+seed = """
+INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);
+INSERT INTO account_tokens (id, user_id, kind, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, 'reset', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, NULL);
+"""
+input = { token = "3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9", password = "a better password" }
+err = "invalid_link"

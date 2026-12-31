@@ -1,0 +1,11 @@
+<h1>Search: {{ q }}</h1>
+{% for card in cards %}<article class="card">
+<h2><a href="/articles/{{ card.slug }}">{{ card.title }}</a></h2>
+<p class="meta">{{ card.author_name }} · {{ card.published_ms | date }}</p>
+<p>{{ card.summary }}</p>
+<ul class="tags">
+{% for tag in tags where tag.article_id = card.id %}<li><a href="/tags/{{ tag.slug }}">{{ tag.name }}</a></li>
+{% end %}</ul>
+</article>
+{% end %}{% if not cards %}<p class="empty">No articles.</p>
+{% end %}

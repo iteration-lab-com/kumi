@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-03",
+  "unit": "US dollars per million tokens",
+  "how_read": "From each provider's own pricing page (the `source` of every model), read on the date given per model: the standard tier, no batch, no priority or fast mode, no regional surcharge. Used for every attempt, whatever the tool: dollars are the tokens the tool reported at these prices. What a tool says a run cost is kept beside it in the record.",
+  "notes": [
+    "cached_input: tokens read from the provider's prompt cache. cache_write: tokens written to it. Anthropic has two classes of cache write with their own prices, kept for five minutes (cache_write) or for an hour (cache_write_1h); Claude Code says which class its writes were. OpenAI has two as well (30 minutes, 12 hours); Codex reports one number, priced here as the 30-minute class.",
+    "long_prompt: a model whose price depends on the length of one request's prompt. Claude Haiku 5.5: a request whose prompt (input, cache reads and cache writes together) is over 100,000 tokens pays the higher prices, each request on its own; the Claude runner counts the tokens of such requests separately (`over_long_prompt`). OpenAI charges more above 272,000 input tokens in one request: not modelled, because Codex reports one sum per run; a run with such a request is undercounted.",
+    "A run on a subscription login is not billed per token. The figure is what the same tokens cost at these API list prices."
+  ],
+  "models": {
+    "gpt-6-luna": {
+      "input": 0.1,
+      "cached_input": 0.01,
+      "cache_write": 0.125,
+      "output": 0.5,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "read": "2026-12-03"
+    },
+    "gpt-6-sol": {
+      "input": 2.0,
+      "cached_input": 0.2,
+      "cache_write": 2.5,
+      "output": 10.0,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "read": "2026-12-03"
+    },
+    "gpt-6.1-sol": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "cache_write": 2.5,
+      "output": 10.0,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "read": "2026-12-03"
+    },
+    "gpt-6.2-sol": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "cache_write": 2.5,
+      "output": 10.0,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "read": "2026-12-03"
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "cached_input": 0.01,
+      "cache_write": 0.125,
+      "cache_write_1h": 0.2,
+      "output": 0.5,
+      "long_prompt": {
+        "above_prompt_tokens": 100000,
+        "input": 0.5,
+        "cached_input": 0.05,
+        "cache_write": 0.625,
+        "cache_write_1h": 1.0,
+        "output": 2.5
+      },
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "read": "2026-12-03"
+    },
+    "claude-sonnet-5-5": {
+      "input": 2.0,
+      "cached_input": 0.1,
+      "cache_write": 2.5,
+      "cache_write_1h": 4.0,
+      "output": 10.0,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "read": "2026-12-03"
+    },
+    "claude-opus-5-5": {
+      "input": 4.0,
+      "cached_input": 0.2,
+      "cache_write": 5.0,
+      "cache_write_1h": 8.0,
+      "output": 20.0,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "read": "2026-12-03"
+    }
+  },
+  "changes": [
+    "2026-12-03: every price checked against the provider's page. Corrected: cached input of gpt-6.2-sol and gpt-6.1-sol is $0.10, not $0.20. Added: the one-hour class of Anthropic's cache writes (Claude Code on a subscription writes only that class), cache writes for the OpenAI models, the higher prices of Claude Haiku 5.5 for prompts over 100,000 tokens."
+  ],
+  "typical_attempt_tokens": {
+    "input": 130000,
+    "cached_input": 420000,
+    "cache_write": 0,
+    "output": 6000
+  },
+  "typical_attempt_note": "What one attempt is assumed to use before any attempt of a model has been measured on this machine: three times the mean of the first four measured attempts (codex:gpt-6-luna on two of the easier tasks: 44,000 input, 140,000 cached input and 1,900 output tokens), because the matrix has harder tasks and stronger models read and write more. The estimate printed before a run uses measured attempts of the same model as soon as there are any."
+}

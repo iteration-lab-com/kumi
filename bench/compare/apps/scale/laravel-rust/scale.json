@@ -1,0 +1,41 @@
+{
+ "endpoints": 6,
+ "per_domain": 3,
+ "domains": [
+  "g00",
+  "g01"
+ ],
+ "tests_per_endpoint": 3,
+ "edits": {
+  "s000": {
+   "domain": "g00",
+   "file": "src/http/handlers/g00/s000.rs",
+   "line": "#[validate(required, min_value("
+  },
+  "s001": {
+   "domain": "g00",
+   "file": "src/http/handlers/g00/s001.rs",
+   "line": "#[validate(required, min_value("
+  },
+  "s002": {
+   "domain": "g00",
+   "file": "src/http/handlers/g00/s002.rs",
+   "line": "#[validate(required, min_value("
+  },
+  "s003": {
+   "domain": "g01",
+   "file": "src/http/handlers/g01/s003.rs",
+   "line": "#[validate(required, min_value("
+  },
+  "s004": {
+   "domain": "g01",
+   "file": "src/http/handlers/g01/s004.rs",
+   "line": "#[validate(required, min_value("
+  },
+  "s005": {
+   "domain": "g01",
+   "file": "src/http/handlers/g01/s005.rs",
+   "line": "#[validate(required, min_value("
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+  "started": "2026-12-10T05:13:53Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-48-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": 50.0,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "codex",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "cell"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "accountant-role",
+      "copy-lines",
+      "create-invoice",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "payments",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "express",
+      "kumi"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "codex:gpt-6-luna": {
+      "runner": "codex",
+      "version": "codex-cli 0.175.0"
+    },
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.175.0"
+    }
+  },
+  "note": "Same-pass Codex subscription run (kumi vs express, core 12 tasks) after prompt diet (-29% prompt bytes)",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-10T05:13:53Z",
+      "load": [
+        8.14,
+        14.19,
+        13.2
+      ],
+      "models": [
+        "codex:gpt-6-luna",
+        "codex:gpt-6.2-sol"
+      ],
+      "to_run": 48
+    }
+  ]
+}

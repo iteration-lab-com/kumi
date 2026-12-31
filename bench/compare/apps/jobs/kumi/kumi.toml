@@ -1,0 +1,24 @@
+name = "compare"
+schema = "schema.sql"
+seed = "seed.sql"
+
+# Seed SQL that examples load by name with `fixtures = [...]`.
+[fixtures]
+ada = "INSERT INTO accounts (id, email, name, created_ms, last_seen_ms, welcomed, dormant) VALUES (7, 'ada@example.com', 'Ada', 1790000000000, 1790000000000, 0, 0)"
+grace = "INSERT INTO accounts (id, email, name, created_ms, last_seen_ms, welcomed, dormant) VALUES (8, 'grace@example.com', 'Grace', 1790000000000, 1790000000000, 1, 0)"
+orders = "INSERT INTO orders (account_id, amount) VALUES (7, 500), (7, 1250), (7, 13500), (8, 999)"
+
+[[invariant]]
+name = "a report is done exactly when it has a finishing time and its numbers"
+sql = "SELECT COUNT(*) FROM reports WHERE (status = 'done') != (done_ms IS NOT NULL AND orders IS NOT NULL AND total IS NOT NULL)"
+is = 0
+
+[[invariant]]
+name = "a report that never ran is queued, and no other is"
+sql = "SELECT COUNT(*) FROM reports WHERE (runs = 0) != (status = 'queued')"
+is = 0
+
+[[invariant]]
+name = "emails are stored trimmed and in lower case"
+sql = "SELECT COUNT(*) FROM accounts WHERE email != lower(trim(email))"
+is = 0

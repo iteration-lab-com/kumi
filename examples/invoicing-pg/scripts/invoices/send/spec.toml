@@ -1,0 +1,78 @@
+kind = "action"
+route = "POST /invoices/:id/send"
+actor = "user"
+doc = "Mark a draft invoice as sent and queue the email to the customer."
+redirect = "/invoices/{id}"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+status = "text"
+
+[errors]
+not_found = 404
+not_a_draft = { status = 409, message = "Only a draft can be sent." }
+empty_invoice = { status = 409, message = "Add at least one line before sending." }
+
+[effects]
+write = ["invoices"]
+jobs = ["billing/deliver_invoice"]
+
+[query.invoice]
+sql = "SELECT id, status, total FROM invoices WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.mark_sent]
+sql = "UPDATE invoices SET status = 'sent', sent_ms = :now WHERE id = :id"
+args = { id = "int", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "sends a draft and queues the email"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { status = "sent" }
+jobs = 1
+db = [{ sql = "SELECT COUNT(*) FROM invoices WHERE id = 1 AND status = 'sent' AND sent_ms IS NOT NULL", is = 1 }]
+
+[[example]]
+name = "refuses an invoice with no lines"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, created_ms) VALUES (1, 7, 1, 0);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+err = "empty_invoice"
+
+[[example]]
+name = "cannot send twice"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, created_ms) VALUES (1, 7, 1, 'sent', 5, 0);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+err = "not_a_draft"
+
+[[example]]
+name = "hides other people's invoices"
+fixtures = ["ada", "northwind"]
+seed = """
+INSERT INTO users (id, email, name) VALUES (8, 'grace@example.com', 'Grace');
+INSERT INTO invoices (id, owner_id, customer_id, total, created_ms) VALUES (1, 7, 1, 30000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000);
+"""
+actor = { id = 8 }
+input = { id = 1 }
+err = "not_found"
+jobs = 0
+db = [{ sql = "SELECT status FROM invoices WHERE id = 1", is = "draft" }]

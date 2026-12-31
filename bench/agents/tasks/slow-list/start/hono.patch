@@ -1,0 +1,26 @@
+diff --git a/SPEC.md b/SPEC.md
+index 9e79a87..3f01cd7 100644
+--- a/SPEC.md
++++ b/SPEC.md
+@@ -39,7 +39,7 @@ An invoice that does not exist or belongs to another user is `404 {"error":"not_
+ 
+ **3. The invoice as HTML.** The same data rendered by the framework's template system: a heading with the invoice number and status, the customer's name and email, a table with one row per line (description, quantity, unit price and amount formatted as money, `1,234.50` from integer cents), and the total. All text HTML-escaped, with named or numeric entities.
+ 
+-**4. The list.** `limit` is an integer from 1 to 100, default 20; anything else is `422`. One query: the caller's invoices joined with the customer, newest first (`ORDER BY invoices.id DESC`).
++**4. The list.** `limit` is an integer from 1 to 100, default 20; anything else is `422`. One query: the caller's invoices joined with the customer, newest first by the time they were created (`ORDER BY invoices.created_ms DESC, invoices.id DESC`): invoices can be imported from another system, so a higher id is not always a newer invoice.
+ 
+ ```json
+ {"invoices":[{"id":100,"status":"sent","total":12300,"created_ms":1790000100000,"customer_name":"Customer 10"}]}
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..c6b8ea4 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -41,7 +41,7 @@ export function invoices(db: Database) {
+   const listInvoices = db.query<ListedInvoice, [number, number]>(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+-     WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2`,
++     WHERE invoices.owner_id = ?1 ORDER BY invoices.created_ms DESC, invoices.id DESC LIMIT ?2`,
+   );
+   const ownInvoice = db.query<{ id: number }, [number, number]>("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2");
+   const insertLine = db.query<{ id: number }, [number, string, number, number]>(

@@ -1,0 +1,50 @@
+kind = "page"
+route = "GET /activity"
+actor = "user"
+title = "Activity"
+layout = "main"
+doc = "The caller's own feed, newest first, fifty to a page. Updates by itself when something is recorded for them."
+# An entry for this user wakes their page; one for another does not.
+watch = ["activity.audience_id = actor.id"]
+
+[input]
+before = { type = "int", min = 1, optional = true }
+
+[output]
+entries = "rows:feed"
+older = "int?"
+
+[effects]
+read = ["activity"]
+
+# One more row than a page shows: its presence says there is an older page.
+[query.feed]
+sql = "SELECT id, actor_id, verb, summary, link, created_ms FROM activity WHERE audience_kind = 'user' AND audience_id = :user_id AND id < :before ORDER BY id DESC LIMIT 51"
+args = { user_id = "int", before = "int" }
+returns = "many"
+
+[[example]]
+name = "shows the caller's own entries, newest first: not another user's, not a team's with the same number"
+seed = "INSERT INTO activity (id, audience_kind, audience_id, actor_id, verb, summary, link, created_ms) VALUES (1, 'user', 7, 8, 'invoice.paid', 'Grace paid <invoice> 17', '/invoices/17', 1800000000000), (2, 'user', 7, NULL, 'reminder.sent', 'A reminder went out', '', 1800000060000), (3, 'user', 8, 7, 'invoice.sent', 'For someone else', '', 1800000000000), (4, 'team', 7, 8, 'member.joined', 'A team entry with the same number', '', 1800000000000);"
+actor = { id = 7 }
+input = {}
+ok = { entries = 2 }
+absent = ["older"]
+html_contains = ["Grace paid &lt;invoice&gt; 17", "href=\"/invoices/17\"", "A reminder went out", "data-live"]
+html_lacks = ["For someone else", "A team entry", "<invoice>", "Older"]
+
+[[example]]
+name = "nothing yet"
+actor = { id = 9 }
+input = {}
+ok = { entries = 0 }
+html_contains = ["Nothing has happened yet."]
+
+[[example]]
+name = "an older page starts below the entry it is given"
+seed = "INSERT INTO activity (id, audience_kind, audience_id, actor_id, verb, summary, link, created_ms) VALUES (1, 'user', 7, 8, 'invoice.paid', 'Grace paid <invoice> 17', '/invoices/17', 1800000000000), (2, 'user', 7, NULL, 'reminder.sent', 'A reminder went out', '', 1800000060000), (3, 'user', 8, 7, 'invoice.sent', 'For someone else', '', 1800000000000), (4, 'team', 7, 8, 'member.joined', 'A team entry with the same number', '', 1800000000000);"
+actor = { id = 7 }
+input = { before = 2 }
+ok = { entries = 1 }
+html_contains = ["Grace paid"]
+html_lacks = ["A reminder went out"]

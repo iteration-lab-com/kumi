@@ -1,0 +1,8 @@
+{
+  "app": "invoice",
+  "title": "Customer statement + archive migration",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "Multi-feature task combining a live ALTER TABLE migration (customers.archived_ms), cross-table business rules (refusing archive when open invoices exist), query-parameter filtering, tenant isolation, and paired JSON + HTML statement rendering with XSS escaping.",
+  "additive": true
+}

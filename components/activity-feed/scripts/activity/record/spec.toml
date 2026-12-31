@@ -1,0 +1,54 @@
+kind = "action"
+route = "POST /activity"
+actor = "role:admin"
+doc = "Put an entry into a user's or a team's feed by hand. It is also the working example of the query a script of your own records with."
+redirect = "/activity"
+
+[input]
+audience = { type = "text", one_of = ["user", "team"] }
+audience_id = { type = "int", min = 1 }
+verb = { type = "text", min = 1, max = 60, trim = true }
+summary = { type = "text", min = 1, max = 300, trim = true }
+link = { type = "text", max = 300, trim = true, optional = true }
+
+[output]
+recorded = "bool"
+
+[effects]
+write = ["activity"]
+
+# The query a script of yours takes over, with the line in the body.
+[query.record]
+sql = "INSERT INTO activity (audience_kind, audience_id, actor_id, verb, summary, link, created_ms) VALUES (:audience, :audience_id, :actor_id, :verb, :summary, :link, :now)"
+args = { audience = "text", audience_id = "int", actor_id = "int?", verb = "text", summary = "text", link = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "records for a user, whose open feed hears of it and nobody else's does"
+actor = { id = 3, role = "admin" }
+input = { audience = "user", audience_id = 1, verb = "invoice.paid", summary = "Invoice 17 was paid", link = "/invoices/17" }
+now = 1800000000000
+ok = { recorded = true }
+db = [{ sql = "SELECT audience_kind || ' ' || audience_id || ' ' || actor_id || ' ' || verb || ' ' || summary || ' ' || link FROM activity WHERE created_ms = 1800000000000", is = "user 1 3 invoice.paid Invoice 17 was paid /invoices/17" }]
+pushes = [{ page = "activity/mine", actor = { id = 1 } }, { page = "activity/mine", actor = { id = 2 }, not = true }]
+
+[[example]]
+name = "records for a team, whose open feed hears of it"
+actor = { id = 3, role = "admin" }
+input = { audience = "team", audience_id = 5, verb = "member.joined", summary = "Lin joined" }
+ok = { recorded = true }
+db = [{ sql = "SELECT COUNT(*) FROM activity WHERE audience_kind = 'team' AND audience_id = 5 AND link = ''", is = 1 }]
+pushes = [{ page = "activity/team", input = { id = 5 } }, { page = "activity/team", input = { id = 6 }, not = true }]
+
+[[example]]
+name = "a link leads into the app, nowhere else"
+actor = { id = 3, role = "admin" }
+input = { audience = "user", audience_id = 1, verb = "x", summary = "Click here", link = "https://elsewhere.example/x" }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM activity WHERE summary = 'Click here'", is = 0 }]
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { audience = "user", audience_id = 1, verb = "x", summary = "From nobody in particular" }
+err = "forbidden"

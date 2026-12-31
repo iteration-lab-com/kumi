@@ -1,0 +1,212 @@
+diff --git a/migrations/0002_webhooks.sql b/migrations/0002_webhooks.sql
+new file mode 100644
+index 0000000..eae9186
+--- /dev/null
++++ b/migrations/0002_webhooks.sql
+@@ -0,0 +1,13 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++CREATE TABLE webhook_configs (
++  owner_id INTEGER PRIMARY KEY REFERENCES users (id),
++  secret TEXT NOT NULL
++);
++CREATE TABLE webhook_events (
++  event_id TEXT PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  created_ms INTEGER NOT NULL
++);
+diff --git a/schema.sql b/schema.sql
+index a923563..331d845 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -30,3 +30,13 @@ CREATE TABLE lines (
+   unit_price INTEGER NOT NULL
+ );
+ CREATE INDEX lines_invoice ON lines (invoice_id);
++
++CREATE TABLE webhook_configs (
++  owner_id INTEGER PRIMARY KEY REFERENCES users (id),
++  secret TEXT NOT NULL
++);
++CREATE TABLE webhook_events (
++  event_id TEXT PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  created_ms INTEGER NOT NULL
++);
+diff --git a/scripts/webhooks/config/body.rs b/scripts/webhooks/config/body.rs
+new file mode 100644
+index 0000000..70c7eab
+--- /dev/null
++++ b/scripts/webhooks/config/body.rs
+@@ -0,0 +1,7 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    if cx.db.user(cx.actor.id)?.is_none() {
++        return Err(Error::Unauthorized);
++    }
++    cx.db.upsert(cx.actor.id, &input.secret)?;
++    Ok(Output { configured: true })
++}
+diff --git a/scripts/webhooks/config/spec.toml b/scripts/webhooks/config/spec.toml
+new file mode 100644
+index 0000000..eee053e
+--- /dev/null
++++ b/scripts/webhooks/config/spec.toml
+@@ -0,0 +1,31 @@
++kind = "action"
++route = "POST /webhooks/config"
++actor = "user"
++doc = "Store or replace the caller's payment webhook signing secret."
++
++[input]
++secret = { type = "text", min = 8, max = 128, trim = true }
++
++[output]
++configured = "bool"
++
++[effects]
++read = ["users"]
++write = ["webhook_configs"]
++
++[query.user]
++sql = "SELECT id FROM users WHERE id = :id"
++args = { id = "int" }
++returns = "scalar:int?"
++
++[query.upsert]
++sql = "INSERT INTO webhook_configs (owner_id, secret) VALUES (:owner_id, :secret) ON CONFLICT(owner_id) DO UPDATE SET secret = excluded.secret"
++args = { owner_id = "int", secret = "text" }
++returns = "exec"
++
++[[example]]
++name = "stores signing secret"
++seed = "INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');"
++actor = { id = 7 }
++input = { secret = "whsec_12345678" }
++ok = { configured = true }
+diff --git a/scripts/webhooks/payment/body.rs b/scripts/webhooks/payment/body.rs
+new file mode 100644
+index 0000000..1512d6f
+--- /dev/null
++++ b/scripts/webhooks/payment/body.rs
+@@ -0,0 +1,32 @@
++fn constant_time_eq(a: &str, b: &str) -> bool {
++    let ab = a.as_bytes();
++    let bb = b.as_bytes();
++    if ab.len() != bb.len() {
++        return false;
++    }
++    let mut diff: u8 = 0;
++    for i in 0..ab.len() {
++        diff |= ab[i] ^ bb[i];
++    }
++    diff == 0
++}
++
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(row) = cx.db.invoice_and_secret(input.invoice_id)? else {
++        return Err(Error::Unauthorized);
++    };
++    let msg = format!("{}:{}", input.event_id, input.invoice_id);
++    let expected = format!("sha256={}", hmac_sha256_hex(&row.secret, &msg));
++    if !constant_time_eq(&input.signature, &expected) {
++        return Err(Error::Unauthorized);
++    }
++    if cx.db.seen(&input.event_id)?.is_some() {
++        return Ok(Output { invoice_id: row.id, status: row.status, duplicate: true });
++    }
++    if row.status != "sent" {
++        return Err(Error::NotPayable);
++    }
++    cx.db.mark_paid(row.id)?;
++    cx.db.record_event(&input.event_id, row.id, cx.now)?;
++    Ok(Output { invoice_id: row.id, status: "paid".to_string(), duplicate: false })
++}
+diff --git a/scripts/webhooks/payment/spec.toml b/scripts/webhooks/payment/spec.toml
+new file mode 100644
+index 0000000..437f635
+--- /dev/null
++++ b/scripts/webhooks/payment/spec.toml
+@@ -0,0 +1,81 @@
++kind = "action"
++route = "POST /webhooks/payment"
++actor = "public"
++doc = "Verify HMAC-SHA256 signature and idempotently mark a sent invoice paid."
++
++[input]
++event_id = { type = "text", min = 1, max = 128, trim = true }
++invoice_id = { type = "int", min = 1 }
++signature = { type = "text", min = 1, max = 128, trim = true }
++
++[output]
++invoice_id = "int"
++status = "text"
++duplicate = "bool"
++
++[errors]
++not_payable = { status = 409, message = "Only a sent invoice can be marked paid." }
++
++[effects]
++read = ["invoices", "webhook_configs", "webhook_events"]
++write = ["invoices", "webhook_events"]
++
++[query.invoice_and_secret]
++sql = """
++SELECT i.id, i.status, w.secret
++FROM invoices i JOIN webhook_configs w ON w.owner_id = i.owner_id
++WHERE i.id = :invoice_id
++"""
++args = { invoice_id = "int" }
++returns = "one?"
++
++[query.seen]
++sql = "SELECT event_id FROM webhook_events WHERE event_id = :event_id"
++args = { event_id = "text" }
++returns = "scalar:text?"
++
++[query.record_event]
++sql = "INSERT INTO webhook_events (event_id, invoice_id, created_ms) VALUES (:event_id, :invoice_id, :now)"
++args = { event_id = "text", invoice_id = "int", now = "int" }
++returns = "exec"
++
++[query.mark_paid]
++sql = "UPDATE invoices SET status = 'paid' WHERE id = :id"
++args = { id = "int" }
++returns = "exec"
++
++[[example]]
++name = "marks sent invoice paid with valid signature"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 0, 0);
++INSERT INTO webhook_configs (owner_id, secret) VALUES (7, 'whsec_test_1234');
++"""
++anonymous = true
++input = { event_id = "evt_1", invoice_id = 1, signature = "sha256=bf3b7cbd16b0fdbf9d3c8744555cd2fd6d7f7d10f6c090834e4078127b3657f6" }
++ok = { invoice_id = 1, status = "paid", duplicate = false }
++
++[[example]]
++name = "rejects invalid signature"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 0, 0);
++INSERT INTO webhook_configs (owner_id, secret) VALUES (7, 'whsec_test_1234');
++"""
++anonymous = true
++input = { event_id = "evt_1", invoice_id = 1, signature = "sha256=bad" }
++err = "unauthorized"
++
++[[example]]
++name = "refuses draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++INSERT INTO webhook_configs (owner_id, secret) VALUES (7, 'whsec_test_1234');
++"""
++anonymous = true
++input = { event_id = "evt_1", invoice_id = 1, signature = "sha256=bf3b7cbd16b0fdbf9d3c8744555cd2fd6d7f7d10f6c090834e4078127b3657f6" }
++err = "not_payable"

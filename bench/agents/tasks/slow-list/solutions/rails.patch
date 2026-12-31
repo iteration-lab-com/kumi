@@ -1,0 +1,33 @@
+diff --git a/db/migrate/20261204000000_add_owner_created_index_to_invoices.rb b/db/migrate/20261204000000_add_owner_created_index_to_invoices.rb
+new file mode 100644
+index 0000000..c41824b
+--- /dev/null
++++ b/db/migrate/20261204000000_add_owner_created_index_to_invoices.rb
+@@ -0,0 +1,6 @@
++class AddOwnerCreatedIndexToInvoices < ActiveRecord::Migration[8.1]
++  # The list is ordered by created_ms within one owner: an index in that order, so nothing is sorted.
++  def change
++    add_index :invoices, [ :owner_id, :created_ms, :id ]
++  end
++end
+diff --git a/db/schema.rb b/db/schema.rb
+index f1d663c..07b8c28 100644
+--- a/db/schema.rb
++++ b/db/schema.rb
+@@ -10,7 +10,7 @@
+ #
+ # It's strongly recommended that you check this file into your version control system.
+ 
+-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
++ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
+   create_table "customers", force: :cascade do |t|
+     t.integer "owner_id", null: false
+     t.string "name", null: false
+@@ -24,6 +24,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
+     t.string "status", null: false
+     t.integer "total", null: false
+     t.integer "created_ms", null: false
++    t.index ["owner_id", "created_ms", "id"], name: "index_invoices_on_owner_id_and_created_ms_and_id"
+     t.index ["owner_id", "id"], name: "index_invoices_on_owner_id_and_id"
+   end
+ 

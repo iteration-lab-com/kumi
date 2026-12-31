@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Revenue summary & top-5 customers report page",
+  "kind": "page",
+  "difficulty": "medium",
+  "reveals": "Multi-aggregate dashboard query (counts and sums per status, top-5 GROUP BY customers with deterministic tie-breaking) rendered as both JSON and HTML.",
+  "additive": true
+}

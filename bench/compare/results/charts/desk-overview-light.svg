@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="492" viewBox="0 0 540 492" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Kumi against the best other framework, per measure (log scale)</title>
+<desc>Start-up to the first answer: 2.0× faster. Memory after start: 1.3× less memory. Peak memory under load: 1.9× less memory. Size to deploy: 1.4× smaller. CPU per request, GET /tickets/:id: 2.3× less CPU. GET /tickets?status=open&amp;limit=20, req/s: 12× more requests. GET /tickets/:id, req/s: 2.3× more requests. GET /search?q=prefix, req/s: 1.9× more requests. POST /tickets/:id/replies, req/s: 3.0× more requests. Notification jobs per second, end to end: 3.2× more jobs. Edit one constant, then check: 16× faster. Edit one constant, then all tests pass: 1.3× faster.</desc>
+<rect width="540" height="492" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Kumi against the best other framework, per measure (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">How many times better or worse Kumi is than the best of the others on each measure.</text>
+<text x="16" y="64" font-size="12" fill="#59636e">Equal lengths are equal ratios; under 10 % either way is level.</text>
+<text x="276.8" y="95" font-size="11.5" fill="#59636e">Kumi is ahead</text>
+<line x1="297.47" y1="102" x2="297.47" y2="418" stroke="#d8dee4" stroke-width="1"/>
+<text x="297.47" y="432" font-size="11" fill="#59636e" text-anchor="middle">2×</text>
+<line x1="335.38" y1="102" x2="335.38" y2="418" stroke="#d8dee4" stroke-width="1"/>
+<text x="335.38" y="432" font-size="11" fill="#59636e" text-anchor="middle">5×</text>
+<line x1="364.05" y1="102" x2="364.05" y2="418" stroke="#d8dee4" stroke-width="1"/>
+<text x="364.05" y="432" font-size="11" fill="#59636e" text-anchor="middle">10×</text>
+<text x="268.8" y="432" font-size="11" fill="#59636e" text-anchor="middle">1×</text>
+<text x="242.8" y="118.5" font-size="12.5" fill="#1f2328" text-anchor="end">Start-up to the first answer</text>
+<path d="M268.8,107H293.98A3,3 0 0 1 296.98,110V118A3,3 0 0 1 293.98,121H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="118.5" font-size="12.5" fill="#1f2328">2.0× faster</text>
+<text x="242.8" y="142.5" font-size="12.5" fill="#1f2328" text-anchor="end">Memory after start</text>
+<path d="M268.8,131H276.86A3,3 0 0 1 279.86,134V142A3,3 0 0 1 276.86,145H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="142.5" font-size="12.5" fill="#1f2328">1.3× less memory</text>
+<text x="242.8" y="166.5" font-size="12.5" fill="#1f2328" text-anchor="end">Peak memory under load</text>
+<path d="M268.8,155H291.28A3,3 0 0 1 294.28,158V166A3,3 0 0 1 291.28,169H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="166.5" font-size="12.5" fill="#1f2328">1.9× less memory</text>
+<text x="242.8" y="190.5" font-size="12.5" fill="#1f2328" text-anchor="end">Size to deploy</text>
+<path d="M268.8,179H279.24A3,3 0 0 1 282.24,182V190A3,3 0 0 1 279.24,193H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="190.5" font-size="12.5" fill="#1f2328">1.4× smaller</text>
+<text x="242.8" y="214.5" font-size="12.5" fill="#1f2328" text-anchor="end">CPU per request, GET /tickets/:id</text>
+<path d="M268.8,203H299.36A3,3 0 0 1 302.36,206V214A3,3 0 0 1 299.36,217H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="214.5" font-size="12.5" fill="#1f2328">2.3× less CPU</text>
+<text x="242.8" y="238.5" font-size="12.5" fill="#1f2328" text-anchor="end">GET /tickets?status=open&amp;limit=20,</text>
+<text x="242.8" y="252.5" font-size="12.5" fill="#1f2328" text-anchor="end">req/s</text>
+<path d="M268.8,234H366.93A3,3 0 0 1 369.93,237V245A3,3 0 0 1 366.93,248H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="245.5" font-size="12.5" fill="#1f2328">12× more requests</text>
+<text x="242.8" y="276.5" font-size="12.5" fill="#1f2328" text-anchor="end">GET /tickets/:id, req/s</text>
+<path d="M268.8,265H299.51A3,3 0 0 1 302.51,268V276A3,3 0 0 1 299.51,279H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="276.5" font-size="12.5" fill="#1f2328">2.3× more requests</text>
+<text x="242.8" y="300.5" font-size="12.5" fill="#1f2328" text-anchor="end">GET /search?q=prefix, req/s</text>
+<path d="M268.8,289H291.64A3,3 0 0 1 294.64,292V300A3,3 0 0 1 291.64,303H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="300.5" font-size="12.5" fill="#1f2328">1.9× more requests</text>
+<text x="242.8" y="324.5" font-size="12.5" fill="#1f2328" text-anchor="end">POST /tickets/:id/replies, req/s</text>
+<path d="M268.8,313H311.44A3,3 0 0 1 314.44,316V324A3,3 0 0 1 311.44,327H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="324.5" font-size="12.5" fill="#1f2328">3.0× more requests</text>
+<text x="242.8" y="348.5" font-size="12.5" fill="#1f2328" text-anchor="end">Notification jobs per second, end to</text>
+<text x="242.8" y="362.5" font-size="12.5" fill="#1f2328" text-anchor="end">end</text>
+<path d="M268.8,344H314.33A3,3 0 0 1 317.33,347V355A3,3 0 0 1 314.33,358H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="355.5" font-size="12.5" fill="#1f2328">3.2× more jobs</text>
+<text x="242.8" y="386.5" font-size="12.5" fill="#1f2328" text-anchor="end">Edit one constant, then check</text>
+<path d="M268.8,375H381.62A3,3 0 0 1 384.62,378V386A3,3 0 0 1 381.62,389H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="386.5" font-size="12.5" fill="#1f2328">16× faster</text>
+<text x="242.8" y="410.5" font-size="12.5" fill="#1f2328" text-anchor="end">Edit one constant, then all tests pass</text>
+<path d="M268.8,399H276.2A3,3 0 0 1 279.2,402V410A3,3 0 0 1 276.2,413H268.8Z" fill="#2a78d6"/>
+<text x="410.62" y="410.5" font-size="12.5" fill="#1f2328">1.3× faster</text>
+<line x1="268.8" y1="100" x2="268.8" y2="420" stroke="#8c959f" stroke-width="1.25"/>
+<text x="16" y="458" font-size="11" fill="#59636e">Support desk app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="473" font-size="11" fill="#59636e">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

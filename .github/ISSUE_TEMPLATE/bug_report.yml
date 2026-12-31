@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in kumi, the runtime or the docs is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A security problem goes to a [private report](https://github.com/iteration-lab-com/kumi/security/advisories/new), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste what `kumi` printed, the diagnostic code included (`E003`, for example).
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: The smallest thing that shows it
+      description: The commands, and the `spec.toml`, `body.rs` and schema they need. `kumi init demo` is a good place to start. Remove secrets first.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What `kumi version` prints, or the commit you built.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system, processor, `rustc --version`, and PostgreSQL's version if the app uses it.
+    validations:
+      required: true

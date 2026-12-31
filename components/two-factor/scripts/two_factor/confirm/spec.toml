@@ -1,0 +1,92 @@
+kind = "action"
+route = "POST /account/two-factor/confirm"
+actor = "user"
+doc = "Confirm the authenticator app with the code it shows now. The second step is on from then, and the recovery codes are in this answer, this once."
+# A code is what someone would guess at.
+limit = "10/minute per actor"
+
+[input]
+code = { type = "text", min = 6, max = 10, trim = true, secret = true }
+
+[output]
+codes = "list:text"
+
+[errors]
+nothing_begun = { status = 409, message = "Begin first: there is no secret waiting to be confirmed." }
+wrong_code = { status = 422, message = "That is not the code the app shows now. Check the phone's clock, and try the next one." }
+
+[effects]
+write = ["two_factor", "two_factor_recovery"]
+
+[query.pending]
+sql = "SELECT secret FROM two_factor WHERE user_id = :user_id AND confirmed_ms IS NULL"
+args = { user_id = "int" }
+returns = "scalar:text?"
+
+[query.turn_on]
+sql = "UPDATE two_factor SET confirmed_ms = :now, last_step = :step WHERE user_id = :user_id"
+args = { now = "int", step = "int", user_id = "int" }
+returns = "exec"
+
+[query.forget_codes]
+sql = "DELETE FROM two_factor_recovery WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "exec"
+
+[query.keep_code]
+sql = "INSERT INTO two_factor_recovery (user_id, code_hash) VALUES (:user_id, :code_hash)"
+args = { user_id = "int", code_hash = "text" }
+returns = "exec"
+
+[[example]]
+name = "the code the app shows turns it on, and the recovery codes are stored as hashes"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', NULL, 0, 0);"
+actor = { id = 7 }
+input = { code = " 768147 " }
+now = 1800000000000
+ok = {}
+db = [
+  { sql = "SELECT confirmed_ms || ' ' || last_step FROM two_factor WHERE user_id = 7", is = "1800000000000 60000000" },
+  { sql = "SELECT COUNT(*) FROM two_factor_recovery WHERE user_id = 7 AND length(code_hash) = 64 AND used_ms IS NULL", is = 8 },
+]
+
+[[example]]
+name = "the code of the step before counts too: clocks differ"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', NULL, 0, 0);"
+actor = { id = 7 }
+input = { code = "385088" }
+now = 1800000000000
+ok = {}
+
+[[example]]
+name = "an old code does not"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', NULL, 0, 0);"
+actor = { id = 7 }
+input = { code = "374225" }
+now = 1800000000000
+err = "wrong_code"
+db = [{ sql = "SELECT COUNT(*) FROM two_factor WHERE confirmed_ms IS NOT NULL", is = 0 }]
+
+[[example]]
+name = "a wrong code turns nothing on"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', NULL, 0, 0);"
+actor = { id = 7 }
+input = { code = "000000" }
+now = 1800000000000
+err = "wrong_code"
+db = [{ sql = "SELECT COUNT(*) FROM two_factor_recovery", is = 0 }]
+
+[[example]]
+name = "nothing was begun"
+actor = { id = 7 }
+input = { code = "768147" }
+now = 1800000000000
+err = "nothing_begun"
+
+[[example]]
+name = "what is on already is not confirmed again"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0);"
+actor = { id = 7 }
+input = { code = "768147" }
+now = 1800000000000
+err = "nothing_begun"

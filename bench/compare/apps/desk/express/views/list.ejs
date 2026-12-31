@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title><%= title %></title></head>
+<body>
+<h1><%= title %></h1>
+<ul class="tickets">
+<% for (const t of tickets) { %>
+<li id="ticket-<%= t.id %>"><a href="/tickets/<%= t.id %>"><%= t.subject %></a> <span class="status"><%= t.status %></span> <span class="customer"><%= t.customer_name %></span> <span class="replies"><%= t.reply_count %> replies</span></li>
+<% } %>
+</ul>
+</body>
+</html>

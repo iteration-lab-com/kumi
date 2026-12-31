@@ -1,0 +1,54 @@
+kind = "page"
+route = "GET /customers"
+actor = "user"
+title = "Customers"
+layout = "main"
+doc = "The caller's customers with a form to add one. Updates live."
+watch = ["customers.owner_id = actor.id"]
+
+[input]
+
+[output]
+customers = "rows:customers"
+
+[effects]
+read = ["customers"]
+
+[query.customers]
+sql = "SELECT id, name, email, created_ms FROM customers WHERE owner_id = :owner_id ORDER BY name, id"
+args = { owner_id = "int" }
+returns = "many"
+
+[[example]]
+name = "lists the caller's customers by name"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES
+  (1, 7, 'Northwind <Ltd>', 'n@example.com', 1790000000000), (2, 7, 'Fabrikam', 'f@example.com', 1790000000000), (3, 8, 'Contoso', 'c@example.com', 0);
+"""
+actor = { id = 7 }
+input = {}
+ok = { customers = 2 }
+html_contains = [
+  "<a href=\"/customers/2\">Fabrikam</a></td><td>f@example.com</td><td>2026-09-21</td></tr>\n<tr><td><a href=\"/customers/1\">Northwind &lt;Ltd&gt;</a>",
+  "<form class=\"row\" method=\"post\" action=\"/customers\">",
+  "name=\"name\"",
+  "name=\"email\"",
+]
+
+[[example]]
+name = "never shows another user's customers"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+"""
+actor = { id = 7 }
+input = {}
+ok = { customers = 0 }
+html_contains = ["No customers yet."]
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"

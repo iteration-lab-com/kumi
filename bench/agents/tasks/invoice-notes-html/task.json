@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Invoice notes page with HTML form re-render flow",
+  "kind": "page",
+  "difficulty": "medium",
+  "reveals": "HTML form submission + 303 redirect on success + 422 HTML re-render with error message on invalid input, paired JSON API, and XSS-safe rendering.",
+  "additive": true
+}

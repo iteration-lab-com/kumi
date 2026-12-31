@@ -1,0 +1,14 @@
+<h1>__table__ {{ row.id }}</h1>
+<p><a href="/admin/__table__">All rows</a></p>
+<table>
+  <tr><th>id</th><td>{{ row.id }}</td></tr>
+  <tr><th>__column__</th><td>{{ row.__column__ }}</td></tr>
+</table>
+<h2>Change</h2>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" action="/admin/__table__/{{ row.id }}">
+  <label>__column:int*__ <input type="number" name="__column:int*__" value="{{ row.__column:int*__ }}"></label>
+  <label>__column:text*__ <input name="__column:text*__" maxlength="10000" value="{{ row.__column:text*__ }}"></label>
+  <button>Save</button>
+</form>
+<p><a href="/admin/__table__/{{ row.id }}/delete">Delete this row</a></p>

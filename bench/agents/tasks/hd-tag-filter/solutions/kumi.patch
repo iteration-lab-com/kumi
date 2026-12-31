@@ -1,0 +1,95 @@
+diff --git a/scripts/tags/tickets/body.rs b/scripts/tags/tickets/body.rs
+new file mode 100644
+index 0000000..aa987fb
+--- /dev/null
++++ b/scripts/tags/tickets/body.rs
+@@ -0,0 +1,5 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(tag_id) = cx.db.tag(&input.tag, cx.actor.id)? else { return Err(Error::NotFound) };
++    let tickets = cx.db.tagged(tag_id, &input.status.unwrap_or_default())?;
++    Ok(Output { tag: input.tag, tickets })
++}
+diff --git a/scripts/tags/tickets/spec.toml b/scripts/tags/tickets/spec.toml
+new file mode 100644
+index 0000000..317159e
+--- /dev/null
++++ b/scripts/tags/tickets/spec.toml
+@@ -0,0 +1,67 @@
++kind = "page"
++route = "GET /tags/:tag/tickets"
++actor = ["role:agent", "role:admin"]
++title = "Tickets of a tag"
++layout = "main"
++doc = "The organization's tickets with a tag, newest first."
++
++[input]
++tag = { type = "text", max = 100 }
++status = { type = "text", one_of = ["open", "pending", "closed"], optional = true }
++
++[output]
++tag = "text"
++tickets = "rows:tagged"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["tags", "ticket_tags", "tickets", "users"]
++
++[query.tag]
++sql = "SELECT id FROM tags WHERE name = :name AND org_id = (SELECT org_id FROM users WHERE users.id = :me)"
++args = { name = "text", me = "int" }
++returns = "scalar:int?"
++
++[query.tagged]
++sql = """
++SELECT tickets.id, tickets.subject, tickets.status, tickets.priority, customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
++FROM ticket_tags
++JOIN tickets ON tickets.id = ticket_tags.ticket_id
++JOIN users AS customers ON customers.id = tickets.customer_id
++LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++WHERE ticket_tags.tag_id = :tag_id AND (:status = '' OR tickets.status = :status)
++ORDER BY tickets.id DESC
++"""
++args = { tag_id = "int", status = "text" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "the tickets of the tag, newest first"
++input = { tag = "bug" }
++ok = { tag = "bug", tickets = [{ id = 2 }, { id = 1 }] }
++seed = "INSERT INTO tags (id, org_id, name) VALUES (1, 1, 'bug'), (2, 1, 'slow'); INSERT INTO ticket_tags (ticket_id, tag_id) VALUES (1, 1), (1, 2), (2, 1)"
++html_contains = ["Carl &lt;Ltd&gt;"]
++
++[[example]]
++name = "with a status"
++input = { tag = "bug", status = "closed" }
++ok = { tickets = 0 }
++seed = "INSERT INTO tags (id, org_id, name) VALUES (1, 1, 'bug'), (2, 1, 'slow'); INSERT INTO ticket_tags (ticket_id, tag_id) VALUES (1, 1), (1, 2), (2, 1)"
++
++[[example]]
++name = "an unknown tag"
++input = { tag = "none" }
++err = "not_found"
++
++[[example]]
++name = "a customer is forbidden"
++input = { tag = "bug" }
++err = "forbidden"
++actor = { id = 4, role = "customer" }
+diff --git a/scripts/tags/tickets/view.html b/scripts/tags/tickets/view.html
+new file mode 100644
+index 0000000..b88bdc6
+--- /dev/null
++++ b/scripts/tags/tickets/view.html
+@@ -0,0 +1,5 @@
++<h1>Tickets with the tag {{ tag }}</h1>
++<table>
++<tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Priority</th><th>Customer</th></tr>
++{% for ticket in tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.subject }}</td><td>{{ ticket.status }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.customer_name }}</td></tr>
++{% end %}</table>

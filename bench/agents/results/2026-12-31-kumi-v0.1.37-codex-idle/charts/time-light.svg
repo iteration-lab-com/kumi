@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="244" viewBox="0 0 540 244" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Time of one attempt at a task</title>
+<desc>gpt-6.2-sol (codex): Kumi 34 s, Express 41 s, Rails 50 s.</desc>
+<rect width="540" height="244" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Time of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Median wall time of the agent, in seconds. Shorter is better. 15 tasks on the same app</text>
+<text x="16" y="64" font-size="12" fill="#59636e">in each stack; 15 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#1f2328" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="157.7" y1="104" x2="157.7" y2="170" stroke="#d8dee4" stroke-width="1"/>
+<line x1="239.61" y1="104" x2="239.61" y2="170" stroke="#d8dee4" stroke-width="1"/>
+<line x1="321.53" y1="104" x2="321.53" y2="170" stroke="#d8dee4" stroke-width="1"/>
+<line x1="403.44" y1="104" x2="403.44" y2="170" stroke="#d8dee4" stroke-width="1"/>
+<line x1="485.35" y1="104" x2="485.35" y2="170" stroke="#d8dee4" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M75.79,108H348.83A3,3 0 0 1 351.83,111V119A3,3 0 0 1 348.83,122H75.79Z" fill="#2a78d6"/>
+<text x="357.83" y="119.5" font-size="13" fill="#1f2328">34 s</text>
+<text x="65.79" y="141.5" font-size="13" fill="#1f2328" text-anchor="end">Express</text>
+<path d="M75.79,130H409.45A3,3 0 0 1 412.45,133V141A3,3 0 0 1 409.45,144H75.79Z" fill="#199e70"/>
+<text x="418.45" y="141.5" font-size="13" fill="#1f2328">41 s</text>
+<text x="65.79" y="163.5" font-size="13" fill="#1f2328" text-anchor="end">Rails</text>
+<path d="M75.79,152H478.25A3,3 0 0 1 481.25,155V163A3,3 0 0 1 478.25,166H75.79Z" fill="#d55181"/>
+<text x="487.25" y="163.5" font-size="13" fill="#1f2328">50 s</text>
+<line x1="75.79" y1="104" x2="75.79" y2="170" stroke="#8c959f" stroke-width="1"/>
+<text x="75.79" y="183" font-size="11" fill="#59636e">0</text>
+<text x="157.7" y="183" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<text x="239.61" y="183" font-size="11" fill="#59636e" text-anchor="middle">20</text>
+<text x="321.53" y="183" font-size="11" fill="#59636e" text-anchor="middle">30</text>
+<text x="403.44" y="183" font-size="11" fill="#59636e" text-anchor="middle">40</text>
+<text x="485.35" y="183" font-size="11" fill="#59636e" text-anchor="middle">50 s</text>
+<text x="16" y="210" font-size="11" fill="#59636e">Wall time on a machine that was doing other work. It is mostly the model's answering time: see</text>
+<text x="16" y="225" font-size="11" fill="#59636e">the report for the CPU time of each stack.</text>
+</svg>

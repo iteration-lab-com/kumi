@@ -1,0 +1,11 @@
+mine:
+  id: 1
+  owner_id: 7
+  amount: 100
+  note: x
+
+theirs:
+  id: 2
+  owner_id: 8
+  amount: 100
+  note: x

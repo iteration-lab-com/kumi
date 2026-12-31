@@ -1,0 +1,10 @@
+{
+  "name": "Express (Node)",
+  "fetch": ["npm ci --no-audit --no-fund"],
+  "home_paths": [".npm"],
+  "env": { "npm_config_offline": "true", "npm_config_update_notifier": "false", "npm_config_ignore_scripts": "true" },
+  "copy": { "schema.sql": "migrations/0001_init.sql" },
+  "database": "migrate",
+  "migrate": "`./migrate.sh` applies the files in `migrations/` that the database at `$DB` has not seen. It is run before the server starts on a new version.",
+  "notes": "npm_config_ignore_scripts: better-sqlite3 ships prebuilt binaries; its fallback install script (node-gyp rebuild) would download Node's headers, and there is no network in the sandbox."
+}

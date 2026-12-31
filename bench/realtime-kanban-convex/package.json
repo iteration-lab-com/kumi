@@ -1,0 +1,11 @@
+{
+  "name": "realtime-kanban-convex-bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "bun run bench.ts"
+  },
+  "dependencies": {
+    "convex": "^1.43.0"
+  }
+}

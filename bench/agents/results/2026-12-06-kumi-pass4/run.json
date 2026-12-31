@@ -1,0 +1,87 @@
+{
+  "started": "2026-12-05T18:52:40Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": null,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "all",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "model"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "accountant-role",
+      "copy-lines",
+      "create-invoice",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "payments",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "kumi"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "codex:gpt-6-luna": {
+      "runner": "codex",
+      "version": "codex-cli 0.174.0"
+    },
+    "claude:claude-haiku-5-5": {
+      "runner": "claude",
+      "version": "2.1.337 (Claude Code)"
+    },
+    "claude:claude-sonnet-5-5": {
+      "runner": "claude",
+      "version": "2.1.337 (Claude Code)"
+    },
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.174.0"
+    },
+    "claude:claude-opus-5-5": {
+      "runner": "claude",
+      "version": "2.1.337 (Claude Code)"
+    }
+  },
+  "note": "",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-05T18:52:40Z",
+      "load": [
+        1.18,
+        2.57,
+        2.29
+      ],
+      "models": [
+        "codex:gpt-6-luna",
+        "claude:claude-haiku-5-5",
+        "claude:claude-sonnet-5-5",
+        "codex:gpt-6.2-sol",
+        "claude:claude-opus-5-5"
+      ],
+      "to_run": 60
+    }
+  ]
+}

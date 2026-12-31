@@ -1,0 +1,36 @@
+diff --git a/app/controllers/bulk_closures_controller.rb b/app/controllers/bulk_closures_controller.rb
+new file mode 100644
+index 0000000..025095d
+--- /dev/null
++++ b/app/controllers/bulk_closures_controller.rb
+@@ -0,0 +1,17 @@
++class BulkClosuresController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def create
++    ids = params[:ids]
++    unless ids.is_a?(Array) && ids.length.between?(1, 100) && ids.all?(Integer)
++      raise ActionController::BadRequest, "ids: must be 1 to 100 whole numbers"
++    end
++
++    closed = Ticket.transaction do
++      tickets = Ticket.visible_to(actor).find(ids.uniq)
++      raise Conflict.new("already_closed", "One of the tickets is closed already.") if tickets.any?(&:closed?)
++      Ticket.where(id: tickets).update_all(status: "closed", updated_at: Ticket.now)
++    end
++    render json: { closed: }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..b0c95b1 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  post "tickets/bulk-close", to: "bulk_closures#create"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

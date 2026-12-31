@@ -1,0 +1,52 @@
+{
+  "name": "Kumi",
+  "summary": "Kumi v0 (this repository): one script per endpoint in a folder of its own, one shard per domain, results cached by content",
+  "prepare": [
+    "cargo build --release -p kumi --manifest-path ../../../../../Cargo.toml"
+  ],
+  "versions": {
+    "kumi": "grep -m1 '^version' ../../../../../Cargo.toml",
+    "rustc": "rustc --version",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' ../../../../../Cargo.lock"
+  },
+  "build_output": [
+    ".kumi",
+    ".cache"
+  ],
+  "checkout_output": [
+    ".kumi"
+  ],
+  "loop_output": [
+    ".kumi",
+    ".cache/art",
+    ".cache/pruned"
+  ],
+  "deploy": [
+    ".kumi/release/scale"
+  ],
+  "edit": {
+    "file": "scripts/g00/s000/spec.toml",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "kumi.toml",
+      "schema.sql",
+      "seed.sql",
+      "scripts/*/*/spec.toml",
+      "scripts/*/*/body.rs",
+      "scripts/*/*/view.html"
+    ],
+    "tests_from": {
+      "scripts/*/*/spec.toml": "^\\[\\[example\\]\\]",
+      "kumi.toml": "^\\[\\[invariant\\]\\]"
+    },
+    "test_files": [
+      "seed.sql"
+    ]
+  },
+  "notes": {
+    "scale_tests": "Each script has the three examples of the SPEC and one generated property test, so Kumi runs four tests per endpoint where the others run three. `kumi check` and `kumi test` decide by themselves what an edit affects: a shard (a domain's folder of scripts) is one compiler call, and its result is stored under a hash of its inputs.",
+    "scale_cold": "The first check and test in a fresh checkout use the runtime and SQLite that Kumi compiled once for the machine (its cache), as the others use their installed packages; nothing of the app itself is in the cache."
+  }
+}

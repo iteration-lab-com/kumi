@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Tag a ticket",
+  "kind": "behaviour",
+  "difficulty": "medium",
+  "reveals": "Find-or-create in two tables, twice idempotent: the tag may exist already, and it may be on the ticket already. Tag names are per organization, so finding one by its name alone shares a tag between organizations.",
+  "additive": true
+}

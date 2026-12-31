@@ -1,0 +1,74 @@
+kind = "action"
+route = "POST /notifications/settings"
+actor = "user"
+doc = "Choose a kind of notification to also get by mail, at an address; without an address, stop the mail for that kind. Nothing is mailed to the address until the code that is mailed there once was given back (notifications/confirm_mail)."
+redirect = "/notifications/settings"
+form = "notifications/settings"
+# Each call with an address sends one mail to an address the caller typed.
+limit = "10/hour per actor"
+
+[input]
+kind = { type = "text", min = 1, max = 60, trim = true }
+email = { type = "text", max = 254, trim = true, optional = true }
+
+[output]
+mailed = "bool"
+
+[effects]
+write = ["notification_mail"]
+mail = true
+
+[query.chosen]
+sql = "SELECT email FROM notification_mail WHERE user_id = :user_id AND kind = :kind"
+args = { user_id = "int", kind = "text" }
+returns = "scalar:text?"
+
+[query.choose]
+sql = "INSERT INTO notification_mail (user_id, kind, email, confirm_hash) VALUES (:user_id, :kind, :email, :confirm_hash)"
+args = { user_id = "int", kind = "text", email = "text", confirm_hash = "text" }
+returns = "exec"
+
+# Another address is not confirmed by the confirmation of the one before.
+[query.change]
+sql = "UPDATE notification_mail SET email = :email, confirm_hash = :confirm_hash, confirmed_ms = NULL WHERE user_id = :user_id AND kind = :kind"
+args = { email = "text", confirm_hash = "text", user_id = "int", kind = "text" }
+returns = "exec"
+
+[query.stop]
+sql = "DELETE FROM notification_mail WHERE user_id = :user_id AND kind = :kind"
+args = { user_id = "int", kind = "text" }
+returns = "exec"
+
+[[example]]
+name = "chooses a kind at an address: the address is mailed a code, and is not confirmed yet"
+input = { kind = "invoice.paid", email = " Ada@Example.com " }
+ok = { mailed = true }
+mails = 1
+mail_contains = ["ada@example.com", "invoice.paid", "code"]
+db = [{ sql = "SELECT email || ' ' || length(confirm_hash) || ' ' || COALESCE(confirmed_ms, 0) FROM notification_mail WHERE user_id = 1 AND kind = 'invoice.paid'", is = "ada@example.com 64 0" }]
+
+[[example]]
+name = "choosing again changes the address, which is not confirmed by the one before"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirmed_ms) VALUES (1, 'invoice.paid', 'old@example.com', 5), (2, 'invoice.paid', 'grace@example.com', 5)"
+input = { kind = "invoice.paid", email = "new@example.com" }
+ok = { mailed = true }
+mails = 1
+db = [
+  { sql = "SELECT email || ' ' || COALESCE(confirmed_ms, 0) FROM notification_mail WHERE user_id = 1", is = "new@example.com 0" },
+  { sql = "SELECT email || ' ' || confirmed_ms FROM notification_mail WHERE user_id = 2", is = "grace@example.com 5" },
+]
+
+[[example]]
+name = "without an address the mail stops, for the caller only"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirmed_ms) VALUES (1, 'invoice.paid', 'ada@example.com', 5), (2, 'invoice.paid', 'grace@example.com', 5)"
+input = { kind = "invoice.paid" }
+ok = { mailed = false }
+mails = 0
+db = [{ sql = "SELECT user_id FROM notification_mail", is = 2 }]
+
+[[example]]
+name = "what is not a mail address is refused"
+input = { kind = "invoice.paid", email = "not an address" }
+err = "invalid"
+mails = 0
+db = [{ sql = "SELECT COUNT(*) FROM notification_mail", is = 0 }]

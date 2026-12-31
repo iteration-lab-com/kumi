@@ -1,0 +1,28 @@
+{
+  "name": "axum",
+  "summary": "axum 0.8 on tokio (all cores), rusqlite through deadpool-sqlite (a reader pool and one writer), askama templates, tokio broadcast SSE hub, SQLite-backed background notification worker",
+  "versions": {
+    "rustc": "rustc --version",
+    "cargo": "cargo --version",
+    "crates": "cargo tree --locked --depth 1 --prefix none -e normal",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' Cargo.lock"
+  },
+  "build_output": ["target"],
+  "build_variants": [
+    {
+      "label": "with cargo's default release profile (no LTO, 16 codegen units)",
+      "env": { "CARGO_PROFILE_RELEASE_LTO": "off", "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16" }
+    }
+  ],
+  "deploy": ["target/release/compare-axum"],
+  "own_tables": ["desk_jobs"],
+  "edit": { "file": "src/desk.rs", "marker": "bench-edit" },
+  "code": {
+    "files": ["Cargo.toml", "src/*.rs", "templates/*.html", "tests/*.rs"],
+    "test_files": ["tests/*.rs"]
+  },
+  "notes": {
+    "build": "The release profile is fat LTO with one codegen unit; cargo's default release profile is shown as a build variant too.",
+    "code": "Counted: Cargo.toml, src/, templates/ and tests/. Cargo.lock is not counted."
+  }
+}

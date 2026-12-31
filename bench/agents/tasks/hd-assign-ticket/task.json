@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Assign a ticket to an agent",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "A reference to another row that has to be checked twice: the assignee must exist, belong to the same organization and have a role that can hold tickets. Taking the id as it comes assigns tickets to customers or to people of another organization.",
+  "additive": true
+}

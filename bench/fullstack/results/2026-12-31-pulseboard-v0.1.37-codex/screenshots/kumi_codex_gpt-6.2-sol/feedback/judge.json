@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:43049",
+  "ok": true,
+  "passed": 1,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "feedback": {
+      "ok": true,
+      "ms": 2676,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/kumi_codex_gpt-6.2-sol/feedback/feedback.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an idea is submitted, open and without votes",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "upvotes are counted and survive a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it can be planned, and the filter follows",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

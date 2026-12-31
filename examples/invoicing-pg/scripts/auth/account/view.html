@@ -1,0 +1,8 @@
+<h1>{{ account.name }}</h1>
+<p class="muted">{{ account.email }}</p>
+<h2>Change your password</h2>
+<form class="row" method="post" action="/account/password">
+<label>Current password <input type="password" name="current" maxlength="200" required autocomplete="current-password"></label>
+<label>New password <input type="password" name="new" minlength="8" maxlength="200" required autocomplete="new-password"></label>
+<button class="primary">Change password</button>
+</form>

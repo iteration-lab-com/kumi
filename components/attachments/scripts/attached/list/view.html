@@ -1,0 +1,12 @@
+<div data-live>
+<h1>Files</h1>
+{% if files %}<ul class="attached">
+  {% for f in files %}{% include "attached_file.html" with f %}
+  {% end %}</ul>{% else %}<p>No files yet.</p>{% end %}
+</div>
+<form method="post" enctype="multipart/form-data" action="/attachments">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="hidden" name="id" value="{{ id }}">
+  <label>File <input type="file" name="doc" required></label>
+  <button>Attach</button>
+</form>

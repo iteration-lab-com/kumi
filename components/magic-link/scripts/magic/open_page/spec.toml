@@ -1,0 +1,47 @@
+kind = "page"
+route = "GET /login/link/open"
+actor = "public"
+title = "Sign in"
+layout = "main"
+doc = "Where a mailed link leads: says whether the link is still good and holds the button that signs in. Opening the page signs nobody in, so a mail program that looks at links does not use one up."
+
+[input]
+token = { type = "text", max = 100, optional = true, secret = true }
+
+[output]
+good = "bool"
+token = "text"
+
+[effects]
+read = ["magic_links"]
+
+[query.link]
+sql = "SELECT id FROM magic_links WHERE token_hash = :token_hash AND used_ms IS NULL AND expires_ms > :now"
+args = { token_hash = "text", now = "int" }
+returns = "scalar:int?"
+
+[[example]]
+name = "a good link shows the button and is not used by being looked at"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1800000900000, NULL);"
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { good = true }
+html_contains = ["action=\"/login/link/open\"", "value=\"0123456789abcdef0123456789abcdef\""]
+db = [{ sql = "SELECT COUNT(*) FROM magic_links WHERE used_ms IS NULL", is = 1 }]
+
+[[example]]
+name = "a link that was used or ran out says so"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1800000900000, 5);"
+input = { token = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { good = false }
+html_contains = ["no longer good", "href=\"/login/link\""]
+html_lacks = ["action=\"/login/link/open\""]
+
+[[example]]
+name = "no token, no button"
+anonymous = true
+input = {}
+ok = { good = false }

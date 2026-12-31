@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Numbers of the organization",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "Counts of what is not there: a status or a priority without tickets is a zero in the answer, not a missing key, and an organization without tickets has an average, not a division by zero.",
+  "additive": true
+}

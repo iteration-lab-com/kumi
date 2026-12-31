@@ -1,0 +1,125 @@
+{
+  "started": "2026-12-11T09:55:27Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-48-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": 1000.0,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "claude,antigravity",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "model"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "accountant-role",
+      "bulk-send",
+      "copy-lines",
+      "create-invoice",
+      "credit-notes",
+      "customer-statement",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "payments",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "express",
+      "kumi",
+      "rails"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "claude:claude-sonnet-5-5": {
+      "runner": "claude",
+      "version": "2.1.345 (Claude Code)"
+    },
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.176.0"
+    },
+    "grok:grok-4.7-build-fast": {
+      "runner": "grok",
+      "version": "grok 1.0.106 (f5c6f2a85b5a) [alpha]"
+    },
+    "antigravity:gemini-4-neon": {
+      "runner": "antigravity",
+      "version": "1.5.28"
+    }
+  },
+  "note": "Multi-provider subscription benchmark across all 15 tasks (12 core + 3 hard multi-feature) on kumi, express and rails with Claude Sonnet 5.5, Gemini 4 Neon, Codex GPT-6.2-Sol, and Grok 4.7.",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-10T16:52:05Z",
+      "load": [
+        20.78,
+        27.91,
+        25.49
+      ],
+      "models": [
+        "claude:claude-sonnet-5-5",
+        "codex:gpt-6.2-sol",
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 135
+    },
+    {
+      "started": "2026-12-10T21:41:14Z",
+      "load": [
+        23.24,
+        23.66,
+        22.67
+      ],
+      "models": [
+        "codex:gpt-6.2-sol",
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 4
+    },
+    {
+      "started": "2026-12-10T22:21:16Z",
+      "load": [
+        24.13,
+        30.29,
+        30.75
+      ],
+      "models": [
+        "codex:gpt-6.2-sol",
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 5
+    },
+    {
+      "started": "2026-12-11T09:55:27Z",
+      "load": [
+        2.08,
+        4.65,
+        8.58
+      ],
+      "models": [
+        "claude:claude-sonnet-5-5",
+        "antigravity:gemini-4-neon"
+      ],
+      "to_run": 90
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "name": "Hono (Bun)",
+  "summary": "Hono 4.13 on Bun 1.4, bun:sqlite, bunqueue 2.9 in its embedded mode (queues, workers and the scheduler inside the server's one process, their tables in the app's SQLite file), Nodemailer over SMTP, TypeScript",
+  "versions": {
+    "bun": "bun --version",
+    "hono": "grep -o '\"hono@[^\"]*\"' bun.lock",
+    "bunqueue": "grep -o '\"bunqueue@[^\"]*\"' bun.lock",
+    "nodemailer": "grep -o '\"nodemailer@[^\"]*\"' bun.lock",
+    "typescript": "grep -o '\"typescript@[^\"]*\"' bun.lock",
+    "sqlite": "bun -e 'import { Database } from \"bun:sqlite\"; console.log(\"SQLite \" + new Database(\":memory:\").query(\"select sqlite_version() v\").get().v)'"
+  },
+  "build_output": [
+    "node_modules"
+  ],
+  "deploy": [
+    "package.json",
+    "src",
+    "node_modules/hono",
+    "node_modules/bunqueue",
+    "node_modules/nodemailer",
+    "node_modules/msgpackr",
+    "node_modules/msgpackr-extract",
+    "node_modules/@msgpackr-extract",
+    "node_modules/node-gyp-build-optional-packages",
+    "node_modules/detect-libc",
+    {
+      "which": "bun"
+    }
+  ],
+  "edit": {
+    "file": "src/accounts.ts",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "package.json",
+      "tsconfig.json",
+      "src/*.ts",
+      "test/*.ts"
+    ],
+    "test_files": [
+      "test/*.ts"
+    ]
+  },
+  "own_tables": [
+    "jobs",
+    "job\\_results",
+    "dlq",
+    "cron\\_jobs",
+    "queue\\_%",
+    "group\\_state",
+    "flow\\_failures",
+    "dependency\\_completions",
+    "completed\\_job\\_counts",
+    "migrations",
+    "migration\\_progress"
+  ],
+  "promises": {
+    "report": {
+      "delivery": "at least once",
+      "source": "\"Delivery is at-least-once once durably admitted: always guard external side effects with idempotency keys\" (bunqueue's guide, \"What survives a crash\"). The jobs are added with `durable: true`, which \"commits to SQLite before add() resolves\"."
+    },
+    "mail": {
+      "delivery": "at least once",
+      "source": "The same page: \"Email sent or card charged, then the worker dies before its ACK reaches the broker [...] Disconnect or lease expiry requeues with attempts + 1\"."
+    },
+    "queueing": {
+      "atomic": false,
+      "source": "The queue writes through a connection of its own (\"Queue runs inside your process\", with its own `dataPath`), so a job cannot join the app's transaction. The app commits its row and then adds the job: a process killed between the two leaves a row without its job."
+    },
+    "schedule": {
+      "missed": "none",
+      "source": "`skipMissedOnRestart`, on by default: \"Recompute next future tick on restart instead of backfilling missed runs\" (bunqueue's guide, \"Cron and Repeat Options\")."
+    },
+    "recovery_seconds": 60
+  },
+  "notes": {
+    "queue": "Not what most Node teams run: that is BullMQ on Redis, and this suite runs no other service. bunqueue is the most downloaded maintained queue library on npm that keeps its jobs in SQLite and runs on Bun; it has a guide for Hono.",
+    "durable": "Jobs are added with `durable: true`, as bunqueue's production guide says for jobs that cannot be made again. Its default buffers new jobs for about 10 ms before writing them, which is faster and loses what was in the buffer when the process is killed.",
+    "kill": "A job that was running when the process was killed is run again after the restart, once its lock (30 s) has run out and the stall check (every 30 s) has seen it.",
+    "one_process": "bunqueue's embedded mode works inside one process only, so there is no all-cores start: its other mode is a broker process that the web processes reach over TCP.",
+    "sqlite": "bunqueue opens the database file with a connection of its own and sets on it, besides WAL and `synchronous=NORMAL`: `cache_size` 64 MB, `temp_store=MEMORY`, `mmap_size` 256 MB. They are left as it sets them. The app's own connection has the SPEC's settings and no other.",
+    "build": "Bun runs TypeScript directly, so there is nothing to compile: the build is `bun install --frozen-lockfile` from Bun's download cache.",
+    "size": "The Bun binary, the sources and what `bun install --production` installs: hono, bunqueue, nodemailer, and msgpackr (which bunqueue needs) with its optional native part. The type checker and the type definitions are not deployed.",
+    "tests": "Each test opens a new in-memory SQLite database and an in-memory queue.",
+    "code": "Counted: package.json, tsconfig.json, src/ and test/. bun.lock is not counted."
+  }
+}

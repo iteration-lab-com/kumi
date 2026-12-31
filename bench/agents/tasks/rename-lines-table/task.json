@@ -1,0 +1,8 @@
+{
+  "app": "invoice",
+  "title": "Rename the lines table",
+  "kind": "refactor",
+  "difficulty": "medium",
+  "needs_change": true,
+  "reveals": "A refactor that must change nothing a client can see: a table is renamed through code, schema, tests and the running database, with its 30,000 rows, its index and its foreign key. Judged by every check of the app's spec plus a look at the database. Shows how many places know a table's name in each stack, and whether the tools find them all before the server is started."
+}

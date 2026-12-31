@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="381" viewBox="0 0 540 381" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Suite scorecard across all apps (headline measures)</title>
+<desc>vs best other: 56 / 12 / 1. vs Blood: 10 / 2 / 0. vs axum: 58 / 10 / 1. vs Hono (Bun): 68 / 1 / 0. vs Laravel for Rust: 57 / 0 / 0. vs Express (Node): 68 / 1 / 0. vs Laravel (PHP): 55 / 2 / 0. vs Next.js (Node): 57 / 0 / 0. vs Rails: 57 / 0 / 0.</desc>
+<rect width="540" height="381" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Suite scorecard across all apps (headline measures)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Share of shared headline measures across all 6 apps where Kumi is ahead (&gt;10 %),</text>
+<text x="16" y="64" font-size="12" fill="#59636e">level (±10 %) or behind (&gt;10 %). Counts: ahead / level / behind.</text>
+<rect x="141.5" y="89" width="10" height="10" rx="2" fill="#2a78d6"/>
+<text x="155.5" y="98" font-size="11.5" fill="#59636e">Ahead</text>
+<rect x="203.31" y="89" width="10" height="10" rx="2" fill="#d8dee4"/>
+<text x="217.31" y="98" font-size="11.5" fill="#59636e">Level</text>
+<rect x="262.48" y="89" width="10" height="10" rx="2" fill="#6e7781"/>
+<text x="276.48" y="98" font-size="11.5" fill="#59636e">Behind</text>
+<text x="129.5" y="128.5" font-size="12.5" fill="#1f2328" text-anchor="end" font-weight="600">vs best other</text>
+<rect x="141.5" y="117" width="246.52" height="14" fill="#2a78d6"/>
+<rect x="388.02" y="117" width="52.83" height="14" fill="#d8dee4"/>
+<rect x="440.85" y="117" width="4.4" height="14" fill="#6e7781"/>
+<text x="457.25" y="128.5" font-size="12.5" fill="#1f2328">56 / 12 / 1</text>
+<line x1="16" y1="140" x2="524" y2="140" stroke="#d8dee4" stroke-width="1"/>
+<text x="129.5" y="162.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs Blood</text>
+<rect x="141.5" y="151" width="253.12" height="14" fill="#2a78d6"/>
+<rect x="394.62" y="151" width="50.62" height="14" fill="#d8dee4"/>
+<text x="457.25" y="162.5" font-size="12.5" fill="#59636e">10 / 2 / 0</text>
+<text x="129.5" y="186.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs axum</text>
+<rect x="141.5" y="175" width="255.33" height="14" fill="#2a78d6"/>
+<rect x="396.83" y="175" width="44.02" height="14" fill="#d8dee4"/>
+<rect x="440.85" y="175" width="4.4" height="14" fill="#6e7781"/>
+<text x="457.25" y="186.5" font-size="12.5" fill="#59636e">58 / 10 / 1</text>
+<text x="129.5" y="210.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs Hono (Bun)</text>
+<rect x="141.5" y="199" width="299.35" height="14" fill="#2a78d6"/>
+<rect x="440.85" y="199" width="4.4" height="14" fill="#d8dee4"/>
+<text x="457.25" y="210.5" font-size="12.5" fill="#59636e">68 / 1 / 0</text>
+<text x="129.5" y="234.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs Laravel for Rust</text>
+<rect x="141.5" y="223" width="303.75" height="14" fill="#2a78d6"/>
+<text x="457.25" y="234.5" font-size="12.5" fill="#59636e">57 / 0 / 0</text>
+<text x="129.5" y="258.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs Express (Node)</text>
+<rect x="141.5" y="247" width="299.35" height="14" fill="#2a78d6"/>
+<rect x="440.85" y="247" width="4.4" height="14" fill="#d8dee4"/>
+<text x="457.25" y="258.5" font-size="12.5" fill="#59636e">68 / 1 / 0</text>
+<text x="129.5" y="282.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs Laravel (PHP)</text>
+<rect x="141.5" y="271" width="293.09" height="14" fill="#2a78d6"/>
+<rect x="434.59" y="271" width="10.66" height="14" fill="#d8dee4"/>
+<text x="457.25" y="282.5" font-size="12.5" fill="#59636e">55 / 2 / 0</text>
+<text x="129.5" y="306.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs Next.js (Node)</text>
+<rect x="141.5" y="295" width="303.75" height="14" fill="#2a78d6"/>
+<text x="457.25" y="306.5" font-size="12.5" fill="#59636e">57 / 0 / 0</text>
+<text x="129.5" y="330.5" font-size="12.5" fill="#1f2328" text-anchor="end">vs Rails</text>
+<rect x="141.5" y="319" width="303.75" height="14" fill="#2a78d6"/>
+<text x="457.25" y="330.5" font-size="12.5" fill="#59636e">57 / 0 / 0</text>
+<text x="16" y="362" font-size="11" fill="#59636e">6 apps · 2026-12-31 · AMD Ryzen 5 3600 6-Core Processor (6 cores, 12 threads, 63 GB)</text>
+</svg>

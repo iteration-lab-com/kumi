@@ -1,0 +1,5 @@
+<nav class="pages">
+<% if (where.page > 1) { %><a href="<%= where.base %>?page=<%= where.page - 1 %>" rel="prev">Newer</a><% } else { %><span></span><% } %>
+<span class="count">Page <%= where.page %> of <%= where.pages %></span>
+<% if (where.page < where.pages) { %><a href="<%= where.base %>?page=<%= where.page + 1 %>" rel="next">Older</a><% } else { %><span></span><% } %>
+</nav>

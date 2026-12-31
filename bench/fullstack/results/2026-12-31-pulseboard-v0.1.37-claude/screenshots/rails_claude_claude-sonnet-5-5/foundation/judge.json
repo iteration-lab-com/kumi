@@ -1,0 +1,75 @@
+{
+  "url": "http://127.0.0.1:50811",
+  "ok": true,
+  "passed": 1,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "foundation": {
+      "ok": true,
+      "ms": 3502,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "error": null,
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/foundation/foundation.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "GET /health answers 200",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a signed-out visitor is sent to /login",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the login page is styled",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a wrong password is refused with a message",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "ada signs in and lands on /",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the shell is styled and the sidebar links all ten screens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "nothing is wider than a phone",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "signing out ends the session",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "ben and claire can sign in",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

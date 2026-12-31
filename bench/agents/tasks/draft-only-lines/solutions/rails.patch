@@ -1,0 +1,70 @@
+diff --git a/app/controllers/lines_controller.rb b/app/controllers/lines_controller.rb
+index ea77a84..08b5620 100644
+--- a/app/controllers/lines_controller.rb
++++ b/app/controllers/lines_controller.rb
+@@ -3,9 +3,12 @@ class LinesController < ApplicationController
+     invoice = line = nil
+     Invoice.transaction do
+       invoice = Invoice.owned_by(actor_id).find(params[:invoice_id])
++      next unless invoice.status == "draft"
+       line = invoice.lines.create!(line_params)
+       invoice.update!(total: invoice.lines.sum("quantity * unit_price"))
+     end
++    return render(json: { error: "not_a_draft", message: "Only a draft takes new lines." }, status: :conflict) unless line
++
+     render json: { id: invoice.id, line_id: line.id, total: invoice.total }
+   end
+ 
+diff --git a/test/controllers/invoices_controller_test.rb b/test/controllers/invoices_controller_test.rb
+index 6700573..8465e31 100644
+--- a/test/controllers/invoices_controller_test.rb
++++ b/test/controllers/invoices_controller_test.rb
+@@ -6,7 +6,7 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     assert_response :ok
+     assert_equal(
+       {
+-        "invoice" => { "id" => 1, "status" => "sent", "total" => 153450, "created_ms" => 1790000001000, "customer_name" => "Northwind <Ltd>", "customer_email" => "n@example.com" },
++        "invoice" => { "id" => 1, "status" => "draft", "total" => 153450, "created_ms" => 1790000001000, "customer_name" => "Northwind <Ltd>", "customer_email" => "n@example.com" },
+         "lines" => [
+           { "id" => 5, "description" => "Design", "quantity" => 2, "unit_price" => 15000, "amount" => 30000 },
+           { "id" => 6, "description" => "Build", "quantity" => 1, "unit_price" => 123450, "amount" => 123450 }
+@@ -47,7 +47,7 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     assert_equal(
+       { "invoices" => [
+         { "id" => 3, "status" => "draft", "total" => 0, "created_ms" => 1790000003000, "customer_name" => "Northwind <Ltd>" },
+-        { "id" => 1, "status" => "sent", "total" => 153450, "created_ms" => 1790000001000, "customer_name" => "Northwind <Ltd>" }
++        { "id" => 1, "status" => "draft", "total" => 153450, "created_ms" => 1790000001000, "customer_name" => "Northwind <Ltd>" }
+       ] },
+       response.parsed_body
+     )
+diff --git a/test/controllers/lines_controller_test.rb b/test/controllers/lines_controller_test.rb
+index 7bb8eef..14a1eea 100644
+--- a/test/controllers/lines_controller_test.rb
++++ b/test/controllers/lines_controller_test.rb
+@@ -43,4 +43,13 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
+     end
+     assert_equal 153450, invoices(:sent).reload.total
+   end
++
++  test "an invoice that is not a draft takes no line" do
++    invoices(:sent).update!(status: "sent")
++    assert_no_difference -> { Line.count } do
++      post invoice_lines_path(1), params: { description: "Test", quantity: 1, unit_price: 100 }, as: :json, headers: as(users(:ada))
++    end
++    assert_response :conflict
++    assert_equal "not_a_draft", response.parsed_body["error"]
++  end
+ end
+diff --git a/test/fixtures/invoices.yml b/test/fixtures/invoices.yml
+index dfaee72..603b4ee 100644
+--- a/test/fixtures/invoices.yml
++++ b/test/fixtures/invoices.yml
+@@ -2,7 +2,7 @@ sent:
+   id: 1
+   owner_id: 7
+   customer_id: 1
+-  status: sent
++  status: draft
+   total: 153450
+   created_ms: 1790000001000
+ 

@@ -1,0 +1,33 @@
+kind = "page"
+route = "GET /attachments/:kind/:id"
+actor = "user"
+title = "Files"
+layout = "main"
+doc = "The files attached to one thing, with a link to each and the form that attaches one. Updates by itself when a file is attached or removed."
+# A file for this id wakes the page; one for another id does not.
+watch = ["attached_files.subject_id = input.id"]
+
+[input]
+kind = { type = "text", min = 1, max = 40 }
+id = { type = "int", min = 1 }
+
+[output]
+files = "rows:files"
+kind = "text"
+id = "int"
+
+[effects]
+read = ["attached_files"]
+
+[query.files]
+sql = "SELECT id, file, name, size, content_type, created_ms, (user_id = :me) AS mine FROM attached_files WHERE subject_kind = :kind AND subject_id = :id ORDER BY id LIMIT 100"
+args = { me = "int", kind = "text", id = "int" }
+cols = { mine = "bool" }
+returns = "many"
+
+[[example]]
+name = "as copied, nobody lists a thing's files: the app has not said who may see what"
+seed = "INSERT INTO attached_files (id, subject_kind, subject_id, user_id, file, name, size, content_type, created_ms) VALUES (1, 'invoice', 17, 7, 4242, 'receipt.pdf', 77, 'application/pdf', 0)"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17 }
+err = "forbidden"

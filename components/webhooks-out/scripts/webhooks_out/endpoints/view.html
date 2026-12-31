@@ -1,0 +1,23 @@
+<h1>Webhooks</h1>
+<p>An endpoint is an address of yours that is sent a signed request when something happens here.</p>
+{% if endpoints %}<table>
+  <thead><tr><th>Address</th><th>Events</th><th>Signing secret</th><th></th></tr></thead>
+  <tbody>
+  {% for e in endpoints %}<tr>
+    <td>{{ e.url }}</td>
+    <td>{{ e.events }}</td>
+    <td><code>{{ e.secret }}</code></td>
+    <td><a href="/webhooks/{{ e.id }}/deliveries">Deliveries</a>
+      <form method="post" action="/webhooks/test"><button>Send a test event</button></form>
+      <form method="post" action="/webhooks/{{ e.id }}/remove"><button>Remove</button></form></td>
+  </tr>
+  {% end %}</tbody>
+</table>{% end %}
+{% if not endpoints %}<p>No endpoints yet.</p>{% end %}
+<h2>Add an endpoint</h2>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" action="/webhooks">
+  <label>Address <input type="url" name="url" maxlength="500" required placeholder="https://example.com/hooks/in" value="{{ form.url }}"></label>
+  <label>Events <input name="events" maxlength="500" placeholder="* for all, or invoice.paid,invoice.sent" value="{{ form.events }}"></label>
+  <button>Add</button>
+</form>

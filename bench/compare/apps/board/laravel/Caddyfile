@@ -1,0 +1,43 @@
+# FrankenPHP in classic mode with its built-in Mercure hub: the Caddyfile of FrankenPHP's
+# Laravel guide (root, compression, php_server), the hub of its Mercure guide, and one rule
+# of this benchmark: a request to the hub without the x-kumi-actor header is refused.
+{
+	frankenphp
+	admin off
+	auto_https off
+	persist_config off
+}
+
+http://127.0.0.1:{$PORT} {
+	bind 127.0.0.1
+	root public/
+
+	# Compressing the event stream costs memory per subscriber (FrankenPHP's Mercure guide).
+	@compressible not path /.well-known/mercure
+	encode @compressible zstd br gzip
+
+	route {
+		@signed_out {
+			path /.well-known/mercure
+			not header X-Kumi-Actor *
+		}
+		respond @signed_out 401
+
+		mercure {
+			# The tokens Laravel's /broadcasting/auth hands a page are signed with this key.
+			issuer {$APP_URL} {
+				subscriber {
+					jwt {$MERCURE_JWT_SECRET}
+				}
+			}
+			# What the tokens name as their audience: the hub's address as the app knows it (APP_URL).
+			resource_identifier {$APP_URL}/.well-known/mercure
+			# The board's channel is public: a subscriber needs no token for it.
+			anonymous
+		}
+
+		php_server {
+			try_files {path} index.php
+		}
+	}
+}

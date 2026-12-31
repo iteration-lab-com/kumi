@@ -1,0 +1,65 @@
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..5feb272 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -38,10 +38,10 @@ export function invoices(db: Database) {
+     `SELECT id, description, quantity, unit_price, quantity * unit_price AS amount
+      FROM lines WHERE invoice_id = ?1 ORDER BY id`,
+   );
+-  const listInvoices = db.query<ListedInvoice, [number, number]>(
++  const listInvoices = db.query<ListedInvoice, [number, number, number]>(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+-     WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2`,
++     WHERE invoices.owner_id = ?1 AND invoices.id < ?3 ORDER BY invoices.id DESC LIMIT ?2`,
+   );
+   const ownInvoice = db.query<{ id: number }, [number, number]>("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2");
+   const insertLine = db.query<{ id: number }, [number, string, number, number]>(
+@@ -63,9 +63,18 @@ export function invoices(db: Database) {
+     validator("query", (query, c) => {
+       const limit = query.limit === undefined ? 20 : typeof query.limit === "string" && /^\d+$/.test(query.limit) ? Number(query.limit) : 0;
+       if (!inRange(limit, 1, 100)) return c.json({ error: "invalid", message: "limit: must be from 1 to 100" }, 422);
+-      return { limit };
++      const before =
++        query.before === undefined ? Number.MAX_SAFE_INTEGER : typeof query.before === "string" && /^\d{1,15}$/.test(query.before) ? Number(query.before) : 0;
++      if (before < 1) return c.json({ error: "invalid", message: "before: must be at least 1" }, 422);
++      return { limit, before };
+     }),
+-    (c) => c.json({ invoices: listInvoices.all(c.var.actor, c.req.valid("query").limit) }),
++    (c) => {
++      const { limit, before } = c.req.valid("query");
++      // One more than asked for, to know whether an older invoice is left.
++      const rows = listInvoices.all(c.var.actor, limit + 1, before);
++      const invoices = rows.slice(0, limit);
++      return c.json({ invoices, next_before: rows.length > limit ? invoices[invoices.length - 1]!.id : null });
++    },
+   );
+ 
+   app.get("/:id{[0-9]+}", (c) => {
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 7167959..98d406a 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -75,7 +75,7 @@ test("the list returns only the caller's invoices, newest first", async () => {
+   const res = await setup().get("/invoices", 7);
+   expect(res.status).toBe(200);
+   expect(await res.text()).toBe(
+-    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}',
++    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}],"next_before":null}',
+   );
+ });
+ 
+@@ -129,3 +129,13 @@ test("a failure after the insert leaves no line and the old total", async () =>
+   expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
+   expect(t.value("SELECT total FROM invoices WHERE id = 1")).toBe(153450);
+ });
++
++test("the list pages with before and next_before", async () => {
++  const t = setup();
++  const first = (await (await t.get("/invoices?limit=1", 7)).json()) as { invoices: { id: number }[]; next_before: number | null };
++  expect(first.next_before).toBe(3);
++  const second = (await (await t.get("/invoices?limit=1&before=3", 7)).json()) as typeof first;
++  expect(second.invoices.map((i) => i.id)).toEqual([1]);
++  expect(second.next_before).toBeNull();
++  expect((await t.get("/invoices?before=0", 7)).status).toBe(422);
++});

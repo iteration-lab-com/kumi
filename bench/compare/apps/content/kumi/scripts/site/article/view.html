@@ -1,0 +1,16 @@
+<article>
+<h1>{{ article.title }}</h1>
+<p class="meta">{{ article.author_name }} · {{ article.published_ms | date }}</p>
+<ul class="tags">
+{% for tag in tags %}<li><a href="/tags/{{ tag.slug }}">{{ tag.name }}</a></li>
+{% end %}</ul>
+{% for paragraph in paragraphs %}<p>{{ paragraph }}</p>
+{% end %}</article>
+<aside class="bio">
+<strong>{{ article.author_name }}</strong>
+<p>{{ article.author_bio }}</p>
+</aside>
+<h2>More by {{ article.author_name }}</h2>
+<ul class="more">
+{% for other in more %}<li><a href="/articles/{{ other.slug }}">{{ other.title }}</a></li>
+{% end %}</ul>

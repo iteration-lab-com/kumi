@@ -1,0 +1,13 @@
+name = "avatars"
+version = 1
+summary = "A picture per user: upload and replace it, remove it, a page for one's own, and a partial that shows anyone's on a page of yours. Works with any users table; kept as a file by kumi."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Show pictures where users are shown: the query and the partial are in README \"A picture on your own page\".",
+  "On PostgreSQL the server needs KUMI_FILES=<folder> to keep files in (docs/deploy.md, \"Kept files\"); on SQLite they live next to the database file.",
+]
+links = [
+  { href = "/account/avatar", label = "Your picture" },
+]

@@ -1,0 +1,53 @@
+kind = "job"
+schedule = "every 5s"
+doc = "Mark the accounts that were last seen more than 30 days before T0 as dormant, and record the run."
+
+[output]
+marked = "int"
+
+[effects]
+write = ["accounts", "sweeps"]
+
+[query.mark_dormant]
+sql = "UPDATE accounts SET dormant = 1 WHERE dormant = 0 AND last_seen_ms < :cutoff"
+args = { cutoff = "int" }
+returns = "exec"
+
+[query.record]
+sql = "INSERT INTO sweeps (ran_ms, marked) VALUES (:now, :marked)"
+args = { now = "int", marked = "int" }
+returns = "id"
+
+[[example]]
+name = "marks exactly the accounts last seen before the cut-off and records one row with their number"
+seed = """
+INSERT INTO accounts (id, email, name, created_ms, last_seen_ms, welcomed, dormant) VALUES
+  (1, 'gone@example.com', 'Gone', 0, 1787407999999, 1, 0),
+  (2, 'edge@example.com', 'Edge', 0, 1787408000000, 1, 0),
+  (3, 'here@example.com', 'Here', 0, 1790000000000, 1, 0),
+  (4, 'long@example.com', 'Long gone', 0, 5, 1, 0);
+"""
+now = 1790000000000
+ok = { marked = 2 }
+db = [
+  { sql = "SELECT COUNT(*) FROM accounts WHERE dormant = 1 AND id IN (1, 4)", is = 2 },
+  { sql = "SELECT COUNT(*) FROM accounts WHERE dormant = 1", is = 2 },
+  { sql = "SELECT COUNT(*) FROM sweeps", is = 1 },
+  { sql = "SELECT marked FROM sweeps WHERE ran_ms = 1790000000000", is = 2 },
+]
+
+[[example]]
+name = "a second sweep marks none and records a row with 0"
+seed = """
+INSERT INTO accounts (id, email, name, created_ms, last_seen_ms, welcomed, dormant) VALUES
+  (1, 'gone@example.com', 'Gone', 0, 1787407999999, 1, 1),
+  (3, 'here@example.com', 'Here', 0, 1790000000000, 1, 0);
+INSERT INTO sweeps (id, ran_ms, marked) VALUES (1, 1790000000000, 1);
+"""
+now = 1790000005000
+ok = { marked = 0 }
+db = [
+  { sql = "SELECT COUNT(*) FROM accounts WHERE dormant = 1", is = 1 },
+  { sql = "SELECT COUNT(*) FROM sweeps", is = 2 },
+  { sql = "SELECT marked FROM sweeps WHERE id = 2", is = 0 },
+]

@@ -1,0 +1,11 @@
+name = "attachments"
+version = 1
+summary = "Files attached to any row of the app (a kind and an id): upload, a list with a link to each, remove one's own, and a partial for one file. Closed until the app says, per kind, who may see the thing."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Say who may see what: scripts/attached/add and scripts/attached/list refuse everyone until, for each kind of thing, you add the query that asks your app (README: \"Decide who may attach to what\").",
+  "Put the files of a row on the page that shows the row (README: \"Files on your own page\"), or link to /attachments/<kind>/<id>.",
+  "On PostgreSQL the server needs KUMI_FILES=<folder> to keep files in (docs/deploy.md, \"Kept files\"); on SQLite they live next to the database file.",
+]

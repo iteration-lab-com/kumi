@@ -1,0 +1,56 @@
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..b09ae44 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -42,6 +42,24 @@ function invoices(db) {
+     return { id, line_id, total };
+   });
+ 
++  const ownCustomer = db.prepare("SELECT id FROM customers WHERE id = ? AND owner_id = ?");
++  const insertInvoice = db.prepare(
++    `INSERT INTO invoices (owner_id, customer_id, status, total, created_ms) VALUES (?, ?, 'draft', 0, ?)
++     RETURNING id, status, total, created_ms`,
++  );
++  const createInvoice = db.transaction((owner, customer, now) => {
++    if (!ownCustomer.get(customer, owner)) return null;
++    return insertInvoice.get(owner, customer, now);
++  });
++
++  router.post("/", express.json(), (req, res) => {
++    const { customer_id } = req.body ?? {};
++    if (!Number.isInteger(customer_id)) return invalid(res, "customer_id: must be a number");
++    const created = createInvoice.immediate(req.actor, customer_id, Date.now());
++    if (!created) return notFound(res);
++    res.json(created);
++  });
++
+   router.get("/", (req, res) => {
+     const { limit = "20" } = req.query;
+     if (typeof limit !== "string" || !/^\d+$/.test(limit) || !inRange(Number(limit), 1, 100)) {
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..7106fd0 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -21,6 +21,7 @@ function setup(seed = TWO_USERS) {
+   db.exec(seed);
+   const app = createApp(db);
+   return {
++    app,
+     /** One value straight from the database, to see what a request left behind. */
+     value: (sql) => db.prepare(sql).pluck().get(),
+     get(url, actor, accept = "application/json") {
+@@ -125,3 +126,14 @@ test("a failure after the insert leaves no line and the old total", async (t0) =
+   assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ });
++
++test("creating an invoice needs a customer of the caller", async () => {
++  const t = setup();
++  const post = (actor, body) => request(t.app).post("/invoices").set("x-kumi-actor", `${actor}:user`).send(body);
++  const res = await post(7, { customer_id: 1 });
++  assert.equal(res.status, 200);
++  assert.deepEqual({ id: res.body.id, status: res.body.status, total: res.body.total }, { id: 4, status: "draft", total: 0 });
++  assert.equal((await post(7, { customer_id: 2 })).status, 404);
++  assert.equal((await post(7, {})).status, 422);
++  assert.equal(t.value("SELECT COUNT(*) FROM invoices"), 4);
++});

@@ -1,0 +1,13 @@
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..8f505f1 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -27,7 +27,7 @@ function invoices(db) {
+   const listInvoices = db.prepare(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+-     WHERE invoices.owner_id = ? ORDER BY invoices.id DESC LIMIT ?`,
++     WHERE invoices.owner_id = ? ORDER BY invoices.customer_id DESC, invoices.id DESC LIMIT ?`,
+   );
+   const ownInvoice = db.prepare("SELECT id FROM invoices WHERE id = ? AND owner_id = ?");
+   const insertLine = db.prepare("INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?, ?, ?, ?)");

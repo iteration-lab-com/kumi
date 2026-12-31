@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Recurring invoice templates (create, list, materialize)",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "Three-endpoint CRUD + materialization feature with new table migration, customer ownership validation, millisecond interval math, and invoice total invariant.",
+  "additive": true
+}

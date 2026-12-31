@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="304" viewBox="0 0 540 304" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>CPU per request, 1. GET /boards/:id as HTML (all cores)</title>
+<desc>Kumi: 100 %, 88 %, 101 %, 87 %, 81 %, 86 %, 85 %, 78 %, 80 %, 79 %. axum: 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Express (Node): 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Hono (Bun): 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Laravel (PHP): 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Laravel for Rust: 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Next.js (Node): 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Rails: 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %.</desc>
+<rect width="540" height="304" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">CPU per request, 1. GET /boards/:id as HTML (all cores)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Each framework against its own first run here (= 100 %); lower is better. At the right: the</text>
+<text x="16" y="64" font-size="12" fill="#59636e">latest value.</text>
+<line x1="56.56" y1="195.71" x2="364" y2="195.71" stroke="#d8dee4" stroke-width="1"/>
+<text x="50.56" y="199.71" font-size="11" fill="#59636e" text-anchor="end">80 %</text>
+<line x1="56.56" y1="153.12" x2="364" y2="153.12" stroke="#d8dee4" stroke-width="1"/>
+<text x="50.56" y="157.12" font-size="11" fill="#59636e" text-anchor="end">90 %</text>
+<line x1="56.56" y1="110.54" x2="364" y2="110.54" stroke="#8c959f" stroke-width="1"/>
+<text x="50.56" y="114.54" font-size="11" fill="#59636e" text-anchor="end">100 %</text>
+<text x="66.56" y="237" font-size="11" fill="#59636e" text-anchor="middle">12-04</text>
+<text x="66.56" y="250" font-size="10" fill="#59636e" text-anchor="middle">496edf9</text>
+<text x="130.44" y="237" font-size="11" fill="#59636e" text-anchor="middle">12-06</text>
+<text x="130.44" y="250" font-size="10" fill="#59636e" text-anchor="middle">cdacfcd</text>
+<text x="194.31" y="237" font-size="11" fill="#59636e" text-anchor="middle">12-07</text>
+<text x="194.31" y="250" font-size="10" fill="#59636e" text-anchor="middle">00563ca</text>
+<text x="258.19" y="237" font-size="11" fill="#59636e" text-anchor="middle">12-28</text>
+<text x="258.19" y="250" font-size="10" fill="#59636e" text-anchor="middle">964812b</text>
+<text x="322.06" y="237" font-size="11" fill="#59636e" text-anchor="middle">12-30</text>
+<text x="322.06" y="250" font-size="10" fill="#59636e" text-anchor="middle">451ef09</text>
+<text x="354" y="237" font-size="11" fill="#59636e" text-anchor="middle">12-31</text>
+<text x="354" y="250" font-size="10" fill="#59636e" text-anchor="middle">387fecc</text>
+<polyline points="66.56,110.54 98.5,161.39 130.44,107.03 162.37,165.47 194.31,192.82 226.25,171.85 258.19,172.92 290.12,204.97 322.06,194.8 354,198.6" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="161.39" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="107.03" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="165.47" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="192.82" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="171.85" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="172.92" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="204.97" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="194.8" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="198.6" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="66.56,110.54 98.5,110.54 130.44,110.54 162.37,110.54 194.31,110.54 226.25,110.54 258.19,110.54 290.12,110.54 322.06,110.54 354,110.54" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="110.54" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="66.56,110.54 98.5,110.54 130.44,110.54 162.37,110.54 194.31,110.54 226.25,110.54 258.19,110.54 290.12,110.54 322.06,110.54 354,110.54" fill="none" stroke="#199e70" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="110.54" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="66.56,110.54 98.5,110.54 130.44,110.54 162.37,110.54 194.31,110.54 226.25,110.54 258.19,110.54 290.12,110.54 322.06,110.54 354,110.54" fill="none" stroke="#c98500" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="110.54" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="66.56,110.54 98.5,110.54 130.44,110.54 162.37,110.54 194.31,110.54 226.25,110.54 258.19,110.54 290.12,110.54 322.06,110.54 354,110.54" fill="none" stroke="#008300" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="110.54" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="66.56,110.54 98.5,110.54 130.44,110.54 162.37,110.54 194.31,110.54 226.25,110.54 258.19,110.54 290.12,110.54 322.06,110.54 354,110.54" fill="none" stroke="#e34948" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="110.54" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="66.56,110.54 98.5,110.54 130.44,110.54 162.37,110.54 194.31,110.54 226.25,110.54 258.19,110.54 290.12,110.54 322.06,110.54 354,110.54" fill="none" stroke="#6250d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="110.54" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="66.56,110.54 98.5,110.54 130.44,110.54 162.37,110.54 194.31,110.54 226.25,110.54 258.19,110.54 290.12,110.54 322.06,110.54 354,110.54" fill="none" stroke="#d55181" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="98.5" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="130.44" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="162.37" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="194.31" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="226.25" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="258.19" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="290.12" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="322.06" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="354" cy="110.54" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="360" y1="198.6" x2="372" y2="215.54" stroke="#2a78d6" stroke-width="1"/>
+<circle cx="376" cy="215.54" r="3.5" fill="#2a78d6"/>
+<text x="384" y="219.54" font-size="12" fill="#1f2328">Kumi  85.8 µs</text>
+<line x1="360" y1="110.54" x2="372" y2="140.54" stroke="#eb6834" stroke-width="1"/>
+<circle cx="376" cy="140.54" r="3.5" fill="#eb6834"/>
+<text x="384" y="144.54" font-size="12" fill="#1f2328">axum  175 µs</text>
+<line x1="360" y1="110.54" x2="372" y2="110.54" stroke="#199e70" stroke-width="1"/>
+<circle cx="376" cy="110.54" r="3.5" fill="#199e70"/>
+<text x="384" y="114.54" font-size="12" fill="#1f2328">Express (Node)  449 µs</text>
+<line x1="360" y1="110.54" x2="372" y2="125.54" stroke="#c98500" stroke-width="1"/>
+<circle cx="376" cy="125.54" r="3.5" fill="#c98500"/>
+<text x="384" y="129.54" font-size="12" fill="#1f2328">Hono (Bun)  98.2 µs</text>
+<line x1="360" y1="110.54" x2="372" y2="155.54" stroke="#008300" stroke-width="1"/>
+<circle cx="376" cy="155.54" r="3.5" fill="#008300"/>
+<text x="384" y="159.54" font-size="12" fill="#1f2328">Laravel (PHP)  3,752 µs</text>
+<line x1="360" y1="110.54" x2="372" y2="170.54" stroke="#e34948" stroke-width="1"/>
+<circle cx="376" cy="170.54" r="3.5" fill="#e34948"/>
+<text x="384" y="174.54" font-size="12" fill="#1f2328">Laravel for Rust  648 µs</text>
+<line x1="360" y1="110.54" x2="372" y2="185.54" stroke="#6250d6" stroke-width="1"/>
+<circle cx="376" cy="185.54" r="3.5" fill="#6250d6"/>
+<text x="384" y="189.54" font-size="12" fill="#1f2328">Next.js (Node)  4,040 µs</text>
+<line x1="360" y1="110.54" x2="372" y2="200.54" stroke="#d55181" stroke-width="1"/>
+<circle cx="376" cy="200.54" r="3.5" fill="#d55181"/>
+<text x="384" y="204.54" font-size="12" fill="#1f2328">Rails  7,398 µs</text>
+<text x="16" y="270" font-size="11" fill="#59636e">Live board app · 10 runs, 2026-12-04 to 2026-12-31 · AMD Ryzen 5 3600 6-Core Processor (6</text>
+<text x="16" y="285" font-size="11" fill="#59636e">cores, 12 threads, 63 GB), servers pinned to 4 hardware threads, 64 connections</text>
+</svg>

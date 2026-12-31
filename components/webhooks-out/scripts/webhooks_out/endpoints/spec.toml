@@ -1,0 +1,34 @@
+kind = "page"
+route = "GET /webhooks"
+actor = "user"
+title = "Webhooks"
+layout = "main"
+doc = "The caller's endpoints: where each sends, its signing secret, what it wants; with the form that registers one."
+
+[input]
+
+[output]
+endpoints = "rows:mine"
+
+[effects]
+read = ["webhook_endpoints"]
+
+[query.mine]
+sql = "SELECT id, url, secret, events, created_ms FROM webhook_endpoints WHERE user_id = :user_id AND disabled_ms IS NULL ORDER BY id"
+args = { user_id = "int" }
+returns = "many"
+
+[[example]]
+name = "lists the caller's endpoints with their secrets, not removed ones, not anyone else's"
+seed = "INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);"
+input = {}
+ok = { endpoints = 2 }
+html_contains = ["https://hooks.example.com/in", "whsec_test_secret", "invoice.paid,invoice.sent", "/webhooks/1/deliveries", "action=\"/webhooks\""]
+html_lacks = ["gone.example.com", "grace.example.com", "whsec_four"]
+
+[[example]]
+name = "none yet"
+actor = { id = 9 }
+input = {}
+ok = { endpoints = 0 }
+html_contains = ["No endpoints yet."]

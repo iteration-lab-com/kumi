@@ -1,0 +1,53 @@
+kind = "action"
+route = "POST /account/verify"
+actor = "user"
+doc = "Mail the caller a new link that confirms their address."
+redirect = "/account"
+limit = "5/hour per actor"
+
+[input]
+
+[output]
+sent = "bool"
+
+[errors]
+already_verified = { status = 409, message = "Your address is already confirmed." }
+
+[effects]
+read = ["users"]
+write = ["account_tokens"]
+mail = true
+
+[query.me]
+sql = "SELECT email, name, verified_ms FROM users WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+[query.add_token]
+sql = "INSERT INTO account_tokens (user_id, kind, token_hash, created_ms, expires_ms) VALUES (:user_id, :kind, :token_hash, :now, :expires_ms)"
+args = { user_id = "int", kind = "text", token_hash = "text", now = "int", expires_ms = "int" }
+returns = "exec"
+
+[[example]]
+name = "mails a new link"
+seed = "INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);"
+actor = { id = 7 }
+input = {}
+ok = { sent = true }
+mails = 1
+mail_contains = ["ada@example.com", "/verify?token="]
+db = [{ sql = "SELECT COUNT(*) FROM account_tokens WHERE user_id = 7 AND kind = 'verify'", is = 1 }]
+
+[[example]]
+name = "a confirmed address needs none"
+seed = "INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', 5, 0);"
+actor = { id = 7 }
+input = {}
+err = "already_verified"
+mails = 0
+
+[[example]]
+name = "a session that outlived its account is refused"
+actor = { id = 99 }
+input = {}
+err = "unauthorized"

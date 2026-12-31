@@ -1,0 +1,62 @@
+kind = "action"
+route = "POST /teams"
+actor = "user"
+doc = "Create a team. The caller is its owner."
+redirect = "/teams/{id}"
+limit = "20/hour per actor"
+
+[input]
+name = { type = "text", min = 1, max = 80, trim = true }
+
+[output]
+id = "int"
+
+[effects]
+write = ["teams", "team_members"]
+
+[query.add_team]
+sql = "INSERT INTO teams (name, created_by, created_ms) VALUES (:name, :user_id, :now)"
+args = { name = "text", user_id = "int", now = "int" }
+returns = "exec"
+
+# The team just made: the newest one this caller created (asked inside the same transaction).
+[query.newest]
+sql = "SELECT id FROM teams WHERE created_by = :user_id ORDER BY id DESC LIMIT 1"
+args = { user_id = "int" }
+returns = "one"
+
+[query.add_owner]
+sql = "INSERT INTO team_members (team_id, user_id, role, joined_ms) VALUES (:team_id, :user_id, 'owner', :now)"
+args = { team_id = "int", user_id = "int", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "creates a team that the caller owns"
+actor = { id = 7 }
+input = { name = "  Crew  " }
+ok = { id = 1 }
+db = [
+  { sql = "SELECT name FROM teams WHERE id = 1", is = "Crew" },
+  { sql = "SELECT role FROM team_members WHERE team_id = 1 AND user_id = 7", is = "owner" },
+]
+
+[[example]]
+name = "a second team gets its own id, whoever made the first"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Theirs', 2, 0), (2, 'Mine', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 2, 'owner', 0), (2, 2, 1, 'owner', 0);
+"""
+input = { name = "Another" }
+ok = { id = 3 }
+db = [{ sql = "SELECT COUNT(*) FROM team_members WHERE user_id = 1 AND role = 'owner'", is = 2 }]
+
+[[example]]
+name = "a team needs a name"
+input = { name = " " }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM teams", is = 0 }]
+
+[[invariant]]
+name = "every team has exactly one owner"
+sql = "SELECT COUNT(*) FROM teams WHERE (SELECT COUNT(*) FROM team_members WHERE team_members.team_id = teams.id AND team_members.role = 'owner') != 1"
+is = 0

@@ -1,0 +1,34 @@
+diff --git a/app/controllers/reports_controller.rb b/app/controllers/reports_controller.rb
+new file mode 100644
+index 0000000..089beeb
+--- /dev/null
++++ b/app/controllers/reports_controller.rb
+@@ -0,0 +1,15 @@
++class ReportsController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def summary
++    tickets = Ticket.visible_to(actor)
++    total = tickets.count
++    replies = Reply.where(ticket: tickets).count
++    render json: {
++      tickets: total,
++      by_status: Ticket::STATUSES.index_with(0).merge(tickets.group(:status).count),
++      by_priority: Ticket::PRIORITIES.index_with(0).merge(tickets.group(:priority).count),
++      avg_replies: total.zero? ? 0 : replies.fdiv(total).round(2)
++    }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..825f358 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "reports/summary", to: "reports#summary"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

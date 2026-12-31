@@ -1,0 +1,55 @@
+{
+  "name": "Kumi",
+  "summary": "Kumi v0 (this repository): one binary, synchronous epoll/kqueue worker pool, SQLite through the runtime's own driver, compiled templates, no cache for pages",
+  "prepare": [
+    "cargo build --release -p kumi --manifest-path ../../../../../Cargo.toml"
+  ],
+  "versions": {
+    "kumi": "grep -m1 '^version' ../../../../../Cargo.toml",
+    "rustc": "rustc --version",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' ../../../../../Cargo.lock"
+  },
+  "build_output": [
+    ".kumi",
+    ".cache"
+  ],
+  "checkout_output": [
+    ".kumi"
+  ],
+  "deploy": [
+    ".kumi/release/content"
+  ],
+  "edit": {
+    "file": "scripts/site/search/spec.toml",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "kumi.toml",
+      "schema.sql",
+      "seed.sql",
+      "layouts/*.html",
+      "scripts/*/*/spec.toml",
+      "scripts/*/*/body.rs",
+      "scripts/*/*/view.html"
+    ],
+    "tests_from": {
+      "scripts/*/*/spec.toml": "^\\[\\[example\\]\\]",
+      "kumi.toml": "^\\[fixtures\\]"
+    },
+    "test_files": [
+      "seed.sql"
+    ]
+  },
+  "notes": {
+    "sqlite": "Kumi's SQLite driver sets temp_store=MEMORY and cache_size=-500 (-2000 on the server's one write connection). Server readers on databases over 8000 KiB start with a four-page cache and request mmap_size=33554432 once busy (16 calls within a second, between transactions). It enables the query planner stability guarantee (SQLITE_DBCONFIG_ENABLE_QPSG), so that a cached statement keeps its plan and is not planned again on every call. It is left as the runtime sets it. With it, a LIKE or GLOB whose pattern is an argument does not use an index. Kumi's build compiles SQLite's C code at -Os with -ffunction-sections -fdata-sections (dead-stripped by --gc-sections) with unused SQLite extensions omitted and two settings of its own: SQLITE_DEFAULT_MEMSTATUS=0 (no process-wide memory statistics) and SQLITE_DEFAULT_PCACHE_INITSZ=0 (page-cache pages allocated as needed, not 20 in one piece). How it writes is the runtime's own as well, and is left as the runtime does it: one connection does every write transaction, writers wait in arrival order; checkpoints run on a thread of their own behind the writers (every 1,000 log pages, SQLite's interval) and the log is started over at most about once a second; writers are slowed once the log holds 2,000 pages no checkpoint has seen, so that they do not outrun the disk. After a power failure the last commits can be missing either way (synchronous=NORMAL): up to 1,000 log pages with SQLite's own checkpoints, a few thousand with Kumi's; the database is whole either way. KUMI_SQLITE_CHECKPOINT=inline gives SQLite's own checkpoints back and is not set here. Fast SQLite write routes run on a dedicated single-thread writer actor that coalesces concurrent writes into one outer BEGIN IMMEDIATE ... COMMIT using per-request savepoints (never answering until outer COMMIT succeeds).",
+    "build": "The cold build compiles SQLite and the runtime into the machine's Kumi cache. Every later build on the machine, in any checkout or app, reuses them: that is the fresh-checkout row.",
+    "edit_test": "Kumi caches compiled script/shard test binaries by content hash; in dev `kumi test`, numeric/length [input] bounds load via KUMI_TEST_BOUNDS so bound-only edits re-run the compiled Rust tests without invoking rustc (release builds bake bounds as compile-time constants).",
+    "tests": "Tests are the examples in each spec.toml plus one generated property test per script: 27 examples and 5 property tests. One thing the SPEC's tests ask for cannot be written as an example: the error page a browser gets (an example that expects an error checks its code).",
+    "paragraphs": "The body travels in the article's own row and the output holds it as a list of texts, one per paragraph (`paragraphs = \"list:text\"`), which the view walks.",
+    "card_tags": "The tags of a page's cards are fetched by the cards' ids in one query (`WHERE article_id IN (:ids)`, a list argument). Before Kumi had list arguments the query found the same articles again in a subquery, and the listing walked to its offset twice.",
+    "views": "Kumi has partials, but a partial sees one value and a card needs two (its row and the page's tag rows), so the card is written out in three views (home, tag, search) and the page shell in two layouts (pages, errors).",
+    "cache": "Kumi has no cache for pages or fragments. Every figure is every page rendered on every request.",
+    "code": "Counted: kumi.toml, schema.sql, seed.sql, the layouts, and each script's spec.toml, body.rs and view.html. Examples and the fixtures they share count as tests. static/site.css is the shared stylesheet and is not counted for any implementation."
+  }
+}

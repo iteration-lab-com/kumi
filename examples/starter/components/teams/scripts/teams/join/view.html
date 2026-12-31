@@ -1,0 +1,6 @@
+<h1>Join a team</h1>
+{% if invitation %}<p>You are invited to join <strong>{{ invitation.name }}</strong> as {{ invitation.role }}.</p>
+<form method="post" action="/join-team">
+  <input type="hidden" name="token" value="{{ token }}">
+  <button>Join {{ invitation.name }}</button>
+</form>{% else %}<p>This invitation is no longer good. It may have run out or been used: ask whoever invited you for a new one.</p>{% end %}

@@ -1,0 +1,36 @@
+diff --git a/src/tickets.ts b/src/tickets.ts
+index 933b192..3b2a960 100644
+--- a/src/tickets.ts
++++ b/src/tickets.ts
+@@ -85,6 +85,31 @@ export function tickets(db: Database) {
+     },
+   );
+ 
++  const tagRows = db.query<{ name: string }, [number]>("SELECT tags.name FROM ticket_tags JOIN tags ON tags.id = ticket_tags.tag_id WHERE ticket_tags.ticket_id = ?1 ORDER BY tags.name");
++  const tagNames = (ticketId: number) => tagRows.all(ticketId).map((tag) => tag.name);
++  const createTag = db.query<null, [number, string]>("INSERT INTO tags (org_id, name) VALUES (?1, ?2) ON CONFLICT DO NOTHING");
++  const attachTag = db.query<null, [number, number, string]>("INSERT INTO ticket_tags (ticket_id, tag_id) SELECT ?1, id FROM tags WHERE org_id = ?2 AND name = ?3 ON CONFLICT DO NOTHING");
++  app.post(
++    "/:id{[0-9]+}/tags",
++    requireRole("agent", "admin"),
++    validator("json", (json, c) => {
++      const name = text(fields(json).name, 40)?.toLowerCase();
++      return name && /^[a-z0-9-]+$/.test(name) ? { name } : invalid(c, "name: must be 1 to 40 letters a to z, digits or hyphens");
++    }),
++    (c) => {
++      const { name } = c.req.valid("json");
++      return db
++        .transaction(() => {
++          const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
++          if (!ticket) return notFound(c);
++          createTag.run(c.var.actor.org_id, name);
++          attachTag.run(ticket.id, c.var.actor.org_id, name);
++          return c.json({ id: ticket.id, tags: tagNames(ticket.id) });
++        })
++        .immediate();
++    },
++  );
++
+   app.get("/:id{[0-9]+}", (c) => {
+     const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
+     if (!ticket) return notFound(c);

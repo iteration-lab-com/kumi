@@ -1,0 +1,28 @@
+kind = "page"
+route = "GET /forgot"
+actor = "public"
+title = "Reset your password"
+layout = "main"
+doc = "The form that asks for a link to reset a password."
+
+[input]
+sent = { type = "text", max = 5, optional = true }
+
+[output]
+sent = "bool"
+
+[effects]
+
+[[example]]
+name = "shows the form"
+anonymous = true
+input = {}
+ok = { sent = false }
+html_contains = ["action=\"/forgot\"", "name=\"email\""]
+
+[[example]]
+name = "says the same after any address was given"
+anonymous = true
+input = { sent = "1" }
+ok = { sent = true }
+html_contains = ["If that address has an account, a link is on its way."]

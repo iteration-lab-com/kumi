@@ -1,0 +1,10 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Invoice status transitions (send & void)",
+  "kind": "behaviour",
+  "difficulty": "medium",
+  "reveals": "State-machine guards across two endpoints (draft->sent requiring >=1 line, draft|sent->void), 409 error codes, and concurrent send-vs-void atomicity.",
+  "additive": true,
+  "serve": "all-cores"
+}

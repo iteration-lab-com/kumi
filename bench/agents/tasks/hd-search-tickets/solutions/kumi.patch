@@ -1,0 +1,101 @@
+diff --git a/scripts/tickets/search/body.rs b/scripts/tickets/search/body.rs
+new file mode 100644
+index 0000000..7a7f784
+--- /dev/null
++++ b/scripts/tickets/search/body.rs
+@@ -0,0 +1,9 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let q = input.q.to_ascii_lowercase();
++    let limit = input.limit.unwrap_or(20);
++    let tickets = match cx.actor.role.as_str() {
++        "customer" => cx.db.own(cx.actor.id, &q, limit)?,
++        _ => cx.db.in_org(cx.actor.id, &q, limit)?,
++    };
++    Ok(Output { tickets })
++}
+diff --git a/scripts/tickets/search/spec.toml b/scripts/tickets/search/spec.toml
+new file mode 100644
+index 0000000..662b617
+--- /dev/null
++++ b/scripts/tickets/search/spec.toml
+@@ -0,0 +1,69 @@
++kind = "page"
++route = "GET /tickets/search"
++actor = ["role:customer", "role:agent", "role:admin"]
++title = "Search"
++layout = "main"
++doc = "The tickets the caller sees whose subject or text contains q, newest first."
++
++[input]
++q = { type = "text", min = 1, max = 100, trim = true }
++limit = { type = "int", min = 1, max = 100, optional = true }
++
++[output]
++tickets = "rows:in_org"
++
++[effects]
++read = ["tickets", "users"]
++
++[query.in_org]
++sql = """
++SELECT tickets.id, tickets.subject, tickets.status, tickets.priority, customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
++FROM tickets
++JOIN users AS customers ON customers.id = tickets.customer_id
++LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++WHERE tickets.org_id = (SELECT org_id FROM users WHERE users.id = :me)
++  AND (instr(lower(tickets.subject), :q) > 0 OR instr(lower(tickets.body), :q) > 0)
++ORDER BY tickets.id DESC LIMIT :limit
++"""
++args = { me = "int", q = "text", limit = "int" }
++returns = "many"
++
++[query.own]
++sql = """
++SELECT tickets.id, tickets.subject, tickets.status, tickets.priority, customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
++FROM tickets
++JOIN users AS customers ON customers.id = tickets.customer_id
++LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++WHERE tickets.customer_id = :me
++  AND (instr(lower(tickets.subject), :q) > 0 OR instr(lower(tickets.body), :q) > 0)
++ORDER BY tickets.id DESC LIMIT :limit
++"""
++args = { me = "int", q = "text", limit = "int" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "finds a word in any case"
++input = { q = "CANNOT" }
++ok = { tickets = [{ id = 1 }] }
++html_contains = ["Cannot sign in"]
++
++[[example]]
++name = "a customer finds only their own"
++input = { q = "amount" }
++ok = { tickets = 0 }
++actor = { id = 4, role = "customer" }
++
++[[example]]
++name = "a percent sign is a percent sign"
++input = { q = "%" }
++ok = { tickets = 0 }
++
++[[example]]
++name = "rejects a blank text"
++input = { q = " " }
++err = "invalid"
+diff --git a/scripts/tickets/search/view.html b/scripts/tickets/search/view.html
+new file mode 100644
+index 0000000..67096ff
+--- /dev/null
++++ b/scripts/tickets/search/view.html
+@@ -0,0 +1,5 @@
++<h1>Search</h1>
++<table>
++<tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Priority</th><th>Customer</th></tr>
++{% for ticket in tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.subject }}</td><td>{{ ticket.status }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.customer_name }}</td></tr>
++{% end %}</table>

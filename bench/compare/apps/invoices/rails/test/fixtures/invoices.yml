@@ -1,0 +1,23 @@
+sent:
+  id: 1
+  owner_id: 7
+  customer_id: 1
+  status: sent
+  total: 153450
+  created_ms: 1790000001000
+
+of_grace:
+  id: 2
+  owner_id: 8
+  customer_id: 2
+  status: draft
+  total: 500
+  created_ms: 1790000002000
+
+empty:
+  id: 3
+  owner_id: 7
+  customer_id: 1
+  status: draft
+  total: 0
+  created_ms: 1790000003000

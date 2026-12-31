@@ -1,0 +1,41 @@
+diff --git a/app/controllers/portal_controller.rb b/app/controllers/portal_controller.rb
+new file mode 100644
+index 0000000..3498f46
+--- /dev/null
++++ b/app/controllers/portal_controller.rb
+@@ -0,0 +1,8 @@
++class PortalController < ApplicationController
++  before_action -> { require_role "customer" }
++
++  def tickets
++    @tickets = Ticket.visible_to(actor).order(id: :desc)
++    @last_replies = Reply.visible_to(actor).where(ticket: @tickets).in_order.index_by(&:ticket_id)
++  end
++end
+diff --git a/app/views/portal/tickets.html.erb b/app/views/portal/tickets.html.erb
+new file mode 100644
+index 0000000..2d1a59d
+--- /dev/null
++++ b/app/views/portal/tickets.html.erb
+@@ -0,0 +1,8 @@
++<% content_for :title, "My tickets" %>
++<h1>My tickets</h1>
++<table>
++<tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Priority</th><th>Latest reply</th></tr>
++<% @tickets.each do |ticket| -%>
++<tr><td>#<%= ticket.id %></td><td><%= ticket.subject %></td><td><%= ticket.status %></td><td><%= ticket.priority %></td><td><%= @last_replies[ticket.id]&.body || "–" %></td></tr>
++<% end -%>
++</table>
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..f2016d0 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "portal/tickets", to: "portal#tickets"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

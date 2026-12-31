@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="404" viewBox="0 0 404 404" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Memory of the server</title>
+<desc>2 s after start: Kumi 4.7 MB, axum 6.1 MB, Express (Node) 73.4 MB, Hono (Bun) 29.3 MB. After one request to each endpoint: Kumi 5.4 MB, axum 6.6 MB, Express (Node) 78.2 MB, Hono (Bun) 34.5 MB. At the peak under load (all cores): Kumi 8.3 MB, axum 15.4 MB, Express (Node) 216.0 MB, Hono (Bun) 115.7 MB.</desc>
+<rect width="404" height="404" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Memory of the server</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Lower is better. Each group has its own scale.</text>
+<text x="16" y="80" font-size="12.5" fill="#f0f6fc" font-weight="600">2 s after start</text>
+<text x="106" y="101.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M116,91.5H120.86A3,3 0 0 1 123.86,94.5V100.5A3,3 0 0 1 120.86,103.5H116Z" fill="#3987e5"/>
+<text x="129.86" y="101.8" font-size="12.5" fill="#f0f6fc">4.7 MB</text>
+<text x="106" y="120.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M116,110.5H123.27A3,3 0 0 1 126.27,113.5V119.5A3,3 0 0 1 123.27,122.5H116Z" fill="#d95926"/>
+<text x="132.27" y="120.8" font-size="12.5" fill="#f0f6fc">6.1 MB</text>
+<text x="106" y="139.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M116,129.5H236.12A3,3 0 0 1 239.12,132.5V138.5A3,3 0 0 1 236.12,141.5H116Z" fill="#199e70"/>
+<text x="245.12" y="139.8" font-size="12.5" fill="#f0f6fc">73.4 MB</text>
+<text x="106" y="158.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M116,148.5H162.17A3,3 0 0 1 165.17,151.5V157.5A3,3 0 0 1 162.17,160.5H116Z" fill="#c98500"/>
+<text x="171.17" y="158.8" font-size="12.5" fill="#f0f6fc">29.3 MB</text>
+<line x1="116" y1="88" x2="116" y2="164" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="186" font-size="12.5" fill="#f0f6fc" font-weight="600">After one request to each endpoint</text>
+<text x="106" y="207.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M116,197.5H121.44A3,3 0 0 1 124.44,200.5V206.5A3,3 0 0 1 121.44,209.5H116Z" fill="#3987e5"/>
+<text x="130.44" y="207.8" font-size="12.5" fill="#f0f6fc">5.4 MB</text>
+<text x="106" y="226.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M116,216.5H123.42A3,3 0 0 1 126.42,219.5V225.5A3,3 0 0 1 123.42,228.5H116Z" fill="#d95926"/>
+<text x="132.42" y="226.8" font-size="12.5" fill="#f0f6fc">6.6 MB</text>
+<text x="106" y="245.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M116,235.5H236.12A3,3 0 0 1 239.12,238.5V244.5A3,3 0 0 1 236.12,247.5H116Z" fill="#199e70"/>
+<text x="245.12" y="245.8" font-size="12.5" fill="#f0f6fc">78.2 MB</text>
+<text x="106" y="264.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M116,254.5H167.28A3,3 0 0 1 170.28,257.5V263.5A3,3 0 0 1 167.28,266.5H116Z" fill="#c98500"/>
+<text x="176.28" y="264.8" font-size="12.5" fill="#f0f6fc">34.5 MB</text>
+<line x1="116" y1="194" x2="116" y2="270" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="292" font-size="12.5" fill="#f0f6fc" font-weight="600">At the peak under load (all cores)</text>
+<text x="106" y="313.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M116,303.5H118.37A2.37,2.37 0 0 1 120.75,305.87V313.13A2.37,2.37 0 0 1 118.37,315.5H116Z" fill="#3987e5"/>
+<text x="126.75" y="313.8" font-size="12.5" fill="#f0f6fc">8.3 MB</text>
+<text x="106" y="332.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M116,322.5H121.79A3,3 0 0 1 124.79,325.5V331.5A3,3 0 0 1 121.79,334.5H116Z" fill="#d95926"/>
+<text x="130.79" y="332.8" font-size="12.5" fill="#f0f6fc">15.4 MB</text>
+<text x="106" y="351.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M116,341.5H236.12A3,3 0 0 1 239.12,344.5V350.5A3,3 0 0 1 236.12,353.5H116Z" fill="#199e70"/>
+<text x="245.12" y="351.8" font-size="12.5" fill="#f0f6fc">216.0 MB</text>
+<text x="310.5" y="351.8" font-size="11.5" fill="#9198a1">5 processes</text>
+<text x="106" y="370.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M116,360.5H178.93A3,3 0 0 1 181.93,363.5V369.5A3,3 0 0 1 178.93,372.5H116Z" fill="#c98500"/>
+<text x="187.93" y="370.8" font-size="12.5" fill="#f0f6fc">115.7 MB</text>
+<text x="253.3" y="370.8" font-size="11.5" fill="#9198a1">5 processes</text>
+<line x1="116" y1="300" x2="116" y2="376" stroke="#656c76" stroke-width="1"/>
+</svg>

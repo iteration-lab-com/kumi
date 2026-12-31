@@ -1,0 +1,17 @@
+name = "magic-link"
+version = 2
+summary = "Sign in by a mailed one-time link: asked for with an address, good once and for fifteen minutes, with one answer for every address and limits on how often one may be asked for."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "If the app has the two-factor component, do its README's \"The second step\" in scripts/magic/open.",
+]
+links = [
+  { href = "/login/link", label = "Sign in by mail", for = "signed-out" },
+]
+
+[expects.users]
+id = "int"
+email = "text"
+role = "text"

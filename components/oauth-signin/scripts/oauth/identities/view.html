@@ -1,0 +1,8 @@
+<h1>Ways to sign in</h1>
+{% if identities %}<ul>
+  {% for i in identities %}<li><strong>{{ i.provider }}</strong> {{ i.email }}
+    <form method="post" action="/oauth/identities/{{ i.id }}/remove"><button>Remove</button></form></li>
+  {% end %}</ul>{% end %}
+{% if not identities %}<p>No outside account is tied to yours.</p>{% end %}
+<h2>Tie another account to yours</h2>
+{% include "oauth_buttons.html" %}

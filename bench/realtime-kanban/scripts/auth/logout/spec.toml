@@ -1,0 +1,16 @@
+kind = "action"
+route = "POST /auth/logout"
+actor = "public"
+redirect = "/login"
+
+[output]
+ok = "bool"
+
+[effects]
+session = true
+
+[[example]]
+name = "signs out"
+input = {}
+ok = { ok = true }
+session = "signed_out"

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="418" viewBox="0 0 540 418" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Failed check rounds per attempt</title>
+<desc>claude-sonnet-5-5 (claude): Kumi 0.07, Express 0.07. gemini-4-neon (antigravity): Kumi 0.20, Express 0.00. grok-4.7-build-fast (grok): Kumi 0.00, Express 0.00.</desc>
+<rect width="540" height="418" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Failed check rounds per attempt</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">How often the agent ran the project's own build, check or tests and they failed, mean per</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">attempt. Shorter is better. 15 tasks on the same app in each stack; 15 attempts per</text>
+<text x="16" y="80" font-size="12" fill="#9198a1">model and stack.</text>
+<text x="16" y="112" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-sonnet-5-5 (claude)</text>
+<line x1="178.12" y1="120" x2="178.12" y2="164" stroke="#2a313c" stroke-width="1"/>
+<line x1="280.44" y1="120" x2="280.44" y2="164" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.76" y1="120" x2="382.76" y2="164" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="120" x2="485.09" y2="164" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="135.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,124H430.93A3,3 0 0 1 433.93,127V135A3,3 0 0 1 430.93,138H75.79Z" fill="#3987e5"/>
+<text x="439.93" y="135.5" font-size="13" fill="#f0f6fc">0.07</text>
+<text x="65.79" y="157.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,146H430.93A3,3 0 0 1 433.93,149V157A3,3 0 0 1 430.93,160H75.79Z" fill="#199e70"/>
+<text x="439.93" y="157.5" font-size="13" fill="#f0f6fc">0.07</text>
+<line x1="75.79" y1="120" x2="75.79" y2="164" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="177" font-size="11" fill="#9198a1">0</text>
+<text x="178.12" y="177" font-size="11" fill="#9198a1" text-anchor="middle">0.02</text>
+<text x="280.44" y="177" font-size="11" fill="#9198a1" text-anchor="middle">0.04</text>
+<text x="382.76" y="177" font-size="11" fill="#9198a1" text-anchor="middle">0.06</text>
+<text x="485.09" y="177" font-size="11" fill="#9198a1" text-anchor="middle">0.08 </text>
+<text x="16" y="202" font-size="12.5" fill="#f0f6fc" font-weight="600">gemini-4-neon (antigravity)</text>
+<line x1="178.12" y1="210" x2="178.12" y2="254" stroke="#2a313c" stroke-width="1"/>
+<line x1="280.44" y1="210" x2="280.44" y2="254" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.76" y1="210" x2="382.76" y2="254" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="210" x2="485.09" y2="254" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="225.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,214H482.09A3,3 0 0 1 485.09,217V225A3,3 0 0 1 482.09,228H75.79Z" fill="#3987e5"/>
+<text x="491.09" y="225.5" font-size="13" fill="#f0f6fc">0.20</text>
+<text x="65.79" y="247.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,236H76.16A0.38,0.38 0 0 1 76.54,236.38V249.62A0.38,0.38 0 0 1 76.16,250H75.79Z" fill="#199e70"/>
+<text x="81.79" y="247.5" font-size="13" fill="#f0f6fc">0.00</text>
+<line x1="75.79" y1="210" x2="75.79" y2="254" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="267" font-size="11" fill="#9198a1">0</text>
+<text x="178.12" y="267" font-size="11" fill="#9198a1" text-anchor="middle">0.05</text>
+<text x="280.44" y="267" font-size="11" fill="#9198a1" text-anchor="middle">0.1</text>
+<text x="382.76" y="267" font-size="11" fill="#9198a1" text-anchor="middle">0.15</text>
+<text x="485.09" y="267" font-size="11" fill="#9198a1" text-anchor="middle">0.2 </text>
+<text x="16" y="292" font-size="12.5" fill="#f0f6fc" font-weight="600">grok-4.7-build-fast (grok)</text>
+<line x1="157.65" y1="300" x2="157.65" y2="344" stroke="#2a313c" stroke-width="1"/>
+<line x1="239.51" y1="300" x2="239.51" y2="344" stroke="#2a313c" stroke-width="1"/>
+<line x1="321.37" y1="300" x2="321.37" y2="344" stroke="#2a313c" stroke-width="1"/>
+<line x1="403.23" y1="300" x2="403.23" y2="344" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="300" x2="485.09" y2="344" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="315.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,304H76.16A0.38,0.38 0 0 1 76.54,304.38V317.62A0.38,0.38 0 0 1 76.16,318H75.79Z" fill="#3987e5"/>
+<text x="81.79" y="315.5" font-size="13" fill="#f0f6fc">0.00</text>
+<text x="65.79" y="337.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,326H76.16A0.38,0.38 0 0 1 76.54,326.38V339.62A0.38,0.38 0 0 1 76.16,340H75.79Z" fill="#199e70"/>
+<text x="81.79" y="337.5" font-size="13" fill="#f0f6fc">0.00</text>
+<line x1="75.79" y1="300" x2="75.79" y2="344" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="357" font-size="11" fill="#9198a1">0</text>
+<text x="157.65" y="357" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="239.51" y="357" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="321.37" y="357" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="403.23" y="357" font-size="11" fill="#9198a1" text-anchor="middle">0.8</text>
+<text x="485.09" y="357" font-size="11" fill="#9198a1" text-anchor="middle">1 </text>
+<text x="16" y="384" font-size="11" fill="#9198a1">Counted from the transcripts, the same way for every stack: a non-zero exit code, or a failure in</text>
+<text x="16" y="399" font-size="11" fill="#9198a1">the words of the stack's tools.</text>
+</svg>

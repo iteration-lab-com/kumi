@@ -1,0 +1,13 @@
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..6d466f7 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -130,7 +130,7 @@ pub async fn list(State(db): State<Db>, actor: Actor, AppQuery(params): AppQuery
+             conn.prepare_cached(
+                 "SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name \
+                  FROM invoices JOIN customers ON customers.id = invoices.customer_id \
+-                 WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2",
++                 WHERE invoices.owner_id = ?1 ORDER BY invoices.customer_id DESC, invoices.id DESC LIMIT ?2",
+             )?
+             .query_map((actor.id, limit), |r| {
+                 Ok(ListedInvoice { id: r.get(0)?, status: r.get(1)?, total: r.get(2)?, created_ms: r.get(3)?, customer_name: r.get(4)? })

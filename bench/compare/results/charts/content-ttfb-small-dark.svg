@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="814" viewBox="0 0 404 814" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Time to first byte, per page type</title>
+<desc>GET /?page=N: Kumi 0.16 ms, axum 0.97 ms, Express (Node) 0.83 ms, Hono (Bun) 1.09 ms, Laravel (PHP) 28.24 ms, Laravel for Rust 1.29 ms, Next.js (Node) 4.32 ms, Rails 3.39 ms. GET /articles/:slug: Kumi 0.05 ms, axum 0.14 ms, Express (Node) 0.30 ms, Hono (Bun) 0.09 ms, Laravel (PHP) 21.13 ms, Laravel for Rust 0.27 ms, Next.js (Node) 2.30 ms, Rails 2.60 ms. GET /tags/:slug?page=N: Kumi 0.14 ms, axum 0.25 ms, Express (Node) 0.67 ms, Hono (Bun) 0.28 ms, Laravel (PHP) 27.55 ms, Laravel for Rust 0.57 ms, Next.js (Node) 3.13 ms, Rails 4.24 ms. GET /search?q=prefix: Kumi 0.11 ms, axum 0.22 ms, Express (Node) 0.61 ms, Hono (Bun) 0.25 ms, Laravel (PHP) 26.45 ms, Laravel for Rust 0.53 ms, Next.js (Node) 2.79 ms, Rails 3.30 ms.</desc>
+<rect width="404" height="814" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Time to first byte, per page type</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Lower is better. Each group has its own scale.</text>
+<text x="16" y="80" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /?page=N</text>
+<text x="111.38" y="101.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,91.5H121.93A0.55,0.55 0 0 1 122.48,92.05V102.95A0.55,0.55 0 0 1 121.93,103.5H121.38Z" fill="#3987e5"/>
+<text x="128.48" y="101.8" font-size="12.5" fill="#f0f6fc">0.16 ms</text>
+<text x="111.38" y="120.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,110.5H125.23A3,3 0 0 1 128.23,113.5V119.5A3,3 0 0 1 125.23,122.5H121.38Z" fill="#d95926"/>
+<text x="134.23" y="120.8" font-size="12.5" fill="#f0f6fc">0.97 ms</text>
+<text x="111.38" y="139.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,129.5H124.29A2.91,2.91 0 0 1 127.2,132.41V138.59A2.91,2.91 0 0 1 124.29,141.5H121.38Z" fill="#199e70"/>
+<text x="133.2" y="139.8" font-size="12.5" fill="#f0f6fc">0.83 ms</text>
+<text x="111.38" y="158.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,148.5H126.1A3,3 0 0 1 129.1,151.5V157.5A3,3 0 0 1 126.1,160.5H121.38Z" fill="#c98500"/>
+<text x="135.1" y="158.8" font-size="12.5" fill="#f0f6fc">1.09 ms</text>
+<text x="111.38" y="177.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,167.5H317.62A3,3 0 0 1 320.62,170.5V176.5A3,3 0 0 1 317.62,179.5H121.38Z" fill="#0ca30c"/>
+<text x="326.62" y="177.8" font-size="12.5" fill="#f0f6fc">28.24 ms</text>
+<text x="111.38" y="196.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,186.5H127.51A3,3 0 0 1 130.51,189.5V195.5A3,3 0 0 1 127.51,198.5H121.38Z" fill="#e66767"/>
+<text x="136.51" y="196.8" font-size="12.5" fill="#f0f6fc">1.29 ms</text>
+<text x="111.38" y="215.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,205.5H148.87A3,3 0 0 1 151.87,208.5V214.5A3,3 0 0 1 148.87,217.5H121.38Z" fill="#9085e9"/>
+<text x="157.87" y="215.8" font-size="12.5" fill="#f0f6fc">4.32 ms</text>
+<text x="111.38" y="234.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,224.5H142.3A3,3 0 0 1 145.3,227.5V233.5A3,3 0 0 1 142.3,236.5H121.38Z" fill="#d55181"/>
+<text x="151.3" y="234.8" font-size="12.5" fill="#f0f6fc">3.39 ms</text>
+<line x1="121.38" y1="88" x2="121.38" y2="240" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="262" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /articles/:slug</text>
+<text x="111.38" y="283.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,273.5H121.75A0.38,0.38 0 0 1 122.13,273.88V285.12A0.38,0.38 0 0 1 121.75,285.5H121.38Z" fill="#3987e5"/>
+<text x="127.86" y="283.8" font-size="12.5" fill="#f0f6fc">0.05 ms</text>
+<text x="111.38" y="302.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,292.5H122.05A0.67,0.67 0 0 1 122.72,293.17V303.83A0.67,0.67 0 0 1 122.05,304.5H121.38Z" fill="#d95926"/>
+<text x="128.72" y="302.8" font-size="12.5" fill="#f0f6fc">0.14 ms</text>
+<text x="111.38" y="321.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,311.5H122.79A1.42,1.42 0 0 1 124.21,312.92V322.08A1.42,1.42 0 0 1 122.79,323.5H121.38Z" fill="#199e70"/>
+<text x="130.21" y="321.8" font-size="12.5" fill="#f0f6fc">0.30 ms</text>
+<text x="111.38" y="340.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,330.5H121.78A0.4,0.4 0 0 1 122.18,330.9V342.1A0.4,0.4 0 0 1 121.78,342.5H121.38Z" fill="#c98500"/>
+<text x="128.18" y="340.8" font-size="12.5" fill="#f0f6fc">0.09 ms</text>
+<text x="111.38" y="359.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,349.5H317.63A3,3 0 0 1 320.63,352.5V358.5A3,3 0 0 1 317.63,361.5H121.38Z" fill="#0ca30c"/>
+<text x="326.63" y="359.8" font-size="12.5" fill="#f0f6fc">21.13 ms</text>
+<text x="111.38" y="378.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,368.5H122.67A1.29,1.29 0 0 1 123.96,369.79V379.21A1.29,1.29 0 0 1 122.67,380.5H121.38Z" fill="#e66767"/>
+<text x="129.96" y="378.8" font-size="12.5" fill="#f0f6fc">0.27 ms</text>
+<text x="111.38" y="397.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,387.5H140.02A3,3 0 0 1 143.02,390.5V396.5A3,3 0 0 1 140.02,399.5H121.38Z" fill="#9085e9"/>
+<text x="149.02" y="397.8" font-size="12.5" fill="#f0f6fc">2.30 ms</text>
+<text x="111.38" y="416.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,406.5H142.86A3,3 0 0 1 145.86,409.5V415.5A3,3 0 0 1 142.86,418.5H121.38Z" fill="#d55181"/>
+<text x="151.86" y="416.8" font-size="12.5" fill="#f0f6fc">2.60 ms</text>
+<line x1="121.38" y1="270" x2="121.38" y2="422" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="444" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /tags/:slug?page=N</text>
+<text x="111.38" y="465.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,455.5H121.87A0.49,0.49 0 0 1 122.36,455.99V467.01A0.49,0.49 0 0 1 121.87,467.5H121.38Z" fill="#3987e5"/>
+<text x="128.36" y="465.8" font-size="12.5" fill="#f0f6fc">0.14 ms</text>
+<text x="111.38" y="484.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,474.5H122.26A0.89,0.89 0 0 1 123.15,475.39V485.61A0.89,0.89 0 0 1 122.26,486.5H121.38Z" fill="#d95926"/>
+<text x="129.15" y="484.8" font-size="12.5" fill="#f0f6fc">0.25 ms</text>
+<text x="111.38" y="503.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,493.5H123.81A2.44,2.44 0 0 1 126.25,495.94V503.06A2.44,2.44 0 0 1 123.81,505.5H121.38Z" fill="#199e70"/>
+<text x="132.25" y="503.8" font-size="12.5" fill="#f0f6fc">0.67 ms</text>
+<text x="111.38" y="522.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,512.5H122.4A1.03,1.03 0 0 1 123.43,513.53V523.47A1.03,1.03 0 0 1 122.4,524.5H121.38Z" fill="#c98500"/>
+<text x="129.43" y="522.8" font-size="12.5" fill="#f0f6fc">0.28 ms</text>
+<text x="111.38" y="541.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,531.5H317.62A3,3 0 0 1 320.62,534.5V540.5A3,3 0 0 1 317.62,543.5H121.38Z" fill="#0ca30c"/>
+<text x="326.62" y="541.8" font-size="12.5" fill="#f0f6fc">27.55 ms</text>
+<text x="111.38" y="560.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,550.5H123.45A2.07,2.07 0 0 1 125.52,552.57V560.43A2.07,2.07 0 0 1 123.45,562.5H121.38Z" fill="#e66767"/>
+<text x="131.52" y="560.8" font-size="12.5" fill="#f0f6fc">0.57 ms</text>
+<text x="111.38" y="579.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,569.5H141A3,3 0 0 1 144,572.5V578.5A3,3 0 0 1 141,581.5H121.38Z" fill="#9085e9"/>
+<text x="150" y="579.8" font-size="12.5" fill="#f0f6fc">3.13 ms</text>
+<text x="111.38" y="598.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,588.5H149A3,3 0 0 1 152,591.5V597.5A3,3 0 0 1 149,600.5H121.38Z" fill="#d55181"/>
+<text x="158" y="598.8" font-size="12.5" fill="#f0f6fc">4.24 ms</text>
+<line x1="121.38" y1="452" x2="121.38" y2="604" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="626" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /search?q=prefix</text>
+<text x="111.38" y="647.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M121.38,637.5H121.81A0.43,0.43 0 0 1 122.24,637.93V649.07A0.43,0.43 0 0 1 121.81,649.5H121.38Z" fill="#3987e5"/>
+<text x="128.24" y="647.8" font-size="12.5" fill="#f0f6fc">0.11 ms</text>
+<text x="111.38" y="666.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M121.38,656.5H122.19A0.81,0.81 0 0 1 123,657.31V667.69A0.81,0.81 0 0 1 122.19,668.5H121.38Z" fill="#d95926"/>
+<text x="129" y="666.8" font-size="12.5" fill="#f0f6fc">0.22 ms</text>
+<text x="111.38" y="685.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M121.38,675.5H123.69A2.31,2.31 0 0 1 126,677.81V685.19A2.31,2.31 0 0 1 123.69,687.5H121.38Z" fill="#199e70"/>
+<text x="132" y="685.8" font-size="12.5" fill="#f0f6fc">0.61 ms</text>
+<text x="111.38" y="704.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M121.38,694.5H122.33A0.95,0.95 0 0 1 123.28,695.45V705.55A0.95,0.95 0 0 1 122.33,706.5H121.38Z" fill="#c98500"/>
+<text x="129.28" y="704.8" font-size="12.5" fill="#f0f6fc">0.25 ms</text>
+<text x="111.38" y="723.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M121.38,713.5H317.62A3,3 0 0 1 320.62,716.5V722.5A3,3 0 0 1 317.62,725.5H121.38Z" fill="#0ca30c"/>
+<text x="326.62" y="723.8" font-size="12.5" fill="#f0f6fc">26.45 ms</text>
+<text x="111.38" y="742.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M121.38,732.5H123.37A1.99,1.99 0 0 1 125.36,734.49V742.51A1.99,1.99 0 0 1 123.37,744.5H121.38Z" fill="#e66767"/>
+<text x="131.36" y="742.8" font-size="12.5" fill="#f0f6fc">0.53 ms</text>
+<text x="111.38" y="761.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M121.38,751.5H139.36A3,3 0 0 1 142.36,754.5V760.5A3,3 0 0 1 139.36,763.5H121.38Z" fill="#9085e9"/>
+<text x="148.36" y="761.8" font-size="12.5" fill="#f0f6fc">2.79 ms</text>
+<text x="111.38" y="780.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M121.38,770.5H143.21A3,3 0 0 1 146.21,773.5V779.5A3,3 0 0 1 143.21,782.5H121.38Z" fill="#d55181"/>
+<text x="152.21" y="780.8" font-size="12.5" fill="#f0f6fc">3.30 ms</text>
+<line x1="121.38" y1="634" x2="121.38" y2="786" stroke="#656c76" stroke-width="1"/>
+</svg>

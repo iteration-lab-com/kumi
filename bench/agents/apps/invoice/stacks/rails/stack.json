@@ -1,0 +1,9 @@
+{
+  "name": "Rails",
+  "fetch": ["bundle cache --no-install"],
+  "fetch_keeps": ["vendor/cache"],
+  "home_paths": [],
+  "env": {},
+  "database": "migrate",
+  "migrate": "`./migrate.sh` runs `bin/rails db:migrate` on the database at `$DB` in the production environment. It is run before the server starts on a new version."
+}

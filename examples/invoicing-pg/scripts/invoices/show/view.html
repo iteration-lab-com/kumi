@@ -1,0 +1,47 @@
+<h1>Invoice #{{ invoice.id }} <span class="status">{{ invoice.status }}</span></h1>
+<p><a href="/customers/{{ invoice.customer_id }}">{{ invoice.customer_name }}</a> <span class="muted">{{ invoice.customer_email }}</span></p>
+{% if invoice.note %}<p>{{ invoice.note }}</p>{% end %}
+<p class="muted">Created {{ invoice.created_ms | date }}{% if invoice.sent_ms %} · Sent {{ invoice.sent_ms | date }}{% end %}{% if invoice.paid_ms %} · Paid {{ invoice.paid_ms | date }}{% end %}</p>
+<table>
+<tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th><th></th></tr>
+{% for line in lines %}<tr><td>{{ line.description }}</td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.unit_price | money }}</td><td class="num">{{ line.amount | money }}</td><td class="num">{% if is_draft %}<form method="post" action="/invoices/{{ invoice.id }}/lines/{{ line.id }}/remove"><button>Remove</button></form>{% end %}</td></tr>
+{% end %}{% if not lines %}<tr><td colspan="5" class="muted">No lines yet.</td></tr>
+{% end %}<tr><th colspan="3">Total</th><th class="num">{{ invoice.total | money }}</th><th></th></tr>
+<tr><td colspan="3">Paid</td><td class="num">{{ paid | money }}</td><td></td></tr>
+<tr><td colspan="3">Owed</td><td class="num">{{ owed | money }}</td><td></td></tr>
+</table>
+{% if is_draft %}
+<h2>Add a line</h2>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form class="row" method="post" action="/invoices/{{ invoice.id }}/lines">
+<label>Description <input name="description" maxlength="200" value="{{ form.description }}" required>{% if invalid.description %} <small class="error">{{ invalid.description }}</small>{% end %}</label>
+<label>Quantity <input type="number" name="quantity" min="1" max="100000" value="{% if form.quantity %}{{ form.quantity }}{% else %}1{% end %}" required>{% if invalid.quantity %} <small class="error">{{ invalid.quantity }}</small>{% end %}</label>
+<label>Unit price (cents) <input type="number" name="unit_price" min="0" max="100000000" value="{{ form.unit_price }}" required>{% if invalid.unit_price %} <small class="error">{{ invalid.unit_price }}</small>{% end %}</label>
+<button>Add line</button>
+</form>
+<form class="row" method="post" action="/invoices/{{ invoice.id }}/send"><button class="primary">Send to customer</button></form>
+{% end %}
+{% if is_sent %}
+<h2>Record a payment</h2>
+<form class="row" method="post" action="/invoices/{{ invoice.id }}/payments">
+<label>Amount (cents) <input type="number" name="amount" min="1" max="{{ owed }}" value="{{ owed }}" required></label>
+<button class="primary">Record payment</button>
+</form>
+<form method="post" action="/invoices/{{ invoice.id }}/remind"><button>Send a reminder</button></form>
+{% end %}
+{% if payments %}<h2>Payments</h2>
+<table>{% for p in payments %}<tr><td>{{ p.received_ms | date }}</td><td class="num">{{ p.amount | money }}</td></tr>{% end %}</table>
+{% end %}
+{% if reminders %}<h2>Reminders</h2>
+<ul>{% for r in reminders %}<li>{% if r.delivered_ms %}Reminder emailed {{ r.delivered_ms | date }}{% else %}Reminder queued {{ r.queued_ms | date }}{% end %}</li>{% end %}</ul>
+{% end %}
+<h2>Files</h2>
+{% if attachments %}<ul>{% for a in attachments %}<li><a href="{{ a.file | file_url }}">{{ a.name }}</a> <span class="muted">{{ a.size }} bytes · {{ a.added_ms | date }}</span></li>{% end %}</ul>
+{% end %}<form class="row" method="post" enctype="multipart/form-data" action="/invoices/{{ invoice.id }}/attachments">
+<label>A PDF or a picture, up to 5 MB <input type="file" name="doc" accept="application/pdf,image/png,image/jpeg" required></label>
+<button>Attach</button>
+</form>
+{% if can_void %}
+<form method="post" action="/invoices/{{ invoice.id }}/void"><button class="danger">Void this invoice</button></form>
+{% end %}
+<p><a href="/invoices/{{ invoice.id }}/lines.csv">Lines as CSV</a> · <a href="/">All invoices</a></p>

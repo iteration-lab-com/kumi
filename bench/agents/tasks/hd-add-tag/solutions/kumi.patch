@@ -1,0 +1,95 @@
+diff --git a/scripts/tags/add/body.rs b/scripts/tags/add/body.rs
+new file mode 100644
+index 0000000..2c3da80
+--- /dev/null
++++ b/scripts/tags/add/body.rs
+@@ -0,0 +1,11 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let name = input.name.to_lowercase();
++    if !name.chars().all(|c| matches!(c, 'a'..='z' | '0'..='9' | '-')) {
++        return Err(Error::Invalid("name: only letters a to z, digits and hyphens".to_string()));
++    }
++    let Some(ticket) = cx.db.org_ticket(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    cx.db.create(ticket.org_id, &name)?;
++    cx.db.attach(ticket.id, ticket.org_id, &name)?;
++    let tags = cx.db.names(ticket.id)?.into_iter().map(|t| t.name).collect();
++    Ok(Output { id: ticket.id, tags })
++}
+diff --git a/scripts/tags/add/spec.toml b/scripts/tags/add/spec.toml
+new file mode 100644
+index 0000000..681632a
+--- /dev/null
++++ b/scripts/tags/add/spec.toml
+@@ -0,0 +1,72 @@
++kind = "action"
++route = "POST /tickets/:id/tags"
++actor = ["role:agent", "role:admin"]
++doc = "Put a tag on a ticket; the organization's tag of that name is used or created."
++redirect = "/tickets/{id}"
++
++[input]
++id = { type = "int", min = 1 }
++name = { type = "text", min = 1, max = 40, trim = true }
++
++[output]
++id = "int"
++tags = "list:text"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["users", "tickets"]
++write = ["tags", "ticket_tags"]
++
++[query.org_ticket]
++use = "org_ticket"
++
++[query.create]
++sql = "INSERT INTO tags (org_id, name) VALUES (:org_id, :name) ON CONFLICT (org_id, name) DO NOTHING"
++args = { org_id = "int", name = "text" }
++returns = "exec"
++
++[query.attach]
++sql = "INSERT INTO ticket_tags (ticket_id, tag_id) SELECT :ticket_id, tags.id FROM tags WHERE tags.org_id = :org_id AND tags.name = :name ON CONFLICT (ticket_id, tag_id) DO NOTHING"
++args = { ticket_id = "int", org_id = "int", name = "text" }
++returns = "exec"
++
++[query.names]
++sql = "SELECT tags.name FROM ticket_tags JOIN tags ON tags.id = ticket_tags.tag_id WHERE ticket_tags.ticket_id = :ticket_id ORDER BY tags.name"
++args = { ticket_id = "int" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "creates the tag and puts it on the ticket"
++input = { id = 1, name = " Billing " }
++ok = { id = 1, tags = ["billing"] }
++db = [{ sql = "SELECT COUNT(*) FROM tags WHERE org_id = 1 AND name = 'billing'", is = 1 }]
++
++[[example]]
++name = "tagging again changes nothing"
++input = { id = 1, name = "bug" }
++ok = { tags = ["bug"] }
++seed = "INSERT INTO tags (id, org_id, name) VALUES (1, 1, 'bug'); INSERT INTO ticket_tags (ticket_id, tag_id) VALUES (1, 1)"
++db = [{ sql = "SELECT COUNT(*) FROM ticket_tags", is = 1 }]
++
++[[example]]
++name = "rejects a space inside"
++input = { id = 1, name = "two words" }
++err = "invalid"
++
++[[example]]
++name = "another organization's ticket is not found"
++input = { id = 4, name = "bug" }
++err = "not_found"
++
++[[example]]
++name = "a customer is forbidden"
++input = { id = 1, name = "bug" }
++err = "forbidden"
++actor = { id = 4, role = "customer" }

@@ -1,0 +1,7 @@
+<h1>Ticket #{{ ticket.id }}: {{ ticket.subject }}</h1>
+<p><span class="status">{{ ticket.status }}</span> <span class="priority">{{ ticket.priority }}</span></p>
+<p>From {{ ticket.customer_name }}, {% if ticket.assignee_name %}assigned to {{ ticket.assignee_name }}{% else %}not assigned{% end %}</p>
+<p>{{ ticket.body }}</p>
+<ul>
+{% for reply in replies %}<li><b>{{ reply.author_name }}</b>{% if reply.internal %} <i>internal note</i>{% end %}: {{ reply.body }}</li>
+{% end %}</ul>

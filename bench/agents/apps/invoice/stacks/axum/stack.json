@@ -1,0 +1,9 @@
+{
+  "name": "axum",
+  "fetch": ["cargo fetch --locked"],
+  "home_paths": [".cargo", ".rustup"],
+  "env": { "CARGO_NET_OFFLINE": "true" },
+  "copy": { "schema.sql": "migrations/0001_init.sql" },
+  "database": "migrate",
+  "migrate": "`./migrate.sh` applies the migrations that the database at `$DB` has not seen (`migrations/`, compiled into the binary). It is run before the server starts on a new version."
+}

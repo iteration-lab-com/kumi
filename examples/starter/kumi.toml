@@ -1,0 +1,11 @@
+name = "starter"
+format = 1
+kumi = ">=0.1.37"
+schema = "schema.sql"
+seed = "seed.sql"
+# database = "postgres" # the default is "sqlite"; `kumi docs` has "Writing for PostgreSQL"
+login = "/login"
+
+[api_keys]
+query = "SELECT user_id FROM api_keys WHERE key_hash = :key_hash AND revoked_ms IS NULL"
+used = "UPDATE api_keys SET last_used_ms = :now WHERE key_hash = :key_hash"

@@ -1,0 +1,8 @@
+<div class="uk-dropdown" data-state='{"open":false}' data-on:keydown.escape="open=false">
+  <button type="button" class="uk-btn" aria-haspopup="menu" data-on:click="!open">{{ ui_dropdown.label }}</button>
+  <div class="uk-menu" role="menu" data-show="open" hidden>
+    <button type="button" role="menuitem" class="uk-menu-item" data-on:click="open=false">{{ ui_dropdown.item1 }}</button>
+    <button type="button" role="menuitem" class="uk-menu-item" data-on:click="open=false">{{ ui_dropdown.item2 }}</button>
+    <button type="button" role="menuitem" class="uk-menu-item" data-on:click="open=false">{{ ui_dropdown.item3 }}</button>
+  </div>
+</div>

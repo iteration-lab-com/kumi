@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="1496" viewBox="0 0 540 1496" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Memory of the server</title>
+<desc>2 s after start: Kumi 4.3 MB, axum 4.1 MB, Express (Node) 71.8 MB, Hono (Bun) 29.8 MB, Laravel (PHP) 125.2 MB, Laravel for Rust 32.5 MB, Next.js (Node) 102.5 MB, Rails 149.8 MB. After one request to each endpoint: Kumi 4.6 MB, axum 6.2 MB, Express (Node) 72.8 MB, Hono (Bun) 33.7 MB, Laravel (PHP) 130.5 MB, Laravel for Rust 42.0 MB, Next.js (Node) 107.1 MB, Rails 176.9 MB. At the peak under load (all cores): Kumi 6.3 MB, axum 17.2 MB, Express (Node) 238.7 MB, Hono (Bun) 58.2 MB, Laravel (PHP) 262.3 MB, Laravel for Rust 66.5 MB, Next.js (Node) 1180.7 MB, Rails 332.5 MB.</desc>
+<rect width="540" height="1496" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Memory of the server</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Lower is better. Memory of the server's whole process tree: 2 s after it started, and the</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">highest it reached during the load runs. Where a server is several processes, the pages</text>
+<text x="16" y="80" font-size="12" fill="#9198a1">they share are counted once.</text>
+<text x="16" y="112" font-size="12.5" fill="#f0f6fc" font-weight="600">2 s after start</text>
+<line x1="204.16" y1="120" x2="204.16" y2="296" stroke="#2a313c" stroke-width="1"/>
+<line x1="283.14" y1="120" x2="283.14" y2="296" stroke="#2a313c" stroke-width="1"/>
+<line x1="362.11" y1="120" x2="362.11" y2="296" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="135.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M125.19,124H128.98A3,3 0 0 1 131.98,127V135A3,3 0 0 1 128.98,138H125.19Z" fill="#3987e5"/>
+<text x="137.98" y="135.5" font-size="13" fill="#f0f6fc">4.3 MB</text>
+<text x="115.19" y="157.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M125.19,146H128.65A3,3 0 0 1 131.65,149V157A3,3 0 0 1 128.65,160H125.19Z" fill="#d95926"/>
+<text x="137.65" y="157.5" font-size="13" fill="#f0f6fc">4.1 MB</text>
+<text x="115.19" y="179.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M125.19,168H235.56A3,3 0 0 1 238.56,171V179A3,3 0 0 1 235.56,182H125.19Z" fill="#199e70"/>
+<text x="244.56" y="179.5" font-size="13" fill="#f0f6fc">71.8 MB</text>
+<text x="115.19" y="201.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M125.19,190H169.32A3,3 0 0 1 172.32,193V201A3,3 0 0 1 169.32,204H125.19Z" fill="#c98500"/>
+<text x="178.32" y="201.5" font-size="13" fill="#f0f6fc">29.8 MB</text>
+<text x="115.19" y="223.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M125.19,212H319.94A3,3 0 0 1 322.94,215V223A3,3 0 0 1 319.94,226H125.19Z" fill="#0ca30c"/>
+<text x="328.94" y="223.5" font-size="13" fill="#f0f6fc">125.2 MB</text>
+<text x="115.19" y="245.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M125.19,234H173.57A3,3 0 0 1 176.57,237V245A3,3 0 0 1 173.57,248H125.19Z" fill="#e66767"/>
+<text x="182.57" y="245.5" font-size="13" fill="#f0f6fc">32.5 MB</text>
+<text x="115.19" y="267.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M125.19,256H284.13A3,3 0 0 1 287.13,259V267A3,3 0 0 1 284.13,270H125.19Z" fill="#9085e9"/>
+<text x="293.13" y="267.5" font-size="13" fill="#f0f6fc">102.5 MB</text>
+<text x="115.19" y="289.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M125.19,278H358.8A3,3 0 0 1 361.8,281V289A3,3 0 0 1 358.8,292H125.19Z" fill="#d55181"/>
+<text x="367.8" y="289.5" font-size="13" fill="#f0f6fc">149.8 MB</text>
+<text x="435.79" y="289.5" font-size="12" fill="#9198a1">5 processes</text>
+<line x1="125.19" y1="120" x2="125.19" y2="296" stroke="#656c76" stroke-width="1"/>
+<text x="125.19" y="309" font-size="11" fill="#9198a1">0</text>
+<text x="204.16" y="309" font-size="11" fill="#9198a1" text-anchor="middle">50</text>
+<text x="283.14" y="309" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="362.11" y="309" font-size="11" fill="#9198a1" text-anchor="middle">150 MB</text>
+<text x="16" y="334" font-size="12.5" fill="#9198a1">2 s after start: the small ones again, on a scale of their own</text>
+<line x1="204.16" y1="342" x2="204.16" y2="518" stroke="#2a313c" stroke-width="1"/>
+<line x1="283.14" y1="342" x2="283.14" y2="518" stroke="#2a313c" stroke-width="1"/>
+<line x1="362.11" y1="342" x2="362.11" y2="518" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="357.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M125.19,346H156.15A3,3 0 0 1 159.15,349V357A3,3 0 0 1 156.15,360H125.19Z" fill="#3987e5"/>
+<text x="165.15" y="357.5" font-size="13" fill="#f0f6fc">4.3 MB</text>
+<text x="115.19" y="379.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M125.19,368H154.49A3,3 0 0 1 157.49,371V379A3,3 0 0 1 154.49,382H125.19Z" fill="#d95926"/>
+<text x="163.49" y="379.5" font-size="13" fill="#f0f6fc">4.1 MB</text>
+<text x="115.19" y="401.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<text x="131.19" y="401.5" font-size="12" fill="#9198a1">71.8 MB: beyond this scale</text>
+<text x="115.19" y="423.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M125.19,412H357.85A3,3 0 0 1 360.85,415V423A3,3 0 0 1 357.85,426H125.19Z" fill="#c98500"/>
+<text x="366.85" y="423.5" font-size="13" fill="#f0f6fc">29.8 MB</text>
+<text x="115.19" y="445.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<text x="131.19" y="445.5" font-size="12" fill="#9198a1">125.2 MB: beyond this scale</text>
+<text x="115.19" y="467.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<text x="131.19" y="467.5" font-size="12" fill="#9198a1">32.5 MB: beyond this scale</text>
+<text x="115.19" y="489.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<text x="131.19" y="489.5" font-size="12" fill="#9198a1">102.5 MB: beyond this scale</text>
+<text x="115.19" y="511.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<text x="131.19" y="511.5" font-size="12" fill="#9198a1">149.8 MB: beyond this scale</text>
+<line x1="125.19" y1="342" x2="125.19" y2="518" stroke="#656c76" stroke-width="1"/>
+<text x="125.19" y="531" font-size="11" fill="#9198a1">0</text>
+<text x="204.16" y="531" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="283.14" y="531" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="362.11" y="531" font-size="11" fill="#9198a1" text-anchor="middle">30 MB</text>
+<text x="16" y="556" font-size="12.5" fill="#f0f6fc" font-weight="600">After one request to each endpoint</text>
+<line x1="184.42" y1="564" x2="184.42" y2="740" stroke="#2a313c" stroke-width="1"/>
+<line x1="243.65" y1="564" x2="243.65" y2="740" stroke="#2a313c" stroke-width="1"/>
+<line x1="302.88" y1="564" x2="302.88" y2="740" stroke="#2a313c" stroke-width="1"/>
+<line x1="362.11" y1="564" x2="362.11" y2="740" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="579.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M125.19,568H127.92A2.73,2.73 0 0 1 130.64,570.73V579.27A2.73,2.73 0 0 1 127.92,582H125.19Z" fill="#3987e5"/>
+<text x="136.64" y="579.5" font-size="13" fill="#f0f6fc">4.6 MB</text>
+<text x="115.19" y="601.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M125.19,590H129.58A3,3 0 0 1 132.58,593V601A3,3 0 0 1 129.58,604H125.19Z" fill="#d95926"/>
+<text x="138.58" y="601.5" font-size="13" fill="#f0f6fc">6.2 MB</text>
+<text x="115.19" y="623.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M125.19,612H208.39A3,3 0 0 1 211.39,615V623A3,3 0 0 1 208.39,626H125.19Z" fill="#199e70"/>
+<text x="217.39" y="623.5" font-size="13" fill="#f0f6fc">72.8 MB</text>
+<text x="115.19" y="645.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M125.19,634H162.1A3,3 0 0 1 165.1,637V645A3,3 0 0 1 162.1,648H125.19Z" fill="#c98500"/>
+<text x="171.1" y="645.5" font-size="13" fill="#f0f6fc">33.7 MB</text>
+<text x="115.19" y="667.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M125.19,656H276.79A3,3 0 0 1 279.79,659V667A3,3 0 0 1 276.79,670H125.19Z" fill="#0ca30c"/>
+<text x="285.79" y="667.5" font-size="13" fill="#f0f6fc">130.5 MB</text>
+<text x="115.19" y="689.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M125.19,678H171.95A3,3 0 0 1 174.95,681V689A3,3 0 0 1 171.95,692H125.19Z" fill="#e66767"/>
+<text x="180.95" y="689.5" font-size="13" fill="#f0f6fc">42.0 MB</text>
+<text x="115.19" y="711.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M125.19,700H249A3,3 0 0 1 252,703V711A3,3 0 0 1 249,714H125.19Z" fill="#9085e9"/>
+<text x="258" y="711.5" font-size="13" fill="#f0f6fc">107.1 MB</text>
+<text x="115.19" y="733.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M125.19,722H331.76A3,3 0 0 1 334.76,725V733A3,3 0 0 1 331.76,736H125.19Z" fill="#d55181"/>
+<text x="340.76" y="733.5" font-size="13" fill="#f0f6fc">176.9 MB</text>
+<text x="408.75" y="733.5" font-size="12" fill="#9198a1">5 processes</text>
+<line x1="125.19" y1="564" x2="125.19" y2="740" stroke="#656c76" stroke-width="1"/>
+<text x="125.19" y="753" font-size="11" fill="#9198a1">0</text>
+<text x="184.42" y="753" font-size="11" fill="#9198a1" text-anchor="middle">50</text>
+<text x="243.65" y="753" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="302.88" y="753" font-size="11" fill="#9198a1" text-anchor="middle">150</text>
+<text x="362.11" y="753" font-size="11" fill="#9198a1" text-anchor="middle">200 MB</text>
+<text x="16" y="778" font-size="12.5" fill="#9198a1">After one request to each endpoint: the small ones again, on a scale of their</text>
+<text x="16" y="794" font-size="12.5" fill="#9198a1">own</text>
+<line x1="184.42" y1="802" x2="184.42" y2="978" stroke="#2a313c" stroke-width="1"/>
+<line x1="243.65" y1="802" x2="243.65" y2="978" stroke="#2a313c" stroke-width="1"/>
+<line x1="302.88" y1="802" x2="302.88" y2="978" stroke="#2a313c" stroke-width="1"/>
+<line x1="362.11" y1="802" x2="362.11" y2="978" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="817.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M125.19,806H149.45A3,3 0 0 1 152.45,809V817A3,3 0 0 1 149.45,820H125.19Z" fill="#3987e5"/>
+<text x="158.45" y="817.5" font-size="13" fill="#f0f6fc">4.6 MB</text>
+<text x="115.19" y="839.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M125.19,828H159.14A3,3 0 0 1 162.14,831V839A3,3 0 0 1 159.14,842H125.19Z" fill="#d95926"/>
+<text x="168.14" y="839.5" font-size="13" fill="#f0f6fc">6.2 MB</text>
+<text x="115.19" y="861.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<text x="131.19" y="861.5" font-size="12" fill="#9198a1">72.8 MB: beyond this scale</text>
+<text x="115.19" y="883.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M125.19,872H321.74A3,3 0 0 1 324.74,875V883A3,3 0 0 1 321.74,886H125.19Z" fill="#c98500"/>
+<text x="330.74" y="883.5" font-size="13" fill="#f0f6fc">33.7 MB</text>
+<text x="115.19" y="905.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<text x="131.19" y="905.5" font-size="12" fill="#9198a1">130.5 MB: beyond this scale</text>
+<text x="115.19" y="927.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<text x="131.19" y="927.5" font-size="12" fill="#9198a1">42.0 MB: beyond this scale</text>
+<text x="115.19" y="949.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<text x="131.19" y="949.5" font-size="12" fill="#9198a1">107.1 MB: beyond this scale</text>
+<text x="115.19" y="971.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<text x="131.19" y="971.5" font-size="12" fill="#9198a1">176.9 MB: beyond this scale</text>
+<line x1="125.19" y1="802" x2="125.19" y2="978" stroke="#656c76" stroke-width="1"/>
+<text x="125.19" y="991" font-size="11" fill="#9198a1">0</text>
+<text x="184.42" y="991" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="243.65" y="991" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="302.88" y="991" font-size="11" fill="#9198a1" text-anchor="middle">30</text>
+<text x="362.11" y="991" font-size="11" fill="#9198a1" text-anchor="middle">40 MB</text>
+<text x="16" y="1016" font-size="12.5" fill="#f0f6fc" font-weight="600">At the peak under load (all cores)</text>
+<line x1="204.16" y1="1024" x2="204.16" y2="1200" stroke="#2a313c" stroke-width="1"/>
+<line x1="283.14" y1="1024" x2="283.14" y2="1200" stroke="#2a313c" stroke-width="1"/>
+<line x1="362.11" y1="1024" x2="362.11" y2="1200" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="1039.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M125.19,1028H125.69A0.5,0.5 0 0 1 126.18,1028.5V1041.5A0.5,0.5 0 0 1 125.69,1042H125.19Z" fill="#3987e5"/>
+<text x="132.18" y="1039.5" font-size="13" fill="#f0f6fc">6.3 MB</text>
+<text x="115.19" y="1061.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M125.19,1050H126.55A1.36,1.36 0 0 1 127.9,1051.36V1062.64A1.36,1.36 0 0 1 126.55,1064H125.19Z" fill="#d95926"/>
+<text x="133.9" y="1061.5" font-size="13" fill="#f0f6fc">17.2 MB</text>
+<text x="115.19" y="1083.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M125.19,1072H159.89A3,3 0 0 1 162.89,1075V1083A3,3 0 0 1 159.89,1086H125.19Z" fill="#199e70"/>
+<text x="168.89" y="1083.5" font-size="13" fill="#f0f6fc">238.7 MB</text>
+<text x="236.88" y="1083.5" font-size="12" fill="#9198a1">5 processes</text>
+<text x="115.19" y="1105.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M125.19,1094H131.38A3,3 0 0 1 134.38,1097V1105A3,3 0 0 1 131.38,1108H125.19Z" fill="#c98500"/>
+<text x="140.38" y="1105.5" font-size="13" fill="#f0f6fc">58.2 MB</text>
+<text x="115.19" y="1127.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<path d="M125.19,1116H163.62A3,3 0 0 1 166.62,1119V1127A3,3 0 0 1 163.62,1130H125.19Z" fill="#0ca30c"/>
+<text x="172.62" y="1127.5" font-size="13" fill="#f0f6fc">262.3 MB</text>
+<text x="240.61" y="1127.5" font-size="12" fill="#9198a1">2 processes</text>
+<text x="115.19" y="1149.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M125.19,1138H132.7A3,3 0 0 1 135.7,1141V1149A3,3 0 0 1 132.7,1152H125.19Z" fill="#e66767"/>
+<text x="141.7" y="1149.5" font-size="13" fill="#f0f6fc">66.5 MB</text>
+<text x="115.19" y="1171.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<path d="M125.19,1160H308.67A3,3 0 0 1 311.67,1163V1171A3,3 0 0 1 308.67,1174H125.19Z" fill="#9085e9"/>
+<text x="317.67" y="1171.5" font-size="13" fill="#f0f6fc">1180.7 MB</text>
+<text x="393.2" y="1171.5" font-size="12" fill="#9198a1">5 processes</text>
+<text x="115.19" y="1193.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M125.19,1182H174.71A3,3 0 0 1 177.71,1185V1193A3,3 0 0 1 174.71,1196H125.19Z" fill="#d55181"/>
+<text x="183.71" y="1193.5" font-size="13" fill="#f0f6fc">332.5 MB</text>
+<text x="251.7" y="1193.5" font-size="12" fill="#9198a1">9 processes</text>
+<line x1="125.19" y1="1024" x2="125.19" y2="1200" stroke="#656c76" stroke-width="1"/>
+<text x="125.19" y="1213" font-size="11" fill="#9198a1">0</text>
+<text x="204.16" y="1213" font-size="11" fill="#9198a1" text-anchor="middle">500</text>
+<text x="283.14" y="1213" font-size="11" fill="#9198a1" text-anchor="middle">1,000</text>
+<text x="362.11" y="1213" font-size="11" fill="#9198a1" text-anchor="middle">1,500 MB</text>
+<text x="16" y="1238" font-size="12.5" fill="#9198a1">At the peak under load (all cores): the small ones again, on a scale of their own</text>
+<line x1="184.42" y1="1246" x2="184.42" y2="1422" stroke="#2a313c" stroke-width="1"/>
+<line x1="243.65" y1="1246" x2="243.65" y2="1422" stroke="#2a313c" stroke-width="1"/>
+<line x1="302.88" y1="1246" x2="302.88" y2="1422" stroke="#2a313c" stroke-width="1"/>
+<line x1="362.11" y1="1246" x2="362.11" y2="1422" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="1261.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M125.19,1250H140.79A3,3 0 0 1 143.79,1253V1261A3,3 0 0 1 140.79,1264H125.19Z" fill="#3987e5"/>
+<text x="149.79" y="1261.5" font-size="13" fill="#f0f6fc">6.3 MB</text>
+<text x="115.19" y="1283.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M125.19,1272H173.08A3,3 0 0 1 176.08,1275V1283A3,3 0 0 1 173.08,1286H125.19Z" fill="#d95926"/>
+<text x="182.08" y="1283.5" font-size="13" fill="#f0f6fc">17.2 MB</text>
+<text x="115.19" y="1305.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<text x="131.19" y="1305.5" font-size="12" fill="#9198a1">238.7 MB: beyond this scale</text>
+<text x="115.19" y="1327.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M125.19,1316H294.54A3,3 0 0 1 297.54,1319V1327A3,3 0 0 1 294.54,1330H125.19Z" fill="#c98500"/>
+<text x="303.54" y="1327.5" font-size="13" fill="#f0f6fc">58.2 MB</text>
+<text x="115.19" y="1349.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<text x="131.19" y="1349.5" font-size="12" fill="#9198a1">262.3 MB: beyond this scale</text>
+<text x="115.19" y="1371.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<path d="M125.19,1360H319.27A3,3 0 0 1 322.27,1363V1371A3,3 0 0 1 319.27,1374H125.19Z" fill="#e66767"/>
+<text x="328.27" y="1371.5" font-size="13" fill="#f0f6fc">66.5 MB</text>
+<text x="115.19" y="1393.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<text x="131.19" y="1393.5" font-size="12" fill="#9198a1">1180.7 MB: beyond this scale</text>
+<text x="115.19" y="1415.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<text x="131.19" y="1415.5" font-size="12" fill="#9198a1">332.5 MB: beyond this scale</text>
+<line x1="125.19" y1="1246" x2="125.19" y2="1422" stroke="#656c76" stroke-width="1"/>
+<text x="125.19" y="1435" font-size="11" fill="#9198a1">0</text>
+<text x="184.42" y="1435" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="243.65" y="1435" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="302.88" y="1435" font-size="11" fill="#9198a1" text-anchor="middle">60</text>
+<text x="362.11" y="1435" font-size="11" fill="#9198a1" text-anchor="middle">80 MB</text>
+<text x="16" y="1462" font-size="11" fill="#9198a1">Live board app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="1477" font-size="11" fill="#9198a1">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

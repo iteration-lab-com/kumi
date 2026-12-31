@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Multi-role RBAC approval gate for high-value invoices",
+  "kind": "cross-cutting",
+  "difficulty": "hard",
+  "reveals": "Multi-role RBAC (role:manager + role:admin vs role:user 403), schema migration adding nullable approval columns, and threshold enforcement across two scripts.",
+  "additive": true
+}

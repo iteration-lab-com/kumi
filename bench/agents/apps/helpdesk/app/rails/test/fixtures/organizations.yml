@@ -1,0 +1,7 @@
+northwind:
+  id: 1
+  name: Northwind
+
+contoso:
+  id: 2
+  name: Contoso

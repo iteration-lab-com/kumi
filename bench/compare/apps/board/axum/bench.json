@@ -1,0 +1,29 @@
+{
+  "name": "axum",
+  "summary": "axum 0.8 on tokio (all cores), server-sent events (`axum::response::sse`) from one tokio broadcast channel per board, rusqlite through deadpool-sqlite (a reader pool and one writer), askama templates",
+  "versions": {
+    "rustc": "rustc --version",
+    "cargo": "cargo --version",
+    "crates": "cargo tree --locked --depth 1 --prefix none -e normal",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' Cargo.lock"
+  },
+  "build_output": ["target"],
+  "deploy": ["target/release/compare-axum"],
+  "edit": { "file": "src/board.rs", "marker": "bench-edit" },
+  "code": {
+    "files": ["Cargo.toml", "src/*.rs", "templates/*.html", "tests/*.rs"],
+    "test_files": ["tests/*.rs"]
+  },
+  "live": {
+    "transport": "sse",
+    "path": "/boards/{board}/events",
+    "headers": { "Accept": "text/event-stream" },
+    "script_bytes": "inline"
+  },
+  "notes": {
+    "push": "A change is serialized once and sent through a `tokio::sync::broadcast` channel of its board; every open event stream is a task that receives it and writes one small event. The update is the changed task as JSON, which the page's own script applies.",
+    "idle": "axum's `KeepAlive::default()` sends a comment line to every open stream each 15 seconds.",
+    "build": "The release profile is fat LTO with one codegen unit, as in the invoice app, where the build with cargo's default profile is timed too.",
+    "code": "Counted: Cargo.toml, src/, templates/ (the page's script is in the template) and tests/. Cargo.lock is not counted."
+  }
+}

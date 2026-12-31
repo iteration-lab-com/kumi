@@ -1,0 +1,13 @@
+name = "two-factor"
+version = 2
+summary = "A second step at sign-in: codes from an authenticator app (TOTP), enrolment with a secret shown once, recovery codes stored hashed, and the step itself, limited per sign-in."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "In every script that signs someone in (accounts/login, a finish script of oauth-signin, magic/open), do what README \"The second step\" says: without it this component turns nothing on.",
+  "Set ISSUER (your app's name, as an authenticator app shows it) at the top of scripts/two_factor/begin/body.rs.",
+]
+links = [
+  { href = "/account/two-factor", label = "Second step at sign-in" },
+]

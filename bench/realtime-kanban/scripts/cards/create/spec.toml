@@ -1,0 +1,108 @@
+kind = "action"
+route = "POST /api/cards"
+actor = "user"
+
+[input]
+board_id = { type = "int", min = 1 }
+column_id = { type = "int", min = 1 }
+title = { type = "text", min = 1, max = 200 }
+description = { type = "text?", max = 2000 }
+priority = { type = "text?", max = 16 }
+assignee_id = { type = "int?", min = 1 }
+client_sent_at = { type = "int?", min = 0 }
+
+[output]
+id = "int"
+column_id = "int"
+position = "int"
+version = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["boards", "team_members", "columns"]
+write = ["cards", "cards_fts", "audit_log"]
+jobs = ["jobs/dispatch_event"]
+
+[query.board_access]
+sql = """
+SELECT b.id, b.team_id, tm.role
+FROM boards b
+JOIN team_members tm ON tm.team_id = b.team_id AND tm.user_id = :user_id
+WHERE b.id = :board_id
+"""
+args = { board_id = "int", user_id = "int" }
+returns = "one?"
+
+[query.column_check]
+sql = "SELECT id, name FROM columns WHERE id = :column_id AND board_id = :board_id"
+args = { column_id = "int", board_id = "int" }
+returns = "one?"
+
+[query.assignee_check]
+sql = "SELECT user_id FROM team_members WHERE team_id = :team_id AND user_id = :assignee_id"
+args = { team_id = "int", assignee_id = "int" }
+returns = "scalar:int?"
+
+[query.shift_down]
+sql = "UPDATE cards SET position = position + 1 WHERE board_id = :board_id AND column_id = :column_id"
+args = { board_id = "int", column_id = "int" }
+returns = "exec"
+
+[query.insert_card]
+sql = """
+INSERT INTO cards (team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at)
+VALUES (:team_id, :board_id, :column_id, :title, :description, :priority, :assignee_id, 0, 1, :now, :now, :client_sent_at)
+"""
+args = { team_id = "int", board_id = "int", column_id = "int", title = "text", description = "text", priority = "text", assignee_id = "int?", now = "int", client_sent_at = "int" }
+returns = "id"
+
+[query.insert_audit]
+sql = """
+INSERT INTO audit_log (team_id, board_id, card_id, actor_id, action, detail, created_at)
+VALUES (:team_id, :board_id, :card_id, :actor_id, 'card.created', :detail, :now)
+"""
+args = { team_id = "int", board_id = "int", card_id = "int", actor_id = "int", detail = "text", now = "int" }
+returns = "id"
+
+[[example]]
+name = "member creates a card with audit and job"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (2, 'bo@acme.test', 'Bo', '#059669', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 2, 'member');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+"""
+actor = { id = 2, role = "member" }
+input = { board_id = 1, column_id = 1, title = "INV-9999 Audit ledger", priority = "high" }
+ok = { column_id = 1, position = 0, version = 1 }
+jobs = 1
+db = { cards = { count = 1 }, audit_log = { count = 1 } }
+
+[[example]]
+name = "viewer cannot create a card"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (3, 'clara@acme.test', 'Clara', '#7c3aed', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 3, 'viewer');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+"""
+actor = { id = 3, role = "viewer" }
+input = { board_id = 1, column_id = 1, title = "Should fail" }
+err = "forbidden"
+
+[[example]]
+name = "other tenant gets not found"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1), (2, 'globex', 'Globex', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (4, 'devon@globex.test', 'Devon', '#d97706', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (2, 4, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+"""
+actor = { id = 4, role = "admin" }
+input = { board_id = 1, column_id = 1, title = "Cross tenant" }
+err = "not_found"

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="684" viewBox="0 0 540 684" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Build times</title>
+<desc>Cold build: Kumi 81.7 s, axum 60.0 s, Express (Node) 1.17 s, Hono (Bun) 28 ms. Build in a fresh checkout: Kumi 71 ms, axum 60.0 s, Express (Node) 1.17 s, Hono (Bun) 28 ms.</desc>
+<rect width="540" height="684" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Build times</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Lower is better. Cold: all build output and the framework's own caches deleted,</text>
+<text x="16" y="64" font-size="12" fill="#59636e">dependencies already downloaded. Fresh checkout: the same sources at a new path on</text>
+<text x="16" y="80" font-size="12" fill="#59636e">a machine that has built them before.</text>
+<text x="16" y="112" font-size="12.5" fill="#1f2328" font-weight="600">Cold build</text>
+<line x1="172.13" y1="120" x2="172.13" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<line x1="224.66" y1="120" x2="224.66" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<line x1="277.2" y1="120" x2="277.2" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<line x1="329.73" y1="120" x2="329.73" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<line x1="382.26" y1="120" x2="382.26" y2="208" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="135.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M119.6,124H331.08A3,3 0 0 1 334.08,127V135A3,3 0 0 1 331.08,138H119.6Z" fill="#2a78d6"/>
+<text x="340.08" y="135.5" font-size="13" fill="#1f2328">81.7 s</text>
+<text x="109.6" y="157.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,146H274.27A3,3 0 0 1 277.27,149V157A3,3 0 0 1 274.27,160H119.6Z" fill="#eb6834"/>
+<line x1="276.32" y1="153" x2="278.22" y2="153" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="276.32" y1="149.5" x2="276.32" y2="156.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="278.22" y1="149.5" x2="278.22" y2="156.5" stroke="#1f2328" stroke-width="1.25"/>
+<text x="284.22" y="157.5" font-size="13" fill="#1f2328">60.0 s</text>
+<text x="109.6" y="179.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,168H121.14A1.54,1.54 0 0 1 122.68,169.54V180.46A1.54,1.54 0 0 1 121.14,182H119.6Z" fill="#199e70"/>
+<text x="128.68" y="179.5" font-size="13" fill="#1f2328">1.17 s</text>
+<text x="109.6" y="201.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,190H119.98A0.38,0.38 0 0 1 120.35,190.38V203.62A0.38,0.38 0 0 1 119.98,204H119.6Z" fill="#c98500"/>
+<text x="125.67" y="201.5" font-size="13" fill="#1f2328">28 ms</text>
+<line x1="119.6" y1="120" x2="119.6" y2="208" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="221" font-size="11" fill="#59636e">0</text>
+<text x="172.13" y="221" font-size="11" fill="#59636e" text-anchor="middle">20</text>
+<text x="224.66" y="221" font-size="11" fill="#59636e" text-anchor="middle">40</text>
+<text x="277.2" y="221" font-size="11" fill="#59636e" text-anchor="middle">60</text>
+<text x="329.73" y="221" font-size="11" fill="#59636e" text-anchor="middle">80</text>
+<text x="382.26" y="221" font-size="11" fill="#59636e" text-anchor="middle">100 s</text>
+<text x="16" y="246" font-size="12.5" fill="#59636e">Cold build: the small ones again, on a scale of their own</text>
+<line x1="172.13" y1="254" x2="172.13" y2="342" stroke="#d8dee4" stroke-width="1"/>
+<line x1="224.66" y1="254" x2="224.66" y2="342" stroke="#d8dee4" stroke-width="1"/>
+<line x1="277.2" y1="254" x2="277.2" y2="342" stroke="#d8dee4" stroke-width="1"/>
+<line x1="329.73" y1="254" x2="329.73" y2="342" stroke="#d8dee4" stroke-width="1"/>
+<line x1="382.26" y1="254" x2="382.26" y2="342" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="269.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<text x="125.6" y="269.5" font-size="12" fill="#59636e">81.7 s: beyond this scale</text>
+<text x="109.6" y="291.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<text x="125.6" y="291.5" font-size="12" fill="#59636e">60.0 s: beyond this scale</text>
+<text x="109.6" y="313.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,302H362.87A3,3 0 0 1 365.87,305V313A3,3 0 0 1 362.87,316H119.6Z" fill="#199e70"/>
+<text x="371.87" y="313.5" font-size="13" fill="#1f2328">1.17 s</text>
+<text x="109.6" y="335.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,324H122.54A2.94,2.94 0 0 1 125.48,326.94V335.06A2.94,2.94 0 0 1 122.54,338H119.6Z" fill="#c98500"/>
+<text x="131.48" y="335.5" font-size="13" fill="#1f2328">28 ms</text>
+<line x1="119.6" y1="254" x2="119.6" y2="342" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="355" font-size="11" fill="#59636e">0</text>
+<text x="172.13" y="355" font-size="11" fill="#59636e" text-anchor="middle">0.25</text>
+<text x="224.66" y="355" font-size="11" fill="#59636e" text-anchor="middle">0.5</text>
+<text x="277.2" y="355" font-size="11" fill="#59636e" text-anchor="middle">0.75</text>
+<text x="329.73" y="355" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<text x="382.26" y="355" font-size="11" fill="#59636e" text-anchor="middle">1.25 s</text>
+<text x="16" y="380" font-size="12.5" fill="#1f2328" font-weight="600">Build in a fresh checkout</text>
+<line x1="185.26" y1="388" x2="185.26" y2="476" stroke="#d8dee4" stroke-width="1"/>
+<line x1="250.93" y1="388" x2="250.93" y2="476" stroke="#d8dee4" stroke-width="1"/>
+<line x1="316.59" y1="388" x2="316.59" y2="476" stroke="#d8dee4" stroke-width="1"/>
+<line x1="382.26" y1="388" x2="382.26" y2="476" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="403.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M119.6,392H119.98A0.38,0.38 0 0 1 120.35,392.38V405.62A0.38,0.38 0 0 1 119.98,406H119.6Z" fill="#2a78d6"/>
+<text x="125.83" y="403.5" font-size="13" fill="#1f2328">71 ms</text>
+<text x="109.6" y="425.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M119.6,414H313.68A3,3 0 0 1 316.68,417V425A3,3 0 0 1 313.68,428H119.6Z" fill="#eb6834"/>
+<text x="322.68" y="425.5" font-size="13" fill="#1f2328">60.0 s</text>
+<text x="369.74" y="425.5" font-size="12" fill="#59636e">same as cold</text>
+<text x="109.6" y="447.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,436H121.52A1.92,1.92 0 0 1 123.45,437.92V448.08A1.92,1.92 0 0 1 121.52,450H119.6Z" fill="#199e70"/>
+<text x="129.45" y="447.5" font-size="13" fill="#1f2328">1.17 s</text>
+<text x="176.51" y="447.5" font-size="12" fill="#59636e">same as cold</text>
+<text x="109.6" y="469.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,458H119.98A0.38,0.38 0 0 1 120.35,458.38V471.62A0.38,0.38 0 0 1 119.98,472H119.6Z" fill="#c98500"/>
+<text x="125.69" y="469.5" font-size="13" fill="#1f2328">28 ms</text>
+<text x="172.49" y="469.5" font-size="12" fill="#59636e">same as cold</text>
+<line x1="119.6" y1="388" x2="119.6" y2="476" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="489" font-size="11" fill="#59636e">0</text>
+<text x="185.26" y="489" font-size="11" fill="#59636e" text-anchor="middle">20</text>
+<text x="250.93" y="489" font-size="11" fill="#59636e" text-anchor="middle">40</text>
+<text x="316.59" y="489" font-size="11" fill="#59636e" text-anchor="middle">60</text>
+<text x="382.26" y="489" font-size="11" fill="#59636e" text-anchor="middle">80 s</text>
+<text x="16" y="514" font-size="12.5" fill="#59636e">Build in a fresh checkout: the small ones again, on a scale of their own</text>
+<line x1="172.13" y1="522" x2="172.13" y2="610" stroke="#d8dee4" stroke-width="1"/>
+<line x1="224.66" y1="522" x2="224.66" y2="610" stroke="#d8dee4" stroke-width="1"/>
+<line x1="277.2" y1="522" x2="277.2" y2="610" stroke="#d8dee4" stroke-width="1"/>
+<line x1="329.73" y1="522" x2="329.73" y2="610" stroke="#d8dee4" stroke-width="1"/>
+<line x1="382.26" y1="522" x2="382.26" y2="610" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="537.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M119.6,526H131.52A3,3 0 0 1 134.52,529V537A3,3 0 0 1 131.52,540H119.6Z" fill="#2a78d6"/>
+<text x="140.52" y="537.5" font-size="13" fill="#1f2328">71 ms</text>
+<text x="109.6" y="559.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<text x="125.6" y="559.5" font-size="12" fill="#59636e">60.0 s: beyond this scale</text>
+<text x="109.6" y="581.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M119.6,570H362.87A3,3 0 0 1 365.87,573V581A3,3 0 0 1 362.87,584H119.6Z" fill="#199e70"/>
+<text x="371.87" y="581.5" font-size="13" fill="#1f2328">1.17 s</text>
+<text x="418.93" y="581.5" font-size="12" fill="#59636e">same as cold</text>
+<text x="109.6" y="603.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M119.6,592H122.54A2.94,2.94 0 0 1 125.48,594.94V603.06A2.94,2.94 0 0 1 122.54,606H119.6Z" fill="#c98500"/>
+<text x="131.48" y="603.5" font-size="13" fill="#1f2328">28 ms</text>
+<text x="178.28" y="603.5" font-size="12" fill="#59636e">same as cold</text>
+<line x1="119.6" y1="522" x2="119.6" y2="610" stroke="#8c959f" stroke-width="1"/>
+<text x="119.6" y="623" font-size="11" fill="#59636e">0</text>
+<text x="172.13" y="623" font-size="11" fill="#59636e" text-anchor="middle">0.25</text>
+<text x="224.66" y="623" font-size="11" fill="#59636e" text-anchor="middle">0.5</text>
+<text x="277.2" y="623" font-size="11" fill="#59636e" text-anchor="middle">0.75</text>
+<text x="329.73" y="623" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<text x="382.26" y="623" font-size="11" fill="#59636e" text-anchor="middle">1.25 s</text>
+<text x="16" y="650" font-size="11" fill="#59636e">Support desk app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="665" font-size="11" fill="#59636e">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

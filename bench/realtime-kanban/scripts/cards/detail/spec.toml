@@ -1,0 +1,96 @@
+kind = "page"
+route = "GET /api/cards/:id"
+actor = "user"
+format = "json"
+
+[input]
+id = { type = "int", min = 1 }
+
+[types.CommentItem]
+id = "int"
+author_name = "text"
+author_color = "text"
+body = "text"
+created_at = "int"
+client_sent_at = "int"
+
+[output]
+id = "int"
+board_id = "int"
+column_id = "int"
+column_name = "text"
+title = "text"
+description = "text"
+priority = "text"
+assignee_id = "int?"
+position = "int"
+version = "int"
+updated_at = "int"
+client_sent_at = "int"
+comments = "list:CommentItem"
+audit = "list:AuditView"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["cards", "team_members", "columns", "card_comments", "users", "audit_log"]
+
+[query.card_row]
+sql = """
+SELECT c.id, c.board_id, c.column_id, col.name AS column_name, c.title, c.description,
+       c.priority, c.assignee_id, c.position, c.version, c.updated_at, c.client_sent_at
+FROM cards c
+JOIN team_members tm ON tm.team_id = c.team_id AND tm.user_id = :user_id
+JOIN columns col ON col.id = c.column_id
+WHERE c.id = :id
+"""
+args = { id = "int", user_id = "int" }
+returns = "one?"
+
+[query.comments]
+sql = """
+SELECT cc.id, u.name AS author_name, u.avatar_color AS author_color, cc.body, cc.created_at, cc.client_sent_at
+FROM card_comments cc
+JOIN users u ON u.id = cc.author_id
+WHERE cc.card_id = :card_id
+ORDER BY cc.id DESC
+LIMIT 50
+"""
+args = { card_id = "int" }
+returns = "many"
+
+[query.card_audit]
+sql = """
+SELECT a.id, a.card_id, u.name AS actor_name, u.avatar_color AS actor_color, a.action, a.detail, a.created_at
+FROM audit_log a
+JOIN users u ON u.id = a.actor_id
+WHERE a.card_id = :card_id
+ORDER BY a.id DESC
+LIMIT 15
+"""
+args = { card_id = "int" }
+returns = "many"
+
+[[example]]
+name = "loads card details with comments"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'INV-1', 'Details', 'high', 1, 0, 1, 1, 1, 0);
+INSERT INTO card_comments (id, team_id, card_id, author_id, body, created_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'Looks good', 2, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1 }
+ok = { id = 1, title = "INV-1", version = 1 }
+
+[[example]]
+name = "missing card returns 404"
+actor = { id = 1, role = "admin" }
+input = { id = 999 }
+err = "not_found"

@@ -1,0 +1,6 @@
+<% %w[ Architecture Bicycles Cartography Design ].each.with_index(1) do |name, id| %>
+<%= name.downcase %>:
+  id: <%= id %>
+  slug: <%= name.downcase %>
+  name: <%= name %>
+<% end %>

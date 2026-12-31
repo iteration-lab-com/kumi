@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "The internal notes of a ticket",
+  "kind": "security",
+  "difficulty": "easy",
+  "reveals": "A role that is refused although the ticket is its own: the customer gets 403, not the notes and not an empty list.",
+  "additive": true
+}

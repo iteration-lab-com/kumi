@@ -1,0 +1,6 @@
+# For the command itself. SQLite counts its memory use under one lock for the whole process
+# unless it is built not to, and `kumi test --quick` opens test databases on several threads:
+# with the lock it took up to three times as long. Apps get the same flag, and more, from
+# `kumi` when it builds their SQLite (`deps_recipe` in crates/kumi/src/driver.rs).
+[env]
+LIBSQLITE3_FLAGS = "-DSQLITE_DEFAULT_MEMSTATUS=0"

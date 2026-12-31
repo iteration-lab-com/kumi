@@ -1,0 +1,51 @@
+kind = "page"
+route = "GET /notifications/settings"
+actor = "user"
+title = "Notifications by mail"
+layout = "main"
+doc = "The kinds of notification the caller has had, and which of them they also get by mail."
+
+[input]
+
+[output]
+kinds = "rows:kinds"
+
+[effects]
+read = ["notifications", "notification_mail"]
+
+# Every kind this caller was ever told, with the address it is mailed to ('' when it is
+# not) and whether that address was confirmed with the code mailed to it.
+[query.kinds]
+sql = "SELECT k.kind, COALESCE(m.email, '') AS email, (m.confirmed_ms IS NOT NULL) AS confirmed FROM (SELECT DISTINCT kind FROM notifications WHERE user_id = :user_id) k LEFT JOIN notification_mail m ON m.user_id = :user_id AND m.kind = k.kind ORDER BY k.kind"
+args = { user_id = "int" }
+cols = { kind = "text", email = "text", confirmed = "bool" }
+returns = "many"
+
+[[example]]
+name = "lists the kinds the caller has had, and which are mailed"
+seed = """
+INSERT INTO notifications (id, user_id, kind, title, created_ms) VALUES (1, 1, 'invoice.paid', 'a', 0), (2, 1, 'invoice.paid', 'b', 0), (3, 1, 'comment', 'c', 0), (4, 2, 'mention', 'd', 0);
+INSERT INTO notification_mail (user_id, kind, email, confirmed_ms) VALUES (1, 'invoice.paid', 'ada@example.com', 5), (2, 'mention', 'grace@example.com', 5);
+"""
+input = {}
+ok = { kinds = 2 }
+html_contains = ["invoice.paid", "mailed to ada@example.com", "comment", "name=\"email\""]
+html_lacks = ["mention", "grace@example.com"]
+
+[[example]]
+name = "an address that is not confirmed yet is shown as waiting, with the form for its code"
+seed = """
+INSERT INTO notifications (id, user_id, kind, title, created_ms) VALUES (1, 1, 'invoice.paid', 'a', 0);
+INSERT INTO notification_mail (user_id, kind, email, confirm_hash) VALUES (1, 'invoice.paid', 'ada@example.com', 'x');
+"""
+input = {}
+ok = { kinds = 1 }
+html_contains = ["waiting for the code that was mailed to ada@example.com", "action=\"/notifications/settings/confirm\"", "name=\"code\""]
+html_lacks = ["mailed to ada@example.com<"]
+
+[[example]]
+name = "nothing to choose from yet"
+actor = { id = 9 }
+input = {}
+ok = { kinds = 0 }
+html_contains = ["You have had no notifications yet."]

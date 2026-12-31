@@ -1,0 +1,43 @@
+kind = "action"
+route = "POST /attachments/:id/remove"
+actor = "user"
+doc = "Remove a file the caller attached. The row goes now, and the kept bytes once nothing else names them. A browser goes back to the page the form was on."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+removed = "bool"
+
+[errors]
+not_found = { status = 404, message = "That is not a file you attached." }
+
+[effects]
+write = ["attached_files"]
+files = true
+
+[query.mine]
+sql = "SELECT file FROM attached_files WHERE id = :id AND user_id = :user_id"
+args = { id = "int", user_id = "int" }
+returns = "scalar:int?"
+
+[query.remove]
+sql = "DELETE FROM attached_files WHERE id = :id AND user_id = :user_id"
+args = { id = "int", user_id = "int" }
+returns = "exec"
+
+[[example]]
+name = "removes a file the caller attached"
+seed = "INSERT INTO attached_files (id, subject_kind, subject_id, user_id, file, name, size, content_type, created_ms) VALUES (1, 'invoice', 17, 7, 4242, 'receipt.pdf', 77, 'application/pdf', 0), (2, 'invoice', 17, 8, 4343, 'theirs.pdf', 77, 'application/pdf', 0)"
+actor = { id = 7 }
+input = { id = 1 }
+ok = { removed = true }
+db = [{ sql = "SELECT id FROM attached_files", is = 2 }]
+
+[[example]]
+name = "someone else's file is not the caller's to remove"
+seed = "INSERT INTO attached_files (id, subject_kind, subject_id, user_id, file, name, size, content_type, created_ms) VALUES (2, 'invoice', 17, 8, 4343, 'theirs.pdf', 77, 'application/pdf', 0)"
+actor = { id = 7 }
+input = { id = 2 }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM attached_files", is = 1 }]

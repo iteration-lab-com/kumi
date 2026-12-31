@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "The customer's page",
+  "kind": "page",
+  "difficulty": "hard",
+  "reveals": "A page for the people outside: every text on it was typed by somebody and has to be escaped, and the last reply shown must be the last public one. Taking the newest reply shows customers the internal notes.",
+  "additive": true
+}

@@ -1,0 +1,41 @@
+diff --git a/package.json b/package.json
+index f9b6450..601ab97 100644
+--- a/package.json
++++ b/package.json
+@@ -4,6 +4,7 @@
+   "scripts": {
+     "start": "NODE_ENV=production node src/server.js",
+     "start:cluster": "NODE_ENV=production node src/cluster.js",
++    "migrate": "node src/migrate.js",
+     "test": "node --test",
+     "lint": "eslint ."
+   },
+diff --git a/test/app.test.js b/test/app.test.js
+index 0bf3895..1b9b81b 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -1,13 +1,10 @@
+-// The eleven tests of bench/compare/apps/invoices/SPEC.md, each on a fresh database with its own seed.
++// The tests of SPEC.md, each on a fresh in-memory database (built by the migrations) with its own seed.
+ const assert = require("node:assert/strict");
+-const fs = require("node:fs");
+-const path = require("node:path");
+ const { test } = require("node:test");
+ const request = require("supertest");
+ const { createApp } = require("../src/app");
+ const { open } = require("../src/db");
+-
+-const SCHEMA = fs.readFileSync(path.join(__dirname, "..", "..", "schema.sql"), "utf8");
++const { migrate } = require("../src/migrate");
+ 
+ const TWO_USERS = `
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+@@ -20,7 +17,7 @@ INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
+ 
+ function setup(seed = TWO_USERS) {
+   const db = open(":memory:");
+-  db.exec(SCHEMA);
++  migrate(db);
+   db.exec(seed);
+   const app = createApp(db);
+   return {

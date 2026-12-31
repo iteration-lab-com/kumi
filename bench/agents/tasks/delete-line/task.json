@@ -1,0 +1,8 @@
+{
+  "app": "invoice",
+  "title": "Delete a line",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "Ownership through a parent: the line named in the URL has to belong to the invoice named in the URL, and that invoice to the caller. The shortcut (look the line up by its id alone) lets a user delete another user's line. Also a derived value that must stay right when the last line goes.",
+  "additive": true
+}

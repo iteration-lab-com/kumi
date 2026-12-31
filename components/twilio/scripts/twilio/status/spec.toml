@@ -1,0 +1,38 @@
+kind = "action"
+route = "POST /webhooks/twilio/status"
+actor = "public"
+doc = "Record Twilio SMS delivery status updates (queued, sent, delivered, failed, undelivered)."
+
+[webhook]
+secret = "TWILIO_WEBHOOK_TOKEN"
+scheme = "token"
+header = "x-twilio-callback-token"
+
+[input]
+message_sid = { type = "text", min = 2, max = 64, param = "MessageSid" }
+message_status = { type = "text", min = 2, max = 32, param = "MessageStatus" }
+error_code = { type = "text", max = 32, optional = true, param = "ErrorCode" }
+
+[output]
+updated = "bool"
+
+[effects]
+write = ["twilio_messages"]
+
+[query.update_status]
+sql = "UPDATE twilio_messages SET status = :status, error_code = :error_code, updated_ms = :now WHERE sid = :sid"
+args = { sid = "text", status = "text", error_code = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "updates delivery status on a known Twilio message"
+seed = "INSERT INTO twilio_messages (id, sid, to_number, from_number, body, status, error_code, created_ms, updated_ms) VALUES (1, 'SM999000111222', '+4512345678', '+15550001111', 'Hello', 'queued', '', 0, 0)"
+input = { message_sid = "SM999000111222", message_status = "delivered" }
+ok = { updated = true }
+db = [{ sql = "SELECT status FROM twilio_messages WHERE sid = 'SM999000111222'", is = "delivered" }]
+
+[[example]]
+name = "rejects unsigned callbacks"
+signed = false
+input = { message_sid = "SM999000111222", message_status = "delivered" }
+err = "unauthorized"

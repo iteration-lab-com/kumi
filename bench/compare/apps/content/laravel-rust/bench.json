@@ -1,0 +1,28 @@
+{
+  "name": "Laravel for Rust",
+  "summary": "Laravel for Rust 0.2 (the laravel-rust crate; axum and tokio underneath, all cores), pages on its web routes (encrypted cookies, a session in a cookie, the CSRF check), SQLite through its database layer (SQLx, ten pooled connections), MiniJinja views with a layout and includes, read from disk, the stylesheet from public/, mimalloc and cargo's default release profile as in its application skeleton, no cache for pages",
+  "prepare": ["./prepare.sh"],
+  "versions": {
+    "rustc": ". ./env.sh && rustc --version",
+    "cargo": ". ./env.sh && cargo --version",
+    "laravel-rust": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | grep '^laravel-rust '",
+    "crates": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | tail -n +2",
+    "underneath": "grep -A1 -E 'name = \"(axum|tokio|sqlx|minijinja|libsqlite3-sys)\"' Cargo.lock | grep -v '^--'"
+  },
+  "build_output": ["target"],
+  "deploy": ["target/release/content-laravel-rust", "resources/views", "public"],
+  "edit": { "file": "src/http/handlers/site.rs", "marker": "bench-edit" },
+  "code": {
+    "files": ["Cargo.toml", "build.rs", "src/**/*.rs", "database/**/*.rs", "resources/views/**/*.html", "tests/*.rs"],
+    "test_files": ["tests/*.rs", "src/testing.rs", "database/seeders/*.rs"]
+  },
+  "notes": {
+    "build": "Cargo's default release profile (no link-time optimisation, 16 codegen units, symbols kept), because that is what the framework's application skeleton and its deployment guide build with; the axum implementation next to it is built with fat LTO, one codegen unit and stripped. The cold build compiles the whole framework and what it is built on (about 400 crates), whichever of its parts the site uses.",
+    "cache": "No cache for pages or fragments: the framework has none for views, and its guides add none. Every figure is every page rendered on every request. Views are read from resources/views at the first use and kept compiled until the server stops.",
+    "session": "The pages are routes of the framework's web group, as its guides write pages, so every response carries an encrypted session cookie and a CSRF token cookie that this site never reads. The session is kept in the cookie (the framework's driver when none is named) and not in the database (what its skeleton names), because the SPEC lets nothing be written to the site's database. /ping is outside the group.",
+    "size": "The binary, resources/views (read at run time) and public/ (the stylesheet). The binary is not stripped, as the skeleton leaves it.",
+    "toolchain": "Built with Rust 1.99.1, the oldest release the framework accepts; the other Rust implementations are built with the toolchain the repository pins.",
+    "sqlite": "Set through the framework's database URL: journal_mode=WAL, synchronous=NORMAL, busy_timeout=5000. SQLx's SQLite driver also sets foreign_keys=ON on every connection (its default) and keeps a statement cache per connection. Nothing else.",
+    "code": "Counted: Cargo.toml, build.rs, src/, database/, resources/views/ and tests/. The test seed (database/seeders) and src/testing.rs count as tests. Cargo.lock and public/site.css (the shared stylesheet) are not counted."
+  }
+}

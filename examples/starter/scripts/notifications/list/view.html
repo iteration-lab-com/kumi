@@ -1,0 +1,13 @@
+<div data-live>
+<h1>Notifications{% if unread %} ({{ unread }} unread){% end %}</h1>
+{% if unread %}<form method="post" action="/notifications/read-all"><button>Mark all as read</button></form>{% end %}
+{% if items %}<ul class="notifications">
+  {% for n in items %}<li{% if not n.read_ms %} class="unread"{% end %}>
+    {% if n.link %}<a href="{{ n.link }}">{{ n.title }}</a>{% else %}{{ n.title }}{% end %}
+    <small>{{ n.created_ms | datetime }}</small>
+    {% if not n.read_ms %}<form method="post" action="/notifications/{{ n.id }}/read"><button>Mark as read</button></form>{% end %}
+  </li>
+  {% end %}</ul>{% end %}
+{% if not items %}<p>Nothing yet.</p>{% end %}
+</div>
+<p><a href="/notifications/settings">Choose what also comes by mail</a></p>

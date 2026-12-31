@@ -1,0 +1,33 @@
+kind = "page"
+route = "GET /comments/:kind/:id"
+actor = "user"
+title = "Comments"
+layout = "main"
+doc = "The comments on one thing, oldest first, with the form that adds one. Updates by itself when a comment is added or removed."
+# A comment for this id wakes the page; one for another id does not.
+watch = ["comments.subject_id = input.id"]
+
+[input]
+kind = { type = "text", min = 1, max = 40 }
+id = { type = "int", min = 1 }
+
+[output]
+comments = "rows:comments"
+kind = "text"
+id = "int"
+
+[effects]
+read = ["comments"]
+
+[query.comments]
+sql = "SELECT id, user_id, body, created_ms, (user_id = :me) AS mine FROM comments WHERE subject_kind = :kind AND subject_id = :id AND deleted_ms IS NULL ORDER BY id LIMIT 200"
+args = { me = "int", kind = "text", id = "int" }
+cols = { mine = "bool" }
+returns = "many"
+
+[[example]]
+name = "as copied, nobody reads a thread: the app has not said who may see what"
+seed = "INSERT INTO comments (id, subject_kind, subject_id, user_id, body, created_ms, deleted_ms) VALUES (1, 'invoice', 17, 1, 'Sent the reminder today', 1800000000000, NULL);"
+actor = { id = 1 }
+input = { kind = "invoice", id = 17 }
+err = "forbidden"

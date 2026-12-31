@@ -1,0 +1,10 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Merge duplicate customer records",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "Atomic FK reassignment + delete in one transaction, self-merge rejection, cross-owner isolation on both source and target, and concurrency safety.",
+  "additive": true,
+  "serve": "all-cores"
+}

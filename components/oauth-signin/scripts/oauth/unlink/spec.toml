@@ -1,0 +1,38 @@
+kind = "action"
+route = "POST /oauth/identities/:id/remove"
+actor = "user"
+doc = "Remove one of the caller's own outside accounts: it no longer signs in as them."
+redirect = "/account/sign-in"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+removed = "bool"
+
+[errors]
+not_found = { status = 404, message = "That is not one of your accounts." }
+
+[effects]
+write = ["oauth_identities"]
+
+[query.remove]
+sql = "DELETE FROM oauth_identities WHERE id = :id AND user_id = :user_id"
+args = { id = "int", user_id = "int" }
+returns = "exec"
+
+[[example]]
+name = "removes the caller's own"
+seed = "INSERT INTO oauth_identities (id, user_id, provider, subject, email, created_ms) VALUES (1, 7, 'google', 'g-1', 'ada@example.com', 0), (2, 8, 'github', '4711', 'grace@example.com', 0)"
+actor = { id = 7 }
+input = { id = 1 }
+ok = { removed = true }
+db = [{ sql = "SELECT id FROM oauth_identities", is = 2 }]
+
+[[example]]
+name = "someone else's is not there to remove"
+seed = "INSERT INTO oauth_identities (id, user_id, provider, subject, email, created_ms) VALUES (2, 8, 'github', '4711', 'grace@example.com', 0)"
+actor = { id = 7 }
+input = { id = 2 }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM oauth_identities", is = 1 }]

@@ -1,0 +1,9 @@
+<%- include("partials/header", { title: `Search: ${q} | Field Notes` }) -%>
+<h1>Search: <%= q %></h1>
+<% for (const card of cards) { -%>
+<%- include("partials/card", { card }) -%>
+<% } -%>
+<% if (cards.length === 0) { -%>
+<p class="empty">No articles.</p>
+<% } -%>
+<%- include("partials/footer") -%>

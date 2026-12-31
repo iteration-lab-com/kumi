@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Field Notes{% if paging.page > 1 %}, page {{ paging.page }}{% endif %}{% endblock %}
+{% block content -%}
+<h1>Latest articles</h1>
+{% for card in cards -%}
+{% include "_card.html" -%}
+{% endfor -%}
+{% include "_pages.html" -%}
+{% endblock %}

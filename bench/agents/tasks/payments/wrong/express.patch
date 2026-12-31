@@ -1,0 +1,82 @@
+diff --git a/migrations/0002_payments.sql b/migrations/0002_payments.sql
+new file mode 100644
+index 0000000..62f41d1
+--- /dev/null
++++ b/migrations/0002_payments.sql
+@@ -0,0 +1,7 @@
++CREATE TABLE payments (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  amount INTEGER NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX payments_invoice ON payments (invoice_id);
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..e092776 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -42,6 +42,34 @@ function invoices(db) {
+     return { id, line_id, total };
+   });
+ 
++  const payable = db.prepare(
++    `SELECT status, total, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id) AS paid
++     FROM invoices WHERE id = ? AND owner_id = ?`,
++  );
++  const insertPayment = db.prepare("INSERT INTO payments (invoice_id, amount, created_ms) VALUES (?, ?, ?)");
++  const markPaid = db.prepare("UPDATE invoices SET status = 'paid' WHERE id = ?");
++  const pay = (id, owner, amount, now) => {
++    const invoice = payable.get(id, owner);
++    if (!invoice) return "not_found";
++    if (invoice.status !== "sent") return "not_payable";
++    const paid = invoice.paid + amount;
++    if (paid > invoice.total) return "overpaid";
++    const payment_id = insertPayment.run(id, amount, now).lastInsertRowid;
++    if (paid === invoice.total) markPaid.run(id);
++    return { id, payment_id, paid, status: paid === invoice.total ? "paid" : "sent" };
++  };
++
++  router.post("/:id/payments", express.json(), (req, res) => {
++    if (!/^\d+$/.test(req.params.id)) return notFound(res);
++    const { amount } = req.body ?? {};
++    if (!Number.isSafeInteger(amount) || amount < 1) return invalid(res, "amount: must be a number of at least 1");
++    const result = pay(Number(req.params.id), req.actor, amount, Date.now());
++    if (result === "not_found") return notFound(res);
++    if (result === "not_payable") return res.status(409).json({ error: "not_payable", message: "Only a sent invoice takes payments." });
++    if (result === "overpaid") return res.status(409).json({ error: "overpaid", message: "That is more than is left to pay." });
++    res.json(result);
++  });
++
+   router.get("/", (req, res) => {
+     const { limit = "20" } = req.query;
+     if (typeof limit !== "string" || !/^\d+$/.test(limit) || !inRange(Number(limit), 1, 100)) {
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..afac96c 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -21,6 +21,7 @@ function setup(seed = TWO_USERS) {
+   db.exec(seed);
+   const app = createApp(db);
+   return {
++    app,
+     /** One value straight from the database, to see what a request left behind. */
+     value: (sql) => db.prepare(sql).pluck().get(),
+     get(url, actor, accept = "application/json") {
+@@ -125,3 +126,17 @@ test("a failure after the insert leaves no line and the old total", async (t0) =
+   assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ });
++
++test("a payment is recorded up to the total and no further", async () => {
++  const t = setup();
++  const pay = (invoice, amount, actor = 7) => request(t.app).post(`/invoices/${invoice}/payments`).set("x-kumi-actor", `${actor}:user`).send({ amount });
++  const res = await pay(1, 153000);
++  assert.equal(res.status, 200);
++  assert.equal(res.text, '{"id":1,"payment_id":1,"paid":153000,"status":"sent"}');
++  assert.equal((await pay(1, 451)).body.error, "overpaid");
++  assert.equal((await pay(1, 450)).body.status, "paid");
++  assert.equal((await pay(1, 1)).body.error, "not_payable");
++  assert.equal((await pay(2, 1)).status, 404);
++  assert.equal((await pay(3, 0)).status, 422);
++  assert.equal(t.value("SELECT COUNT(*) FROM payments"), 2);
++});

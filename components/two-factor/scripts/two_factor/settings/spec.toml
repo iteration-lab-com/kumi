@@ -1,0 +1,49 @@
+kind = "page"
+route = "GET /account/two-factor"
+actor = "user"
+title = "Second step at sign-in"
+layout = "main"
+doc = "Whether the caller has a second step at sign-in, how many recovery codes they have left, and the buttons that turn it on and off."
+
+[input]
+
+[output]
+on = "bool"
+recovery_left = "int"
+
+[effects]
+read = ["two_factor", "two_factor_recovery"]
+
+[query.mine]
+sql = "SELECT confirmed_ms FROM two_factor WHERE user_id = :user_id AND confirmed_ms IS NOT NULL"
+args = { user_id = "int" }
+returns = "one?"
+
+[query.left]
+sql = "SELECT COUNT(*) FROM two_factor_recovery WHERE user_id = :user_id AND used_ms IS NULL"
+args = { user_id = "int" }
+returns = "scalar:int"
+
+[[example]]
+name = "off: the button that begins"
+actor = { id = 7 }
+input = {}
+ok = { on = false, recovery_left = 0 }
+html_contains = ["data-two-factor-begin", "/static/two_factor.js"]
+html_lacks = ["Turn it off"]
+
+[[example]]
+name = "on: how many recovery codes are left, and never the secret"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_recovery (id, user_id, code_hash, used_ms) VALUES (1, 7, '3a16749b6261edc03320f7325cb854f5d32fbdd79ec4850136b0add4e9091312', NULL), (2, 7, 'another', NULL), (3, 8, 'someone-elses', NULL);"
+actor = { id = 7 }
+input = {}
+ok = { on = true, recovery_left = 2 }
+html_contains = ["2 recovery codes", "Turn it off"]
+html_lacks = ["GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"]
+
+[[example]]
+name = "begun and not confirmed is off"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', NULL, 0, 0);"
+actor = { id = 7 }
+input = {}
+ok = { on = false, recovery_left = 0 }

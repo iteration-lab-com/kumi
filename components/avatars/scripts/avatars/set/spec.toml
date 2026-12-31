@@ -1,0 +1,63 @@
+kind = "action"
+route = "POST /account/avatar"
+actor = "user"
+doc = "Set the caller's own picture: a PNG, JPEG, GIF or WebP of at most one megabyte. The picture before it is let go."
+redirect = "/account/avatar"
+form = "avatars/show"
+limit = "20/hour per actor"
+
+[input]
+picture = { type = "file", max_bytes = 1000000, accept = ["image/png", "image/jpeg", "image/gif", "image/webp"] }
+
+[output]
+picture = "int"
+
+[effects]
+write = ["avatars"]
+files = true
+
+[query.mine]
+sql = "SELECT file FROM avatars WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "scalar:int?"
+
+[query.first]
+sql = "INSERT INTO avatars (user_id, file, updated_ms) VALUES (:user_id, :file, :now)"
+args = { user_id = "int", file = "int", now = "int" }
+returns = "exec"
+
+[query.replace]
+sql = "UPDATE avatars SET file = :file, updated_ms = :now WHERE user_id = :user_id"
+args = { file = "int", now = "int", user_id = "int" }
+returns = "exec"
+
+[[example]]
+name = "a first picture is kept and is the caller's"
+actor = { id = 7 }
+input = { picture = { name = "me.png", base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" } }
+now = 1800000000000
+ok = {}
+db = [
+  { sql = "SELECT COUNT(*) FROM avatars WHERE user_id = 7 AND updated_ms = 1800000000000", is = 1 },
+  { sql = "SELECT COUNT(*) FROM kumi_files f JOIN avatars a ON a.file = f.id WHERE f.type = 'image/png' AND a.user_id = 7", is = 1 },
+]
+
+[[example]]
+name = "another picture takes the place of the one before, for the caller only"
+seed = "INSERT INTO avatars (user_id, file, updated_ms) VALUES (7, 4242, 0), (8, 4343, 0)"
+actor = { id = 7 }
+input = { picture = { name = "me.png", base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" } }
+ok = {}
+db = [
+  { sql = "SELECT COUNT(*) FROM avatars WHERE user_id = 7 AND file != 4242", is = 1 },
+  { sql = "SELECT file FROM avatars WHERE user_id = 8", is = 4343 },
+  { sql = "SELECT COUNT(*) FROM avatars", is = 2 },
+]
+
+[[example]]
+name = "what is called a picture and is none is not taken"
+actor = { id = 7 }
+input = { picture = { name = "me.png", type = "image/png", text = "<svg onload=alert(1)>" } }
+err = "invalid"
+html_contains = ["name=\"picture\""]
+db = [{ sql = "SELECT COUNT(*) FROM kumi_files", is = 0 }]

@@ -1,0 +1,34 @@
+diff --git a/app/controllers/reports_controller.rb b/app/controllers/reports_controller.rb
+new file mode 100644
+index 0000000..47b64ea
+--- /dev/null
++++ b/app/controllers/reports_controller.rb
+@@ -0,0 +1,15 @@
++class ReportsController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def sla_breaches
++    due_at = "tickets.created_at + sla_policies.resolve_hours * 3600000"
++    tickets = Ticket.visible_to(actor).where.not(status: "closed").includes(:assignee)
++      .joins("JOIN sla_policies ON sla_policies.org_id = tickets.org_id AND sla_policies.priority = tickets.priority")
++      .where("#{due_at} < ?", Ticket.now)
++      .select("tickets.*, #{due_at} AS due_at").order("due_at", "tickets.id")
++    breaches = tickets.map do |ticket|
++      { id: ticket.id, subject: ticket.subject, priority: ticket.priority, assignee_name: ticket.assignee&.name, due_at: ticket.due_at }
++    end
++    render json: { breaches: }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..26b9c83 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "reports/sla-breaches", to: "reports#sla_breaches"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

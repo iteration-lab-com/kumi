@@ -1,0 +1,56 @@
+kind = "action"
+route = "POST /notifications/settings/confirm"
+actor = "user"
+doc = "Confirm the address a kind of notification is mailed to, with the code that was mailed there. From then on that kind is mailed."
+redirect = "/notifications/settings"
+form = "notifications/settings"
+# A code is what someone would guess at.
+limit = "10/minute per actor"
+
+[input]
+kind = { type = "text", min = 1, max = 60, trim = true }
+code = { type = "text", min = 1, max = 100, trim = true, secret = true }
+
+[output]
+confirmed = "bool"
+
+[errors]
+wrong_code = { status = 422, message = "That is not the code that was mailed for this kind." }
+
+[effects]
+write = ["notification_mail"]
+
+# The caller's own row, by the code's hash: a code mailed for another user or another kind is no code here.
+[query.confirm]
+sql = "UPDATE notification_mail SET confirmed_ms = :now, confirm_hash = NULL WHERE user_id = :user_id AND kind = :kind AND confirm_hash = :confirm_hash"
+args = { now = "int", user_id = "int", kind = "text", confirm_hash = "text" }
+returns = "exec"
+
+# The stored hash is the SHA-256 of the code 0123456789abcdef0123456789abcdef.
+[[example]]
+name = "the mailed code confirms the address, once"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirm_hash) VALUES (1, 'invoice.paid', 'ada@example.com', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9')"
+input = { kind = "invoice.paid", code = " 0123456789abcdef0123456789abcdef " }
+now = 1800000000000
+ok = { confirmed = true }
+db = [{ sql = "SELECT confirmed_ms || ' ' || COALESCE(confirm_hash, 'used') FROM notification_mail WHERE user_id = 1", is = "1800000000000 used" }]
+
+[[example]]
+name = "another code confirms nothing"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirm_hash) VALUES (1, 'invoice.paid', 'ada@example.com', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9')"
+input = { kind = "invoice.paid", code = "ffffffffffffffffffffffffffffffff" }
+err = "wrong_code"
+db = [{ sql = "SELECT COUNT(*) FROM notification_mail WHERE confirmed_ms IS NULL", is = 1 }]
+
+[[example]]
+name = "a code mailed for someone else, or for another kind, is no code here"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirm_hash) VALUES (2, 'invoice.paid', 'victim@example.com', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9'), (1, 'comment', 'ada@example.com', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9')"
+input = { kind = "invoice.paid", code = "0123456789abcdef0123456789abcdef" }
+err = "wrong_code"
+db = [{ sql = "SELECT COUNT(*) FROM notification_mail WHERE confirmed_ms IS NULL", is = 2 }]
+
+[[example]]
+name = "the stored hash is not the code"
+seed = "INSERT INTO notification_mail (user_id, kind, email, confirm_hash) VALUES (1, 'invoice.paid', 'ada@example.com', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9')"
+input = { kind = "invoice.paid", code = "3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9" }
+err = "wrong_code"

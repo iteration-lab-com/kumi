@@ -1,0 +1,62 @@
+kind = "job"
+schedule = "every 15m"
+doc = "Poll Expo push receipts for pending tickets and deactivate unregistered devices."
+
+[output]
+delivered = "int"
+failed = "int"
+
+[errors]
+expo_failed = { status = 502, message = "Expo receipt polling failed." }
+
+[effects]
+write = ["expo_push_tokens", "expo_push_tickets"]
+http = [{ host = "exp.host", secret = "EXPO_ACCESS_TOKEN", optional = true, answer = { status = 200, body = '{"data":{}}' } }]
+
+[query.pending_tickets]
+sql = "SELECT id, token_id, ticket_id FROM expo_push_tickets WHERE status = 'pending' ORDER BY created_ms ASC LIMIT 100"
+returns = "many"
+
+[query.mark_ticket]
+sql = "UPDATE expo_push_tickets SET status = :status, error = :error, checked_ms = :now WHERE id = :id"
+args = { id = "int", status = "text", error = "text", now = "int" }
+returns = "exec"
+
+[query.deactivate_token]
+sql = "UPDATE expo_push_tokens SET active = 0, updated_ms = :now WHERE id = :id"
+args = { id = "int", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "marks delivered receipts and deactivates unregistered devices"
+seed = """
+INSERT INTO expo_push_tokens (id, user_id, token, platform, active, created_ms, updated_ms) VALUES
+  (1, 7, 'ExponentPushToken[good-token-111111]', 'ios', 1, 0, 0),
+  (2, 7, 'ExponentPushToken[dead-token-222222]', 'android', 1, 0, 0);
+INSERT INTO expo_push_tickets (id, token_id, ticket_id, status, error, created_ms) VALUES
+  (10, 1, 'tkt_ok', 'pending', '', 1000),
+  (11, 2, 'tkt_dead', 'pending', '', 1000);
+"""
+http = [{ status = 200, body = '{"data":{"tkt_ok":{"status":"ok"},"tkt_dead":{"status":"error","message":"gone","details":{"error":"DeviceNotRegistered"}}}}' }]
+ok = { delivered = 1, failed = 1 }
+http_sent = 1
+db = [
+  { sql = "SELECT status FROM expo_push_tickets WHERE id = 10", is = "delivered" },
+  { sql = "SELECT status FROM expo_push_tickets WHERE id = 11", is = "error" },
+  { sql = "SELECT active FROM expo_push_tokens WHERE id = 2", is = 0 },
+]
+
+[[example]]
+name = "skips HTTP when no tickets are pending"
+ok = { delivered = 0, failed = 0 }
+http_sent = 0
+
+[[example]]
+name = "fails cleanly when Expo receipt API returns an error"
+seed = """
+INSERT INTO expo_push_tokens (id, user_id, token, platform, active, created_ms, updated_ms) VALUES (1, 7, 'ExponentPushToken[good-token-111111]', 'ios', 1, 0, 0);
+INSERT INTO expo_push_tickets (id, token_id, ticket_id, status, error, created_ms) VALUES (10, 1, 'tkt_err', 'pending', '', 1000);
+"""
+http = [{ status = 503, body = 'unavailable' }]
+err = "expo_failed"
+http_sent = 1

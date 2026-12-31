@@ -1,0 +1,35 @@
+kind = "page"
+route = "GET /account/sign-in"
+actor = "user"
+title = "Ways to sign in"
+layout = "main"
+doc = "The outside accounts tied to the caller, with the buttons that tie another and remove one."
+
+[input]
+
+[output]
+identities = "rows:mine"
+
+[effects]
+read = ["oauth_identities"]
+
+[query.mine]
+sql = "SELECT id, provider, email, created_ms FROM oauth_identities WHERE user_id = :user_id ORDER BY id"
+args = { user_id = "int" }
+returns = "many"
+
+[[example]]
+name = "lists the caller's own, and nobody else's"
+seed = "INSERT INTO oauth_identities (id, user_id, provider, subject, email, created_ms) VALUES (1, 7, 'google', 'g-1', 'ada@example.com', 0), (2, 8, 'github', '4711', 'grace@example.com', 0)"
+actor = { id = 7 }
+input = {}
+ok = { identities = 1 }
+html_contains = ["google", "ada@example.com", "/oauth/identities/1/remove", "data-oauth-provider=\"github\""]
+html_lacks = ["grace@example.com", "/oauth/identities/2/remove"]
+
+[[example]]
+name = "none yet"
+actor = { id = 9 }
+input = {}
+ok = { identities = 0 }
+html_contains = ["No outside account is tied to yours."]

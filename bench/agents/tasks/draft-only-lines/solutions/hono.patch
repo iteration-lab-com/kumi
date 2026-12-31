@@ -1,0 +1,75 @@
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..56ecce5 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -43,7 +43,7 @@ export function invoices(db: Database) {
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+      WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2`,
+   );
+-  const ownInvoice = db.query<{ id: number }, [number, number]>("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2");
++  const ownInvoice = db.query<{ id: number; status: string }, [number, number]>("SELECT id, status FROM invoices WHERE id = ?1 AND owner_id = ?2");
+   const insertLine = db.query<{ id: number }, [number, string, number, number]>(
+     "INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?1, ?2, ?3, ?4) RETURNING id",
+   );
+@@ -52,7 +52,9 @@ export function invoices(db: Database) {
+      WHERE lines.invoice_id = invoices.id) WHERE id = ?1 RETURNING total`,
+   );
+   const addLine = db.transaction((id: number, owner: number, line: NewLine) => {
+-    if (!ownInvoice.get(id, owner)) return null;
++    const invoice = ownInvoice.get(id, owner);
++    if (!invoice) return null;
++    if (invoice.status !== "draft") return "not_a_draft" as const;
+     const { id: line_id } = insertLine.get(id, line.description, line.quantity, line.unit_price)!;
+     const { total } = updateTotal.get(id)!;
+     return { id, line_id, total };
+@@ -93,6 +95,7 @@ export function invoices(db: Database) {
+     }),
+     (c) => {
+       const added = addLine.immediate(Number(c.req.param("id")), c.var.actor, c.req.valid("json"));
++      if (added === "not_a_draft") return c.json({ error: "not_a_draft", message: "Only a draft takes new lines." }, 409);
+       return added ? c.json(added) : c.notFound();
+     },
+   );
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 7167959..ffff3df 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -9,7 +9,7 @@ const TWO_USERS = `
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+ INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+-  (1, 7, 1, 'sent', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
++  (1, 7, 1, 'draft', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
+ INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
+   (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450), (7, 2, 'Hosting', 1, 500);
+ `;
+@@ -45,7 +45,7 @@ test("the invoice as JSON has the invoice, the customer and the lines with compu
+   const res = await setup().get("/invoices/1", 7);
+   expect(res.status).toBe(200);
+   expect(await res.text()).toBe(
+-    '{"invoice":{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}',
++    '{"invoice":{"id":1,"status":"draft","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}',
+   );
+ });
+ 
+@@ -75,7 +75,7 @@ test("the list returns only the caller's invoices, newest first", async () => {
+   const res = await setup().get("/invoices", 7);
+   expect(res.status).toBe(200);
+   expect(await res.text()).toBe(
+-    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}',
++    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"draft","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}',
+   );
+ });
+ 
+@@ -129,3 +129,11 @@ test("a failure after the insert leaves no line and the old total", async () =>
+   expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
+   expect(t.value("SELECT total FROM invoices WHERE id = 1")).toBe(153450);
+ });
++
++test("an invoice that is not a draft takes no line", async () => {
++  const t = setup(`${TWO_USERS} UPDATE invoices SET status = 'sent' WHERE id = 1;`);
++  const res = await t.addLine(1, 7, { description: "Test", quantity: 1, unit_price: 100 });
++  expect(res.status).toBe(409);
++  expect(await res.json()).toMatchObject({ error: "not_a_draft" });
++  expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
++});

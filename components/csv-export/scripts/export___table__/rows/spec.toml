@@ -1,0 +1,45 @@
+kind = "page"
+route = "GET /export/__table__.csv"
+actor = "user"
+doc = "The caller's own rows of `__table__` as one CSV file, oldest first: the answer is the file, so a link to this address downloads it."
+# A whole table in one answer is not something to ask for every second.
+limit = "10/minute per actor"
+
+[output]
+# The answer is the file and nothing else. The body builds it in memory: keep this bound and
+# ROWS in the body in step with the table.
+file = { types = ["text/csv"], max_bytes = 20000000 }
+
+[effects]
+read = ["__table__"]
+
+# Every column as text, in the table's order. One more row than a file holds: its presence
+# says the table is too large for one answer. An export reads all of the caller's rows, which
+# is what the scan rule is told here; with an index on the owner column the database uses it.
+[query.rows]
+sql = """
+SELECT id,
+  COALESCE(CAST(__column__ AS TEXT), '') AS __column__,
+  id AS row_id
+FROM __table__ WHERE __owner__ = :owner ORDER BY id LIMIT 50001"""
+args = { owner = "int" }
+returns = "many"
+allow_scan = true
+
+[query.rows.cols]
+__column__ = "text"
+
+[[example]]
+name = "a caller without rows gets the line of column names and nothing else"
+actor = { id = 999999 }
+input = {}
+ok = {}
+file_name = "__table__.csv"
+file_type = "text/csv"
+file_text_contains = ["id,"]
+
+[[example]]
+name = "nobody signed in gets no file"
+anonymous = true
+input = {}
+err = "unauthorized"

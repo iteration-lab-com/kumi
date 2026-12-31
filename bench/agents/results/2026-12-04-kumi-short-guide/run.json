@@ -1,0 +1,88 @@
+{
+  "started": "2026-12-04T03:18:45Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": null,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "codex",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "model"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "accountant-role",
+      "copy-lines",
+      "create-invoice",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "payments",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "kumi"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "codex:gpt-6-luna": {
+      "runner": "codex",
+      "version": "codex-cli 0.166.0"
+    },
+    "claude:claude-haiku-5-5": {
+      "runner": "claude",
+      "version": "2.1.325 (Claude Code)"
+    },
+    "claude:claude-sonnet-5-5": {
+      "runner": "claude",
+      "version": "2.1.325 (Claude Code)"
+    },
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.166.0"
+    },
+    "claude:claude-opus-5-5": {
+      "runner": "claude",
+      "version": "2.1.325 (Claude Code)"
+    }
+  },
+  "note": "Kumi only, with two things changed since results/2026-12-03: the framework's short guide in the prompt instead of the complete one, and a checker that says more (an example may show a refused input, a seed is held to the invariants before the call, 401 and 403 have one name each, more fix lines). The same twelve tasks, one attempt per model; to be read beside the Kumi rows of that run. It cannot say which of the two changes did what.",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-04T03:18:45Z",
+      "load": [
+        8.45,
+        12.22,
+        13.95
+      ],
+      "models": [
+        "codex:gpt-6-luna",
+        "claude:claude-haiku-5-5",
+        "claude:claude-sonnet-5-5",
+        "codex:gpt-6.2-sol",
+        "claude:claude-opus-5-5"
+      ],
+      "to_run": 60
+    }
+  ],
+  "beside": "../2026-12-03"
+}

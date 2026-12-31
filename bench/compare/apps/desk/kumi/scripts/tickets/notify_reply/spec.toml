@@ -1,0 +1,45 @@
+kind = "job"
+doc = "Record a notification row for a newly posted ticket reply."
+
+[input]
+ticket_id = { type = "int", min = 1 }
+reply_id = { type = "int", min = 1 }
+
+[effects]
+read = ["tickets", "replies", "users"]
+write = ["notifications"]
+
+[query.target]
+sql = """
+SELECT users.email AS customer_email, authors.role AS author_role
+FROM replies
+JOIN tickets ON tickets.id = replies.ticket_id
+JOIN users ON users.id = tickets.customer_id
+JOIN users AS authors ON authors.id = replies.author_id
+WHERE replies.id = :reply_id AND replies.ticket_id = :ticket_id
+"""
+args = { reply_id = "int", ticket_id = "int" }
+returns = "one?"
+
+[query.record]
+sql = """
+INSERT INTO notifications (ticket_id, reply_id, recipient_email, sent_ms)
+VALUES (:ticket_id, :reply_id, :recipient_email, :sent_ms)
+ON CONFLICT(reply_id) DO NOTHING
+"""
+args = { ticket_id = "int", reply_id = "int", recipient_email = "text", sent_ms = "int" }
+returns = "exec"
+
+[[example]]
+name = "agent reply notifies the customer"
+fixtures = ["users", "tickets"]
+input = { ticket_id = 3, reply_id = 3 }
+ok = {}
+db = [{ sql = "SELECT recipient_email FROM notifications WHERE reply_id = 3", is = "customer1@example.com" }]
+
+[[example]]
+name = "customer reply notifies support"
+fixtures = ["users", "tickets"]
+input = { ticket_id = 1, reply_id = 1 }
+ok = {}
+db = [{ sql = "SELECT recipient_email FROM notifications WHERE reply_id = 1", is = "support@example.com" }]

@@ -1,0 +1,42 @@
+kind = "job"
+schedule = "every 1m"
+doc = "Bring the full-text table in step with __table__: forget rows that are gone or whose text changed, and take in the ones it does not hold. Each run reads both tables once."
+
+[input]
+
+[output]
+added = "int"
+removed = "int"
+
+[effects]
+read = ["__table__"]
+write = ["__table___search"]
+
+# Each of the three reads a whole table: that is what bringing two tables in step is, once a
+# minute, by a job. (README "Found at once" has the way without it.)
+[query.forget_gone]
+sql = "DELETE FROM __table___search WHERE rowid NOT IN (SELECT id FROM __table__)"
+returns = "exec"
+allow_scan = true
+
+[query.forget_changed]
+sql = "DELETE FROM __table___search WHERE rowid IN (SELECT s.rowid FROM __table___search s JOIN __table__ t ON t.id = s.rowid WHERE s.__field__ IS NOT COALESCE(t.__field__, ''))"
+returns = "exec"
+allow_scan = true
+
+[query.take_in]
+sql = "INSERT INTO __table___search (rowid, __field__) SELECT id, COALESCE(__field__, '') FROM __table__ WHERE id NOT IN (SELECT rowid FROM __table___search)"
+returns = "exec"
+allow_scan = true
+
+[[example]]
+name = "nothing to do in an empty table"
+input = {}
+ok = { added = 0, removed = 0 }
+
+[[example]]
+name = "what the index holds of a row that is gone is forgotten"
+seed = "INSERT INTO __table___search (rowid, __field__) VALUES (999999, 'northwind traders')"
+input = {}
+ok = { added = 0, removed = 1 }
+db = [{ sql = "SELECT COUNT(*) FROM __table___search", is = 0 }]

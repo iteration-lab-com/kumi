@@ -1,0 +1,30 @@
+{
+  "name": "Next.js (Node)",
+  "summary": "Next.js 16.5 (App Router) on Node 26, better-sqlite3, TypeScript: a Route Handler file per endpoint, a test file per domain, the tsconfig of create-next-app",
+  "versions": {
+    "node": "node --version",
+    "nextjs": "grep -A1 '\"node_modules/next\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "typescript": "grep -A1 '\"node_modules/typescript\"' package-lock.json | grep version",
+    "eslint": "grep -A1 '\"node_modules/eslint\"' package-lock.json | grep version",
+    "vitest": "grep -A1 '\"node_modules/vitest\"' package-lock.json | grep version",
+    "sqlite": "node -e 'console.log(\"SQLite \" + require(\"better-sqlite3\")(\":memory:\").prepare(\"select sqlite_version()\").pluck().get())'"
+  },
+  "build_output": ["node_modules/.vite", "node_modules/.vite-temp", "node_modules", ".next", "next-env.d.ts", "tsconfig.tsbuildinfo"],
+  "loop_output": [".next", "next-env.d.ts", "tsconfig.tsbuildinfo", "node_modules/.vite", "node_modules/.vite-temp"],
+  "deploy": [".next/standalone", "cluster.mjs", { "which": "node" }],
+  "edit": { "file": "app/g00/s000/[id]/route.ts", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "next.config.ts", "vitest.config.mts", "cluster.mjs", "app/**/*.ts", "app/**/*.tsx", "lib/*.ts", "test/*.ts"],
+    "test_files": ["vitest.config.mts", "test/*.ts"]
+  },
+  "notes": {
+    "layout": "The folders of `app/` are the router, so every endpoint is a file of its own (`app/<domain>/<endpoint>/[id]/route.ts`); the tests of a domain are one file.",
+    "check": "`check.sh` is `next typegen` (the route types), `tsc --noEmit` and ESLint with `eslint-config-next` over the project. The type check is incremental (`incremental` is in the tsconfig `create-next-app` writes): after an edit to one file it reuses what it stored for the others. A cold check has no such store.",
+    "check_one": "There is no narrower type check: TypeScript checks a project. `check-one.sh` is the incremental `tsc --noEmit` over the project and ESLint on the edited endpoint's folder alone; it does not write the route types again, which an edit to a handler does not change.",
+    "test_one": "`vitest run test/<domain>.test.ts`: the edited endpoint's domain, 75 tests. Vitest has no build step; it transforms the files a test file imports.",
+    "tests": "`vitest run` runs the test files in parallel worker processes, its default. Each test opens a new in-memory SQLite database and calls the Route Handler as a function.",
+    "build": "Only the six-endpoint sample is ever built (`npm ci`, `next build`). The sweep over the sizes never builds: checks and tests work from the sources. To see an edit in the production server takes `next build` again, which no row of the sweep includes.",
+    "code": "Counted: package.json, next.config.ts, vitest.config.mts, cluster.mjs, app/, lib/ and test/. Not counted: package-lock.json, schema.sql, and tsconfig.json and eslint.config.mjs, which are the files `create-next-app` generates, unchanged."
+  }
+}

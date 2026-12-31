@@ -1,0 +1,46 @@
+diff --git a/src/app.ts b/src/app.ts
+index dba336e..cf7dd26 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -3,6 +3,7 @@ import { Hono } from "hono";
+ import { HTTPException } from "hono/http-exception";
+ import { type Env, requireActor } from "./auth";
+ import { invalid, notFound } from "./errors";
++import { reports } from "./reports";
+ import { tickets } from "./tickets";
+ 
+ export function createApp(db: Database) {
+@@ -10,6 +11,7 @@ export function createApp(db: Database) {
+   app.get("/ping", (c) => c.json({ ok: true }));
+   app.use(requireActor(db));
+   app.route("/tickets", tickets(db));
++  app.route("/reports", reports(db));
+   app.notFound(notFound);
+   app.onError((error, c) => {
+     // A body that is not JSON: Hono's validator throws a 400. Answer it in this API's error shape.
+diff --git a/src/reports.ts b/src/reports.ts
+new file mode 100644
+index 0000000..e7e05ae
+--- /dev/null
++++ b/src/reports.ts
+@@ -0,0 +1,20 @@
++import type { Database } from "bun:sqlite";
++import { Hono } from "hono";
++import { type Env, requireRole } from "./auth";
++
++/** The routes under /reports, on the given database. */
++export function reports(db: Database) {
++  const app = new Hono<Env>();
++  app.use(requireRole("admin"));
++
++  const workload = db.query<{ id: number; name: string; open: number; urgent: number }, [number]>(
++    `SELECT users.id, users.name, COUNT(tickets.id) AS open, COUNT(CASE WHEN tickets.priority = 'urgent' THEN 1 END) AS urgent
++     FROM users LEFT JOIN tickets ON tickets.assignee_id = users.id AND tickets.status != 'closed'
++     WHERE users.org_id = ?1 AND users.role = 'agent'
++     GROUP BY users.id, users.name ORDER BY COUNT(tickets.id) DESC, users.id`,
++  );
++
++  app.get("/workload", (c) => c.json({ agents: workload.all(c.var.actor.org_id) }));
++
++  return app;
++}

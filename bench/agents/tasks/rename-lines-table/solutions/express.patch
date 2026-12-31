@@ -1,0 +1,84 @@
+diff --git a/migrations/0002_rename_lines.sql b/migrations/0002_rename_lines.sql
+new file mode 100644
+index 0000000..59e8e3c
+--- /dev/null
++++ b/migrations/0002_rename_lines.sql
+@@ -0,0 +1,3 @@
++ALTER TABLE lines RENAME TO invoice_lines;
++DROP INDEX lines_invoice;
++CREATE INDEX invoice_lines_invoice ON invoice_lines (invoice_id);
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..3a6c8dc 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -22,7 +22,7 @@ function invoices(db) {
+   );
+   const findLines = db.prepare(
+     `SELECT id, description, quantity, unit_price, quantity * unit_price AS amount
+-     FROM lines WHERE invoice_id = ? ORDER BY id`,
++     FROM invoice_lines WHERE invoice_id = ? ORDER BY id`,
+   );
+   const listInvoices = db.prepare(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+@@ -30,10 +30,10 @@ function invoices(db) {
+      WHERE invoices.owner_id = ? ORDER BY invoices.id DESC LIMIT ?`,
+   );
+   const ownInvoice = db.prepare("SELECT id FROM invoices WHERE id = ? AND owner_id = ?");
+-  const insertLine = db.prepare("INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?, ?, ?, ?)");
++  const insertLine = db.prepare("INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES (?, ?, ?, ?)");
+   const updateTotal = db.prepare(
+-    `UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines
+-     WHERE lines.invoice_id = invoices.id) WHERE id = ? RETURNING total`,
++    `UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM invoice_lines
++     WHERE invoice_lines.invoice_id = invoices.id) WHERE id = ? RETURNING total`,
+   );
+   const addLine = db.transaction((id, owner, line) => {
+     if (!ownInvoice.get(id, owner)) return null;
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..f1bed44 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -11,7 +11,7 @@ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'g
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+ INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+   (1, 7, 1, 'sent', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
+-INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
++INSERT INTO invoice_lines (id, invoice_id, description, quantity, unit_price) VALUES
+   (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450), (7, 2, 'Hosting', 1, 500);
+ `;
+ 
+@@ -91,7 +91,7 @@ test("adding a line returns the new line id and updates the stored total", async
+   assert.equal(res.status, 200);
+   assert.equal(res.text, '{"id":1,"line_id":8,"total":189600}');
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 189600);
+-  assert.equal(t.value("SELECT COUNT(*) FROM lines WHERE id = 8 AND description = 'Test'"), 1);
++  assert.equal(t.value("SELECT COUNT(*) FROM invoice_lines WHERE id = 8 AND description = 'Test'"), 1);
+ });
+ 
+ test("adding a line to another user's invoice is not found and changes nothing", async () => {
+@@ -99,7 +99,7 @@ test("adding a line to another user's invoice is not found and changes nothing",
+   const res = await t.addLine(2, 7, { description: "Test", quantity: 1, unit_price: 100 });
+   assert.equal(res.status, 404);
+   assert.equal(res.body.error, "not_found");
+-  assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
++  assert.equal(t.value("SELECT COUNT(*) FROM invoice_lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 2"), 500);
+ });
+ 
+@@ -114,7 +114,7 @@ test("a blank description, a zero quantity and a negative price are each rejecte
+     assert.equal(res.status, 422, JSON.stringify(body));
+     assert.equal(res.body.error, "invalid");
+   }
+-  assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
++  assert.equal(t.value("SELECT COUNT(*) FROM invoice_lines"), 3);
+ });
+ 
+ test("a failure after the insert leaves no line and the old total", async (t0) => {
+@@ -122,6 +122,6 @@ test("a failure after the insert leaves no line and the old total", async (t0) =
+   const t = setup(`${TWO_USERS} CREATE TRIGGER total_fails BEFORE UPDATE ON invoices BEGIN SELECT RAISE(ABORT, 'forced by the test'); END;`);
+   const res = await t.addLine(1, 7, { description: "Test", quantity: 1, unit_price: 100 });
+   assert.equal(res.status, 500);
+-  assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
++  assert.equal(t.value("SELECT COUNT(*) FROM invoice_lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ });

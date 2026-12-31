@@ -1,0 +1,5 @@
+.kumi/
+*.db
+*.db-wal
+*.db-shm
+*.db.files/

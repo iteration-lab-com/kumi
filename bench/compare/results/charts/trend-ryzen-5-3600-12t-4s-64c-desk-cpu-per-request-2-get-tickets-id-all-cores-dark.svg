@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="304" viewBox="0 0 540 304" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>CPU per request, 2. GET /tickets/:id (all cores)</title>
+<desc>Kumi: 100 %, 84 %, 59 %, 62 %, 65 %, 49 %, 49 %, 48 %. axum: 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Express (Node): 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %. Hono (Bun): 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %, 100 %.</desc>
+<rect width="540" height="304" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">CPU per request, 2. GET /tickets/:id (all cores)</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Each framework against its own first run here (= 100 %); lower is better. At the right: the</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">latest value.</text>
+<line x1="56.56" y1="184.25" x2="369.4" y2="184.25" stroke="#2a313c" stroke-width="1"/>
+<text x="50.56" y="188.25" font-size="11" fill="#9198a1" text-anchor="end">60 %</text>
+<line x1="56.56" y1="143.51" x2="369.4" y2="143.51" stroke="#2a313c" stroke-width="1"/>
+<text x="50.56" y="147.51" font-size="11" fill="#9198a1" text-anchor="end">80 %</text>
+<line x1="56.56" y1="102.77" x2="369.4" y2="102.77" stroke="#656c76" stroke-width="1"/>
+<text x="50.56" y="106.77" font-size="11" fill="#9198a1" text-anchor="end">100 %</text>
+<text x="66.56" y="237" font-size="11" fill="#9198a1" text-anchor="middle">12-06</text>
+<text x="66.56" y="250" font-size="10" fill="#9198a1" text-anchor="middle">cdacfcd</text>
+<text x="150.23" y="237" font-size="11" fill="#9198a1" text-anchor="middle">12-07</text>
+<text x="150.23" y="250" font-size="10" fill="#9198a1" text-anchor="middle">00563ca</text>
+<text x="233.9" y="237" font-size="11" fill="#9198a1" text-anchor="middle">12-28</text>
+<text x="233.9" y="250" font-size="10" fill="#9198a1" text-anchor="middle">964812b</text>
+<text x="317.57" y="237" font-size="11" fill="#9198a1" text-anchor="middle">12-30</text>
+<text x="317.57" y="250" font-size="10" fill="#9198a1" text-anchor="middle">451ef09</text>
+<text x="359.4" y="237" font-size="11" fill="#9198a1" text-anchor="middle">12-31</text>
+<text x="359.4" y="250" font-size="10" fill="#9198a1" text-anchor="middle">387fecc</text>
+<polyline points="66.56,102.77 108.39,135.82 150.23,186.03 192.06,180.3 233.9,173.13 275.73,207.51 317.57,207.43 359.4,209.23" fill="none" stroke="#3987e5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="102.77" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="108.39" cy="135.82" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="150.23" cy="186.03" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="192.06" cy="180.3" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="233.9" cy="173.13" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="275.73" cy="207.51" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="317.57" cy="207.43" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="359.4" cy="209.23" r="4" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<polyline points="66.56,102.77 108.39,102.77 150.23,102.77 192.06,102.77 233.9,102.77 275.73,102.77 317.57,102.77 359.4,102.77" fill="none" stroke="#d95926" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="108.39" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="150.23" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="192.06" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="233.9" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="275.73" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="317.57" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="359.4" cy="102.77" r="4" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<polyline points="66.56,102.77 108.39,102.77 150.23,102.77 192.06,102.77 233.9,102.77 275.73,102.77 317.57,102.77 359.4,102.77" fill="none" stroke="#199e70" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="108.39" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="150.23" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="192.06" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="233.9" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="275.73" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="317.57" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="359.4" cy="102.77" r="4" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<polyline points="66.56,102.77 108.39,102.77 150.23,102.77 192.06,102.77 233.9,102.77 275.73,102.77 317.57,102.77 359.4,102.77" fill="none" stroke="#c98500" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="66.56" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="108.39" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="150.23" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="192.06" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="233.9" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="275.73" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="317.57" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<circle cx="359.4" cy="102.77" r="4" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<line x1="365.4" y1="209.23" x2="377.4" y2="209.23" stroke="#3987e5" stroke-width="1"/>
+<circle cx="381.4" cy="209.23" r="3.5" fill="#3987e5"/>
+<text x="389.4" y="213.23" font-size="12" fill="#f0f6fc">Kumi  28.1 µs</text>
+<line x1="365.4" y1="102.77" x2="377.4" y2="117.77" stroke="#d95926" stroke-width="1"/>
+<circle cx="381.4" cy="117.77" r="3.5" fill="#d95926"/>
+<text x="389.4" y="121.77" font-size="12" fill="#f0f6fc">axum  233 µs</text>
+<line x1="365.4" y1="102.77" x2="377.4" y2="132.77" stroke="#199e70" stroke-width="1"/>
+<circle cx="381.4" cy="132.77" r="3.5" fill="#199e70"/>
+<text x="389.4" y="136.77" font-size="12" fill="#f0f6fc">Express (Node)  214 µs</text>
+<line x1="365.4" y1="102.77" x2="377.4" y2="102.77" stroke="#c98500" stroke-width="1"/>
+<circle cx="381.4" cy="102.77" r="3.5" fill="#c98500"/>
+<text x="389.4" y="106.77" font-size="12" fill="#f0f6fc">Hono (Bun)  63.2 µs</text>
+<text x="16" y="270" font-size="11" fill="#9198a1">Support desk app · 8 runs, 2026-12-06 to 2026-12-31 · AMD Ryzen 5 3600 6-Core Processor (6</text>
+<text x="16" y="285" font-size="11" fill="#9198a1">cores, 12 threads, 63 GB), servers pinned to 4 hardware threads, 64 connections</text>
+</svg>

@@ -1,0 +1,12 @@
+# Caddy reverse proxy for a Kumi server running on 127.0.0.1:8080.
+# Caddy provisions and renews TLS automatically and preserves Host / Origin
+# headers required by Kumi's CSRF protection and /_kumi/ dashboard.
+
+example.com {
+    reverse_proxy 127.0.0.1:8080 {
+        # Flush immediately so live SSE pages (`live = true`) never stall in a buffer.
+        flush_interval -1
+        header_up Host {host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

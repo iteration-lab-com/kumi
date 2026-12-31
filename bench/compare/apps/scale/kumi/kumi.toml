@@ -1,0 +1,8 @@
+name = "scale"
+schema = "schema.sql"
+seed = "seed.sql"
+
+[[invariant]]
+name = "ledger entries are never zero"
+sql = "SELECT COUNT(*) FROM ledger WHERE amount = 0"
+is = 0

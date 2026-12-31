@@ -1,0 +1,85 @@
+kind = "action"
+route = "POST /tickets/:id/replies"
+actor = ["role:customer", "role:agent", "role:admin"]
+doc = "Answer a ticket, or leave an internal note on it (agents and admins)."
+status = 201
+redirect = "/tickets/{ticket_id}"
+
+[input]
+id = { type = "int", min = 1 }
+body = { type = "text", min = 1, max = 5000, trim = true }
+internal = "bool"
+
+[output]
+id = "int"
+ticket_id = "int"
+internal = "bool"
+
+[errors]
+not_found = 404
+ticket_closed = { status = 409, message = "This ticket is closed." }
+
+[effects]
+read = ["users"]
+write = ["replies", "tickets"]
+
+[query.org_ticket]
+use = "org_ticket"
+
+[query.own_ticket]
+use = "own_ticket"
+
+[query.insert_reply]
+sql = "INSERT INTO replies (ticket_id, author_id, body, internal, created_at) VALUES (:ticket_id, :me, :body, :internal, :now)"
+args = { ticket_id = "int", me = "int", body = "text", internal = "bool", now = "int" }
+returns = "id"
+
+[query.touch]
+sql = "UPDATE tickets SET updated_at = :now WHERE id = :id"
+args = { id = "int", now = "int" }
+returns = "exec"
+
+[examples]
+fixtures = ["desk"]
+
+[[example]]
+name = "a customer answers their own ticket"
+now = 1800000000000
+actor = { id = 4, role = "customer" }
+input = { id = 1, body = "  It works. " }
+ok = { id = 4, ticket_id = 1, internal = false }
+db = [
+  { sql = "SELECT COUNT(*) FROM replies WHERE id = 4 AND author_id = 4 AND body = 'It works.' AND NOT internal AND created_at = 1800000000000", is = 1 },
+  { sql = "SELECT updated_at FROM tickets WHERE id = 1", is = 1800000000000 },
+]
+
+[[example]]
+name = "an agent leaves an internal note"
+actor = { id = 2, role = "agent" }
+input = { id = 2, body = "Ask billing.", internal = true }
+ok = { internal = true }
+
+[[example]]
+name = "a customer cannot write an internal note"
+actor = { id = 4, role = "customer" }
+input = { id = 1, body = "Hm", internal = true }
+err = "forbidden"
+
+[[example]]
+name = "another customer's ticket is not found"
+actor = { id = 5, role = "customer" }
+input = { id = 1, body = "Me too" }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM replies", is = 3 }]
+
+[[example]]
+name = "a closed ticket takes no replies"
+actor = { id = 4, role = "customer" }
+input = { id = 3, body = "One more thing" }
+err = "ticket_closed"
+
+[[example]]
+name = "rejects a blank body"
+actor = { id = 4, role = "customer" }
+input = { id = 1, body = "   " }
+err = "invalid"

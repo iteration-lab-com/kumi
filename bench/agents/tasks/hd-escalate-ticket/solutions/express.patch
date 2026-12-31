@@ -1,0 +1,28 @@
+diff --git a/src/tickets.js b/src/tickets.js
+index c2538d8..94e5704 100644
+--- a/src/tickets.js
++++ b/src/tickets.js
+@@ -61,6 +61,23 @@ function tickets(db) {
+     res.json({ tickets: list.all({ id, org_id, status, limit: Number(limit) }) });
+   });
+ 
++  const makeUrgent = db.prepare("UPDATE tickets SET priority = 'urgent', updated_at = ? WHERE id = ?");
++  router.post("/:id/escalate", requireRole("agent", "admin"), (req, res) => {
++    const reason = text(req.body?.reason, 500);
++    if (!reason) throw invalid("reason: must be 1 to 500 characters");
++    const done = db.transaction(() => {
++      const ticket = visibleTicket(req);
++      if (!ticket) throw notFound();
++      if (ticket.status === "closed") throw conflict("ticket_closed", "This ticket is closed.");
++      if (ticket.priority === "urgent") throw conflict("already_urgent", "This ticket is urgent already.");
++      const now = Date.now();
++      makeUrgent.run(now, ticket.id);
++      const { lastInsertRowid: note_id } = insertReply.run(ticket.id, req.actor.id, `Escalated: ${reason}`, 1, now);
++      return { id: ticket.id, priority: "urgent", note_id };
++    }).immediate();
++    res.json(done);
++  });
++
+   router.get("/:id", (req, res) => {
+     const ticket = visibleTicket(req);
+     if (!ticket) throw notFound();

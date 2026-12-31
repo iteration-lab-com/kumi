@@ -1,0 +1,13 @@
+# Queries several scripts use: `[query.org_ticket]` with `use = "org_ticket"`.
+
+# A ticket of the caller's organization, for agents and admins.
+[org_ticket]
+sql = "SELECT id, org_id, customer_id, assignee_id, status, priority FROM tickets WHERE id = :id AND org_id = (SELECT org_id FROM users WHERE users.id = :me)"
+args = { id = "int", me = "int" }
+returns = "one?"
+
+# A ticket the caller wrote, for customers.
+[own_ticket]
+sql = "SELECT id, org_id, customer_id, assignee_id, status, priority FROM tickets WHERE id = :id AND customer_id = :me"
+args = { id = "int", me = "int" }
+returns = "one?"

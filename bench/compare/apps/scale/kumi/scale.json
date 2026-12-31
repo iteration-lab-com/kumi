@@ -1,0 +1,41 @@
+{
+ "endpoints": 6,
+ "per_domain": 3,
+ "domains": [
+  "g00",
+  "g01"
+ ],
+ "tests_per_endpoint": 4,
+ "edits": {
+  "s000": {
+   "domain": "g00",
+   "file": "scripts/g00/s000/spec.toml",
+   "line": "amount = { type = \"int\""
+  },
+  "s001": {
+   "domain": "g00",
+   "file": "scripts/g00/s001/spec.toml",
+   "line": "amount = { type = \"int\""
+  },
+  "s002": {
+   "domain": "g00",
+   "file": "scripts/g00/s002/spec.toml",
+   "line": "amount = { type = \"int\""
+  },
+  "s003": {
+   "domain": "g01",
+   "file": "scripts/g01/s003/spec.toml",
+   "line": "amount = { type = \"int\""
+  },
+  "s004": {
+   "domain": "g01",
+   "file": "scripts/g01/s004/spec.toml",
+   "line": "amount = { type = \"int\""
+  },
+  "s005": {
+   "domain": "g01",
+   "file": "scripts/g01/s005/spec.toml",
+   "line": "amount = { type = \"int\""
+  }
+ }
+}

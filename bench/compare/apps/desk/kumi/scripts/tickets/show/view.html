@@ -1,0 +1,13 @@
+<article class="ticket" id="ticket-{{ ticket.id }}">
+<h1>{{ ticket.subject }}</h1>
+<p class="meta">{{ ticket.customer_name }} ({{ ticket.customer_email }}) · {{ ticket.status }} · {{ ticket.reply_count }} replies</p>
+<p class="body">{{ ticket.body }}</p>
+<section class="replies">
+{% for r in replies %}
+<div class="reply" id="reply-{{ r.id }}">
+  <span class="author">{{ r.author_name }} ({{ r.author_role }})</span>
+  <p>{{ r.body }}</p>
+</div>
+{% end %}
+</section>
+</article>

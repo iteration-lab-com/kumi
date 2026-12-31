@@ -1,0 +1,97 @@
+kind = "page"
+route = "GET /customers/:id"
+actor = "user"
+title = "Customer"
+layout = "main"
+doc = "One of the caller's customers with their invoices, newest first, and what they still owe. Updates live."
+watch = ["customers.id = input.id", "invoices.customer_id = input.id", "payments"]
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+customer = "row:customer"
+invoices = "rows:invoices"
+billed = "int"
+owed = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["customers", "invoices", "payments"]
+
+[query.customer]
+sql = "SELECT id, name, email, created_ms FROM customers WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.invoices]
+sql = """
+SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms,
+       (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id) AS paid
+FROM invoices
+WHERE invoices.customer_id = :customer_id AND invoices.owner_id = :owner_id
+ORDER BY invoices.created_ms DESC, invoices.id DESC
+LIMIT 200
+"""
+args = { customer_id = "int", owner_id = "int" }
+returns = "many"
+cols = { paid = "int" }
+
+[[example]]
+name = "shows a customer with their invoices and what is owed"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com', 0), (2, 7, 'Fabrikam', 'f@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, paid_ms, total, created_ms) VALUES
+  (1, 7, 1, 'draft', NULL, NULL, 30000, 1790000000000),
+  (2, 7, 1, 'sent', 5, NULL, 123450, 1790086400000),
+  (3, 7, 1, 'void', NULL, NULL, 99900, 1790086400000),
+  (4, 7, 2, 'sent', 5, NULL, 500, 1790086400000);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000), (2, 'Build', 1, 123450), (3, 'Mistake', 1, 99900), (4, 'Other', 1, 500);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (2, 23450, 6);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { invoices = 3, billed = 123450, owed = 100000 }
+html_contains = [
+  "Northwind &lt;Ltd&gt;",
+  "n@example.com",
+  "<a href=\"/invoices/2\">#2</a>",
+  "1,234.50",
+  "Owed <strong>1,000.00</strong>",
+]
+
+[[example]]
+name = "shows a customer with no invoices"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+ok = { invoices = 0, billed = 0, owed = 0 }
+html_contains = ["No invoices for this customer yet.", "<input type=\"hidden\" name=\"customer_id\" value=\"1\">"]
+
+[[example]]
+name = "hides other people's customers"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+"""
+actor = { id = 7 }
+input = { id = 1 }
+err = "not_found"
+
+[[example]]
+name = "a customer that does not exist is not found"
+actor = { id = 7 }
+input = { id = 99 }
+err = "not_found"
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = { id = 1 }
+err = "unauthorized"

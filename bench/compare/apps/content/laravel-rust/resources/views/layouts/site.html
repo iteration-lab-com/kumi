@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}</title>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="site-header"><div>
+<a class="site-name" href="/">Field Notes</a>
+<nav><a href="/tags/architecture">Architecture</a> <a href="/tags/bicycles">Bicycles</a> <a href="/tags/cartography">Cartography</a> <a href="/tags/design">Design</a> <a href="/tags/economics">Economics</a></nav>
+<form action="/search" method="get"><input type="text" name="q" aria-label="Search articles"> <button>Search</button></form>
+</div></header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div>Field Notes: a made-up site for measuring web frameworks.</div></footer>
+</body>
+</html>

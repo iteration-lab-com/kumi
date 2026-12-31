@@ -1,0 +1,50 @@
+{
+  "name": "Kumi",
+  "summary": "Kumi v0 (this repository): one binary and one process combining role-scoped HTML/JSON pages, indexed search, built-in live SSE (`watch`), and an atomic in-process background job queue over SQLite",
+  "prepare": [
+    "cargo build --release -p kumi --manifest-path ../../../../../Cargo.toml"
+  ],
+  "versions": {
+    "kumi": "grep -m1 '^version' ../../../../../Cargo.toml",
+    "rustc": "rustc --version",
+    "sqlite": "grep -A1 'name = \"libsqlite3-sys\"' ../../../../../Cargo.lock"
+  },
+  "build_output": [
+    ".kumi",
+    ".cache"
+  ],
+  "checkout_output": [
+    ".kumi"
+  ],
+  "deploy": [
+    ".kumi/release/compare"
+  ],
+  "edit": {
+    "file": "scripts/tickets/add_reply/spec.toml",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "kumi.toml",
+      "schema.sql",
+      "seed.sql",
+      "layouts/*.html",
+      "scripts/*/*/spec.toml",
+      "scripts/*/*/body.rs",
+      "scripts/*/*/view.html"
+    ],
+    "tests_from": {
+      "scripts/*/*/spec.toml": "^\\[\\[example\\]\\]",
+      "kumi.toml": "^\\[\\[invariant\\]\\]"
+    },
+    "test_files": [
+      "seed.sql"
+    ]
+  },
+  "notes": {
+    "sqlite": "Kumi's SQLite driver sets temp_store=MEMORY, cache_size=-500 (-2000 on the server's one write connection) and SQLITE_DBCONFIG_ENABLE_QPSG. Server readers request mmap_size=33554432 only when the database exceeds 8000 KiB on connection setup. Kumi compiles SQLite at -Os with -ffunction-sections -fdata-sections (dead-stripped by --gc-sections) with SQLITE_DEFAULT_MEMSTATUS=0, SQLITE_DEFAULT_PCACHE_INITSZ=0 and unused SQLite extensions omitted. One write connection serves write transactions in arrival order behind a background WAL checkpoint thread. Fast SQLite write routes run on a dedicated single-thread writer actor that coalesces concurrent writes into one outer BEGIN IMMEDIATE ... COMMIT and answers only after commit. A rollback discards the batch for individual retry. Rate limits or recent rollbacks enable per-request savepoints.",
+    "build": "The cold build compiles SQLite and the runtime into the machine's Kumi cache. Every later build on the machine reuses them.",
+    "edit_test": "Kumi caches compiled script/shard test binaries by content hash; in dev `kumi test`, numeric/length [input] bounds load via KUMI_TEST_BOUNDS so bound-only edits re-run the compiled Rust tests without invoking rustc (release builds bake bounds as compile-time constants).",
+    "code": "Counted: kumi.toml, schema.sql, seed.sql, the layout, and each script's spec.toml, body.rs and view.html. Examples and invariants count as tests."
+  }
+}

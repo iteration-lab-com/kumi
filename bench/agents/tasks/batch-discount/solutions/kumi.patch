@@ -1,0 +1,151 @@
+diff --git a/migrations/0002_invoice_discount.sql b/migrations/0002_invoice_discount.sql
+new file mode 100644
+index 0000000..5319881
+--- /dev/null
++++ b/migrations/0002_invoice_discount.sql
+@@ -0,0 +1,5 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++ALTER TABLE invoices ADD COLUMN discount_percent INTEGER NOT NULL DEFAULT 0;
+diff --git a/schema.sql b/schema.sql
+index a923563..bf7a28b 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -18,7 +18,8 @@ CREATE TABLE invoices (
+   customer_id INTEGER NOT NULL REFERENCES customers (id),
+   status TEXT NOT NULL,
+   total INTEGER NOT NULL,
+-  created_ms INTEGER NOT NULL
++  created_ms INTEGER NOT NULL,
++  discount_percent INTEGER NOT NULL DEFAULT 0
+ );
+ CREATE INDEX invoices_owner ON invoices (owner_id, id);
+ 
+diff --git a/scripts/invoices/discount/body.rs b/scripts/invoices/discount/body.rs
+new file mode 100644
+index 0000000..db4d850
+--- /dev/null
++++ b/scripts/invoices/discount/body.rs
+@@ -0,0 +1,17 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    if inv.status != "draft" {
++        return Err(Error::NotDraft);
++    }
++    if inv.discount_percent > 0 {
++        return Err(Error::AlreadyDiscounted);
++    }
++    if cx.db.line_count(inv.id)? == 0 {
++        return Err(Error::EmptyInvoice);
++    }
++    cx.db.apply_lines(input.percent, inv.id)?;
++    let total = cx.db.set_total(input.percent, inv.id)?;
++    Ok(Output { id: inv.id, percent: input.percent, previous_total: inv.total, total })
++}
+diff --git a/scripts/invoices/discount/spec.toml b/scripts/invoices/discount/spec.toml
+new file mode 100644
+index 0000000..6e79dd1
+--- /dev/null
++++ b/scripts/invoices/discount/spec.toml
+@@ -0,0 +1,97 @@
++kind = "action"
++route = "POST /invoices/:id/discount"
++actor = "user"
++doc = "Apply a one-time percentage discount to all lines of a draft invoice."
++
++[input]
++id = { type = "int", min = 1 }
++percent = { type = "int", min = 1, max = 50 }
++
++[output]
++id = "int"
++percent = "int"
++previous_total = "int"
++total = "int"
++
++[errors]
++not_found = 404
++not_draft = { status = 409, message = "Only a draft invoice can be discounted." }
++empty_invoice = { status = 409, message = "Cannot discount an empty invoice." }
++already_discounted = { status = 409, message = "This invoice already has a discount." }
++
++[effects]
++read = ["invoices", "lines"]
++write = ["invoices", "lines"]
++
++[query.invoice]
++sql = "SELECT id, status, total, discount_percent FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.line_count]
++sql = "SELECT COUNT(*) FROM lines WHERE invoice_id = :id"
++args = { id = "int" }
++returns = "scalar:int"
++
++[query.apply_lines]
++sql = "UPDATE lines SET unit_price = (unit_price * (100 - :percent)) / 100 WHERE invoice_id = :id"
++args = { percent = "int", id = "int" }
++returns = "exec"
++
++[query.set_total]
++sql = "UPDATE invoices SET discount_percent = :percent, total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines WHERE lines.invoice_id = invoices.id) WHERE id = :id RETURNING total"
++args = { percent = "int", id = "int" }
++returns = "scalar:int"
++
++[[example]]
++name = "applies 20% discount to draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 1000, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Work', 2, 500);
++"""
++actor = { id = 7 }
++input = { id = 1, percent = 20 }
++ok = { id = 1, percent = 20, previous_total = 1000, total = 800 }
++
++[[example]]
++name = "refuses already discounted invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms, discount_percent) VALUES (1, 7, 1, 'draft', 800, 0, 20);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Work', 2, 400);
++"""
++actor = { id = 7 }
++input = { id = 1, percent = 10 }
++err = "already_discounted"
++
++[[example]]
++name = "refuses empty draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, percent = 10 }
++err = "empty_invoice"
++
++[[example]]
++name = "refuses non-draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 500, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Work', 1, 500);
++"""
++actor = { id = 7 }
++input = { id = 1, percent = 10 }
++err = "not_draft"
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 7 }
++input = { id = 99, percent = 10 }
++err = "not_found"

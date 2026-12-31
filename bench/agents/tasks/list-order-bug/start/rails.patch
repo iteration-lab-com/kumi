@@ -1,0 +1,13 @@
+diff --git a/app/controllers/invoices_controller.rb b/app/controllers/invoices_controller.rb
+index 500886b..1b2461b 100644
+--- a/app/controllers/invoices_controller.rb
++++ b/app/controllers/invoices_controller.rb
+@@ -3,7 +3,7 @@ class InvoicesController < ApplicationController
+     limit = params.fetch(:limit, "20")
+     raise ActionController::BadRequest, "limit: must be from 1 to 100" unless limit.is_a?(String) && limit.match?(/\A\d+\z/) && limit.to_i.between?(1, 100)
+ 
+-    invoices = Invoice.owned_by(actor_id).with_customer.order(id: :desc).limit(limit.to_i)
++    invoices = Invoice.owned_by(actor_id).with_customer.order(customer_id: :desc, id: :desc).limit(limit.to_i)
+     render json: { invoices: invoices.map { |invoice|
+       { id: invoice.id, status: invoice.status, total: invoice.total, created_ms: invoice.created_ms, customer_name: invoice.customer_name }
+     } }

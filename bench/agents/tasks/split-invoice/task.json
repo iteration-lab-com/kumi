@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Split selected lines off a draft invoice",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "List-of-int input validation, moving a subset of lines atomically to a newly created draft invoice, keeping both invoice totals matching the invariant, and refusing empty-source or foreign line ids.",
+  "additive": true
+}

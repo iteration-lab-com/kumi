@@ -1,0 +1,85 @@
+kind = "page"
+route = "GET /search"
+actor = "public"
+title = "Search: {{ q }} | Field Notes"
+layout = "main"
+doc = "Up to twenty articles whose title starts with q, in order of title."
+
+[input]
+q = { type = "text", min = 1, max = 40, trim = true } # bench-edit
+
+[output]
+q = "text"
+cards = "rows:cards"
+tags = "rows:card_tags"
+
+[effects]
+read = ["articles", "authors", "tags", "article_tags"]
+
+[query.cards]
+sql = """
+SELECT articles.id, articles.slug, articles.title, articles.summary, articles.published_ms, authors.name AS author_name
+FROM articles JOIN authors ON authors.id = articles.author_id
+WHERE articles.title_key >= :q AND articles.title_key < :upper
+ORDER BY articles.title_key, articles.id LIMIT 20
+"""
+args = { q = "text", upper = "text" }
+returns = "many"
+
+# The tags of those articles in one query, by their ids; the view gives each card its own.
+[query.card_tags]
+sql = """
+SELECT article_tags.article_id, tags.slug, tags.name
+FROM article_tags JOIN tags ON tags.id = article_tags.tag_id
+WHERE article_tags.article_id IN (:ids)
+ORDER BY article_tags.article_id, article_tags.tag_id
+"""
+args = { ids = "list:int" }
+returns = "many"
+
+[[example]]
+name = "finds titles by prefix whatever the case of q, in order of title, at most 20"
+fixtures = ["site"]
+input = { q = "  AMBer n " }
+ok = { q = "amber n", cards = 20, tags = 60 }
+html_contains = [
+  "<title>Search: amber n | Field Notes</title>",
+  "<h1>Search: amber n</h1>\n<article class=\"card\">\n<h2><a href=\"/articles/note-1\">Amber notes, part 1</a></h2>",
+  "</article>\n<article class=\"card\">\n<h2><a href=\"/articles/note-10\">Amber notes, part 10</a></h2>",
+  "</article>\n<article class=\"card\">\n<h2><a href=\"/articles/note-11\">Amber notes, part 11</a></h2>",
+  "<h2><a href=\"/articles/note-5\">Amber notes, part 5</a></h2>\n<p class=\"meta\">Ben Brook · 2026-09-21</p>\n<p>Summary of note 5.</p>\n<ul class=\"tags\">\n<li><a href=\"/tags/bicycles\">Bicycles</a></li>\n<li><a href=\"/tags/cartography\">Cartography</a></li>\n<li><a href=\"/tags/design\">Design</a></li>\n</ul>",
+]
+
+[[example]]
+name = "a q with a comma is invalid"
+fixtures = ["site"]
+input = { q = "brisk notes, part 2" }
+err = "invalid"
+
+[[example]]
+name = "a few matches are all shown"
+fixtures = ["site"]
+input = { q = "bri" }
+ok = { q = "bri", cards = 6 }
+
+[[example]]
+name = "a search with no match says so"
+fixtures = ["site"]
+input = { q = "zonal" }
+ok = { q = "zonal", cards = 0, tags = 0 }
+html_contains = ["<h1>Search: zonal</h1>\n<p class=\"empty\">No articles.</p>"]
+
+[[example]]
+name = "a missing q is invalid"
+input = {}
+err = "invalid"
+
+[[example]]
+name = "an empty q is invalid"
+input = { q = "   " }
+err = "invalid"
+
+[[example]]
+name = "a q with a percent sign is invalid"
+input = { q = "amb%" }
+err = "invalid"

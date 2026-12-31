@@ -1,0 +1,65 @@
+diff --git a/scripts/reports/tickets_csv/body.rs b/scripts/reports/tickets_csv/body.rs
+new file mode 100644
+index 0000000..8c83e2c
+--- /dev/null
++++ b/scripts/reports/tickets_csv/body.rs
+@@ -0,0 +1,9 @@
++pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {
++    let mut csv = Csv::new();
++    csv.row(&["id", "subject", "status", "priority", "customer_name", "assignee_name", "created_at"]);
++    for t in cx.db.tickets(cx.actor.id)? {
++        let assignee = t.assignee_name.unwrap_or_default();
++        csv.row(&[&t.id.to_string(), &t.subject, &t.status, &t.priority, &t.customer_name, &assignee, &t.created_at.to_string()]);
++    }
++    Ok(Output { file: FileAnswer::csv("tickets.csv", csv) })
++}
+diff --git a/scripts/reports/tickets_csv/spec.toml b/scripts/reports/tickets_csv/spec.toml
+new file mode 100644
+index 0000000..4910372
+--- /dev/null
++++ b/scripts/reports/tickets_csv/spec.toml
+@@ -0,0 +1,44 @@
++kind = "page"
++route = "GET /reports/tickets.csv"
++actor = "role:admin"
++doc = "All tickets of the organization as a CSV download."
++
++[input]
++
++[output]
++file = { types = ["text/csv"], max_bytes = 50000000 }
++
++[effects]
++read = ["tickets", "users"]
++
++[query.tickets]
++sql = """
++SELECT tickets.id, tickets.subject, tickets.status, tickets.priority, customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
++FROM tickets
++JOIN users AS customers ON customers.id = tickets.customer_id
++LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++WHERE tickets.org_id = (SELECT org_id FROM users WHERE users.id = :me)
++ORDER BY tickets.id
++"""
++args = { me = "int" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "one row per ticket, formulas made harmless"
++input = {}
++ok = {}
++actor = { id = 1, role = "admin" }
++seed = "UPDATE tickets SET subject = '=1+1' WHERE id = 1"
++file_name = "tickets.csv"
++file_type = "text/csv"
++file_text_contains = ["id,subject,status,priority,customer_name,assignee_name,created_at", "1,'=1+1,open", "Dora,,1790000002000"]
++
++[[example]]
++name = "an agent is forbidden"
++input = {}
++err = "forbidden"

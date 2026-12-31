@@ -1,0 +1,142 @@
+[package]
+name = "kumi"
+description = "Kumi CLI: spec checks, code generation and the build driver."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+readme = "../../README.md"
+keywords = ["web", "framework", "sqlite", "postgres", "codegen"]
+categories = ["web-programming::http-server", "command-line-utilities"]
+# Integration tests are declared explicitly below (standalone gate targets +
+# thematic grouped suites) so `cargo test -p kumi` links ~28 binaries instead of ~170.
+autotests = false
+
+[[bin]]
+name = "kumi"
+path = "src/main.rs"
+
+[dependencies]
+kumi-rt = { path = "../kumi-rt" }
+rusqlite = { version = "0.43", features = ["bundled", "hooks", "preupdate_hook", "column_metadata", "column_decltype"] }
+toml = { version = "1", default-features = false, features = ["parse", "serde", "preserve_order"] }
+
+# Standalone gate & high-frequency integration tests
+
+[[test]]
+name = "cache"
+path = "tests/cache.rs"
+
+[[test]]
+name = "clients"
+path = "tests/clients.rs"
+
+[[test]]
+name = "docs_lists"
+path = "tests/docs_lists.rs"
+
+[[test]]
+name = "docs_short"
+path = "tests/docs_short.rs"
+
+[[test]]
+name = "engines"
+path = "tests/engines.rs"
+
+[[test]]
+name = "first_try"
+path = "tests/first_try.rs"
+
+[[test]]
+name = "fuzz_body"
+path = "tests/fuzz_body.rs"
+
+[[test]]
+name = "fuzz_spec"
+path = "tests/fuzz_spec.rs"
+
+[[test]]
+name = "gate_clippy"
+path = "tests/gate_clippy.rs"
+
+[[test]]
+name = "instant_nav"
+path = "tests/instant_nav.rs"
+
+[[test]]
+name = "minimal_binary"
+path = "tests/minimal_binary.rs"
+
+[[test]]
+name = "mobile"
+path = "tests/mobile.rs"
+
+[[test]]
+name = "pg"
+path = "tests/pg.rs"
+
+[[test]]
+name = "sandbox"
+path = "tests/sandbox.rs"
+
+[[test]]
+name = "security_round2"
+path = "tests/security_round2.rs"
+
+[[test]]
+name = "show_all"
+path = "tests/show_all.rs"
+
+[[test]]
+name = "tmp_cleanup"
+path = "tests/tmp_cleanup.rs"
+
+[[test]]
+name = "wave3_agent_ergonomics"
+path = "tests/wave3_agent_ergonomics.rs"
+
+
+# Thematic grouped integration test suites
+
+[[test]]
+name = "suite_batches"
+path = "tests/suites/batches/main.rs"
+
+[[test]]
+name = "suite_cli_ops"
+path = "tests/suites/cli_ops/main.rs"
+
+[[test]]
+name = "suite_clients_desktop"
+path = "tests/suites/clients_desktop/main.rs"
+
+[[test]]
+name = "suite_components"
+path = "tests/suites/components/main.rs"
+
+[[test]]
+name = "suite_db_storage"
+path = "tests/suites/db_storage/main.rs"
+
+[[test]]
+name = "suite_engines_checks"
+path = "tests/suites/engines_checks/main.rs"
+
+[[test]]
+name = "suite_ergonomics"
+path = "tests/suites/ergonomics/main.rs"
+
+[[test]]
+name = "suite_runtime_net"
+path = "tests/suites/runtime_net/main.rs"
+
+[[test]]
+name = "suite_security"
+path = "tests/suites/security/main.rs"
+
+[[test]]
+name = "suite_ui_templates"
+path = "tests/suites/ui_templates/main.rs"

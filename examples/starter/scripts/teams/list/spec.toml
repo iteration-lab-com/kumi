@@ -1,0 +1,36 @@
+kind = "page"
+route = "GET /teams"
+actor = "user"
+title = "Teams"
+layout = "main"
+doc = "The teams the caller is in, with the form that creates one."
+
+[input]
+
+[output]
+teams = "rows:mine"
+
+[effects]
+read = ["teams", "team_members"]
+
+[query.mine]
+sql = "SELECT t.id, t.name, m.role FROM team_members m JOIN teams t ON t.id = m.team_id WHERE m.user_id = :user_id ORDER BY t.id"
+args = { user_id = "int" }
+returns = "many"
+
+[[example]]
+name = "lists the caller's teams with their role in each, and no others"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0), (2, 'Band', 2, 0), (3, 'Strangers', 2, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 2, 2, 'owner', 0), (3, 2, 1, 'member', 0), (4, 3, 2, 'owner', 0);
+"""
+input = {}
+ok = { teams = 2 }
+html_contains = ["<a href=\"/teams/1\">Crew</a>", "owner", "<a href=\"/teams/2\">Band</a>", "member"]
+html_lacks = ["Strangers"]
+
+[[example]]
+name = "says so when there are none"
+input = {}
+ok = { teams = 0 }
+html_contains = ["You are in no team yet."]

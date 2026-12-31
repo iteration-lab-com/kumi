@@ -1,0 +1,56 @@
+kind = "action"
+route = "POST /login"
+actor = "public"
+doc = "Sign in with an email address and a password."
+redirect = "/"
+# Checking a password is the most expensive thing this app does: one address gets so many tries a minute.
+limit = "60/minute per address"
+
+[input]
+email = { type = "text", max = 200 }
+# A secret is never written down: not in a recorded call, and not into a form shown again.
+password = { type = "text", max = 200, secret = true }
+
+[output]
+user_id = "int"
+
+[errors]
+# One answer for an unknown address and for a wrong password: which of the two it was is not said.
+wrong_login = { status = 422, message = "Wrong email address or password." }
+
+[effects]
+read = ["users"]
+session = true
+password = true
+
+[query.user_by_email]
+sql = "SELECT id, role, password_hash FROM users WHERE email = :email"
+args = { email = "text" }
+returns = "one?"
+
+[[example]]
+name = "signs in with the right password"
+seed = "INSERT INTO users (id, email, name, role, password_hash) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$7MGcoCvOTbBIdQyA6DiQJA$iIgDhRySVzppQzuFOTRZ7djSwBUOQVnLyEGEs8d0dvU')"
+input = { email = "ada@example.com", password = "invoicing-demo" }
+ok = { user_id = 7 }
+session = "signed_in"
+
+[[example]]
+name = "refuses a wrong password"
+seed = "INSERT INTO users (id, email, name, role, password_hash) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$7MGcoCvOTbBIdQyA6DiQJA$iIgDhRySVzppQzuFOTRZ7djSwBUOQVnLyEGEs8d0dvU')"
+input = { email = "ada@example.com", password = "invoicing-demo " }
+err = "wrong_login"
+session = "unchanged"
+
+[[example]]
+name = "refuses an unknown email with the same answer"
+input = { email = "nobody@example.com", password = "invoicing-demo" }
+err = "wrong_login"
+session = "unchanged"
+
+[[example]]
+name = "an account without a password cannot be signed in to"
+fixtures = ["ada"]
+input = { email = "ada@example.com", password = "" }
+err = "wrong_login"
+session = "unchanged"

@@ -1,0 +1,29 @@
+kind = "action"
+route = "POST /logout"
+actor = "public"
+doc = "Sign the caller out. Safe to call when nobody is signed in."
+redirect = "/login"
+
+[input]
+
+[output]
+signed_out = "bool"
+
+[errors]
+
+[effects]
+session = true
+
+[[example]]
+name = "signs out a signed-in user"
+actor = { id = 7, role = "user" }
+input = {}
+ok = { signed_out = true }
+session = "signed_out"
+
+[[example]]
+name = "is harmless when nobody is signed in"
+anonymous = true
+input = {}
+ok = { signed_out = true }
+session = "signed_out"

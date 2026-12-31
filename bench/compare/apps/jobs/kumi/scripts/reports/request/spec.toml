@@ -1,0 +1,63 @@
+kind = "action"
+route = "POST /accounts/:id/reports"
+actor = "user"
+doc = "Ask for a report on the caller's own account: store it as queued and queue the job that computes it."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["accounts"]
+write = ["reports"]
+jobs = ["reports/compute"]
+
+[query.account]
+sql = "SELECT id FROM accounts WHERE id = :id"
+args = { id = "int" }
+returns = "scalar:int?"
+
+[query.insert_report]
+sql = "INSERT INTO reports (account_id, status, queued_ms, runs) VALUES (:account_id, 'queued', :now, 0)"
+args = { account_id = "int", now = "int" }
+returns = "id"
+
+[[example]]
+name = "stores the report queued with runs = 0 and queues one report job"
+fixtures = ["ada"]
+actor = { id = 7 }
+input = { id = 7 }
+now = 1790000000000
+ok = { id = 1 }
+jobs = 1
+db = [
+  { sql = "SELECT COUNT(*) FROM reports WHERE id = 1 AND account_id = 7 AND status = 'queued' AND queued_ms = 1790000000000 AND runs = 0 AND done_ms IS NULL AND orders IS NULL AND total IS NULL", is = 1 },
+]
+
+[[example]]
+name = "a report of another account is not found and queues nothing"
+fixtures = ["ada", "grace"]
+actor = { id = 7 }
+input = { id = 8 }
+err = "not_found"
+jobs = 0
+db = [{ sql = "SELECT COUNT(*) FROM reports", is = 0 }]
+
+[[example]]
+name = "a caller whose account is gone is not found"
+actor = { id = 7 }
+input = { id = 7 }
+err = "not_found"
+jobs = 0
+
+[[example]]
+name = "a signed-out caller gets 401"
+anonymous = true
+input = { id = 7 }
+err = "unauthorized"
+jobs = 0

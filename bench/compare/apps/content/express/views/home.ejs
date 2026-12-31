@@ -1,0 +1,7 @@
+<%- include("partials/header", { title: where.page > 1 ? `Field Notes, page ${where.page}` : "Field Notes" }) -%>
+<h1>Latest articles</h1>
+<% for (const card of cards) { -%>
+<%- include("partials/card", { card }) -%>
+<% } -%>
+<%- include("partials/pages", { where }) -%>
+<%- include("partials/footer") -%>

@@ -1,0 +1,48 @@
+kind = "action"
+route = "POST /forgot"
+actor = "public"
+doc = "Mail a one-time link that resets the password of the account with this address. Answers the same whether or not there is one."
+redirect = "/forgot?sent=1"
+# Each call may send a mail to an address the caller chose.
+limit = "5/minute per address"
+
+[input]
+email = { type = "text", max = 254, trim = true }
+
+[output]
+sent = "bool"
+
+[effects]
+read = ["users"]
+write = ["account_tokens"]
+mail = true
+
+[query.id_of]
+sql = "SELECT id FROM users WHERE email = :email"
+args = { email = "text" }
+returns = "scalar:int?"
+
+[query.add_token]
+sql = "INSERT INTO account_tokens (user_id, kind, token_hash, created_ms, expires_ms) VALUES (:user_id, :kind, :token_hash, :now, :expires_ms)"
+args = { user_id = "int", kind = "text", token_hash = "text", now = "int", expires_ms = "int" }
+returns = "exec"
+
+[[example]]
+name = "mails the link to an address that has an account"
+seed = "INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);"
+input = { email = "Ada@example.com" }
+now = 1800000000000
+ok = { sent = true }
+mails = 1
+mail_contains = ["ada@example.com", "/reset?token="]
+db = [
+  { sql = "SELECT kind || ' ' || length(token_hash) FROM account_tokens WHERE user_id = 7", is = "reset 64" },
+  { sql = "SELECT expires_ms - created_ms FROM account_tokens WHERE user_id = 7", is = 3600000 },
+]
+
+[[example]]
+name = "answers the same for an address nobody has, and mails nothing"
+input = { email = "nobody@example.com" }
+ok = { sent = true }
+mails = 0
+db = [{ sql = "SELECT COUNT(*) FROM account_tokens", is = 0 }]

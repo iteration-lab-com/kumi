@@ -1,0 +1,135 @@
+kind = "action"
+route = "POST /login/second"
+actor = "public"
+doc = "The second step of a sign-in: a code from the authenticator app, or a recovery code, for the sign-in the challenge names. A right code signs in; a wrong one is counted, and five end that sign-in."
+# The answer says whether the code was right, so it goes back to the page that shows which.
+redirect = "/login/second?challenge={challenge}"
+# Beside the five tries each sign-in has: so many a minute from one address.
+limit = "10/minute per address"
+
+[input]
+challenge = { type = "text", min = 1, max = 100, secret = true }
+code = { type = "text", min = 6, max = 40, trim = true, secret = true }
+
+[output]
+signed_in = "bool"
+# Empty once signed in; otherwise the same challenge, for the next try.
+challenge = "text"
+
+[errors]
+no_such_sign_in = { status = 404, message = "This sign-in is over: it took too long, or too many codes were wrong. Begin again." }
+
+[effects]
+write = ["two_factor", "two_factor_recovery", "two_factor_challenges"]
+session = true
+
+# The sign-in the challenge names, while it is open: not used, not run out, tries left.
+[query.open]
+sql = "SELECT id, user_id, role FROM two_factor_challenges WHERE token_hash = :token_hash AND used_ms IS NULL AND expires_ms > :now AND attempts < 5"
+args = { token_hash = "text", now = "int" }
+returns = "one?"
+
+[query.second_step]
+sql = "SELECT secret, last_step FROM two_factor WHERE user_id = :user_id AND confirmed_ms IS NOT NULL"
+args = { user_id = "int" }
+returns = "one?"
+
+# A code works once: the step it was for is remembered, and only a later one is taken.
+[query.take_step]
+sql = "UPDATE two_factor SET last_step = :step WHERE user_id = :user_id AND last_step < :step"
+args = { step = "int", user_id = "int" }
+returns = "exec"
+
+[query.take_recovery]
+sql = "UPDATE two_factor_recovery SET used_ms = :now WHERE user_id = :user_id AND code_hash = :code_hash AND used_ms IS NULL"
+args = { now = "int", user_id = "int", code_hash = "text" }
+returns = "exec"
+
+[query.wrong]
+sql = "UPDATE two_factor_challenges SET attempts = attempts + 1 WHERE id = :id"
+args = { id = "int" }
+returns = "exec"
+
+[query.done]
+sql = "UPDATE two_factor_challenges SET used_ms = :now WHERE id = :id"
+args = { now = "int", id = "int" }
+returns = "exec"
+
+[[example]]
+name = "the code the app shows signs in, with the role the first step found"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef", code = "768147" }
+now = 1800000000000
+ok = { signed_in = true, challenge = "" }
+session = "signed_in"
+db = [
+  { sql = "SELECT used_ms FROM two_factor_challenges WHERE id = 1", is = 1800000000000 },
+  { sql = "SELECT last_step FROM two_factor WHERE user_id = 7", is = 60000000 },
+]
+
+[[example]]
+name = "a code works once: the same one does not sign in a second time"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 60000000, 0); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef", code = "768147" }
+now = 1800000000000
+ok = { signed_in = false, challenge = "0123456789abcdef0123456789abcdef" }
+session = "unchanged"
+db = [{ sql = "SELECT attempts FROM two_factor_challenges WHERE id = 1", is = 1 }]
+
+[[example]]
+name = "a wrong code is counted and signs nobody in"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef", code = "000000" }
+now = 1800000000000
+ok = { signed_in = false, challenge = "0123456789abcdef0123456789abcdef" }
+session = "unchanged"
+db = [{ sql = "SELECT attempts || ' ' || COALESCE(used_ms, 0) FROM two_factor_challenges WHERE id = 1", is = "1 0" }]
+
+[[example]]
+name = "after five wrong codes the sign-in is over, also for the right one"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 5, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef", code = "768147" }
+now = 1800000000000
+err = "no_such_sign_in"
+session = "unchanged"
+
+[[example]]
+name = "a recovery code signs in once"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_recovery (id, user_id, code_hash, used_ms) VALUES (1, 7, '3a16749b6261edc03320f7325cb854f5d32fbdd79ec4850136b0add4e9091312', NULL), (2, 7, 'another', NULL), (3, 8, 'someone-elses', NULL); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef", code = "abcd-1234-ef01-5678" }
+now = 1800000000000
+ok = { signed_in = true, challenge = "" }
+session = "signed_in"
+db = [{ sql = "SELECT used_ms FROM two_factor_recovery WHERE id = 1", is = 1800000000000 }]
+
+[[example]]
+name = "a recovery code that was used, or is someone else's, does not"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_recovery (id, user_id, code_hash, used_ms) VALUES (1, 7, '3a16749b6261edc03320f7325cb854f5d32fbdd79ec4850136b0add4e9091312', 5), (2, 8, '06757bac2b3033c6f0af84ad757982406772d96441c6e312cbf7ad7d9ad85f1a', NULL); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef", code = "abcd1234ef015678" }
+now = 1800000000000
+ok = { signed_in = false, challenge = "0123456789abcdef0123456789abcdef" }
+session = "unchanged"
+
+[[example]]
+name = "a sign-in that ran out, or was finished, is over"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 5, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef", code = "768147" }
+now = 1800000000000
+err = "no_such_sign_in"
+
+[[example]]
+name = "a challenge nobody was given is no sign-in"
+anonymous = true
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 1800000300000, NULL);"
+input = { challenge = "ffffffffffffffffffffffffffffffff", code = "768147" }
+now = 1800000000000
+err = "no_such_sign_in"
+session = "unchanged"
+db = [{ sql = "SELECT attempts FROM two_factor_challenges WHERE id = 1", is = 0 }]

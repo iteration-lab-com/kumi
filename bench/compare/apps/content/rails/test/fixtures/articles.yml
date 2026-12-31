@@ -1,0 +1,23 @@
+# 30 articles. 1 to 24 are "Amber notes, part N", 25 to 29 "Brisk notes, part N", and article 30 has a title
+# and a first paragraph that must be escaped. Author of article N: (N - 1) % 3 + 1.
+<% (1..29).each do |n| %>
+<% title = "#{n <= 24 ? "Amber" : "Brisk"} notes, part #{n}" %>
+note_<%= n %>:
+  id: <%= n %>
+  slug: note-<%= n %>
+  author_id: <%= (n - 1) % 3 + 1 %>
+  title: "<%= title %>"
+  title_key: "<%= title.downcase %>"
+  summary: Summary of note <%= n %>.
+  body: "First paragraph of note <%= n %>.\n\nSecond paragraph.\n\nThird paragraph."
+  published_ms: <%= 1_790_000_000_000 + n * 3_600_000 %>
+<% end %>
+note_30:
+  id: 30
+  slug: note-30
+  author_id: 3
+  title: 'Brisk R&D <notes> "part 30"'
+  title_key: 'brisk r&d <notes> "part 30"'
+  summary: Summary of note 30.
+  body: "Costs & benefits: 3 < 5 > 2, as \"they\" say.\n\nSecond paragraph."
+  published_ms: 1790108000000

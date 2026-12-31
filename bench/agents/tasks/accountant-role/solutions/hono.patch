@@ -1,0 +1,73 @@
+diff --git a/src/auth.ts b/src/auth.ts
+index 90005cb..92b43df 100644
+--- a/src/auth.ts
++++ b/src/auth.ts
+@@ -1,11 +1,13 @@
+ import { createMiddleware } from "hono/factory";
+ 
+-export type Env = { Variables: { actor: number } };
++export type Role = "user" | "accountant";
++export type Env = { Variables: { actor: number; role: Role } };
+ 
+-/** The signed-in user, read from `x-kumi-actor: <user id>:user`. */
++/** The signed-in caller, read from `x-kumi-actor: <user id>:<role>`. Any role but the two known ones is nobody. */
+ export const requireActor = createMiddleware<Env>(async (c, next) => {
+-  const id = /^(\d+):/.exec(c.req.header("x-kumi-actor") ?? "")?.[1];
+-  if (id === undefined) return c.json({ error: "unauthorized", message: "Sign in to continue." }, 401);
+-  c.set("actor", Number(id));
++  const match = /^(\d+):(user|accountant)$/.exec(c.req.header("x-kumi-actor") ?? "");
++  if (!match) return c.json({ error: "unauthorized", message: "Sign in to continue." }, 401);
++  c.set("actor", Number(match[1]));
++  c.set("role", match[2] as Role);
+   await next();
+ });
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..35f9810 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -34,6 +34,17 @@ export function invoices(db: Database) {
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+      WHERE invoices.id = ?1 AND invoices.owner_id = ?2`,
+   );
++  const findAnyInvoice = db.query<Invoice, [number]>(
++    `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms,
++            customers.name AS customer_name, customers.email AS customer_email
++     FROM invoices JOIN customers ON customers.id = invoices.customer_id
++     WHERE invoices.id = ?1`,
++  );
++  const listAllInvoices = db.query<ListedInvoice, [number]>(
++    `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
++     FROM invoices JOIN customers ON customers.id = invoices.customer_id
++     ORDER BY invoices.id DESC LIMIT ?1`,
++  );
+   const findLines = db.query<Line, [number]>(
+     `SELECT id, description, quantity, unit_price, quantity * unit_price AS amount
+      FROM lines WHERE invoice_id = ?1 ORDER BY id`,
+@@ -65,12 +76,16 @@ export function invoices(db: Database) {
+       if (!inRange(limit, 1, 100)) return c.json({ error: "invalid", message: "limit: must be from 1 to 100" }, 422);
+       return { limit };
+     }),
+-    (c) => c.json({ invoices: listInvoices.all(c.var.actor, c.req.valid("query").limit) }),
++    (c) => {
++      const { limit } = c.req.valid("query");
++      // An accountant reads every user's invoices.
++      return c.json({ invoices: c.var.role === "accountant" ? listAllInvoices.all(limit) : listInvoices.all(c.var.actor, limit) });
++    },
+   );
+ 
+   app.get("/:id{[0-9]+}", (c) => {
+     const id = Number(c.req.param("id"));
+-    const invoice = findInvoice.get(id, c.var.actor);
++    const invoice = c.var.role === "accountant" ? findAnyInvoice.get(id) : findInvoice.get(id, c.var.actor);
+     if (!invoice) return c.notFound();
+     const lines = findLines.all(id);
+     if (accepts(c, { header: "Accept", supports: ["application/json", "text/html"], default: "application/json" }) === "text/html") {
+@@ -81,6 +96,8 @@ export function invoices(db: Database) {
+ 
+   app.post(
+     "/:id{[0-9]+}/lines",
++    // An accountant reads and never writes.
++    async (c, next) => (c.var.role === "accountant" ? c.json({ error: "forbidden", message: "Accountants cannot change invoices." }, 403) : next()),
+     validator("json", (body, c) => {
+       const invalid = (message: string) => c.json({ error: "invalid", message }, 422);
+       if (typeof body !== "object" || body === null) return invalid("the body must be a JSON object");

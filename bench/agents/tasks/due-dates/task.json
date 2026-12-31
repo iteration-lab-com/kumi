@@ -1,0 +1,7 @@
+{
+  "app": "invoice",
+  "title": "Due dates",
+  "kind": "schema",
+  "difficulty": "medium",
+  "reveals": "A schema change on a database that already holds data: a new column that no row may lack, with values for the 10,000 existing invoices computed from another column, then read and written through three endpoints. Shows what the stack's migration tooling gives an agent, and whether the change reaches the running database or only the tests' empty one."
+}

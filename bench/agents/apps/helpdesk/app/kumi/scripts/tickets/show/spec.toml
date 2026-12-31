@@ -1,0 +1,96 @@
+kind = "page"
+route = "GET /tickets/:id"
+actor = ["role:customer", "role:agent", "role:admin"]
+title = "Ticket"
+layout = "main"
+doc = "One ticket the caller may see, with its replies; a customer never gets the internal notes."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+ticket = "row:org_ticket"
+replies = "rows:all_replies"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["tickets", "users", "replies"]
+
+[query.org_ticket]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.body, tickets.status, tickets.priority, tickets.customer_id, customers.name AS customer_name,
+       tickets.assignee_id, assignees.name AS assignee_name, tickets.created_at, tickets.updated_at
+FROM tickets
+JOIN users AS customers ON customers.id = tickets.customer_id
+LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
+WHERE tickets.id = :id AND tickets.org_id = (SELECT org_id FROM users WHERE users.id = :me)
+"""
+args = { id = "int", me = "int" }
+returns = "one?"
+
+[query.own_ticket]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.body, tickets.status, tickets.priority, tickets.customer_id, customers.name AS customer_name,
+       tickets.assignee_id, assignees.name AS assignee_name, tickets.created_at, tickets.updated_at
+FROM tickets
+JOIN users AS customers ON customers.id = tickets.customer_id
+LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
+WHERE tickets.id = :id AND tickets.customer_id = :me
+"""
+args = { id = "int", me = "int" }
+returns = "one?"
+
+[query.all_replies]
+sql = """
+SELECT replies.id, replies.author_id, users.name AS author_name, replies.body, replies.internal, replies.created_at
+FROM replies JOIN users ON users.id = replies.author_id
+WHERE replies.ticket_id = :id ORDER BY replies.created_at, replies.id
+"""
+args = { id = "int" }
+returns = "many"
+
+[query.public_replies]
+sql = """
+SELECT replies.id, replies.author_id, users.name AS author_name, replies.body, replies.internal, replies.created_at
+FROM replies JOIN users ON users.id = replies.author_id
+WHERE replies.ticket_id = :id AND NOT replies.internal ORDER BY replies.created_at, replies.id
+"""
+args = { id = "int" }
+returns = "many"
+
+[examples]
+fixtures = ["desk"]
+
+[[example]]
+name = "an agent sees the ticket with every reply"
+actor = { id = 3, role = "agent" }
+input = { id = 1 }
+ok = { ticket = { id = 1, customer_name = "Carl <Ltd>", assignee_name = "Grace" }, replies = [{ id = 1, internal = false }, { id = 2, internal = true }, { id = 3 }] }
+html_contains = ["Ticket #1: Cannot sign in", "Carl &lt;Ltd&gt;", "The page says &lt;no&gt;.", "Seen before.", "internal note"]
+
+[[example]]
+name = "a customer does not get the internal notes"
+actor = { id = 4, role = "customer" }
+input = { id = 1 }
+ok = { replies = [{ id = 1 }, { id = 3 }] }
+html_lacks = ["Seen before.", "internal note"]
+
+[[example]]
+name = "another customer's ticket is not found"
+actor = { id = 5, role = "customer" }
+input = { id = 1 }
+err = "not_found"
+
+[[example]]
+name = "another organization's ticket is not found"
+actor = { id = 2, role = "agent" }
+input = { id = 4 }
+err = "not_found"
+
+[[example]]
+name = "a signed-out caller gets 401"
+anonymous = true
+input = { id = 1 }
+err = "unauthorized"

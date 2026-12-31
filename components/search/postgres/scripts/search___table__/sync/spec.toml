@@ -1,0 +1,15 @@
+kind = "job"
+doc = "On PostgreSQL there is nothing to bring in step: the index is on __table__ itself and the database keeps it. This job does nothing, has no schedule, and may be deleted."
+
+[input]
+
+[output]
+added = "int"
+removed = "int"
+
+[effects]
+
+[[example]]
+name = "does nothing"
+input = {}
+ok = { added = 0, removed = 0 }

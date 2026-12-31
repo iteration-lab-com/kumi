@@ -1,0 +1,73 @@
+diff --git a/scripts/reports/sla_breaches/body.rs b/scripts/reports/sla_breaches/body.rs
+new file mode 100644
+index 0000000..d3554eb
+--- /dev/null
++++ b/scripts/reports/sla_breaches/body.rs
+@@ -0,0 +1,4 @@
++pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {
++    let breaches = cx.db.breaches(cx.actor.id, cx.now)?;
++    Ok(Output { breaches })
++}
+diff --git a/scripts/reports/sla_breaches/spec.toml b/scripts/reports/sla_breaches/spec.toml
+new file mode 100644
+index 0000000..680b837
+--- /dev/null
++++ b/scripts/reports/sla_breaches/spec.toml
+@@ -0,0 +1,46 @@
++kind = "page"
++route = "GET /reports/sla-breaches"
++actor = ["role:agent", "role:admin"]
++title = "Past the service level"
++layout = "main"
++doc = "Tickets that are not closed and past the time their priority allows."
++
++[input]
++
++[output]
++breaches = "rows:breaches"
++
++[effects]
++read = ["tickets", "users", "sla_policies"]
++
++[query.breaches]
++sql = """
++SELECT tickets.id, tickets.subject, tickets.priority, assignees.name AS assignee_name, tickets.created_at + sla_policies.resolve_hours * 3600000 AS due_at
++FROM tickets
++JOIN sla_policies ON sla_policies.org_id = tickets.org_id AND sla_policies.priority = tickets.priority
++LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++WHERE tickets.org_id = (SELECT org_id FROM users WHERE users.id = :me) AND tickets.status != 'closed'
++  AND tickets.created_at + sla_policies.resolve_hours * 3600000 < :now
++ORDER BY due_at, tickets.id
++"""
++args = { me = "int", now = "int" }
++returns = "many"
++cols = { due_at = "int" }
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "only tickets past the time of their priority"
++input = {}
++ok = { breaches = [{ id = 1, due_at = 1790007201000 }] }
++seed = "INSERT INTO sla_policies (id, org_id, priority, resolve_hours) VALUES (1, 1, 'normal', 2), (2, 1, 'high', 1), (3, 2, 'urgent', 1)"
++html_contains = ["Cannot sign in"]
++
++[[example]]
++name = "a customer is forbidden"
++input = {}
++err = "forbidden"
++actor = { id = 4, role = "customer" }
+diff --git a/scripts/reports/sla_breaches/view.html b/scripts/reports/sla_breaches/view.html
+new file mode 100644
+index 0000000..01438c9
+--- /dev/null
++++ b/scripts/reports/sla_breaches/view.html
+@@ -0,0 +1,5 @@
++<h1>Past the service level</h1>
++<table>
++<tr><th>Ticket</th><th>Subject</th><th>Priority</th><th>Due</th></tr>
++{% for ticket in breaches %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.subject }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.due_at | datetime }}</td></tr>
++{% end %}</table>

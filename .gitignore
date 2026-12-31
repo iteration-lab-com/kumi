@@ -1,0 +1,7 @@
+target/
+.kumi/
+*.db
+*.db-wal
+*.db-shm
+*.db-lock
+dist/

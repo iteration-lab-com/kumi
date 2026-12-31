@@ -1,0 +1,41 @@
+{
+  "name": "Laravel (PHP)",
+  "summary": "Laravel 13 on PHP 8.6 in FrankenPHP 1.14 (classic mode by default: every request starts the framework, as under PHP-FPM; Laravel Octane's worker mode in the all-cores rows), Eloquent on SQLite, Blade",
+  "prepare": ["bin/get-runtime.sh", "bin/composer install --download-only --no-interaction --no-progress --prefer-dist > /dev/null"],
+  "versions": {
+    "php": "bin/php --version",
+    "frankenphp": "bin/frankenphp version",
+    "laravel": "bin/php artisan --version",
+    "octane": "bin/php -r 'require \"vendor/autoload.php\"; echo \"laravel/octane \", Composer\\InstalledVersions::getPrettyVersion(\"laravel/octane\"), \"\\n\";'",
+    "phpunit": "bin/php vendor/bin/phpunit --version",
+    "sqlite": "bin/php -r 'echo \"SQLite \", (new PDO(\"sqlite::memory:\"))->query(\"select sqlite_version()\")->fetchColumn(), \"\\n\";'",
+    "composer": "bin/composer --version"
+  },
+  "build_output": ["vendor", "storage", "bootstrap/cache", ".env", "php.ini", "public/frankenphp-worker.php", ".phpunit.result.cache"],
+  "deploy": [
+    "app", "bootstrap", "config", "database", "public", "resources", "routes", "storage/framework/views", "artisan", "composer.json", "composer.lock", ".env", "php.ini",
+    { "command": "./deploy-files.sh" }
+  ],
+  "edit": { "file": "app/Http/Requests/StoreLineRequest.php", "marker": "bench-edit" },
+  "code": {
+    "files": [
+      "app/Http/Controllers/InvoiceController.php", "app/Http/Controllers/LineController.php", "app/Http/Middleware/*.php", "app/Http/Requests/*.php", "app/Models/*.php",
+      "app/Providers/AppServiceProvider.php", "bootstrap/app.php", "routes/api.php", "resources/views/**/*.blade.php", "database/migrations/*.php",
+      "database/seeders/*.php", "tests/TestCase.php", "tests/Feature/*.php"
+    ],
+    "test_files": ["database/seeders/*.php", "tests/TestCase.php", "tests/Feature/*.php"]
+  },
+  "notes": {
+    "runtime": "PHP is not taken from the operating system: one pinned binary, FrankenPHP 1.14.1 (glibc build), holds PHP 8.6.0 (thread-safe, with about 70 extensions) and the web server. `bin/get-runtime.sh` downloads it, Composer 2.11.3 and PHP's `php.ini-production`, each checked against a SHA-256.",
+    "default": "The default start is the command of Laravel's deployment guide, `frankenphp php-server -r public/`: classic mode, in which every request loads the framework again (from OPcache) and opens its own database connection, as under PHP-FPM behind nginx, the first setup of that guide. FrankenPHP stands in for that pair because it is one program a user can run; it starts two PHP threads per processor, so the default rows already use every core the server was given.",
+    "all_cores": "`run-all-cores.sh` is Laravel Octane on FrankenPHP in worker mode (`php artisan octane:frankenphp`): the app is started once per worker and stays in memory. Octane's defaults are kept: the number of workers is left to FrankenPHP (two per processor) and a worker is restarted after 500 requests. Every worker has its own SQLite connection, so writers wait for each other on the file lock.",
+    "php": "PHP runs with `php.ini-production` unchanged, as FrankenPHP's documentation says for its static binary. OPcache is on with its defaults (it checks a file for changes at most every 2 s); the JIT is off, which is PHP's default, and neither Laravel's nor FrankenPHP's documentation asks for it.",
+    "sqlite": "Laravel's SQLite connection sets only what config/database.php names, on every new connection: `foreign_keys=ON` (its default), and here `journal_mode=WAL`, `synchronous=NORMAL` and a busy timeout of 5000 ms, which Laravel leaves unset by default. Nothing else (no `mmap_size`, no `cache_size`). Transactions begin with `BEGIN IMMEDIATE` (`transaction_mode`, by default `DEFERRED`), without which a second writer fails at once instead of waiting. In classic mode these statements run on every request that uses the database.",
+    "logging": "Laravel's default: errors go to storage/logs/laravel.log, nothing is written per request. FrankenPHP's access log is off by default.",
+    "build": "The build is the steps of Laravel's deployment guide: `composer install --optimize-autoloader` from Composer's download cache, the environment file, and `php artisan optimize` (configuration, events, routes and the Blade views cached). PHP itself compiles nothing ahead of time.",
+    "size": "The FrankenPHP binary (185 MB: PHP, its extensions and the web server in one file) is most of it; then the packages `composer install --no-dev` installs, and the app. The development packages (PHPUnit, Pint) are installed in the measured folder because the tests run there; they are not counted. One of them, Collision, registers a service provider in every request; it does nothing outside the console.",
+    "edit_check": "The check is Pint, the linter a new Laravel app ships with (`pint --test`), over the whole project; unchanged files come from its cache. `php -l` on the one file is faster and finds only syntax errors.",
+    "edit_test": "`vendor/bin/phpunit` loads the framework, creates the tables in an in-memory SQLite database once, then runs the eleven tests in one process, each in a transaction that is rolled back.",
+    "code": "Counted: the files that were written, and the two generated files that were rewritten (bootstrap/app.php, app/Providers/AppServiceProvider.php). Not counted: generated files that nobody touched, and four generated files with small edits: config/database.php (four values), .env.example (two values, one line added), phpunit.xml (three lines added, the empty unit suite removed) and composer.json (changed by `composer require laravel/octane` and `composer remove --dev laravel/pail laravel/pao`); composer.lock is not counted."
+  }
+}

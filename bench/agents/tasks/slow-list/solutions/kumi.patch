@@ -1,0 +1,23 @@
+diff --git a/migrations/0002_invoices_owner_created.sql b/migrations/0002_invoices_owner_created.sql
+new file mode 100644
+index 0000000..988deac
+--- /dev/null
++++ b/migrations/0002_invoices_owner_created.sql
+@@ -0,0 +1,5 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++CREATE INDEX invoices_owner_created ON invoices (owner_id, created_ms, id);
+diff --git a/schema.sql b/schema.sql
+index a923563..b1b730c 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -21,6 +21,7 @@ CREATE TABLE invoices (
+   created_ms INTEGER NOT NULL
+ );
+ CREATE INDEX invoices_owner ON invoices (owner_id, id);
++CREATE INDEX invoices_owner_created ON invoices (owner_id, created_ms, id);
+ 
+ CREATE TABLE lines (
+   id INTEGER PRIMARY KEY,

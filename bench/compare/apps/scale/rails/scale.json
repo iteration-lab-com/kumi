@@ -1,0 +1,41 @@
+{
+ "endpoints": 6,
+ "per_domain": 3,
+ "domains": [
+  "g00",
+  "g01"
+ ],
+ "tests_per_endpoint": 3,
+ "edits": {
+  "s000": {
+   "domain": "g00",
+   "file": "app/controllers/g00/s000_controller.rb",
+   "line": "MAX_AMOUNT ="
+  },
+  "s001": {
+   "domain": "g00",
+   "file": "app/controllers/g00/s001_controller.rb",
+   "line": "MAX_AMOUNT ="
+  },
+  "s002": {
+   "domain": "g00",
+   "file": "app/controllers/g00/s002_controller.rb",
+   "line": "MAX_AMOUNT ="
+  },
+  "s003": {
+   "domain": "g01",
+   "file": "app/controllers/g01/s003_controller.rb",
+   "line": "MAX_AMOUNT ="
+  },
+  "s004": {
+   "domain": "g01",
+   "file": "app/controllers/g01/s004_controller.rb",
+   "line": "MAX_AMOUNT ="
+  },
+  "s005": {
+   "domain": "g01",
+   "file": "app/controllers/g01/s005_controller.rb",
+   "line": "MAX_AMOUNT ="
+  }
+ }
+}

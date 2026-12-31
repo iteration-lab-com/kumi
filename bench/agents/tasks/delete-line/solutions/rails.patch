@@ -1,0 +1,56 @@
+diff --git a/app/controllers/lines_controller.rb b/app/controllers/lines_controller.rb
+index ea77a84..d0270e7 100644
+--- a/app/controllers/lines_controller.rb
++++ b/app/controllers/lines_controller.rb
+@@ -9,6 +9,17 @@ class LinesController < ApplicationController
+     render json: { id: invoice.id, line_id: line.id, total: invoice.total }
+   end
+ 
++  def destroy
++    invoice = nil
++    Invoice.transaction do
++      invoice = Invoice.owned_by(actor_id).find(params[:invoice_id])
++      # Only a line of this invoice: one of another invoice is not found here.
++      invoice.lines.find(params[:id]).destroy!
++      invoice.update!(total: invoice.lines.sum("quantity * unit_price"))
++    end
++    render json: { id: invoice.id, total: invoice.total }
++  end
++
+   private
+     def line_params
+       params.expect(line: [ :description, :quantity, :unit_price ])
+diff --git a/config/routes.rb b/config/routes.rb
+index 602c90b..f66c1d8 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -2,6 +2,6 @@ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
+   resources :invoices, only: %i[ index show ] do
+-    resources :lines, only: :create
++    resources :lines, only: %i[ create destroy ]
+   end
+ end
+diff --git a/test/controllers/lines_controller_test.rb b/test/controllers/lines_controller_test.rb
+index 7bb8eef..3164638 100644
+--- a/test/controllers/lines_controller_test.rb
++++ b/test/controllers/lines_controller_test.rb
+@@ -43,4 +43,17 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
+     end
+     assert_equal 153450, invoices(:sent).reload.total
+   end
++
++  test "deleting a line needs the caller's invoice and one of its lines" do
++    assert_no_difference -> { Line.count } do
++      delete invoice_line_path(1, 7), headers: as(users(:ada))
++      assert_response :not_found
++      delete invoice_line_path(2, 7), headers: as(users(:ada))
++      assert_response :not_found
++    end
++    delete invoice_line_path(1, 5), headers: as(users(:ada))
++    assert_response :ok
++    assert_equal({ "id" => 1, "total" => 123450 }, response.parsed_body)
++    assert_equal 123450, invoices(:sent).reload.total
++  end
+ end

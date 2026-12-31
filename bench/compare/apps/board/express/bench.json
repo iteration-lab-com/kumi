@@ -1,0 +1,33 @@
+{
+  "name": "Express (Node)",
+  "summary": "Express 5.3 on Node 26 (one process; one worker per hardware thread in the all-cores rows), server-sent events written with Node's own response stream from a set of open streams per board, better-sqlite3, EJS templates, plain JavaScript",
+  "versions": {
+    "node": "node --version",
+    "express": "grep -A1 '\"node_modules/express\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "ejs": "grep -A1 '\"node_modules/ejs\"' package-lock.json | grep version",
+    "sqlite": "node -e 'console.log(\"SQLite \" + require(\"better-sqlite3\")(\":memory:\").prepare(\"select sqlite_version()\").pluck().get())'"
+  },
+  "build_output": ["node_modules"],
+  "deploy": ["package.json", "src", "views", "public", "node_modules/express", { "command": "npm ls --omit=dev --all --parseable | tail -n +2" }, { "which": "node" }],
+  "edit": { "file": "src/boards.js", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "eslint.config.js", "src/*.js", "views/*.ejs", "public/*.js", "test/*.js"],
+    "test_files": ["test/*.js"]
+  },
+  "live": {
+    "transport": "sse",
+    "path": "/boards/{board}/events",
+    "headers": { "Accept": "text/event-stream" },
+    "script_bytes": ["/board.js"]
+  },
+  "notes": {
+    "push": "A change is serialized once and written to every open stream of its board from the one JavaScript thread, with `res.write`. The update is the changed task as JSON, which the page's own script applies.",
+    "idle": "Nothing is sent while nothing changes: Express and Node send no keep-alive on an open response.",
+    "all_cores": "`run-all-cores.sh` forks one worker per hardware thread with Node's cluster module. A change is sent by its worker to the primary, which passes it to the other workers (Node's cluster messages), so it reaches the pages every worker holds; each change crosses two process boundaries on the way. Every worker has its own SQLite connection, so writers wait for each other on the file lock.",
+    "build": "Plain JavaScript, so there is nothing to compile: the build is `npm ci` from npm's download cache, with the prebuilt better-sqlite3 binary.",
+    "edit_check": "The check is ESLint with its recommended rules over the whole project, the closest JavaScript has to a compile check.",
+    "tests": "Each test opens a new in-memory SQLite database; the three tests of the push open a real event stream on a listening server.",
+    "code": "Counted: package.json, eslint.config.js, src/, views/, public/ (the page's script) and test/. package-lock.json is not counted."
+  }
+}

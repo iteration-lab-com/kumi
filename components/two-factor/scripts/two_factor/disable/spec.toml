@@ -1,0 +1,83 @@
+kind = "action"
+route = "POST /account/two-factor/disable"
+actor = "user"
+doc = "Turn the caller's second step off, given a code from the app or a recovery code."
+redirect = "/account/two-factor"
+form = "two_factor/settings"
+limit = "10/minute per actor"
+
+[input]
+code = { type = "text", min = 6, max = 40, trim = true, secret = true }
+
+[output]
+on = "bool"
+
+[errors]
+wrong_code = { status = 422, message = "That is not a code the app shows now, nor a recovery code." }
+
+[effects]
+write = ["two_factor", "two_factor_recovery", "two_factor_challenges"]
+
+[query.mine]
+sql = "SELECT secret, last_step FROM two_factor WHERE user_id = :user_id AND confirmed_ms IS NOT NULL"
+args = { user_id = "int" }
+returns = "one?"
+
+[query.recovery]
+sql = "SELECT id FROM two_factor_recovery WHERE user_id = :user_id AND code_hash = :code_hash AND used_ms IS NULL"
+args = { user_id = "int", code_hash = "text" }
+returns = "scalar:int?"
+
+[query.off]
+sql = "DELETE FROM two_factor WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "exec"
+
+[query.forget_codes]
+sql = "DELETE FROM two_factor_recovery WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "exec"
+
+[query.forget_challenges]
+sql = "DELETE FROM two_factor_challenges WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "exec"
+allow_scan = true
+
+[[example]]
+name = "a code from the app turns it off, and the recovery codes go with it"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_recovery (id, user_id, code_hash, used_ms) VALUES (1, 7, '3a16749b6261edc03320f7325cb854f5d32fbdd79ec4850136b0add4e9091312', NULL), (2, 7, 'another', NULL), (3, 8, 'someone-elses', NULL);"
+actor = { id = 7 }
+input = { code = "768147" }
+now = 1800000000000
+ok = { on = false }
+db = [
+  { sql = "SELECT COUNT(*) FROM two_factor WHERE user_id = 7", is = 0 },
+  { sql = "SELECT user_id FROM two_factor_recovery", is = 8 },
+]
+
+[[example]]
+name = "so does a recovery code, however it is typed"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_recovery (id, user_id, code_hash, used_ms) VALUES (1, 7, '3a16749b6261edc03320f7325cb854f5d32fbdd79ec4850136b0add4e9091312', NULL), (2, 7, 'another', NULL), (3, 8, 'someone-elses', NULL);"
+actor = { id = 7 }
+input = { code = "ABCD-1234 EF01-5678" }
+now = 1800000000000
+ok = { on = false }
+
+[[example]]
+name = "a wrong code leaves it on"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_recovery (id, user_id, code_hash, used_ms) VALUES (1, 7, '3a16749b6261edc03320f7325cb854f5d32fbdd79ec4850136b0add4e9091312', NULL), (2, 7, 'another', NULL), (3, 8, 'someone-elses', NULL);"
+actor = { id = 7 }
+input = { code = "000000" }
+now = 1800000000000
+err = "wrong_code"
+html_contains = ["That is not a code the app shows now"]
+db = [{ sql = "SELECT COUNT(*) FROM two_factor WHERE user_id = 7", is = 1 }]
+
+[[example]]
+name = "someone else's recovery code is no code here"
+seed = "INSERT INTO two_factor (user_id, secret, confirmed_ms, last_step, created_ms) VALUES (7, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 5, 0, 0); INSERT INTO two_factor_recovery (id, user_id, code_hash, used_ms) VALUES (1, 8, '3a16749b6261edc03320f7325cb854f5d32fbdd79ec4850136b0add4e9091312', NULL);"
+actor = { id = 7 }
+input = { code = "abcd1234ef015678" }
+now = 1800000000000
+err = "wrong_code"

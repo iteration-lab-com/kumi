@@ -1,0 +1,41 @@
+{
+ "endpoints": 6,
+ "per_domain": 3,
+ "domains": [
+  "g00",
+  "g01"
+ ],
+ "tests_per_endpoint": 3,
+ "edits": {
+  "s000": {
+   "domain": "g00",
+   "file": "crates/g00/src/s000.rs",
+   "line": "const MAX_AMOUNT: i64 ="
+  },
+  "s001": {
+   "domain": "g00",
+   "file": "crates/g00/src/s001.rs",
+   "line": "const MAX_AMOUNT: i64 ="
+  },
+  "s002": {
+   "domain": "g00",
+   "file": "crates/g00/src/s002.rs",
+   "line": "const MAX_AMOUNT: i64 ="
+  },
+  "s003": {
+   "domain": "g01",
+   "file": "crates/g01/src/s003.rs",
+   "line": "const MAX_AMOUNT: i64 ="
+  },
+  "s004": {
+   "domain": "g01",
+   "file": "crates/g01/src/s004.rs",
+   "line": "const MAX_AMOUNT: i64 ="
+  },
+  "s005": {
+   "domain": "g01",
+   "file": "crates/g01/src/s005.rs",
+   "line": "const MAX_AMOUNT: i64 ="
+  }
+ }
+}

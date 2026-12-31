@@ -1,0 +1,11 @@
+--- a/main.blood
++++ b/main.blood
+@@ -278,7 +278,7 @@
+         .Err(msg) => return json_error(422u16, "invalid", msg),
+     }
+     let invoices: Vec<ListedInvoice> = try {
+-        sql"SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name FROM invoices JOIN customers ON customers.id = invoices.customer_id WHERE invoices.owner_id = $owner_id ORDER BY invoices.id DESC LIMIT $limit"
++        sql"SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name FROM invoices JOIN customers ON customers.id = invoices.customer_id WHERE invoices.owner_id = $owner_id ORDER BY invoices.customer_id DESC, invoices.id DESC LIMIT $limit"
+             .query_as<ListedInvoice>()?
+     } catch {
+         err => return json_error(500u16, "internal", "database error: $err"),

@@ -1,0 +1,63 @@
+{
+  "name": "Rails",
+  "summary": "Rails 8.1 on Ruby 3.3, Puma 8 as `rails new` configures it (one process with 3 threads; one worker per hardware thread in the all-cores rows), Active Job on Solid Queue 1.7 in the app's SQLite file, started by Solid Queue's Puma plugin (a supervisor that forks a dispatcher, one worker with 3 threads and a scheduler), Action Mailer over SMTP",
+  "prepare": ["bundle cache --no-install > /dev/null 2>&1 || { rm -rf vendor/cache && bundle cache --no-install; }"],
+  "versions": {
+    "ruby": "ruby --version",
+    "yjit": "ruby -e 'puts defined?(RubyVM::YJIT) ? \"YJIT is available and Rails turns it on\" : \"this Ruby was built without YJIT\"' 2> /dev/null",
+    "jemalloc": "ls /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 2> /dev/null || echo 'not installed: the system allocator is used'",
+    "rails": "grep -m1 '^    rails (' Gemfile.lock",
+    "solid_queue": "grep -m1 '^    solid_queue (' Gemfile.lock",
+    "puma": "grep -m1 '^    puma (' Gemfile.lock",
+    "sqlite3 gem": "grep -m1 -o '^    sqlite3 ([0-9.]*' Gemfile.lock",
+    "sqlite": "bundle exec ruby -e 'require \"sqlite3\"; puts \"SQLite \" + SQLite3::SQLITE_VERSION'",
+    "bundler": "bundle --version"
+  },
+  "build_output": ["vendor/bundle", "tmp", "log", "storage"],
+  "deploy": [
+    "app", "bin", "config", "config.ru", "db", "public", "Gemfile", "Gemfile.lock", "Rakefile", ".bundle/config", "tmp/cache/bootsnap",
+    { "command": "./deploy-files.sh" }
+  ],
+  "edit": { "file": "app/models/account.rb", "marker": "bench-edit" },
+  "code": {
+    "files": [
+      "app/controllers/*.rb", "app/models/*.rb", "app/jobs/*.rb", "app/mailers/*.rb", "app/views/account_mailer/*.erb",
+      "config/routes.rb", "config/recurring.yml", "db/migrate/20261203000000_create_jobs_app.rb",
+      "test/test_helper.rb", "test/controllers/*.rb", "test/jobs/*.rb", "test/integration/*.rb", "test/fixtures/*.yml"
+    ],
+    "test_files": ["test/test_helper.rb", "test/controllers/*.rb", "test/jobs/*.rb", "test/integration/*.rb", "test/fixtures/*.yml"]
+  },
+  "own_tables": ["solid\\_queue\\_%", "schema\\_migrations", "ar\\_internal\\_metadata"],
+  "promises": {
+    "report": {
+      "delivery": "at most once",
+      "source": "\"When a process dies without a clean shutdown (for example, `SIGKILL`ed [...]), the jobs it was running can't be released back to their queues. Once another process notices the missing heartbeats and prunes the dead process's registration, its in-flight jobs are marked as failed with `SolidQueue::Processes::ProcessPrunedError`. Solid Queue deliberately doesn't retry these automatically\" (Solid Queue's README, \"Jobs interrupted by non-graceful process death\"). A job that was not yet running stays queued and runs after the restart."
+    },
+    "mail": {
+      "delivery": "at most once",
+      "source": "The same sentence: the welcome job is a job like the other. One that was killed while it ran is marked as failed and not run again, whether or not its mail had gone out."
+    },
+    "queueing": {
+      "atomic": true,
+      "source": "\"Having your jobs in the same ACID-compliant database as your application data enables [...] taking advantage of transactional integrity to ensure some action in your app is not committed unless your job is also committed and vice versa\" (Solid Queue's README, \"Jobs and transactional integrity\"); the single-database setup is its \"Single database configuration\" section."
+    },
+    "schedule": {
+      "missed": "none",
+      "source": "\"Tasks are enqueued at their corresponding times by the scheduler, and each task schedules the next one\" (Solid Queue's README, \"Recurring tasks\"): a time that passes while no scheduler runs is not made up."
+    },
+    "recovery_seconds": 300
+  },
+  "notes": {
+    "speed": "Measured on the Ruby 3.3 of the operating system, which is built without YJIT. Rails turns YJIT on by default where Ruby has it, and the Ruby in the image Rails' own Dockerfile builds on has it; with such a Ruby these figures would be higher.",
+    "logging": "Rails in production writes several log lines for every request and every job (level `info`, to standard output). That is its default and it is on here. The other implementations log nothing per request.",
+    "polling": "`config/queue.yml` is the file `bin/rails solid_queue:install` writes, unedited: the worker and the dispatcher each look at the queue once a second (`polling_interval: 1`), with one worker process of 3 threads. That second bounds the time from a request to its job done. Without the file, Solid Queue's own default for workers is 0.1 s.",
+    "kill": "A job that was running when its process was killed is marked as failed once the dead process is pruned, 5 minutes after its last heartbeat (`process_alive_threshold`), and is not run again by itself: someone retries it by hand or with Mission Control. Those are the lost jobs of the kill test, and what `at most once` stands for. Jobs that were still waiting in the queue run after the restart.",
+    "sqlite": "Active Record's SQLite adapter sets more than the SPEC's three settings on every connection, by default: `mmap_size` 128 MB, `journal_size_limit` 64 MB, `cache_size` 2000 pages. They are left as Rails sets them.",
+    "build": "The build is what the Dockerfile from `rails new` does: `bundle install` (which compiles the C extensions of about a dozen gems) and `bootsnap precompile`. The gems are downloaded before, into vendor/cache.",
+    "size": "The Ruby installation (interpreter, standard library, RubyGems, default gems), jemalloc, the gems of the production group and the app. Ruby links the system's OpenSSL, libyaml and zlib, which are counted as part of the operating system; the Node and Bun binaries carry theirs.",
+    "edit_check": "The check is RuboCop with the rules `rails new` sets up, over the whole project; unchanged files come from its cache.",
+    "edit_test": "`bin/rails test` loads the framework and the app, then runs the fifteen tests in one process, each in a transaction that is rolled back.",
+    "all_cores": "`run-all-cores.sh` sets `WEB_CONCURRENCY=auto`: one Puma worker per processor, three threads each, for the requests. The queue is the same in both starts: one Solid Queue worker process with 3 threads.",
+    "code": "Counted: the files that were written or edited after `rails new` and `solid_queue:install`: controllers, models, jobs, the mailer and its template, config/routes.rb, config/recurring.yml, the migration of the app's tables, and the tests with their fixtures and test_helper.rb. Not counted: the generated files nobody touched, the migration that is a copy of Solid Queue's schema, db/schema.rb and Gemfile.lock."
+  }
+}

@@ -1,0 +1,99 @@
+diff --git a/app/models/line.rb b/app/models/line.rb
+index 33ce3af..f08a96a 100644
+--- a/app/models/line.rb
++++ b/app/models/line.rb
+@@ -1,4 +1,6 @@
+ class Line < ApplicationRecord
++  self.table_name = "invoice_lines"
++
+   MAX_DESCRIPTION = 200
+   MAX_QUANTITY = 1000
+   MAX_UNIT_PRICE = 10000000 # bench-edit
+@@ -12,7 +14,7 @@ class Line < ApplicationRecord
+   validates :unit_price, numericality: { only_integer: true, in: 0..MAX_UNIT_PRICE }
+   validate :values_have_their_json_types
+ 
+-  scope :with_amount, -> { select("lines.*", "quantity * unit_price AS amount") }
++  scope :with_amount, -> { select("invoice_lines.*", "quantity * unit_price AS amount") }
+ 
+   private
+     # Active Record would cast the number 5 to the description "5" and the text "3" to the quantity 3.
+diff --git a/db/migrate/20261204000000_rename_lines_to_invoice_lines.rb b/db/migrate/20261204000000_rename_lines_to_invoice_lines.rb
+new file mode 100644
+index 0000000..f559978
+--- /dev/null
++++ b/db/migrate/20261204000000_rename_lines_to_invoice_lines.rb
+@@ -0,0 +1,5 @@
++class RenameLinesToInvoiceLines < ActiveRecord::Migration[8.1]
++  def change
++    rename_table :lines, :invoice_lines
++  end
++end
+diff --git a/db/schema.rb b/db/schema.rb
+index f1d663c..233fb6b 100644
+--- a/db/schema.rb
++++ b/db/schema.rb
+@@ -10,7 +10,7 @@
+ #
+ # It's strongly recommended that you check this file into your version control system.
+ 
+-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
++ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
+   create_table "customers", force: :cascade do |t|
+     t.integer "owner_id", null: false
+     t.string "name", null: false
+@@ -18,6 +18,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
+     t.index ["owner_id", "id"], name: "index_customers_on_owner_id_and_id"
+   end
+ 
++  create_table "invoice_lines", force: :cascade do |t|
++    t.integer "invoice_id", null: false
++    t.string "description", null: false
++    t.integer "quantity", null: false
++    t.integer "unit_price", null: false
++    t.index ["invoice_id"], name: "index_invoice_lines_on_invoice_id"
++  end
++
+   create_table "invoices", force: :cascade do |t|
+     t.integer "owner_id", null: false
+     t.integer "customer_id", null: false
+@@ -27,14 +35,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
+     t.index ["owner_id", "id"], name: "index_invoices_on_owner_id_and_id"
+   end
+ 
+-  create_table "lines", force: :cascade do |t|
+-    t.integer "invoice_id", null: false
+-    t.string "description", null: false
+-    t.integer "quantity", null: false
+-    t.integer "unit_price", null: false
+-    t.index ["invoice_id"], name: "index_lines_on_invoice_id"
+-  end
+-
+   create_table "users", force: :cascade do |t|
+     t.string "email", null: false
+     t.string "name", null: false
+@@ -42,7 +42,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
+   end
+ 
+   add_foreign_key "customers", "users", column: "owner_id"
++  add_foreign_key "invoice_lines", "invoices"
+   add_foreign_key "invoices", "customers"
+   add_foreign_key "invoices", "users", column: "owner_id"
+-  add_foreign_key "lines", "invoices"
+ end
+diff --git a/test/fixtures/lines.yml b/test/fixtures/invoice_lines.yml
+similarity index 100%
+rename from test/fixtures/lines.yml
+rename to test/fixtures/invoice_lines.yml
+diff --git a/test/test_helper.rb b/test/test_helper.rb
+index 3d35642..4523be9 100644
+--- a/test/test_helper.rb
++++ b/test/test_helper.rb
+@@ -9,6 +9,7 @@ module ActiveSupport
+ 
+     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
+     fixtures :all
++    set_fixture_class invoice_lines: Line
+ 
+     # Add more helper methods to be used by all tests here...
+ 

@@ -1,0 +1,85 @@
+diff --git a/migrations/0002_rename_lines.sql b/migrations/0002_rename_lines.sql
+new file mode 100644
+index 0000000..59e8e3c
+--- /dev/null
++++ b/migrations/0002_rename_lines.sql
+@@ -0,0 +1,3 @@
++ALTER TABLE lines RENAME TO invoice_lines;
++DROP INDEX lines_invoice;
++CREATE INDEX invoice_lines_invoice ON invoice_lines (invoice_id);
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..e560cdf 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -36,7 +36,7 @@ export function invoices(db: Database) {
+   );
+   const findLines = db.query<Line, [number]>(
+     `SELECT id, description, quantity, unit_price, quantity * unit_price AS amount
+-     FROM lines WHERE invoice_id = ?1 ORDER BY id`,
++     FROM invoice_lines WHERE invoice_id = ?1 ORDER BY id`,
+   );
+   const listInvoices = db.query<ListedInvoice, [number, number]>(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+@@ -45,11 +45,11 @@ export function invoices(db: Database) {
+   );
+   const ownInvoice = db.query<{ id: number }, [number, number]>("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2");
+   const insertLine = db.query<{ id: number }, [number, string, number, number]>(
+-    "INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?1, ?2, ?3, ?4) RETURNING id",
++    "INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES (?1, ?2, ?3, ?4) RETURNING id",
+   );
+   const updateTotal = db.query<{ total: number }, [number]>(
+-    `UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines
+-     WHERE lines.invoice_id = invoices.id) WHERE id = ?1 RETURNING total`,
++    `UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM invoice_lines
++     WHERE invoice_lines.invoice_id = invoices.id) WHERE id = ?1 RETURNING total`,
+   );
+   const addLine = db.transaction((id: number, owner: number, line: NewLine) => {
+     if (!ownInvoice.get(id, owner)) return null;
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 7167959..84ffac8 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -10,7 +10,7 @@ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'g
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+ INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+   (1, 7, 1, 'sent', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
+-INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
++INSERT INTO invoice_lines (id, invoice_id, description, quantity, unit_price) VALUES
+   (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450), (7, 2, 'Hosting', 1, 500);
+ `;
+ 
+@@ -94,7 +94,7 @@ test("adding a line returns the new line id and updates the stored total", async
+   expect(res.status).toBe(200);
+   expect(await res.text()).toBe('{"id":1,"line_id":8,"total":189600}');
+   expect(t.value("SELECT total FROM invoices WHERE id = 1")).toBe(189600);
+-  expect(t.value("SELECT COUNT(*) FROM lines WHERE id = 8 AND description = 'Test'")).toBe(1);
++  expect(t.value("SELECT COUNT(*) FROM invoice_lines WHERE id = 8 AND description = 'Test'")).toBe(1);
+ });
+ 
+ test("adding a line to another user's invoice is not found and changes nothing", async () => {
+@@ -102,7 +102,7 @@ test("adding a line to another user's invoice is not found and changes nothing",
+   const res = await t.addLine(2, 7, { description: "Test", quantity: 1, unit_price: 100 });
+   expect(res.status).toBe(404);
+   expect(await res.json()).toMatchObject({ error: "not_found" });
+-  expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
++  expect(t.value("SELECT COUNT(*) FROM invoice_lines")).toBe(3);
+   expect(t.value("SELECT total FROM invoices WHERE id = 2")).toBe(500);
+ });
+ 
+@@ -117,7 +117,7 @@ test("a blank description, a zero quantity and a negative price are each rejecte
+     expect(res.status).toBe(422);
+     expect(await res.json()).toMatchObject({ error: "invalid" });
+   }
+-  expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
++  expect(t.value("SELECT COUNT(*) FROM invoice_lines")).toBe(3);
+ });
+ 
+ test("a failure after the insert leaves no line and the old total", async () => {
+@@ -126,6 +126,6 @@ test("a failure after the insert leaves no line and the old total", async () =>
+   );
+   const res = await t.addLine(1, 7, { description: "Test", quantity: 1, unit_price: 100 });
+   expect(res.status).toBe(500);
+-  expect(t.value("SELECT COUNT(*) FROM lines")).toBe(3);
++  expect(t.value("SELECT COUNT(*) FROM invoice_lines")).toBe(3);
+   expect(t.value("SELECT total FROM invoices WHERE id = 1")).toBe(153450);
+ });

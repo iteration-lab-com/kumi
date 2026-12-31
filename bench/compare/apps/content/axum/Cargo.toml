@@ -1,0 +1,37 @@
+[package]
+name = "content-axum"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+doctest = false
+test = false
+
+[[bin]]
+name = "content-axum"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+askama = "0.16"
+axum = "0.8"
+deadpool-sqlite = "0.15"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+time = "0.3"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower-http = { version = "0.6", features = ["fs"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = true
+
+# This folder is a project of its own, not a member of the workspace above it.
+[workspace]

@@ -1,0 +1,61 @@
+diff --git a/src/app.ts b/src/app.ts
+index dba336e..523813a 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -3,6 +3,7 @@ import { Hono } from "hono";
+ import { HTTPException } from "hono/http-exception";
+ import { type Env, requireActor } from "./auth";
+ import { invalid, notFound } from "./errors";
++import { tags } from "./tags";
+ import { tickets } from "./tickets";
+ 
+ export function createApp(db: Database) {
+@@ -10,6 +11,7 @@ export function createApp(db: Database) {
+   app.get("/ping", (c) => c.json({ ok: true }));
+   app.use(requireActor(db));
+   app.route("/tickets", tickets(db));
++  app.route("/tags", tags(db));
+   app.notFound(notFound);
+   app.onError((error, c) => {
+     // A body that is not JSON: Hono's validator throws a 400. Answer it in this API's error shape.
+diff --git a/src/tags.ts b/src/tags.ts
+new file mode 100644
+index 0000000..3cb0e39
+--- /dev/null
++++ b/src/tags.ts
+@@ -0,0 +1,35 @@
++import type { Database } from "bun:sqlite";
++import { Hono } from "hono";
++import { type Env, requireRole } from "./auth";
++import { invalid, notFound } from "./errors";
++import type { ListedTicket } from "./tickets";
++
++const STATUSES = ["open", "pending", "closed"];
++
++/** The routes under /tags, on the given database. */
++export function tags(db: Database) {
++  const app = new Hono<Env>();
++  app.use(requireRole("agent", "admin"));
++
++  const findTag = db.query<{ id: number }, [number, string]>("SELECT id FROM tags WHERE org_id = ?1 AND name = ?2");
++  const tagged = db.query<ListedTicket, [number, string | null]>(
++    `SELECT tickets.id, tickets.subject, tickets.status, tickets.priority,
++      customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
++    FROM ticket_tags
++    JOIN tickets ON tickets.id = ticket_tags.ticket_id
++    JOIN users AS customers ON customers.id = tickets.customer_id
++    LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++    WHERE ticket_tags.tag_id = ?1 AND (?2 IS NULL OR tickets.status = ?2) ORDER BY tickets.id DESC`,
++  );
++
++  app.get("/:tag/tickets", (c) => {
++    const status = c.req.query("status") ?? null;
++    if (status !== null && !STATUSES.includes(status)) return invalid(c, `status: must be one of ${STATUSES.join(", ")}`);
++    const name = c.req.param("tag");
++    const tag = findTag.get(c.var.actor.org_id, name);
++    if (!tag) return notFound(c);
++    return c.json({ tag: name, tickets: tagged.all(tag.id, status) });
++  });
++
++  return app;
++}

@@ -1,0 +1,31 @@
+diff --git a/src/tickets.js b/src/tickets.js
+index c2538d8..0d3d2a2 100644
+--- a/src/tickets.js
++++ b/src/tickets.js
+@@ -61,6 +61,26 @@ function tickets(db) {
+     res.json({ tickets: list.all({ id, org_id, status, limit: Number(limit) }) });
+   });
+ 
++  const findCanned = db.prepare("SELECT body FROM canned_responses WHERE id = ? AND org_id = ?").pluck();
++  const findName = db.prepare("SELECT name FROM users WHERE id = ?").pluck();
++  router.post("/:id/apply-canned", requireRole("agent", "admin"), (req, res) => {
++    const { canned_id } = req.body ?? {};
++    if (!Number.isSafeInteger(canned_id)) throw invalid("canned_id: must be a whole number");
++    const done = db.transaction(() => {
++      const ticket = visibleTicket(req);
++      const template = findCanned.get(canned_id, req.actor.org_id);
++      if (!ticket || template === undefined) throw notFound();
++      if (ticket.status === "closed") throw conflict("ticket_closed", "This ticket is closed.");
++      const values = { customer_name: ticket.customer_name, agent_name: findName.get(req.actor.id), ticket_id: ticket.id };
++      const body = template.replace(/\{\{(customer_name|agent_name|ticket_id)\}\}/g, (_, key) => values[key]);
++      const now = Date.now();
++      const { lastInsertRowid: id } = insertReply.run(ticket.id, req.actor.id, body, 0, now);
++      touch.run(now, ticket.id);
++      return { id, ticket_id: ticket.id, body };
++    }).immediate();
++    res.status(201).json(done);
++  });
++
+   router.get("/:id", (req, res) => {
+     const ticket = visibleTicket(req);
+     if (!ticket) throw notFound();

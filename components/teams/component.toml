@@ -1,0 +1,12 @@
+name = "teams"
+version = 2
+summary = "Teams: a user creates one and owns it, invites others by mail, and members have roles (owner, admin, member)."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Give the app's own tables a team: add `team_id` to what a team shares, and check membership in those scripts with the query `me` (README: \"Asking whether the caller is in a team\").",
+]
+links = [
+  { href = "/teams", label = "Teams" },
+]

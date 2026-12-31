@@ -1,0 +1,60 @@
+diff --git a/migrations/0002_payments.sql b/migrations/0002_payments.sql
+new file mode 100644
+index 0000000..62f41d1
+--- /dev/null
++++ b/migrations/0002_payments.sql
+@@ -0,0 +1,7 @@
++CREATE TABLE payments (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  amount INTEGER NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX payments_invoice ON payments (invoice_id);
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..4b0e207 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -58,6 +58,42 @@ export function invoices(db: Database) {
+     return { id, line_id, total };
+   });
+ 
++  const payable = db.query<{ status: string; total: number; paid: number }, [number, number]>(
++    `SELECT status, total, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id) AS paid
++     FROM invoices WHERE id = ?1 AND owner_id = ?2`,
++  );
++  const insertPayment = db.query<{ id: number }, [number, number, number]>(
++    "INSERT INTO payments (invoice_id, amount, created_ms) VALUES (?1, ?2, ?3) RETURNING id",
++  );
++  const markPaid = db.query<never, [number]>("UPDATE invoices SET status = 'paid' WHERE id = ?1");
++  // One immediate transaction: nobody else pays between reading what is paid and recording this payment.
++  const pay = db.transaction((id: number, owner: number, amount: number, now: number) => {
++    const invoice = payable.get(id, owner);
++    if (!invoice) return "not_found" as const;
++    if (invoice.status !== "sent") return "not_payable" as const;
++    const paid = invoice.paid + amount;
++    if (paid > invoice.total) return "overpaid" as const;
++    const { id: payment_id } = insertPayment.get(id, amount, now)!;
++    if (paid === invoice.total) markPaid.run(id);
++    return { id, payment_id, paid, status: paid === invoice.total ? "paid" : "sent" };
++  });
++
++  app.post(
++    "/:id{[0-9]+}/payments",
++    validator("json", (body, c) => {
++      const amount = typeof body === "object" && body !== null ? (body as Record<string, unknown>).amount : undefined;
++      if (!Number.isSafeInteger(amount) || (amount as number) < 1) return c.json({ error: "invalid", message: "amount: must be a number of at least 1" }, 422);
++      return { amount: amount as number };
++    }),
++    (c) => {
++      const result = pay.immediate(Number(c.req.param("id")), c.var.actor, c.req.valid("json").amount, Date.now());
++      if (result === "not_found") return c.notFound();
++      if (result === "not_payable") return c.json({ error: "not_payable", message: "Only a sent invoice takes payments." }, 409);
++      if (result === "overpaid") return c.json({ error: "overpaid", message: "That is more than is left to pay." }, 409);
++      return c.json(result);
++    },
++  );
++
+   app.get(
+     "/",
+     validator("query", (query, c) => {

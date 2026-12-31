@@ -1,0 +1,55 @@
+kind = "page"
+route = "GET /tags"
+actor = "user"
+title = "Tags"
+layout = "main"
+doc = "The caller's tags with how many things carry each, and, for one tag (?tag=), what carries it."
+
+[input]
+tag = { type = "text", max = 40, trim = true, optional = true }
+
+[output]
+tags = "rows:all"
+tag = "text"
+carriers = "rows:carriers"
+
+[effects]
+read = ["tags"]
+
+[query.all]
+sql = "SELECT name, COUNT(*) AS n FROM tags WHERE user_id = :user_id GROUP BY name ORDER BY name LIMIT 500"
+args = { user_id = "int" }
+cols = { n = "int" }
+returns = "many"
+
+# What carries one tag of the caller's: the query a list page of yours uses to filter by a tag.
+[query.carriers]
+sql = "SELECT subject_kind AS kind, subject_id AS id, name FROM tags WHERE user_id = :user_id AND name = :name ORDER BY subject_kind, subject_id LIMIT 200"
+args = { user_id = "int", name = "text" }
+returns = "many"
+
+[[example]]
+name = "lists the caller's tags with their counts, and nobody else's"
+seed = "INSERT INTO tags (id, user_id, subject_kind, subject_id, name, created_ms) VALUES (1, 7, 'invoice', 17, 'urgent', 0), (2, 7, 'invoice', 18, 'urgent', 0), (3, 7, 'customer', 17, 'vip', 0), (4, 8, 'invoice', 17, 'theirs', 0);"
+actor = { id = 7 }
+input = {}
+ok = { tags = 2, carriers = 0, tag = "" }
+html_contains = ["urgent", "(2)", "vip", "href=\"/tags?tag=urgent\""]
+html_lacks = ["theirs"]
+
+[[example]]
+name = "what carries one tag"
+seed = "INSERT INTO tags (id, user_id, subject_kind, subject_id, name, created_ms) VALUES (1, 7, 'invoice', 17, 'urgent', 0), (2, 7, 'invoice', 18, 'urgent', 0), (3, 7, 'customer', 17, 'vip', 0), (4, 8, 'invoice', 17, 'theirs', 0);"
+actor = { id = 7 }
+input = { tag = " Urgent " }
+ok = { carriers = 2, tag = "urgent" }
+html_contains = ["invoice 17", "invoice 18", "action=\"/tags/remove\""]
+html_lacks = ["customer 17"]
+
+[[example]]
+name = "someone else's tag carries nothing for the caller"
+seed = "INSERT INTO tags (id, user_id, subject_kind, subject_id, name, created_ms) VALUES (1, 7, 'invoice', 17, 'urgent', 0), (2, 7, 'invoice', 18, 'urgent', 0), (3, 7, 'customer', 17, 'vip', 0), (4, 8, 'invoice', 17, 'theirs', 0);"
+actor = { id = 7 }
+input = { tag = "theirs" }
+ok = { carriers = 0 }
+html_contains = ["Nothing of yours carries"]

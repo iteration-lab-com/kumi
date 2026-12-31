@@ -1,0 +1,10 @@
+INSERT INTO invoices (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO contracts (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO customers (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO products (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO orders (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO payments (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO refunds (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO subscriptions (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO plans (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');
+INSERT INTO credits (id, owner_id, amount, note) VALUES (1, 1, 100, 'x'), (2, 2, 100, 'y'), (3, 3, 100, 'z');

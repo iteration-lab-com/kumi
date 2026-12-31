@@ -1,0 +1,64 @@
+diff --git a/app/controllers/lines_controller.rb b/app/controllers/lines_controller.rb
+index ea77a84..fbc6123 100644
+--- a/app/controllers/lines_controller.rb
++++ b/app/controllers/lines_controller.rb
+@@ -9,6 +9,24 @@ class LinesController < ApplicationController
+     render json: { id: invoice.id, line_id: line.id, total: invoice.total }
+   end
+ 
++  def copy
++    from = params[:from]
++    raise ActionController::BadRequest, "from: must be a number" unless from.is_a?(Integer)
++    raise ActionController::BadRequest, "from: must be another invoice" if from.to_s == params[:invoice_id]
++
++    invoice = copied = nil
++    Invoice.transaction do
++      # Both invoices have to be the caller's: the one written to and the one read from.
++      invoice = Invoice.owned_by(actor_id).find(params[:invoice_id])
++      source = Invoice.owned_by(actor_id).find(from)
++      copied = source.lines.order(:id).pluck(:description, :quantity, :unit_price).each do |description, quantity, unit_price|
++        invoice.lines.create!(description: description, quantity: quantity, unit_price: unit_price)
++      end.size
++      invoice.update!(total: invoice.lines.sum("quantity * unit_price"))
++    end
++    render json: { id: invoice.id, copied: copied, total: invoice.total }
++  end
++
+   private
+     def line_params
+       params.expect(line: [ :description, :quantity, :unit_price ])
+diff --git a/config/routes.rb b/config/routes.rb
+index 602c90b..25633b9 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -2,6 +2,8 @@ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
+   resources :invoices, only: %i[ index show ] do
+-    resources :lines, only: :create
++    resources :lines, only: :create do
++      post :copy, on: :collection
++    end
+   end
+ end
+diff --git a/test/controllers/lines_controller_test.rb b/test/controllers/lines_controller_test.rb
+index 7bb8eef..ea3adab 100644
+--- a/test/controllers/lines_controller_test.rb
++++ b/test/controllers/lines_controller_test.rb
+@@ -43,4 +43,16 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
+     end
+     assert_equal 153450, invoices(:sent).reload.total
+   end
++
++  test "copying lines needs both invoices to be the caller's" do
++    post copy_invoice_lines_path(3), params: { from: 1 }, as: :json, headers: as(users(:ada))
++    assert_response :ok
++    assert_equal({ "id" => 3, "copied" => 2, "total" => 153450 }, response.parsed_body)
++    assert_no_difference -> { Line.count } do
++      post copy_invoice_lines_path(3), params: { from: 2 }, as: :json, headers: as(users(:ada))
++      assert_response :not_found
++      post copy_invoice_lines_path(3), params: { from: 3 }, as: :json, headers: as(users(:ada))
++      assert_response :unprocessable_content
++    end
++  end
+ end

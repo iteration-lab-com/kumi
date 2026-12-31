@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="756" viewBox="0 0 540 756" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>All models at a glance: Kumi vs other stacks</title>
+<desc>Tasks solved across all 5 models (longer is better): Kumi 98 of 100 (98%), axum 100 of 100 (100%), Express 99 of 99 (100%), Hono 99 of 99 (100%), Rails 98 of 99 (99%). Geometric mean cost across all 5 models ($, shorter is better): Kumi $0.058, axum $0.043, Express $0.031, Hono $0.034, Rails $0.035. Geometric mean time across all 5 models (s, shorter is better): Kumi 42 s, axum 43 s, Express 31 s, Hono 32 s, Rails 36 s. Mean failed check rounds across all 5 models (shorter is better): Kumi 0.68, axum 0.47, Express 0.18, Hono 0.34, Rails 0.27.</desc>
+<rect width="540" height="756" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">All models at a glance: Kumi vs other stacks</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Aggregated across all 5 tested models (latest run per stack). 12 tasks on the same app</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">in each stack; 12 to 24 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#f0f6fc" font-weight="600">Tasks solved across all 5 models (longer is better)</text>
+<line x1="140.54" y1="104" x2="140.54" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="205.29" y1="104" x2="205.29" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="270.05" y1="104" x2="270.05" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="334.8" y1="104" x2="334.8" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="399.55" y1="104" x2="399.55" y2="214" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,108H390.07A3,3 0 0 1 393.07,111V119A3,3 0 0 1 390.07,122H75.79Z" fill="#3987e5"/>
+<text x="399.07" y="119.5" font-size="13" fill="#f0f6fc">98 of 100 (98%)</text>
+<text x="65.79" y="141.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,130H396.55A3,3 0 0 1 399.55,133V141A3,3 0 0 1 396.55,144H75.79Z" fill="#d95926"/>
+<text x="405.55" y="141.5" font-size="13" fill="#f0f6fc">100 of 100 (100%)</text>
+<text x="65.79" y="163.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,152H396.55A3,3 0 0 1 399.55,155V163A3,3 0 0 1 396.55,166H75.79Z" fill="#199e70"/>
+<text x="405.55" y="163.5" font-size="13" fill="#f0f6fc">99 of 99 (100%)</text>
+<text x="65.79" y="185.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,174H396.55A3,3 0 0 1 399.55,177V185A3,3 0 0 1 396.55,188H75.79Z" fill="#c98500"/>
+<text x="405.55" y="185.5" font-size="13" fill="#f0f6fc">99 of 99 (100%)</text>
+<text x="65.79" y="207.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,196H393.28A3,3 0 0 1 396.28,199V207A3,3 0 0 1 393.28,210H75.79Z" fill="#d55181"/>
+<text x="402.28" y="207.5" font-size="13" fill="#f0f6fc">98 of 99 (99%)</text>
+<line x1="75.79" y1="104" x2="75.79" y2="214" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="227" font-size="11" fill="#9198a1">0</text>
+<text x="140.54" y="227" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="205.29" y="227" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="270.05" y="227" font-size="11" fill="#9198a1" text-anchor="middle">60</text>
+<text x="334.8" y="227" font-size="11" fill="#9198a1" text-anchor="middle">80</text>
+<text x="399.55" y="227" font-size="11" fill="#9198a1" text-anchor="middle">100 </text>
+<text x="16" y="252" font-size="12.5" fill="#f0f6fc" font-weight="600">Geometric mean cost across all 5 models ($, shorter is better)</text>
+<line x1="183.71" y1="260" x2="183.71" y2="370" stroke="#2a313c" stroke-width="1"/>
+<line x1="291.63" y1="260" x2="291.63" y2="370" stroke="#2a313c" stroke-width="1"/>
+<line x1="399.55" y1="260" x2="399.55" y2="370" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="275.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,264H388.28A3,3 0 0 1 391.28,267V275A3,3 0 0 1 388.28,278H75.79Z" fill="#3987e5"/>
+<text x="397.28" y="275.5" font-size="13" fill="#f0f6fc">$0.058</text>
+<text x="65.79" y="297.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,286H304.7A3,3 0 0 1 307.7,289V297A3,3 0 0 1 304.7,300H75.79Z" fill="#d95926"/>
+<text x="313.7" y="297.5" font-size="13" fill="#f0f6fc">$0.043</text>
+<text x="65.79" y="319.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,308H241.86A3,3 0 0 1 244.86,311V319A3,3 0 0 1 241.86,322H75.79Z" fill="#199e70"/>
+<text x="250.86" y="319.5" font-size="13" fill="#f0f6fc">$0.031</text>
+<text x="65.79" y="341.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,330H257.24A3,3 0 0 1 260.24,333V341A3,3 0 0 1 257.24,344H75.79Z" fill="#c98500"/>
+<text x="266.24" y="341.5" font-size="13" fill="#f0f6fc">$0.034</text>
+<text x="65.79" y="363.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,352H259.95A3,3 0 0 1 262.95,355V363A3,3 0 0 1 259.95,366H75.79Z" fill="#d55181"/>
+<text x="268.95" y="363.5" font-size="13" fill="#f0f6fc">$0.035</text>
+<line x1="75.79" y1="260" x2="75.79" y2="370" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="383" font-size="11" fill="#9198a1">0</text>
+<text x="183.71" y="383" font-size="11" fill="#9198a1" text-anchor="middle">0.02</text>
+<text x="291.63" y="383" font-size="11" fill="#9198a1" text-anchor="middle">0.04</text>
+<text x="399.55" y="383" font-size="11" fill="#9198a1" text-anchor="middle">0.06 </text>
+<text x="16" y="408" font-size="12.5" fill="#f0f6fc" font-weight="600">Geometric mean time across all 5 models (s, shorter is better)</text>
+<line x1="140.54" y1="416" x2="140.54" y2="526" stroke="#2a313c" stroke-width="1"/>
+<line x1="205.29" y1="416" x2="205.29" y2="526" stroke="#2a313c" stroke-width="1"/>
+<line x1="270.05" y1="416" x2="270.05" y2="526" stroke="#2a313c" stroke-width="1"/>
+<line x1="334.8" y1="416" x2="334.8" y2="526" stroke="#2a313c" stroke-width="1"/>
+<line x1="399.55" y1="416" x2="399.55" y2="526" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="431.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,420H347.66A3,3 0 0 1 350.66,423V431A3,3 0 0 1 347.66,434H75.79Z" fill="#3987e5"/>
+<text x="356.66" y="431.5" font-size="13" fill="#f0f6fc">42 s</text>
+<text x="65.79" y="453.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,442H354.21A3,3 0 0 1 357.21,445V453A3,3 0 0 1 354.21,456H75.79Z" fill="#d95926"/>
+<text x="363.21" y="453.5" font-size="13" fill="#f0f6fc">43 s</text>
+<text x="65.79" y="475.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,464H270.45A3,3 0 0 1 273.45,467V475A3,3 0 0 1 270.45,478H75.79Z" fill="#199e70"/>
+<text x="279.45" y="475.5" font-size="13" fill="#f0f6fc">31 s</text>
+<text x="65.79" y="497.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,486H281.12A3,3 0 0 1 284.12,489V497A3,3 0 0 1 281.12,500H75.79Z" fill="#c98500"/>
+<text x="290.12" y="497.5" font-size="13" fill="#f0f6fc">32 s</text>
+<text x="65.79" y="519.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,508H308.56A3,3 0 0 1 311.56,511V519A3,3 0 0 1 308.56,522H75.79Z" fill="#d55181"/>
+<text x="317.56" y="519.5" font-size="13" fill="#f0f6fc">36 s</text>
+<line x1="75.79" y1="416" x2="75.79" y2="526" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="539" font-size="11" fill="#9198a1">0</text>
+<text x="140.54" y="539" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="205.29" y="539" font-size="11" fill="#9198a1" text-anchor="middle">20</text>
+<text x="270.05" y="539" font-size="11" fill="#9198a1" text-anchor="middle">30</text>
+<text x="334.8" y="539" font-size="11" fill="#9198a1" text-anchor="middle">40</text>
+<text x="399.55" y="539" font-size="11" fill="#9198a1" text-anchor="middle">50 </text>
+<text x="16" y="564" font-size="12.5" fill="#f0f6fc" font-weight="600">Mean failed check rounds across all 5 models (shorter is better)</text>
+<line x1="156.73" y1="572" x2="156.73" y2="682" stroke="#2a313c" stroke-width="1"/>
+<line x1="237.67" y1="572" x2="237.67" y2="682" stroke="#2a313c" stroke-width="1"/>
+<line x1="318.61" y1="572" x2="318.61" y2="682" stroke="#2a313c" stroke-width="1"/>
+<line x1="399.55" y1="572" x2="399.55" y2="682" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="587.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,576H349.6A3,3 0 0 1 352.6,579V587A3,3 0 0 1 349.6,590H75.79Z" fill="#3987e5"/>
+<text x="358.6" y="587.5" font-size="13" fill="#f0f6fc">0.68</text>
+<text x="65.79" y="609.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,598H263.81A3,3 0 0 1 266.81,601V609A3,3 0 0 1 263.81,612H75.79Z" fill="#d95926"/>
+<text x="272.81" y="609.5" font-size="13" fill="#f0f6fc">0.47</text>
+<text x="65.79" y="631.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,620H145.64A3,3 0 0 1 148.64,623V631A3,3 0 0 1 145.64,634H75.79Z" fill="#199e70"/>
+<text x="154.64" y="631.5" font-size="13" fill="#f0f6fc">0.18</text>
+<text x="65.79" y="653.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,642H210.39A3,3 0 0 1 213.39,645V653A3,3 0 0 1 210.39,656H75.79Z" fill="#c98500"/>
+<text x="219.39" y="653.5" font-size="13" fill="#f0f6fc">0.34</text>
+<text x="65.79" y="675.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,664H182.87A3,3 0 0 1 185.87,667V675A3,3 0 0 1 182.87,678H75.79Z" fill="#d55181"/>
+<text x="191.87" y="675.5" font-size="13" fill="#f0f6fc">0.27</text>
+<line x1="75.79" y1="572" x2="75.79" y2="682" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="695" font-size="11" fill="#9198a1">0</text>
+<text x="156.73" y="695" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="237.67" y="695" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="318.61" y="695" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="399.55" y="695" font-size="11" fill="#9198a1" text-anchor="middle">0.8 </text>
+<text x="16" y="722" font-size="11" fill="#9198a1">Cost and time are geometric means of each model's median so every model has equal weight</text>
+<text x="16" y="737" font-size="11" fill="#9198a1">regardless of price tier. Per-model panels are below.</text>
+</svg>

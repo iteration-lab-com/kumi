@@ -1,0 +1,7 @@
+{
+  "title": "Invoices",
+  "compare": "invoices",
+  "summary": "The comparison app of bench/compare: invoices with lines, per user. Five endpoints, SQLite.",
+  "seed_rows": { "users": 100, "customers": 1000, "invoices": 10000, "lines": 30000 },
+  "ping": "/ping"
+}

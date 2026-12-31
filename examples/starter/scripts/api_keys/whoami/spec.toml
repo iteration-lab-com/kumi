@@ -1,0 +1,24 @@
+kind = "action"
+route = "POST /api/whoami"
+actor = "user"
+doc = "Say who the caller is: for a client to check the key it holds. Signed in by a session or calling with an API key: a script cannot tell the two apart, and need not."
+limit = "120/minute per actor"
+
+[input]
+
+[output]
+user_id = "int"
+
+[effects]
+
+[[example]]
+name = "answers with the caller"
+actor = { id = 7 }
+input = {}
+ok = { user_id = 7 }
+
+[[example]]
+name = "nobody, with no session and no key"
+anonymous = true
+input = {}
+err = "unauthorized"

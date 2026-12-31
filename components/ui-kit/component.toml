@@ -1,0 +1,13 @@
+name = "ui-kit"
+version = 1
+summary = "Accessible UI primitives (modal, drawer, tabs, dropdown, toast, data table) powered by Kumi's declarative UI runtime, plus a dark-mode-ready stylesheet and demo page."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Include /static/ui-kit.css in your layout's <head>: <link rel=\"stylesheet\" href=\"/static/ui-kit.css\">.",
+  "Include any primitive partial on your own pages (README: \"Using the primitives\").",
+]
+links = [
+  { href = "/ui-kit", label = "UI Kit" },
+]

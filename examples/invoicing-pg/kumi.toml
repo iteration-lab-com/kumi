@@ -1,0 +1,76 @@
+name = "invoicing_pg"
+database = "postgres"
+schema = "schema.sql"
+seed = "seed.sql"
+login = "/login"
+
+# The native apps (`kumi mobile ios`, `kumi mobile android`): what they are called, where
+# their server is, and which pages are tabs. docs/mobile.md
+[mobile]
+name = "Invoicing"
+id = "com.example.invoicing"
+url = "http://127.0.0.1:8080"
+tabs = [
+  { page = "invoices/list", title = "Invoices", icon = "doc.text" },
+  { page = "customers/list", title = "Customers", icon = "person.2" },
+]
+
+# Seed SQL that examples can load by name with `fixtures = [...]`.
+[fixtures]
+ada = "INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada')"
+northwind = "INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0)"
+
+[[invariant]]
+name = "an invoice total equals the sum of its lines"
+sql = "SELECT COUNT(*) FROM invoices WHERE total != (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines WHERE lines.invoice_id = invoices.id)"
+is = 0
+
+[[invariant]]
+name = "sent and paid invoices have a sent time"
+sql = "SELECT COUNT(*) FROM invoices WHERE status IN ('sent', 'paid') AND sent_ms IS NULL"
+is = 0
+
+[[invariant]]
+name = "a paid invoice is covered by its payments"
+sql = "SELECT COUNT(*) FROM invoices WHERE status = 'paid' AND total > (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id)"
+is = 0
+
+[[invariant]]
+name = "drafts have no payments"
+sql = "SELECT COUNT(*) FROM payments JOIN invoices ON invoices.id = payments.invoice_id WHERE invoices.status = 'draft'"
+is = 0
+
+[[invariant]]
+name = "no line has a negative amount"
+sql = "SELECT COUNT(*) FROM lines WHERE quantity < 1 OR unit_price < 0"
+is = 0
+
+[[invariant]]
+name = "payments never exceed the invoice total"
+sql = "SELECT COUNT(*) FROM invoices WHERE total < (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id)"
+is = 0
+
+[[invariant]]
+name = "every payment is positive"
+sql = "SELECT COUNT(*) FROM payments WHERE amount < 1"
+is = 0
+
+[[invariant]]
+name = "a paid invoice has a paid time and no other invoice has one"
+sql = "SELECT COUNT(*) FROM invoices WHERE (status = 'paid') != (paid_ms IS NOT NULL)"
+is = 0
+
+[[invariant]]
+name = "a fully paid invoice is not left as sent"
+sql = "SELECT COUNT(*) FROM invoices WHERE status = 'sent' AND total > 0 AND total <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.invoice_id = invoices.id)"
+is = 0
+
+[[invariant]]
+name = "void invoices have no payments"
+sql = "SELECT COUNT(*) FROM payments JOIN invoices ON invoices.id = payments.invoice_id WHERE invoices.status = 'void'"
+is = 0
+
+[[invariant]]
+name = "reminders belong to invoices that were sent"
+sql = "SELECT COUNT(*) FROM reminders JOIN invoices ON invoices.id = reminders.invoice_id WHERE invoices.sent_ms IS NULL"
+is = 0

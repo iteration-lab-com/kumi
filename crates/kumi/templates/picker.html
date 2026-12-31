@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https: http:; form-action 'none'; base-uri 'none'">
+<title>Choose a server</title>
+<style>
+:root{--bg:#fff;--fg:#111827;--muted:#5b6472;--line:#c9ced6;--field:#fff;--bad:#b42318;--accent:#2f6fed;color-scheme:light}
+:root.dark{--bg:#111318;--fg:#f3f4f6;--muted:#a4acb9;--line:#3a414d;--field:#1b1f27;--bad:#ff9b8f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+form{width:100%;max-width:380px}
+h1{margin:0 0 6px;font-size:22px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}
+p{margin:0}
+#lead,#note{color:var(--muted)}
+#note{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+label{display:block;margin:22px 0 6px;font-size:14px;font-weight:600}
+input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:inherit;font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[aria-invalid="true"]{border-color:var(--bad)}
+#error{min-height:1.45em;margin:8px 0 0;font-size:14px;color:var(--bad);overflow-wrap:anywhere}
+#error.busy{color:var(--muted)}
+#acts{display:flex;gap:10px;margin-top:14px}
+button{height:44px;padding:0 18px;border:1px solid transparent;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+#go{flex:1;background:var(--accent);color:#fff}
+#go.ink{color:#111827}
+#cancel{background:transparent;color:inherit;border-color:var(--line)}
+button:disabled{opacity:.6;cursor:default}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<form id="form" novalidate>
+<h1 id="title"></h1>
+<p id="lead"></p>
+<p id="note" hidden></p>
+<label for="server">Server address</label>
+<input id="server" type="text" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="team.example.com" aria-describedby="error">
+<p id="error" role="alert"></p>
+<div id="acts"><button id="cancel" type="button" hidden>Cancel</button><button id="go" type="submit">Connect</button></div>
+</form>
+</main>
+<script>
+(function () {
+  // Filled in by the app each time this page is shown.
+  var C = __KUMI_PICKER__;
+  var asked = null;
+  function el(id) { return document.getElementById(id); }
+
+  function loopback(host) { return host === '127.0.0.1' || host === 'localhost' || host === '[::1]'; }
+
+  // What was typed as the one form the app keeps: scheme, host and port, nothing after it.
+  function normalize(text) {
+    var t = String(text || '').trim();
+    if (!t) return { error: 'Type the address of your server.' };
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) {
+      var first = t.split('/')[0];
+      var host = first.charAt(0) === '[' ? first.slice(0, first.indexOf(']') + 1) : first.split(':')[0];
+      t = (loopback(host.toLowerCase()) ? 'http://' : 'https://') + t;
+    }
+    var u;
+    try { u = new URL(t); } catch (_) { return { error: 'That is not a web address. Write it like team.example.com.' }; }
+    if (u.username || u.password) return { error: 'Leave the name and password out of the address. You sign in on the next page.' };
+    if (u.protocol === 'https:' || (u.protocol === 'http:' && loopback(u.hostname))) return { origin: u.origin };
+    if (u.protocol === 'http:') return { error: 'Only https:// addresses can be used, so that nobody on the way can read what you send.' };
+    return { error: 'That is not a web address. Write it like team.example.com.' };
+  }
+
+  // What a server's answer to GET /_kumi/app-info means: null when it is this app.
+  function judge(origin, status, body) {
+    var at = origin.replace(/^https?:\/\//, '');
+    if (!status) return 'Could not reach ' + at + '. Check the address and your connection.';
+    if (status >= 300 && status < 400) return at + ' sends visitors on to another address. Type the address you end up at.';
+    var info = null;
+    if (status === 200) { try { info = JSON.parse(body); } catch (_) { info = null; } }
+    if (!info || typeof info !== 'object' || typeof info.app_id !== 'string') return 'There is no ' + C.name + ' server at ' + at + '.';
+    var ids = [info.app_id].concat(Array.isArray(info.ids) ? info.ids : []);
+    if (ids.indexOf(C.id) < 0) return at + ' runs ' + (typeof info.name === 'string' && info.name ? info.name.slice(0, 60) : 'another app') + ', not ' + C.name + '.';
+    return null;
+  }
+
+  function native(op, arg) {
+    var apple = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kumiPicker;
+    if (apple) apple.postMessage({ op: op, arg: arg });
+    else if (window.KumiPicker) window.KumiPicker.post(op, arg);
+    else window.ipc.postMessage(C.key + '\tserver_' + op + '\t' + C.nonce + '\t' + arg);
+  }
+
+  function say(text, busy) {
+    el('error').textContent = text;
+    el('error').className = busy ? 'busy' : '';
+    if (text && !busy) el('server').setAttribute('aria-invalid', 'true');
+    else el('server').removeAttribute('aria-invalid');
+    el('server').disabled = el('go').disabled = !!busy;
+    if (!busy) { el('go').textContent = 'Connect'; el('server').focus(); }
+  }
+
+  function connect() {
+    var got = normalize(el('server').value);
+    if (got.error) { say(got.error); return; }
+    asked = got.origin;
+    say('Connecting to ' + asked.replace(/^https?:\/\//, '') + '…', true);
+    native('probe', asked);
+  }
+
+  // The app has no way of its own to ask (status -1): this page does.
+  function ask(origin) {
+    var stop = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); window.__kumiPicker.probed(origin, 0, ''); }, 10000);
+    fetch(origin + '/_kumi/app-info', { redirect: 'manual', credentials: 'omit', cache: 'no-store', signal: stop ? stop.signal : undefined }).then(function (r) {
+      return r.text().then(function (body) { return [r.type === 'opaqueredirect' ? 302 : r.status, body]; });
+    }).catch(function () { return [0, '']; }).then(function (got) {
+      clearTimeout(timer);
+      window.__kumiPicker.probed(origin, got[0], got[1]);
+    });
+  }
+
+  window.__kumiPicker = {
+    normalize: normalize,
+    judge: judge,
+    // The app's answer to `probe`.
+    probed: function (origin, status, body) {
+      if (origin !== asked) return;
+      if (status === -1) { ask(origin); return; }
+      asked = null;
+      var wrong = judge(origin, status, String(body || ''));
+      if (wrong) say(wrong);
+      else native('set', origin);
+    },
+    failed: function (text) { asked = null; say(String(text)); }
+  };
+
+  var dark = C.appearance === 'dark' || (C.appearance !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (dark) document.documentElement.classList.add('dark');
+  if (C.accent) {
+    document.documentElement.style.setProperty('--accent', C.accent);
+    var n = parseInt(C.accent.slice(1), 16);
+    if (((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150) el('go').className = 'ink';
+  }
+  el('title').textContent = 'Connect to ' + C.name;
+  el('lead').textContent = 'Your team or administrator has the address.';
+  if (C.note) { el('note').textContent = C.note; el('note').hidden = false; }
+  el('server').value = String(C.value || '').replace(/^https:\/\//, '');
+  if (C.cancel) el('cancel').hidden = false;
+  el('cancel').addEventListener('click', function () { asked = null; native('cancel', ''); });
+  el('form').addEventListener('submit', function (e) { e.preventDefault(); connect(); });
+  if (C.auto) connect();
+  else el('server').focus();
+})();
+</script>
+</body>
+</html>

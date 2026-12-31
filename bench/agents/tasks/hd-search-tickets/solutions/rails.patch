@@ -1,0 +1,32 @@
+diff --git a/app/controllers/ticket_searches_controller.rb b/app/controllers/ticket_searches_controller.rb
+new file mode 100644
+index 0000000..7d36fa5
+--- /dev/null
++++ b/app/controllers/ticket_searches_controller.rb
+@@ -0,0 +1,13 @@
++class TicketSearchesController < ApplicationController
++  def show
++    q = params[:q].is_a?(String) ? params[:q].strip : ""
++    raise ActionController::BadRequest, "q: must be 1 to 100 characters" unless q.length.between?(1, 100)
++    limit = params.fetch(:limit, "20")
++    raise ActionController::BadRequest, "limit: must be from 1 to 100" unless limit.is_a?(String) && limit.match?(/\A\d+\z/) && limit.to_i.between?(1, 100)
++
++    tickets = Ticket.visible_to(actor)
++      .where("instr(lower(subject), lower(:q)) > 0 OR instr(lower(body), lower(:q)) > 0", q:)
++      .includes(:customer, :assignee).order(id: :desc).limit(limit.to_i)
++    render json: { tickets: tickets.map(&:summary) }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..209c82e 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "tickets/search", to: "ticket_searches#show"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

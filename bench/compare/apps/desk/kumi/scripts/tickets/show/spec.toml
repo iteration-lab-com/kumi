@@ -1,0 +1,70 @@
+kind = "page"
+route = "GET /tickets/:id"
+actor = ["role:customer", "role:agent"]
+title = "Ticket #{{ ticket.id }} — {{ ticket.subject }}"
+layout = "main"
+doc = "Ticket thread with live SSE updates when replies arrive."
+watch = ["tickets.id = input.id", "replies.ticket_id = input.id"]
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+ticket = "row:ticket"
+replies = "rows:replies"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["tickets", "users", "replies"]
+
+[query.ticket]
+sql = """
+SELECT tickets.id, tickets.customer_id, tickets.subject, tickets.body, tickets.status,
+       tickets.reply_count, tickets.created_ms, tickets.updated_ms,
+       users.name AS customer_name, users.email AS customer_email
+FROM tickets JOIN users ON users.id = tickets.customer_id
+WHERE tickets.id = :id
+"""
+args = { id = "int" }
+returns = "one?"
+
+[query.replies]
+sql = """
+SELECT replies.id, replies.author_id, users.name AS author_name, users.role AS author_role,
+       replies.body, replies.created_ms
+FROM replies JOIN users ON users.id = replies.author_id
+WHERE replies.ticket_id = :ticket_id
+ORDER BY replies.id ASC
+"""
+args = { ticket_id = "int" }
+returns = "many"
+
+[[example]]
+name = "agent reads any ticket with replies"
+fixtures = ["users", "tickets"]
+actor = { id = 451, role = "agent" }
+input = { id = 1 }
+ok = { replies = 1 }
+html_contains = ["Billing question on invoice", "Ada Customer", "Initial message."]
+
+[[example]]
+name = "customer cannot view another customer's ticket"
+fixtures = ["users", "tickets"]
+actor = { id = 2, role = "customer" }
+input = { id = 1 }
+err = "not_found"
+
+[[example]]
+name = "missing ticket is not found"
+fixtures = ["users", "tickets"]
+actor = { id = 451, role = "agent" }
+input = { id = 999 }
+err = "not_found"
+
+[[example]]
+name = "signed out caller gets 401"
+anonymous = true
+input = { id = 1 }
+err = "unauthorized"

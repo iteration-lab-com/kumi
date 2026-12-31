@@ -1,0 +1,97 @@
+kind = "page"
+route = "GET /tickets"
+actor = ["role:customer", "role:agent"]
+title = "Support Inbox"
+layout = "main"
+doc = "Role-scoped ticket inbox: customers see their own tickets, agents see all tickets."
+
+[input]
+status = { type = "text", one_of = ["open", "closed"], optional = true }
+limit = { type = "int", min = 1, max = 100, optional = true }
+
+[output]
+tickets = "rows:agent_all"
+
+[effects]
+read = ["tickets", "users"]
+
+[query.agent_all]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.status, tickets.reply_count, tickets.updated_ms, users.name AS customer_name
+FROM (
+  SELECT * FROM (SELECT id, updated_ms FROM tickets WHERE status = 'open' ORDER BY updated_ms DESC, id DESC LIMIT :limit)
+  UNION ALL
+  SELECT * FROM (SELECT id, updated_ms FROM tickets WHERE status = 'closed' ORDER BY updated_ms DESC, id DESC LIMIT :limit)
+) AS top_ids
+JOIN tickets ON tickets.id = top_ids.id
+JOIN users ON users.id = tickets.customer_id
+ORDER BY tickets.updated_ms DESC, tickets.id DESC LIMIT :limit
+"""
+args = { limit = "int" }
+returns = "many"
+
+[query.agent_status]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.status, tickets.reply_count, tickets.updated_ms, users.name AS customer_name
+FROM tickets JOIN users ON users.id = tickets.customer_id
+WHERE tickets.status = :status
+ORDER BY tickets.updated_ms DESC, tickets.id DESC LIMIT :limit
+"""
+args = { status = "text", limit = "int" }
+returns = "many"
+
+[query.customer_all]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.status, tickets.reply_count, tickets.updated_ms, users.name AS customer_name
+FROM tickets JOIN users ON users.id = tickets.customer_id
+WHERE tickets.customer_id = :customer_id
+ORDER BY tickets.updated_ms DESC, tickets.id DESC LIMIT :limit
+"""
+args = { customer_id = "int", limit = "int" }
+returns = "many"
+
+[query.customer_status]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.status, tickets.reply_count, tickets.updated_ms, users.name AS customer_name
+FROM tickets JOIN users ON users.id = tickets.customer_id
+WHERE tickets.customer_id = :customer_id AND tickets.status = :status
+ORDER BY tickets.updated_ms DESC, tickets.id DESC LIMIT :limit
+"""
+args = { customer_id = "int", status = "text", limit = "int" }
+returns = "many"
+
+[[example]]
+name = "agent lists open tickets"
+fixtures = ["users", "tickets"]
+actor = { id = 451, role = "agent" }
+input = { status = "open", limit = 20 }
+ok = { tickets = 2 }
+html_contains = ["<h1>Support Inbox</h1>", "Billing question on invoice", "Login trouble"]
+
+[[example]]
+name = "customer sees only own tickets"
+fixtures = ["users", "tickets"]
+actor = { id = 1, role = "customer" }
+input = {}
+ok = { tickets = 2 }
+html_lacks = ["Login trouble"]
+
+[[example]]
+name = "signed out caller gets 401"
+anonymous = true
+input = {}
+err = "unauthorized"
+
+[[example]]
+name = "unknown role gets 403"
+fixtures = ["users", "tickets"]
+actor = { id = 1, role = "guest" }
+input = {}
+err = "forbidden"
+
+[[example]]
+name = "invalid limit gets 422"
+fixtures = ["users", "tickets"]
+actor = { id = 451, role = "agent" }
+input = { limit = 0 }
+err = "invalid"

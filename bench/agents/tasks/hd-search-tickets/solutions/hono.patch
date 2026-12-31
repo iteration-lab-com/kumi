@@ -1,0 +1,24 @@
+diff --git a/src/tickets.ts b/src/tickets.ts
+index 933b192..976e158 100644
+--- a/src/tickets.ts
++++ b/src/tickets.ts
+@@ -85,6 +85,19 @@ export function tickets(db: Database) {
+     },
+   );
+ 
++  const CONTAINS = "(instr(lower(tickets.subject), lower(?2)) > 0 OR instr(lower(tickets.body), lower(?2)) > 0)";
++  type SearchArgs = [number, string, number];
++  const searchOrg = db.query<ListedTicket, SearchArgs>(`${LISTED} WHERE tickets.org_id = ?1 AND ${CONTAINS} ORDER BY tickets.id DESC LIMIT ?3`);
++  const searchOwn = db.query<ListedTicket, SearchArgs>(`${LISTED} WHERE tickets.customer_id = ?1 AND ${CONTAINS} ORDER BY tickets.id DESC LIMIT ?3`);
++  app.get("/search", (c) => {
++    const { limit = "20" } = c.req.query();
++    const q = text(c.req.query("q"), 100);
++    if (!q) return invalid(c, "q: must be 1 to 100 characters");
++    if (!/^\d{1,3}$/.test(limit) || Number(limit) < 1 || Number(limit) > 100) return invalid(c, "limit: must be from 1 to 100");
++    const { id, role, org_id } = c.var.actor;
++    return c.json({ tickets: role === "customer" ? searchOwn.all(id, q, Number(limit)) : searchOrg.all(org_id, q, Number(limit)) });
++  });
++
+   app.get("/:id{[0-9]+}", (c) => {
+     const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
+     if (!ticket) return notFound(c);

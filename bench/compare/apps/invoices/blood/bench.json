@@ -1,0 +1,27 @@
+{
+  "name": "Blood",
+  "summary": "Blood 0.0.25 (zero-unsafe native binary): pkg/http reactor (io_uring on Linux; SO_REUSEPORT shards in all-cores), pkg/sql + pkg/sql.sqlite over pure-Blood bsqlite (WAL reader pool + serialized writer), pkg/html Buffer, std.json",
+  "prepare": ["./prepare.sh"],
+  "versions": {
+    "blood": ". ./env.sh && blood --version",
+    "clang": "clang --version | head -n 1",
+    "packages": "grep -E 'name:|commit:' package.lock | head -n 16"
+  },
+  "build_output": [".blood-build"],
+  "checkout_output": [".blood-build"],
+  "checkout_env": { "BLOOD_OBJ_CACHE": "1" },
+  "deploy": [".blood-build/compare-blood"],
+  "edit": { "file": "main.blood", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.blood", "main.blood", "invoices_tests.blood"],
+    "test_files": ["invoices_tests.blood"]
+  },
+  "notes": {
+    "toolchain": "Prebuilt Blood 0.0.25 (v0.0.25, commit 427981f4d5a5) installed into $KUMI_BENCH_TOOLS/blood-0.0.25 by prepare.sh. Blood is early pre-alpha with no backward compatibility before 1.0.",
+    "sqlite": "Uses Blood's pure-Blood SQLite 3 implementation (pkg/bsqlite via pkg/sql.sqlite.Open), not C libsqlite3. sql.sqlite.Open sets PRAGMA journal_mode=WAL, synchronous=NORMAL, foreign_keys=ON, busy_ms=5000, and an LRU prepared-statement cache (64 entries) by default. Opens with trusted: true (for this local server-owned DB, matching C libsqlite3's trust model) and recomputes invoice totals via an indexed SELECT SUM + UPDATE inside sql.tx_write instead of a correlated UPDATE subquery (which full-scanned lines in bsqlite 0.0.25).",
+    "all_cores": "run.sh starts Blood's default single-reactor http.serve (io_uring on Linux). run-all-cores.sh starts one SO_REUSEPORT reactor shard per available hardware thread via std.tasks.PoolTasks sharing one sql.sqlite.Open layer (with one WAL reader connection per shard and one serialized FIFO writer).",
+    "build": "blood build --frozen --release (LLVM -O3, Blood's default release profile) with `BLOOD_DB` wiped whenever `.blood-build` is absent. The cold build runs with `BLOOD_OBJ_CACHE=0` so it starts from an empty store with downloaded dependencies and no object cache; the fresh-checkout row runs with `BLOOD_OBJ_CACHE=1` (wiped store, warm machine-level object cache).",
+    "tests": "All 11 SPEC tests (including Test 11 trigger rollback) run in-process via http.call against fresh sql.sqlite.Memory databases.",
+    "code": "Counted: package.blood, main.blood and invoices_tests.blood. package.lock and benchmark scripts are not counted."
+  }
+}

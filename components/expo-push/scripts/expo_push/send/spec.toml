@@ -1,0 +1,70 @@
+kind = "job"
+doc = "Deliver an Expo push notification to all active devices of a user in batches of 100."
+retry = { max = 4, backoff = "15s", max_backoff = "15m" }
+
+[input]
+user_id = { type = "int", min = 1 }
+title = { type = "text", min = 1, max = 200 }
+body = { type = "text", min = 1, max = 2000 }
+data = { type = "json", optional = true }
+
+[output]
+sent = "int"
+deactivated = "int"
+
+[errors]
+expo_failed = { status = 502, message = "Expo Push API rejected the delivery batch." }
+
+[effects]
+write = ["expo_push_tokens", "expo_push_tickets"]
+http = [{ host = "exp.host", secret = "EXPO_ACCESS_TOKEN", optional = true, answer = { status = 200, body = '{"data":[{"status":"ok","id":"ticket-1"}]}' } }]
+
+[query.active_tokens]
+sql = "SELECT id, token FROM expo_push_tokens WHERE user_id = :user_id AND active = 1 ORDER BY id LIMIT 500"
+args = { user_id = "int" }
+returns = "many"
+
+[query.record_ticket]
+sql = """
+INSERT INTO expo_push_tickets (token_id, ticket_id, status, error, created_ms)
+VALUES (:token_id, :ticket_id, 'pending', '', :now)
+ON CONFLICT (ticket_id) DO NOTHING
+"""
+args = { token_id = "int", ticket_id = "text", now = "int" }
+returns = "exec"
+
+[query.deactivate_token]
+sql = "UPDATE expo_push_tokens SET active = 0, updated_ms = :now WHERE id = :id"
+args = { id = "int", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "sends batch, saves ticket, and deactivates unregistered token"
+seed = """
+INSERT INTO expo_push_tokens (id, user_id, token, platform, active, created_ms, updated_ms) VALUES
+  (1, 7, 'ExponentPushToken[good-token-111111]', 'ios', 1, 0, 0),
+  (2, 7, 'ExponentPushToken[dead-token-222222]', 'android', 1, 0, 0);
+"""
+input = { user_id = 7, title = "New message", body = "Hello from Kumi" }
+http = [{ status = 200, body = '{"data":[{"status":"ok","id":"tkt_1"},{"status":"error","message":"not registered","details":{"error":"DeviceNotRegistered"}}]}' }]
+ok = { sent = 1, deactivated = 1 }
+http_sent = 1
+http_contains = ["POST https://exp.host/--/api/v2/push/send", "good-token-111111"]
+db = [
+  { sql = "SELECT COUNT(*) FROM expo_push_tickets WHERE ticket_id = 'tkt_1' AND status = 'pending'", is = 1 },
+  { sql = "SELECT active FROM expo_push_tokens WHERE id = 2", is = 0 },
+]
+
+[[example]]
+name = "user with no active tokens sends nothing"
+input = { user_id = 99, title = "Hi", body = "Nobody home" }
+ok = { sent = 0, deactivated = 0 }
+http_sent = 0
+
+[[example]]
+name = "fails cleanly when Expo API returns an error"
+seed = "INSERT INTO expo_push_tokens (id, user_id, token, platform, active, created_ms, updated_ms) VALUES (1, 7, 'ExponentPushToken[good-token-111111]', 'ios', 1, 0, 0)"
+input = { user_id = 7, title = "Hi", body = "Test" }
+http = [{ status = 500, body = '{"errors":[{"code":"INTERNAL_ERROR"}]}' }]
+err = "expo_failed"
+http_sent = 1

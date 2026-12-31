@@ -1,0 +1,7 @@
+<h1>Reset your password</h1>
+{% if sent %}<p>If that address has an account, a link is on its way. It works once, for an hour.</p>{% end %}
+<form method="post" action="/forgot">
+  <label>Email <input type="email" name="email" maxlength="254" required autocomplete="username"></label>
+  <button>Send the link</button>
+</form>
+<p><a href="/login">Back to sign in</a></p>

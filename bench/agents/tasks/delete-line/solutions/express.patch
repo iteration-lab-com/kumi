@@ -1,0 +1,53 @@
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..e7c4110 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -42,6 +42,21 @@ function invoices(db) {
+     return { id, line_id, total };
+   });
+ 
++  const deleteLineOf = db.prepare("DELETE FROM lines WHERE id = ? AND invoice_id = ?");
++  const removeLine = db.transaction((id, owner, line) => {
++    if (!ownInvoice.get(id, owner)) return null;
++    if (deleteLineOf.run(line, id).changes === 0) return null;
++    const { total } = updateTotal.get(id);
++    return { id, total };
++  });
++
++  router.delete("/:id/lines/:line", (req, res) => {
++    if (!/^\d+$/.test(req.params.id) || !/^\d+$/.test(req.params.line)) return notFound(res);
++    const removed = removeLine.immediate(Number(req.params.id), req.actor, Number(req.params.line));
++    if (!removed) return notFound(res);
++    res.json(removed);
++  });
++
+   router.get("/", (req, res) => {
+     const { limit = "20" } = req.query;
+     if (typeof limit !== "string" || !/^\d+$/.test(limit) || !inRange(Number(limit), 1, 100)) {
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..154f39f 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -21,6 +21,7 @@ function setup(seed = TWO_USERS) {
+   db.exec(seed);
+   const app = createApp(db);
+   return {
++    app,
+     /** One value straight from the database, to see what a request left behind. */
+     value: (sql) => db.prepare(sql).pluck().get(),
+     get(url, actor, accept = "application/json") {
+@@ -125,3 +126,14 @@ test("a failure after the insert leaves no line and the old total", async (t0) =
+   assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ });
++
++test("deleting a line needs the caller's invoice and one of its lines", async () => {
++  const t = setup();
++  const del = (invoice, line, actor) => request(t.app).delete(`/invoices/${invoice}/lines/${line}`).set("x-kumi-actor", `${actor}:user`);
++  assert.equal((await del(1, 7, 7)).status, 404);
++  assert.equal((await del(2, 7, 7)).status, 404);
++  const res = await del(1, 5, 7);
++  assert.equal(res.status, 200);
++  assert.equal(res.text, '{"id":1,"total":123450}');
++  assert.equal(t.value("SELECT COUNT(*) FROM lines"), 2);
++});

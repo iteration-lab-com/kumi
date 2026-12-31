@@ -1,0 +1,98 @@
+kind = "action"
+route = "POST /api/cards/:id/update"
+actor = "user"
+
+[input]
+id = { type = "int", min = 1 }
+title = { type = "text", min = 1, max = 200 }
+description = { type = "text?", max = 2000 }
+priority = { type = "text", min = 3, max = 16 }
+assignee_id = { type = "int?", min = 1 }
+expected_version = { type = "int", min = 1 }
+client_sent_at = { type = "int?", min = 0 }
+
+[output]
+id = "int"
+version = "int"
+updated_at = "int"
+
+[errors]
+not_found = 404
+conflict = { status = 409, json = true }
+
+[effects]
+read = ["team_members"]
+write = ["cards", "cards_fts", "audit_log"]
+jobs = ["jobs/dispatch_event"]
+
+[query.card_with_access]
+sql = """
+SELECT c.id, c.team_id, c.board_id, c.column_id, c.title, c.description, c.priority,
+       c.assignee_id, c.position, c.version, c.updated_at, tm.role
+FROM cards c
+JOIN team_members tm ON tm.team_id = c.team_id AND tm.user_id = :user_id
+WHERE c.id = :id
+"""
+args = { id = "int", user_id = "int" }
+returns = "one?"
+
+[query.assignee_check]
+sql = "SELECT user_id FROM team_members WHERE team_id = :team_id AND user_id = :assignee_id"
+args = { team_id = "int", assignee_id = "int" }
+returns = "scalar:int?"
+
+[query.update_card]
+sql = """
+UPDATE cards
+SET title = :title, description = :description, priority = :priority, assignee_id = :assignee_id,
+    version = version + 1, updated_at = :now, client_sent_at = :client_sent_at
+WHERE id = :id AND version = :expected_version
+"""
+args = { title = "text", description = "text", priority = "text", assignee_id = "int?", now = "int", client_sent_at = "int", id = "int", expected_version = "int" }
+returns = "exec"
+
+[query.insert_audit]
+sql = """
+INSERT INTO audit_log (team_id, board_id, card_id, actor_id, action, detail, created_at)
+VALUES (:team_id, :board_id, :card_id, :actor_id, 'card.updated', :detail, :now)
+"""
+args = { team_id = "int", board_id = "int", card_id = "int", actor_id = "int", detail = "text", now = "int" }
+returns = "id"
+
+[[example]]
+name = "updates card and increments version"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'Old title', 'Old desc', 'medium', 1, 0, 1, 1, 1, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1, title = "New title", description = "Updated", priority = "urgent", assignee_id = 1, expected_version = 1 }
+ok = { id = 1, version = 2 }
+jobs = 1
+db = { audit_log = { count = 1 } }
+
+[[example]]
+name = "stale edit returns 409 conflict"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (1, 'ada@acme.test', 'Ada', '#2563eb', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 1, 'admin');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+INSERT INTO columns (id, board_id, slug, name, position, wip_limit) VALUES (1, 1, 'backlog', 'Backlog', 0, 0);
+INSERT INTO cards (id, team_id, board_id, column_id, title, description, priority, assignee_id, position, version, created_at, updated_at, client_sent_at) VALUES
+  (1, 1, 1, 1, 'Server v2', 'Edited by Bo', 'high', 1, 0, 2, 1, 1, 0);
+"""
+actor = { id = 1, role = "admin" }
+input = { id = 1, title = "Ada stale edit", priority = "low", expected_version = 1 }
+err = "conflict"
+
+[[example]]
+name = "unknown card returns not found"
+actor = { id = 1, role = "admin" }
+input = { id = 999, title = "Nope", priority = "low", expected_version = 1 }
+err = "not_found"

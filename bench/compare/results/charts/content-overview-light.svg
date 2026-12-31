@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="540" viewBox="0 0 540 540" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Kumi against the best other framework, per measure (log scale)</title>
+<desc>Start-up to the first answer: level. Memory after start: level. Peak memory under load: 1.5× more memory. Size to deploy: 1.9× smaller. CPU per request, GET /?page=N: 6.0× less CPU. GET /?page=N, req/s: 6.0× more requests. GET /articles/:slug, req/s: 2.4× more requests. GET /tags/:slug?page=N, req/s: 2.6× more requests. GET /search?q=prefix, req/s: 2.3× more requests. Time to first byte, GET /articles/:slug: 1.7× faster. Bytes over the wire, GET /articles/:slug: level. Start to the first page: level. Edit one constant, then check: 21× faster. Edit one constant, then all tests pass: 2.1× faster.</desc>
+<rect width="540" height="540" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Kumi against the best other framework, per measure (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">How many times better or worse Kumi is than the best of the others on each measure.</text>
+<text x="16" y="64" font-size="12" fill="#59636e">Equal lengths are equal ratios; under 10 % either way is level.</text>
+<text x="273.44" y="95" font-size="11.5" fill="#59636e" text-anchor="end">Kumi is behind</text>
+<text x="289.44" y="95" font-size="11.5" fill="#59636e">Kumi is ahead</text>
+<line x1="304.83" y1="102" x2="304.83" y2="466" stroke="#d8dee4" stroke-width="1"/>
+<text x="304.83" y="480" font-size="11" fill="#59636e" text-anchor="middle">2×</text>
+<line x1="335.74" y1="102" x2="335.74" y2="466" stroke="#d8dee4" stroke-width="1"/>
+<text x="335.74" y="480" font-size="11" fill="#59636e" text-anchor="middle">5×</text>
+<line x1="359.12" y1="102" x2="359.12" y2="466" stroke="#d8dee4" stroke-width="1"/>
+<text x="281.44" y="480" font-size="11" fill="#59636e" text-anchor="middle">1×</text>
+<text x="242.8" y="118.5" font-size="12.5" fill="#1f2328" text-anchor="end">Start-up to the first answer</text>
+<circle cx="281.44" cy="114" r="4" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+<text x="410.62" y="118.5" font-size="12.5" fill="#59636e">level</text>
+<text x="242.8" y="142.5" font-size="12.5" fill="#1f2328" text-anchor="end">Memory after start</text>
+<circle cx="281.44" cy="138" r="4" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+<text x="410.62" y="142.5" font-size="12.5" fill="#59636e">level</text>
+<text x="242.8" y="166.5" font-size="12.5" fill="#1f2328" text-anchor="end">Peak memory under load</text>
+<path d="M281.44,155H271.8A3,3 0 0 0 268.8,158V166A3,3 0 0 0 271.8,169H281.44Z" fill="#6e7781"/>
+<text x="410.62" y="166.5" font-size="12.5" fill="#1f2328">1.5× more memory</text>
+<text x="242.8" y="190.5" font-size="12.5" fill="#1f2328" text-anchor="end">Size to deploy</text>
+<path d="M281.44,179H299.91A3,3 0 0 1 302.91,182V190A3,3 0 0 1 299.91,193H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="190.5" font-size="12.5" fill="#1f2328">1.9× smaller</text>
+<text x="242.8" y="214.5" font-size="12.5" fill="#1f2328" text-anchor="end">CPU per request, GET /?page=N</text>
+<path d="M281.44,203H339.08A3,3 0 0 1 342.08,206V214A3,3 0 0 1 339.08,217H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="214.5" font-size="12.5" fill="#1f2328">6.0× less CPU</text>
+<text x="242.8" y="238.5" font-size="12.5" fill="#1f2328" text-anchor="end">GET /?page=N, req/s</text>
+<path d="M281.44,227H339.03A3,3 0 0 1 342.03,230V238A3,3 0 0 1 339.03,241H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="238.5" font-size="12.5" fill="#1f2328">6.0× more requests</text>
+<text x="242.8" y="262.5" font-size="12.5" fill="#1f2328" text-anchor="end">GET /articles/:slug, req/s</text>
+<path d="M281.44,251H307.33A3,3 0 0 1 310.33,254V262A3,3 0 0 1 307.33,265H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="262.5" font-size="12.5" fill="#1f2328">2.4× more requests</text>
+<text x="242.8" y="286.5" font-size="12.5" fill="#1f2328" text-anchor="end">GET /tags/:slug?page=N, req/s</text>
+<path d="M281.44,275H311.31A3,3 0 0 1 314.31,278V286A3,3 0 0 1 311.31,289H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="286.5" font-size="12.5" fill="#1f2328">2.6× more requests</text>
+<text x="242.8" y="310.5" font-size="12.5" fill="#1f2328" text-anchor="end">GET /search?q=prefix, req/s</text>
+<path d="M281.44,299H307.18A3,3 0 0 1 310.18,302V310A3,3 0 0 1 307.18,313H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="310.5" font-size="12.5" fill="#1f2328">2.3× more requests</text>
+<text x="242.8" y="334.5" font-size="12.5" fill="#1f2328" text-anchor="end">Time to first byte, GET</text>
+<text x="242.8" y="348.5" font-size="12.5" fill="#1f2328" text-anchor="end">/articles/:slug</text>
+<path d="M281.44,330H295.72A3,3 0 0 1 298.72,333V341A3,3 0 0 1 295.72,344H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="341.5" font-size="12.5" fill="#1f2328">1.7× faster</text>
+<text x="242.8" y="372.5" font-size="12.5" fill="#1f2328" text-anchor="end">Bytes over the wire, GET</text>
+<text x="242.8" y="386.5" font-size="12.5" fill="#1f2328" text-anchor="end">/articles/:slug</text>
+<circle cx="281.44" cy="375" r="4" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+<text x="410.62" y="379.5" font-size="12.5" fill="#59636e">level</text>
+<text x="242.8" y="410.5" font-size="12.5" fill="#1f2328" text-anchor="end">Start to the first page</text>
+<circle cx="281.44" cy="406" r="4" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+<text x="410.62" y="410.5" font-size="12.5" fill="#59636e">level</text>
+<text x="242.8" y="434.5" font-size="12.5" fill="#1f2328" text-anchor="end">Edit one constant, then check</text>
+<path d="M281.44,423H381.62A3,3 0 0 1 384.62,426V434A3,3 0 0 1 381.62,437H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="434.5" font-size="12.5" fill="#1f2328">21× faster</text>
+<text x="242.8" y="458.5" font-size="12.5" fill="#1f2328" text-anchor="end">Edit one constant, then all tests pass</text>
+<path d="M281.44,447H303.33A3,3 0 0 1 306.33,450V458A3,3 0 0 1 303.33,461H281.44Z" fill="#2a78d6"/>
+<text x="410.62" y="458.5" font-size="12.5" fill="#1f2328">2.1× faster</text>
+<line x1="281.44" y1="100" x2="281.44" y2="468" stroke="#8c959f" stroke-width="1.25"/>
+<text x="16" y="506" font-size="11" fill="#59636e">Content site app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="521" font-size="11" fill="#59636e">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

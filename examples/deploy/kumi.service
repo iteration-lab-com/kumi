@@ -1,0 +1,43 @@
+# Hardened systemd unit for running a compiled Kumi binary on Linux.
+# Install:
+#   sudo install -m 755 .kumi/release/my-app /usr/local/bin/my-app
+#   sudo mkdir -p /var/lib/my-app && sudo useradd --system --home /var/lib/my-app my-app
+#   sudo chown my-app:my-app /var/lib/my-app
+#   sudo install -m 644 kumi.service /etc/systemd/system/my-app.service
+#   sudo install -m 600 my-app.env /etc/my-app.env   # KUMI_SECRET=..., KUMI_DB=/var/lib/my-app/app.db
+#   sudo systemctl daemon-reload && sudo systemctl enable --now my-app
+
+[Unit]
+Description=Kumi Application Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=my-app
+Group=my-app
+WorkingDirectory=/var/lib/my-app
+EnvironmentFile=/etc/my-app.env
+Environment=KUMI_ADDR=127.0.0.1:8080
+Environment=KUMI_DB=/var/lib/my-app/app.db
+ExecStart=/usr/local/bin/my-app
+Restart=on-failure
+RestartSec=2s
+
+# Enough file descriptors for high concurrency and live SSE streams.
+LimitNOFILE=65536
+
+# Kernel sandboxing
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/my-app
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="288" viewBox="0 0 540 288" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Time of one attempt at a task</title>
+<desc>grok-4.7-build-fast (grok): Kumi 280 s, axum 232 s, Express 203 s, Hono 233 s, Rails 348 s.</desc>
+<rect width="540" height="288" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Time of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Median wall time of the agent, in seconds. Shorter is better. 12 tasks on the same app</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">in each stack; 12 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#f0f6fc" font-weight="600">grok-4.7-build-fast (grok)</text>
+<line x1="176.29" y1="104" x2="176.29" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="276.8" y1="104" x2="276.8" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="377.3" y1="104" x2="377.3" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="477.81" y1="104" x2="477.81" y2="214" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,108H354.61A3,3 0 0 1 357.61,111V119A3,3 0 0 1 354.61,122H75.79Z" fill="#3987e5"/>
+<text x="363.61" y="119.5" font-size="13" fill="#f0f6fc">280 s</text>
+<text x="65.79" y="141.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,130H306.26A3,3 0 0 1 309.26,133V141A3,3 0 0 1 306.26,144H75.79Z" fill="#d95926"/>
+<text x="315.26" y="141.5" font-size="13" fill="#f0f6fc">232 s</text>
+<text x="65.79" y="163.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,152H277.22A3,3 0 0 1 280.22,155V163A3,3 0 0 1 277.22,166H75.79Z" fill="#199e70"/>
+<text x="286.22" y="163.5" font-size="13" fill="#f0f6fc">203 s</text>
+<text x="65.79" y="185.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,174H307.07A3,3 0 0 1 310.07,177V185A3,3 0 0 1 307.07,188H75.79Z" fill="#c98500"/>
+<text x="316.07" y="185.5" font-size="13" fill="#f0f6fc">233 s</text>
+<text x="65.79" y="207.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,196H423.05A3,3 0 0 1 426.05,199V207A3,3 0 0 1 423.05,210H75.79Z" fill="#d55181"/>
+<text x="432.05" y="207.5" font-size="13" fill="#f0f6fc">348 s</text>
+<line x1="75.79" y1="104" x2="75.79" y2="214" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="227" font-size="11" fill="#9198a1">0</text>
+<text x="176.29" y="227" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="276.8" y="227" font-size="11" fill="#9198a1" text-anchor="middle">200</text>
+<text x="377.3" y="227" font-size="11" fill="#9198a1" text-anchor="middle">300</text>
+<text x="477.81" y="227" font-size="11" fill="#9198a1" text-anchor="middle">400 s</text>
+<text x="16" y="254" font-size="11" fill="#9198a1">Wall time on a machine that was doing other work. It is mostly the model's answering time: see</text>
+<text x="16" y="269" font-size="11" fill="#9198a1">the report for the CPU time of each stack.</text>
+</svg>

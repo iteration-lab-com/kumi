@@ -1,0 +1,8 @@
+/vendor/bundle/
+/vendor/cache/
+/log/
+/tmp/
+/storage/
+/public/assets/
+/config/master.key
+/config/credentials.yml.enc

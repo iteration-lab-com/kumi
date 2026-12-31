@@ -1,0 +1,76 @@
+kind = "action"
+route = "POST /signup"
+actor = "public"
+doc = "Create an account with an email address and a password, sign in as it, and mail the link that verifies the address."
+redirect = "/account"
+form = "accounts/signup_page"
+# A new account costs a password hash, a row and a mail.
+limit = "10/minute per address"
+
+[input]
+email = { type = "text", min = 3, max = 254, trim = true }
+name = { type = "text", min = 1, max = 100, trim = true }
+password = { type = "text", min = 8, max = 200, secret = true }
+
+[output]
+user_id = "int"
+
+[errors]
+email_taken = { status = 409, message = "An account with that email address already exists." }
+
+[effects]
+write = ["users", "account_tokens"]
+session = true
+password = true
+mail = true
+
+[query.id_of]
+sql = "SELECT id FROM users WHERE email = :email"
+args = { email = "text" }
+returns = "scalar:int?"
+
+[query.add_user]
+sql = "INSERT INTO users (email, name, password_hash, created_ms) VALUES (:email, :name, :password_hash, :now)"
+args = { email = "text", name = "text", password_hash = "text", now = "int" }
+returns = "exec"
+
+[query.add_token]
+sql = "INSERT INTO account_tokens (user_id, kind, token_hash, created_ms, expires_ms) VALUES (:user_id, :kind, :token_hash, :now, :expires_ms)"
+args = { user_id = "int", kind = "text", token_hash = "text", now = "int", expires_ms = "int" }
+returns = "exec"
+
+[[example]]
+name = "creates the account, stores a hash, signs in and mails the link"
+input = { email = " Lin@Example.com ", name = "Lin", password = "correct horse battery" }
+ok = { user_id = 1 }
+session = "signed_in"
+mails = 1
+mail_contains = ["lin@example.com", "/verify?token="]
+db = [
+  { sql = "SELECT email FROM users WHERE id = 1", is = "lin@example.com" },
+  { sql = "SELECT COUNT(*) FROM users WHERE password_hash LIKE '$scrypt$ln=%' AND password_hash NOT LIKE '%correct horse battery%' AND verified_ms IS NULL", is = 1 },
+  { sql = "SELECT kind || ' ' || length(token_hash) FROM account_tokens WHERE user_id = 1", is = "verify 64" },
+]
+
+[[example]]
+name = "refuses an address that has an account, whatever its case"
+seed = "INSERT INTO users (id, email, name, role, password_hash, verified_ms, created_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', '$scrypt$ln=4,r=8,p=1$tlLeaARou/bVPVVslBfvWA$qIZ5HgEgi6/cphn4fBxE9JcnOr+i6ZuxEqifkJrYki8', NULL, 0);"
+input = { email = "ADA@example.com", name = "Ada again", password = "correct horse battery" }
+err = "email_taken"
+session = "unchanged"
+mails = 0
+html_contains = ["An account with that email address already exists.", "value=\"ADA@example.com\""]
+db = [{ sql = "SELECT COUNT(*) FROM users", is = 1 }]
+
+[[example]]
+name = "refuses a short password"
+input = { email = "lin@example.com", name = "Lin", password = "short" }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM users", is = 0 }]
+
+[[example]]
+name = "refuses what is not a mail address"
+input = { email = "not an address", name = "Lin", password = "correct horse battery" }
+err = "invalid"
+mails = 0
+db = [{ sql = "SELECT COUNT(*) FROM users", is = 0 }]

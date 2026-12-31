@@ -1,0 +1,126 @@
+kind = "job"
+doc = "Deliver the delivery that has waited longest: sign it, post it, record how it went. A failure waits longer each time (1 minute, 5, 30, 2 hours, 12 hours), then is given up."
+
+[input]
+
+[output]
+sent = "bool"
+
+[effects]
+read = ["webhook_endpoints"]
+write = ["webhook_deliveries"]
+# Any host: the addresses are the ones this app's users registered. The server sends to
+# none that names this machine or a private network.
+http = [{ host = "*", headers = ["x-webhook-signature", "x-webhook-timestamp"] }]
+jobs = ["webhooks_out/deliver"]
+
+[query.due]
+sql = "SELECT d.id, d.event, d.payload, d.attempts, d.created_ms, e.url, e.secret FROM webhook_deliveries d JOIN webhook_endpoints e ON e.id = d.endpoint_id WHERE d.state = 'waiting' AND d.next_ms <= :now ORDER BY d.next_ms, d.id LIMIT 1"
+args = { now = "int" }
+returns = "one?"
+
+[query.more]
+sql = "SELECT COUNT(*) FROM webhook_deliveries WHERE state = 'waiting' AND next_ms <= :now"
+args = { now = "int" }
+returns = "scalar:int"
+
+[query.delivered]
+sql = "UPDATE webhook_deliveries SET state = 'delivered', attempts = attempts + 1, last_status = :status, last_ms = :now WHERE id = :id"
+args = { status = "int", now = "int", id = "int" }
+returns = "exec"
+
+[query.again]
+sql = "UPDATE webhook_deliveries SET attempts = attempts + 1, last_status = :status, last_ms = :now, next_ms = :next_ms WHERE id = :id"
+args = { status = "int", now = "int", next_ms = "int", id = "int" }
+returns = "exec"
+
+[query.failed]
+sql = "UPDATE webhook_deliveries SET state = 'failed', attempts = attempts + 1, last_status = :status, last_ms = :now WHERE id = :id"
+args = { status = "int", now = "int", id = "int" }
+returns = "exec"
+
+# The signature below is HMAC-SHA-256 of "1800000000." and the body, under the endpoint's secret.
+[[example]]
+name = "posts the event, signed with the endpoint's secret and the time, and records the answer"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, attempts, created_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{"invoice":17}', 'waiting', 0, 1800000000000, 1800000000000);
+"""
+input = {}
+now = 1800000000000
+http = [{ status = 200, body = "ok" }]
+ok = { sent = true }
+http_sent = 1
+http_contains = ["POST https://hooks.example.com/in", '{"id":1,"event":"invoice.paid","created":1800000000,"data":{"invoice":17}}', "x-webhook-timestamp: 1800000000", "x-webhook-signature: sha256=5d02057e5a4bf3adc1d73159eb8a454bec6f85a3a8281b4d8057283a5f9a3e9f"]
+jobs = 0
+db = [{ sql = "SELECT state || ' ' || attempts || ' ' || last_status FROM webhook_deliveries WHERE id = 1", is = "delivered 1 200" }]
+
+[[example]]
+name = "an endpoint that answers with an error is tried again in a minute"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, attempts, created_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{"invoice":17}', 'waiting', 0, 1800000000000, 1800000000000);
+"""
+input = {}
+now = 1800000000000
+http = [{ status = 500 }]
+ok = { sent = false }
+jobs = 1
+db = [
+  { sql = "SELECT state || ' ' || attempts || ' ' || last_status FROM webhook_deliveries WHERE id = 1", is = "waiting 1 500" },
+  { sql = "SELECT next_ms FROM webhook_deliveries WHERE id = 1", is = 1800000060000 },
+]
+
+[[example]]
+name = "one that does not answer waits longer each time"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, attempts, created_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{"invoice":17}', 'waiting', 3, 1800000000000, 1800000000000);
+"""
+input = {}
+now = 1800000000000
+http = [{ status = 0 }]
+ok = { sent = false }
+jobs = 1
+db = [
+  { sql = "SELECT attempts || ' ' || last_status FROM webhook_deliveries WHERE id = 1", is = "4 0" },
+  { sql = "SELECT next_ms - 1800000000000 FROM webhook_deliveries WHERE id = 1", is = 7200000 },
+]
+
+[[example]]
+name = "after the sixth failure it is given up"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, attempts, created_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{"invoice":17}', 'waiting', 5, 1800000000000, 1800000000000);
+"""
+input = {}
+now = 1800000000000
+http = [{ status = 503 }]
+ok = { sent = false }
+jobs = 0
+db = [{ sql = "SELECT state || ' ' || attempts FROM webhook_deliveries WHERE id = 1", is = "failed 6" }]
+
+[[example]]
+name = "one delivery a run, and the next is asked for when more are due"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, attempts, created_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{"invoice":17}', 'waiting', 0, 1800000000000, 1800000000000), (2, 2, 'invoice.paid', '{}', 'waiting', 0, 1800000000001, 1800000000000), (3, 2, 'invoice.paid', '{}', 'waiting', 0, 1800000000000, 1900000000000);
+"""
+input = {}
+now = 1800000000000
+ok = { sent = true }
+http_sent = 1
+jobs = 1
+db = [{ sql = "SELECT COUNT(*) FROM webhook_deliveries WHERE state = 'waiting'", is = 2 }]
+
+[[example]]
+name = "nothing due, nothing sent"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, attempts, created_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{"invoice":17}', 'waiting', 0, 1800000000000, 1900000000000);
+"""
+input = {}
+now = 1800000000000
+ok = { sent = false }
+http_sent = 0
+jobs = 0

@@ -1,0 +1,195 @@
+diff --git a/migrations/0002_invoice_notes.sql b/migrations/0002_invoice_notes.sql
+new file mode 100644
+index 0000000..108b784
+--- /dev/null
++++ b/migrations/0002_invoice_notes.sql
+@@ -0,0 +1,11 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++CREATE TABLE invoice_notes (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  body TEXT NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX invoice_notes_invoice ON invoice_notes (invoice_id, id);
+diff --git a/schema.sql b/schema.sql
+index a923563..d36562e 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -30,3 +30,11 @@ CREATE TABLE lines (
+   unit_price INTEGER NOT NULL
+ );
+ CREATE INDEX lines_invoice ON lines (invoice_id);
++
++CREATE TABLE invoice_notes (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  body TEXT NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX invoice_notes_invoice ON invoice_notes (invoice_id, id);
+diff --git a/scripts/invoices/add_note/body.rs b/scripts/invoices/add_note/body.rs
+new file mode 100644
+index 0000000..9c6affa
+--- /dev/null
++++ b/scripts/invoices/add_note/body.rs
+@@ -0,0 +1,7 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(invoice_id) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    let id = cx.db.insert(invoice_id, &input.body, cx.now)?;
++    Ok(Output { id, invoice_id, body: input.body })
++}
+diff --git a/scripts/invoices/add_note/spec.toml b/scripts/invoices/add_note/spec.toml
+new file mode 100644
+index 0000000..81607f2
+--- /dev/null
++++ b/scripts/invoices/add_note/spec.toml
+@@ -0,0 +1,60 @@
++kind = "action"
++route = "POST /invoices/:id/notes"
++actor = "user"
++form = "invoices/notes"
++redirect = "/invoices/{invoice_id}/notes"
++doc = "Add an internal note to an invoice the caller owns."
++
++[input]
++id = { type = "int", min = 1 }
++body = { type = "text", min = 1, max = 500, trim = true }
++
++[output]
++id = "int"
++invoice_id = "int"
++body = "text"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["invoices"]
++write = ["invoice_notes"]
++
++[query.invoice]
++sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "scalar:int?"
++
++[query.insert]
++sql = "INSERT INTO invoice_notes (invoice_id, body, created_ms) VALUES (:invoice_id, :body, :created_ms)"
++args = { invoice_id = "int", body = "text", created_ms = "int" }
++returns = "id"
++
++[[example]]
++name = "adds a trimmed note"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, body = "  Hello  " }
++ok = { id = 1, invoice_id = 1, body = "Hello" }
++
++[[example]]
++name = "rejects blank note"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, body = "   " }
++err = "invalid"
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 7 }
++input = { id = 99, body = "Hello" }
++err = "not_found"
+diff --git a/scripts/invoices/notes/body.rs b/scripts/invoices/notes/body.rs
+new file mode 100644
+index 0000000..3d530d0
+--- /dev/null
++++ b/scripts/invoices/notes/body.rs
+@@ -0,0 +1,7 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(invoice_id) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    let notes = cx.db.notes(invoice_id)?;
++    Ok(Output { invoice_id, notes })
++}
+diff --git a/scripts/invoices/notes/spec.toml b/scripts/invoices/notes/spec.toml
+new file mode 100644
+index 0000000..a39ef71
+--- /dev/null
++++ b/scripts/invoices/notes/spec.toml
+@@ -0,0 +1,48 @@
++kind = "page"
++route = "GET /invoices/:id/notes"
++actor = "user"
++title = "Invoice Notes"
++layout = "main"
++doc = "View internal notes on an invoice and render the add-note form."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++invoice_id = "int"
++notes = "rows:notes"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["invoices", "invoice_notes"]
++
++[query.invoice]
++sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "scalar:int?"
++
++[query.notes]
++sql = "SELECT id, body, created_ms FROM invoice_notes WHERE invoice_id = :id ORDER BY id DESC"
++args = { id = "int" }
++returns = "many"
++
++[[example]]
++name = "renders notes newest first with form"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++INSERT INTO invoice_notes (id, invoice_id, body, created_ms) VALUES (1, 1, 'Note <1>', 100);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++ok = { invoice_id = 1, notes = 1 }
++html_contains = ["action=\"/invoices/1/notes\"", "Note &lt;1&gt;"]
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 7 }
++input = { id = 99 }
++err = "not_found"
+diff --git a/scripts/invoices/notes/view.html b/scripts/invoices/notes/view.html
+new file mode 100644
+index 0000000..3e0056b
+--- /dev/null
++++ b/scripts/invoices/notes/view.html
+@@ -0,0 +1,10 @@
++<h1>Notes for Invoice #{{ invoice_id }}</h1>
++{% if form_error %}<p role="alert">{{ form_error }}</p>{% end %}
++<form method="post" action="/invoices/{{ invoice_id }}/notes">
++  <textarea name="body">{{ form.body }}</textarea>
++  {% if invalid.body %}<small>{{ invalid.body }}</small>{% end %}
++  <button type="submit">Add note</button>
++</form>
++<ul>
++{% for n in notes %}<li>{% if loop.first %}[Latest] {% end %}{{ n.body }}</li>{% end %}
++</ul>

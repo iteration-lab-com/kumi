@@ -1,0 +1,7 @@
+<h1>Billing</h1>
+{% if just_paid %}<p>Thank you. Your subscription shows here as soon as the payment is confirmed, usually within a minute.</p>{% end %}
+{% if subscription %}<p>Your subscription is <strong>{{ subscription.status }}</strong>{% if subscription.price %} ({{ subscription.price }}){% end %}{% if subscription.current_period_end_ms %}; the current period ends on {{ subscription.current_period_end_ms | date }}{% end %}.</p>{% else %}<p>You have no subscription.</p>{% end %}
+<p id="billing-message" hidden></p>
+{% if not active %}<p><button type="button" data-billing-post="/billing/checkout" data-billing-attempt>Subscribe</button></p>{% end %}
+{% if subscription %}<p><button type="button" data-billing-post="/billing/portal">Manage billing</button></p>{% end %}
+<script src="/static/stripe_billing.js" defer></script>

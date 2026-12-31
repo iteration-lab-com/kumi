@@ -1,0 +1,48 @@
+diff --git a/src/app.ts b/src/app.ts
+index dba336e..cf7dd26 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -3,6 +3,7 @@ import { Hono } from "hono";
+ import { HTTPException } from "hono/http-exception";
+ import { type Env, requireActor } from "./auth";
+ import { invalid, notFound } from "./errors";
++import { reports } from "./reports";
+ import { tickets } from "./tickets";
+ 
+ export function createApp(db: Database) {
+@@ -10,6 +11,7 @@ export function createApp(db: Database) {
+   app.get("/ping", (c) => c.json({ ok: true }));
+   app.use(requireActor(db));
+   app.route("/tickets", tickets(db));
++  app.route("/reports", reports(db));
+   app.notFound(notFound);
+   app.onError((error, c) => {
+     // A body that is not JSON: Hono's validator throws a 400. Answer it in this API's error shape.
+diff --git a/src/reports.ts b/src/reports.ts
+new file mode 100644
+index 0000000..8d5190e
+--- /dev/null
++++ b/src/reports.ts
+@@ -0,0 +1,22 @@
++import type { Database } from "bun:sqlite";
++import { Hono } from "hono";
++import { type Env, requireRole } from "./auth";
++
++/** The routes under /reports, on the given database. */
++export function reports(db: Database) {
++  const app = new Hono<Env>();
++  app.use(requireRole("agent", "admin"));
++
++  const breaches = db.query<{ id: number; subject: string; priority: string; assignee_name: string | null; due_at: number }, [number, number]>(
++    `SELECT tickets.id, tickets.subject, tickets.priority, assignees.name AS assignee_name, tickets.created_at + sla_policies.resolve_hours * 3600000 AS due_at
++     FROM tickets
++     JOIN sla_policies ON sla_policies.org_id = tickets.org_id AND sla_policies.priority = tickets.priority
++     LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
++     WHERE tickets.org_id = ?1 AND tickets.status != 'closed' AND tickets.created_at + sla_policies.resolve_hours * 3600000 < ?2
++     ORDER BY due_at, tickets.id`,
++  );
++
++  app.get("/sla-breaches", (c) => c.json({ breaches: breaches.all(c.var.actor.org_id, Date.now()) }));
++
++  return app;
++}

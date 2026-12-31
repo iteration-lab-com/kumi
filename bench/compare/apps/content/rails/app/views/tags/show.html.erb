@@ -1,0 +1,5 @@
+<% content_for :title, "#{@tag.name} | Field Notes" %>
+<h1><%= @tag.name %></h1>
+<p class="meta"><%= pluralize(@count, "article") %></p>
+<%= render partial: "articles/article", collection: @articles, cached: true %>
+<%= render "shared/pages" %>

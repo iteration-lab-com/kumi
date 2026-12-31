@@ -1,0 +1,40 @@
+[package]
+name = "compare-axum"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+doctest = false
+test = false
+
+[[bin]]
+name = "compare-axum"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+apalis = "1"
+apalis-cron = "1"
+apalis-sqlite = "1"
+axum = { version = "0.8", features = ["macros"] }
+cron = "0.17"
+futures = "0.3"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = true
+
+# This folder is a project of its own, not a member of the workspace above it.
+[workspace]

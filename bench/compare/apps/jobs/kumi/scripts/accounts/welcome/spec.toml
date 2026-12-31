@@ -1,0 +1,37 @@
+kind = "job"
+doc = "Send the welcome mail of a new account and note that it was sent."
+
+[input]
+account_id = { type = "int", min = 1 }
+
+[output]
+sent = "bool"
+
+[effects]
+write = ["accounts"]
+mail = true
+
+[query.account]
+sql = "SELECT id, email, name FROM accounts WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+[query.mark_welcomed]
+sql = "UPDATE accounts SET welcomed = 1 WHERE id = :id"
+args = { id = "int" }
+returns = "exec"
+
+[[example]]
+name = "sends one mail with the recipient, subject and text of the specification, and sets welcomed"
+fixtures = ["ada"]
+input = { account_id = 7 }
+ok = { sent = true }
+mails = 1
+mail_contains = ["ada@example.com", "Welcome, Ada", "Hello Ada, your account 7 is ready."]
+db = [{ sql = "SELECT welcomed FROM accounts WHERE id = 7", is = 1 }]
+
+[[example]]
+name = "does nothing for an account that is gone"
+input = { account_id = 9 }
+ok = { sent = false }
+mails = 0

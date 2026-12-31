@@ -1,0 +1,26 @@
+diff --git a/app/controllers/notes_controller.rb b/app/controllers/notes_controller.rb
+new file mode 100644
+index 0000000..ccf5b39
+--- /dev/null
++++ b/app/controllers/notes_controller.rb
+@@ -0,0 +1,9 @@
++class NotesController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def index
++    ticket = Ticket.visible_to(actor).find(params[:ticket_id])
++    notes = ticket.replies.notes.includes(:author).in_order
++    render json: { id: ticket.id, notes: notes.map { |note| note.details.except(:internal) } }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..710665e 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resources :notes, only: :index
+   end
+ end

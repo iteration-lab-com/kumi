@@ -1,0 +1,83 @@
+kind = "action"
+route = "POST /webhooks"
+actor = "user"
+doc = "Register an endpoint: a public https address of the caller's. A signing secret is made for it."
+redirect = "/webhooks"
+form = "webhooks_out/endpoints"
+limit = "20/hour per actor"
+
+[input]
+url = { type = "text", min = 12, max = 500, trim = true }
+events = { type = "text", max = 500, trim = true, optional = true }
+
+[output]
+secret = "text"
+
+[errors]
+too_many = { status = 409, message = "You have 10 endpoints. Remove one first." }
+
+[effects]
+write = ["webhook_endpoints"]
+
+[query.count]
+sql = "SELECT COUNT(*) FROM webhook_endpoints WHERE user_id = :user_id AND disabled_ms IS NULL"
+args = { user_id = "int" }
+returns = "scalar:int"
+
+[query.add]
+sql = "INSERT INTO webhook_endpoints (user_id, url, secret, events, created_ms) VALUES (:user_id, :url, :secret, :events, :now)"
+args = { user_id = "int", url = "text", secret = "text", events = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "registers an address and makes its secret"
+actor = { id = 7 }
+input = { url = " https://hooks.example.com/in ", events = "invoice.paid, invoice.sent" }
+ok = {}
+db = [
+  { sql = "SELECT url || ' ' || events FROM webhook_endpoints WHERE user_id = 7", is = "https://hooks.example.com/in invoice.paid,invoice.sent" },
+  { sql = "SELECT COUNT(*) FROM webhook_endpoints WHERE secret LIKE 'whsec!_%' ESCAPE '!' AND length(secret) = 38", is = 1 },
+]
+
+[[example]]
+name = "without events it wants all of them"
+input = { url = "https://hooks.example.com/in" }
+ok = {}
+db = [{ sql = "SELECT events FROM webhook_endpoints", is = "*" }]
+
+[[example]]
+name = "an address is https, and public"
+input = { url = "http://hooks.example.com/in" }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM webhook_endpoints", is = 0 }]
+
+[[example]]
+name = "this machine is no endpoint"
+input = { url = "https://localhost/admin" }
+err = "invalid"
+
+[[example]]
+name = "nor is an address written as numbers"
+input = { url = "https://169.254.169.254/latest" }
+err = "invalid"
+
+[[example]]
+name = "nor is this machine with a dot at the end of its name"
+input = { url = "https://localhost./admin" }
+err = "invalid"
+
+[[example]]
+name = "nor is a name of an inside network, with a dot at its end or in capitals"
+input = { url = "https://Metadata.Google.INTERNAL./computeMetadata/v1/" }
+err = "invalid"
+
+[[example]]
+name = "nor is a name inside a cluster"
+input = { url = "https://kubernetes.default.svc/api" }
+err = "invalid"
+
+[[example]]
+name = "an eleventh endpoint is refused"
+seed = "INSERT INTO webhook_endpoints (user_id, url, secret, created_ms) VALUES (1, 'https://e0.example.com/', 's0', 0), (1, 'https://e1.example.com/', 's1', 0), (1, 'https://e2.example.com/', 's2', 0), (1, 'https://e3.example.com/', 's3', 0), (1, 'https://e4.example.com/', 's4', 0), (1, 'https://e5.example.com/', 's5', 0), (1, 'https://e6.example.com/', 's6', 0), (1, 'https://e7.example.com/', 's7', 0), (1, 'https://e8.example.com/', 's8', 0), (1, 'https://e9.example.com/', 's9', 0)"
+input = { url = "https://hooks.example.com/in" }
+err = "too_many"

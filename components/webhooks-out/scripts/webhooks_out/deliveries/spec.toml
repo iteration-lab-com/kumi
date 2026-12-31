@@ -1,0 +1,50 @@
+kind = "page"
+route = "GET /webhooks/:id/deliveries"
+actor = "user"
+title = "Deliveries"
+layout = "main"
+doc = "What was sent to one of the caller's endpoints, newest first, fifty to a page: the event, how it ended, how often it was tried."
+
+[input]
+id = { type = "int", min = 1 }
+before = { type = "int", min = 1, optional = true }
+
+[output]
+endpoint = "row:endpoint"
+deliveries = "rows:log"
+older = "int?"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["webhook_endpoints", "webhook_deliveries"]
+
+[query.endpoint]
+sql = "SELECT id, url FROM webhook_endpoints WHERE id = :id AND user_id = :user_id"
+args = { id = "int", user_id = "int" }
+returns = "one?"
+
+# One more than a page shows: its presence says there is an older page.
+[query.log]
+sql = "SELECT id, event, state, attempts, last_status, created_ms, last_ms FROM webhook_deliveries WHERE endpoint_id = :endpoint_id AND id < :before ORDER BY id DESC LIMIT 51"
+args = { endpoint_id = "int", before = "int" }
+returns = "many"
+
+[[example]]
+name = "shows what was sent to the endpoint and how it went"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, attempts, last_status, created_ms, last_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{}', 'delivered', 1, 200, 1800000000000, 1800000001000, 0), (2, 1, 'invoice.sent', '{}', 'waiting', 2, 500, 1800000000000, 1800000300000, 1800002100000), (3, 2, 'ping', '{}', 'failed', 6, 0, 1800000000000, 1800000000000, 0);
+"""
+input = { id = 1 }
+ok = { deliveries = 2 }
+absent = ["older"]
+html_contains = ["https://hooks.example.com/in", "invoice.paid", "delivered", "invoice.sent", "waiting", "answered 500"]
+html_lacks = ["ping"]
+
+[[example]]
+name = "someone else's endpoint is not found"
+seed = "INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);"
+input = { id = 4 }
+err = "not_found"

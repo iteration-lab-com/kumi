@@ -1,0 +1,107 @@
+kind = "page"
+route = "GET /teams/:id"
+actor = "user"
+title = "{{ team.name }}"
+layout = "main"
+doc = "A team the caller is in: its members, and for its owner and admins the open invitations and the form that invites."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+team = "row:team"
+members = "rows:members"
+invitations = "rows:pending"
+my_role = "text"
+manages = "bool"
+owns = "bool"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["teams", "team_members", "team_invitations"]
+
+[query.me]
+sql = "SELECT role FROM team_members WHERE team_id = :team_id AND user_id = :user_id"
+args = { team_id = "int", user_id = "int" }
+returns = "one?"
+
+[query.team]
+sql = "SELECT id, name FROM teams WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+# Each member, with what the caller may do about them, decided here so the view only asks:
+# the owner changes roles and removes anyone else; an admin removes members; anyone but the
+# owner may leave.
+[query.members]
+sql = """
+SELECT user_id, role, joined_ms,
+  (user_id = :me) AS is_me,
+  (user_id = :me AND role != 'owner') AS can_leave,
+  (user_id != :me AND role != 'owner' AND (:my_role = 'owner' OR (:my_role = 'admin' AND role = 'member'))) AS can_remove,
+  (:my_role = 'owner' AND role = 'member') AS can_promote,
+  (:my_role = 'owner' AND role = 'admin') AS can_demote
+FROM team_members WHERE team_id = :team_id ORDER BY id"""
+args = { team_id = "int", me = "int", my_role = "text" }
+cols = { is_me = "bool", can_leave = "bool", can_remove = "bool", can_promote = "bool", can_demote = "bool" }
+returns = "many"
+
+[query.pending]
+sql = "SELECT id, email, role, expires_ms FROM team_invitations WHERE team_id = :team_id AND accepted_ms IS NULL AND expires_ms > :now ORDER BY id"
+args = { team_id = "int", now = "int" }
+returns = "many"
+
+[[example]]
+name = "the owner sees the members, the open invitations and the form"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms, accepted_ms) VALUES (1, 1, 'new@example.com', 'member', 'hash-open', 1, 0, 1900000000000, NULL), (2, 1, 'old@example.com', 'member', 'hash-expired', 1, 0, 5, NULL), (3, 1, 'in@example.com', 'member', 'hash-used', 1, 0, 1900000000000, 7);
+"""
+input = { id = 1 }
+ok = { members = 3, invitations = 1, my_role = "owner", manages = true, owns = true }
+html_contains = ["Crew", "user 1 (you)", "user 2", "new@example.com", "action=\"/teams/1/invitations\"", "/teams/1/members/2/remove", "/teams/1/members/3/remove", "Make member", "Make admin", "/teams/1/invitations/1/revoke"]
+html_lacks = ["old@example.com", "in@example.com", "hash-open", "/teams/1/members/1/remove", "Leave"]
+
+[[example]]
+name = "a member sees who is in the team, and can leave, and nothing else"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_invitations (id, team_id, email, role, token_hash, invited_by, created_ms, expires_ms) VALUES (1, 1, 'new@example.com', 'member', 'hash-open', 1, 0, 1900000000000);
+"""
+actor = { id = 3 }
+input = { id = 1 }
+ok = { members = 3, invitations = 0, my_role = "member", manages = false, owns = false }
+html_contains = ["user 1", "user 3 (you)", "/teams/1/members/3/remove", "Leave"]
+html_lacks = ["new@example.com", "/teams/1/invitations", "/teams/1/members/2/remove", "/role", "Remove</button>"]
+
+[[example]]
+name = "an admin removes members, and neither the owner nor another admin"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (4, 1, 4, 'admin', 0);
+"""
+actor = { id = 2 }
+input = { id = 1 }
+ok = { members = 4, my_role = "admin", manages = true, owns = false }
+html_contains = ["/teams/1/members/3/remove", "/teams/1/members/2/remove", "Leave", "action=\"/teams/1/invitations\""]
+html_lacks = ["/teams/1/members/1/remove", "/teams/1/members/4/remove", "/role"]
+
+[[example]]
+name = "someone who is not in the team does not learn that it exists"
+seed = """
+INSERT INTO teams (id, name, created_by, created_ms) VALUES (1, 'Crew', 1, 0);
+INSERT INTO team_members (id, team_id, user_id, role, joined_ms) VALUES (1, 1, 1, 'owner', 0), (2, 1, 2, 'admin', 0), (3, 1, 3, 'member', 0);
+"""
+actor = { id = 4 }
+input = { id = 1 }
+err = "not_found"
+
+[[example]]
+name = "no such team"
+input = { id = 9 }
+err = "not_found"

@@ -1,0 +1,7 @@
+{
+  "id": "nextjs",
+  "name": "Next.js",
+  "env": { "NEXT_TELEMETRY_DISABLED": "1", "npm_config_update_notifier": "false", "npm_config_prefer_offline": "true" },
+  "home_paths": [".npm"],
+  "prepare": ["./setup.sh"]
+}

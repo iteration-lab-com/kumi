@@ -1,0 +1,208 @@
+/// The eleven tests of bench/compare/apps/invoices/SPEC.md, each on a fresh in-memory SQLite DB.
+namespace invoices
+
+priv const SCHEMA: str = """
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL
+);
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  owner_id INTEGER NOT NULL REFERENCES users (id),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL
+);
+CREATE INDEX customers_owner ON customers (owner_id, id);
+CREATE TABLE invoices (
+  id INTEGER PRIMARY KEY,
+  owner_id INTEGER NOT NULL REFERENCES users (id),
+  customer_id INTEGER NOT NULL REFERENCES customers (id),
+  status TEXT NOT NULL,
+  total INTEGER NOT NULL,
+  created_ms INTEGER NOT NULL
+);
+CREATE INDEX invoices_owner ON invoices (owner_id, id);
+CREATE TABLE lines (
+  id INTEGER PRIMARY KEY,
+  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
+  description TEXT NOT NULL,
+  quantity INTEGER NOT NULL,
+  unit_price INTEGER NOT NULL
+);
+CREATE INDEX lines_invoice ON lines (invoice_id);
+"""
+
+priv const TWO_USERS: str = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+  (1, 7, 1, 'sent', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
+INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
+  (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450), (7, 2, 'Hosting', 1, 500);
+"""
+
+priv fn body_str(res: http.Response) -> str fails { std.Malformed } {
+    match res.body {
+        .Text(s) => s.clone(),
+        .Bytes(v) => std.text.from_utf8_slice(v.view_of())?,
+        .Empty => "",
+        .SizedEmpty(_) => "",
+    }
+}
+
+priv fn setup_db(seed: str) needs { sql.Db } fails { sql.Error } {
+    sql.exec_script(SCHEMA)?
+    if seed.len() > 0u64 {
+        sql.exec_script(seed)?
+    }
+}
+
+// 1. ping answers without a caller
+test "1 ping answers without a caller" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db("")?
+        let r = http.call(.Get, "/ping", "Accept: application/json\r\n")
+        assert r.status == 200u16
+        assert body_str(r)? == r#"{"ok":true}"#
+    }
+}
+
+// 2. the invoice as JSON has the invoice, the customer and the lines with computed amounts
+test "2 invoice json has invoice customer and lines with amounts" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let r = http.call(.Get, "/invoices/1", "Accept: application/json\r\nx-kumi-actor: 7:user\r\n")
+        assert r.status == 200u16
+        assert body_str(r)? == r#"{"invoice":{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}"#
+    }
+}
+
+// 3. another user's invoice is not found
+test "3 another users invoice is not found" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let r = http.call(.Get, "/invoices/2", "Accept: application/json\r\nx-kumi-actor: 7:user\r\n")
+        assert r.status == 404u16
+        assert body_str(r)?.contains(r#""error":"not_found""#)
+    }
+}
+
+// 4. a signed-out caller gets 401
+test "4 signed out caller gets 401" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        assert http.call(.Get, "/invoices/1", "Accept: application/json\r\n").status == 401u16
+        assert http.call(.Get, "/invoices/1", "Accept: text/html\r\n").status == 401u16
+        assert http.call(.Get, "/invoices", "Accept: application/json\r\n").status == 401u16
+    }
+}
+
+// 5. the invoice page contains the customer name escaped and the total as money
+test "5 invoice page escapes customer name and formats money" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let r = http.call(.Get, "/invoices/1", "Accept: text/html\r\nx-kumi-actor: 7:user\r\n")
+        assert r.status == 200u16
+        let page = body_str(r)?
+        assert !page.contains("<Ltd>")
+        assert page.contains("Northwind &lt;Ltd&gt;")
+        assert page.contains("1,534.50")
+        assert page.contains("1,234.50")
+    }
+}
+
+// 6. the list returns only the caller's invoices, newest first
+test "6 list returns only callers invoices newest first" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let r = http.call(.Get, "/invoices", "Accept: application/json\r\nx-kumi-actor: 7:user\r\n")
+        assert r.status == 200u16
+        assert body_str(r)? == r#"{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}"#
+    }
+}
+
+// 7. the list respects limit and rejects limit=0 and limit=1000
+test "7 list respects limit and rejects invalid limits" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let r = http.call(.Get, "/invoices?limit=1", "Accept: application/json\r\nx-kumi-actor: 7:user\r\n")
+        assert r.status == 200u16
+        assert body_str(r)? == r#"{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"}]}"#
+        assert http.call(.Get, "/invoices?limit=0", "Accept: application/json\r\nx-kumi-actor: 7:user\r\n").status == 422u16
+        assert http.call(.Get, "/invoices?limit=1000", "Accept: application/json\r\nx-kumi-actor: 7:user\r\n").status == 422u16
+    }
+}
+
+// 8. adding a line returns the new line id and updates the stored total
+test "8 adding a line returns new line id and updates total" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let r = http.call(
+            .Post,
+            "/invoices/1/lines",
+            "Accept: application/json\r\nContent-Type: application/json\r\nx-kumi-actor: 7:user\r\n",
+            r#"{"description":"  Test  ","quantity":3,"unit_price":12050}"#,
+        )
+        assert r.status == 200u16
+        assert body_str(r)? == r#"{"id":1,"line_id":8,"total":189600}"#
+        assert sql"SELECT total FROM invoices WHERE id = 1".scalar<i64>()? == 189600i64
+        assert sql"SELECT COUNT(*) FROM lines WHERE id = 8 AND description = 'Test'".scalar<i64>()? == 1i64
+    }
+}
+
+// 9. adding a line to another user's invoice is not found and changes nothing
+test "9 adding a line to another users invoice is not found" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let r = http.call(
+            .Post,
+            "/invoices/2/lines",
+            "Accept: application/json\r\nContent-Type: application/json\r\nx-kumi-actor: 7:user\r\n",
+            r#"{"description":"Test","quantity":1,"unit_price":100}"#,
+        )
+        assert r.status == 404u16
+        assert body_str(r)?.contains(r#""error":"not_found""#)
+        assert sql"SELECT COUNT(*) FROM lines".scalar<i64>()? == 3i64
+        assert sql"SELECT total FROM invoices WHERE id = 2".scalar<i64>()? == 500i64
+    }
+}
+
+// 10. a blank description, a zero quantity and a negative price are each rejected
+test "10 invalid line payloads are rejected" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        let hdrs = "Accept: application/json\r\nContent-Type: application/json\r\nx-kumi-actor: 7:user\r\n"
+        for bad in [
+            r#"{"description":"   ","quantity":1,"unit_price":100}"#,
+            r#"{"description":"Test","quantity":0,"unit_price":100}"#,
+            r#"{"description":"Test","quantity":1,"unit_price":-1}"#,
+            r#"{"quantity":1,"unit_price":100}"#,
+            r#"{"description":"Test","unit_price":100}"#,
+            r#"{"description":"Test","quantity":"two","unit_price":100}"#,
+            r#"{"description":5,"quantity":1,"unit_price":100}"#,
+        ] {
+            let r = http.call(.Post, "/invoices/1/lines", hdrs, bad)
+            assert r.status == 422u16
+            assert body_str(r)?.contains(r#""error":"invalid""#)
+        }
+        assert sql"SELECT COUNT(*) FROM lines".scalar<i64>()? == 3i64
+    }
+}
+
+// 11. a database failure after the insert leaves no new line and the old total
+test "11 database failure after insert rolls back transaction" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory, InvoicesApp } {
+        setup_db(TWO_USERS)?
+        sql.exec_script("CREATE TRIGGER total_fails BEFORE UPDATE ON invoices BEGIN SELECT RAISE(ABORT, 'forced by the test'); END;")?
+        let r = http.call(
+            .Post,
+            "/invoices/1/lines",
+            "Accept: application/json\r\nContent-Type: application/json\r\nx-kumi-actor: 7:user\r\n",
+            r#"{"description":"Test","quantity":1,"unit_price":100}"#,
+        )
+        assert r.status == 500u16
+        assert sql"SELECT COUNT(*) FROM lines".scalar<i64>()? == 3i64
+        assert sql"SELECT total FROM invoices WHERE id = 1".scalar<i64>()? == 153450i64
+    }
+}

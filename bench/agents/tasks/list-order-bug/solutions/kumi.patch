@@ -1,0 +1,29 @@
+diff --git a/scripts/invoices/list/spec.toml b/scripts/invoices/list/spec.toml
+index f0a9182..cf047e1 100644
+--- a/scripts/invoices/list/spec.toml
++++ b/scripts/invoices/list/spec.toml
+@@ -19,7 +19,7 @@ sql = """
+ SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+ FROM invoices JOIN customers ON customers.id = invoices.customer_id
+ WHERE invoices.owner_id = :owner_id
+-ORDER BY invoices.customer_id DESC, invoices.id DESC
++ORDER BY invoices.id DESC
+ LIMIT :limit
+ """
+ args = { owner_id = "int", limit = "int" }
+@@ -61,3 +61,15 @@ name = "rejects limit 1000"
+ actor = { id = 7 }
+ input = { limit = 1000 }
+ err = "invalid"
++
++[[example]]
++name = "newest first across customers"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 7, 'Later customer', 'l@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0), (2, 7, 2, 'draft', 0, 0), (3, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { limit = 1 }
++ok = { invoices = 1 }
++html_contains = ["<td>#3</td>"]

@@ -1,0 +1,100 @@
+{
+  "name": "Laravel (PHP)",
+  "summary": "Laravel 13 on PHP 8.6 in FrankenPHP 1.14 (classic mode by default: every request starts the framework, as under PHP-FPM; Laravel Octane's worker mode in the all-cores rows), Eloquent on SQLite, Blade components, the stylesheet through Vite, sessions in a database as a new Laravel app has them",
+  "prepare": [
+    "bin/get-runtime.sh",
+    "bin/composer install --download-only --no-interaction --no-progress --prefer-dist > /dev/null",
+    "npm ci --no-audit --no-fund > /dev/null"
+  ],
+  "versions": {
+    "php": "bin/php --version",
+    "frankenphp": "bin/frankenphp version",
+    "laravel": "bin/php artisan --version",
+    "octane": "bin/php -r 'require \"vendor/autoload.php\"; echo \"laravel/octane \", Composer\\InstalledVersions::getPrettyVersion(\"laravel/octane\"), \"\\n\";'",
+    "phpunit": "bin/php vendor/bin/phpunit --version",
+    "sqlite": "bin/php -r 'echo \"SQLite \", (new PDO(\"sqlite::memory:\"))->query(\"select sqlite_version()\")->fetchColumn(), \"\\n\";'",
+    "composer": "bin/composer --version",
+    "vite": "node -p \"'vite ' + require('vite/package.json').version\"",
+    "node": "node --version"
+  },
+  "build_output": [
+    "vendor",
+    "node_modules",
+    "public/build",
+    "storage",
+    "bootstrap/cache",
+    ".env",
+    "php.ini",
+    "public/frankenphp-worker.php",
+    ".phpunit.result.cache"
+  ],
+  "deploy": [
+    "app",
+    "bootstrap",
+    "config",
+    "database",
+    "public",
+    "resources",
+    "routes",
+    "storage/framework/views",
+    "storage/empty_sessions.sqlite3",
+    "artisan",
+    "composer.json",
+    "composer.lock",
+    ".env",
+    "php.ini",
+    {
+      "command": "./deploy-files.sh"
+    }
+  ],
+  "edit": {
+    "file": "app/Http/Controllers/SearchController.php",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "app/Http/Controllers/ArticleController.php",
+      "app/Http/Controllers/TagController.php",
+      "app/Http/Controllers/SearchController.php",
+      "app/Http/Controllers/Concerns/*.php",
+      "app/Models/*.php",
+      "app/Providers/AppServiceProvider.php",
+      "bootstrap/app.php",
+      "routes/api.php",
+      "routes/web.php",
+      "resources/views/**/*.blade.php",
+      "vite.config.js",
+      "package.json",
+      "database/migrations/*.php",
+      "database/migrations/sessions/*.php",
+      "database/seeders/*.php",
+      "tests/TestCase.php",
+      "tests/Feature/*.php"
+    ],
+    "test_files": [
+      "database/seeders/*.php",
+      "tests/TestCase.php",
+      "tests/Feature/*.php"
+    ]
+  },
+  "notes": {
+    "runtime": "PHP is not taken from the operating system: one pinned binary, FrankenPHP 1.14.1 (glibc build), holds PHP 8.6.0 (thread-safe, with about 70 extensions) and the web server. `bin/get-runtime.sh` downloads it, Composer 2.11.3 and PHP's `php.ini-production`, each checked against a SHA-256.",
+    "default": "The default start is the command of Laravel's deployment guide, `frankenphp php-server -r public/`: classic mode, in which every request loads the framework again (from OPcache) and opens its own database connection, as under PHP-FPM behind nginx, the first setup of that guide. FrankenPHP stands in for that pair because it is one program a user can run; it starts two PHP threads per processor, so the default rows already use every core the server was given.",
+    "all_cores": "`run-all-cores.sh` is Laravel Octane on FrankenPHP in worker mode (`php artisan octane:frankenphp`): the app is started once per worker and stays in memory. Octane's defaults are kept: the number of workers is left to FrankenPHP (two per processor) and a worker is restarted after 500 requests. Every worker has its own SQLite connections, to the site's database and to the sessions'; session writes wait for each other on that file's lock.",
+    "php": "PHP runs with `php.ini-production` unchanged, as FrankenPHP's documentation says for its static binary. OPcache is on with its defaults (it checks a file for changes at most every 2 s); the JIT is off, which is PHP's default, and neither Laravel's nor FrankenPHP's documentation asks for it.",
+    "sqlite": "Laravel's SQLite connection sets only what config/database.php names, on every new connection: `foreign_keys=ON` (its default), and here `journal_mode=WAL`, `synchronous=NORMAL` and a busy timeout of 5000 ms, which Laravel leaves unset by default. Nothing else (no `mmap_size`, no `cache_size`), so the listing walks to its offset with SQLite's default page cache. The same settings are on the sessions' database, whose writes begin with `BEGIN IMMEDIATE` only inside a transaction (`transaction_mode`); a session is written without one. In classic mode these statements run on every request, for each of the two connections.",
+    "logging": "Laravel's default: errors go to storage/logs/laravel.log, nothing is written per request. FrankenPHP's access log is off by default.",
+    "build": "The build is the steps of Laravel's deployment guide: `composer install --optimize-autoloader` from Composer's download cache, the environment file, `npm ci` and `npm run build` (Vite), and `php artisan optimize` (configuration, events, routes and the Blade views cached); and it creates the empty sessions database. PHP itself compiles nothing ahead of time.",
+    "size": "The FrankenPHP binary (185 MB: PHP, its extensions and the web server in one file) is most of it; then the packages `composer install --no-dev` installs, and the app with its built assets. The development packages (PHPUnit, Pint) and node_modules (Vite) are in the measured folder because the tests and the build run there; they are not counted. One development package, Collision, registers a service provider in every request; it does nothing outside the console.",
+    "edit_check": "The check is Pint, the linter a new Laravel app ships with (`pint --test`), over the whole project; unchanged files come from its cache. `php -l` on the one file is faster and finds only syntax errors.",
+    "edit_test": "`vendor/bin/phpunit` loads the framework, creates the tables in an in-memory SQLite database once, then runs the fourteen tests in one process, each in a transaction that is rolled back. The tests render the real layout, so they need the Vite manifest the build writes.",
+    "code": "Counted: the files that were written (controllers, models, views, routes, migrations, the tests with their seeder, vite.config.js and package.json as rewritten) and the two generated files that were rewritten (bootstrap/app.php, app/Providers/AppServiceProvider.php). Not counted: generated files that nobody touched, generated files with small edits (config/database.php: four values and the second connection; .env.example: three values, one line added; phpunit.xml: three lines added, the empty unit suite removed; composer.json: changed by `composer require laravel/octane` and `composer remove --dev laravel/pail laravel/pao`), the lock files and resources/css/site.css (the shared stylesheet).",
+    "session": "The pages are routes of the `web` middleware group, where a new Laravel app puts its pages, so every request starts a session, and a new app keeps sessions in the database (`SESSION_DRIVER=database`). A visitor without a cookie, which is every request of the load generator, costs one `SELECT` and one `INSERT` in the sessions table, and every page carries two cookies (the session and the CSRF token) and `cache-control: no-cache, private`. Left as generated, with one change the harness forces: the sessions table is in a SQLite file of its own next to the site's database (`own_databases`), because the site's database may hold no other table. `GET /ping` is outside the group and starts no session.",
+    "assets": "The stylesheet goes through Vite, as a new Laravel app builds its assets, with CSS minifying switched off (the SPEC wants the file byte for byte) and without Tailwind. A new app's script, resources/js/app.js, is empty; it is built and linked as generated, so every page asks for one script of 0 bytes. `@vite` writes its addresses in full (`http://host/build/assets/\u2026`).",
+    "compression": "FrankenPHP compresses responses (zstd, Brotli, gzip) when the client offers it, in both starts, without being asked to: the bytes-per-page table shows it. `wrk` offers no compression.",
+    "cache": "Laravel has no cache for rendered pages or fragments that its documentation tells a site to use, so every page is rendered on every request and there is no `run-uncached.sh`. (Blade templates are compiled to PHP once, by the build.)"
+  },
+  "own_databases": [
+    "$DB.sessions.sqlite3"
+  ]
+}

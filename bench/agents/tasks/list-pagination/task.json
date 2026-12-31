@@ -1,0 +1,7 @@
+{
+  "app": "invoice",
+  "title": "Page through the list",
+  "kind": "behaviour",
+  "difficulty": "medium",
+  "reveals": "Changing the shape of an existing answer and adding a parameter, with a boundary that the obvious code gets wrong: when exactly one full page is left, there is no next page. Existing tests compare the old answer byte for byte and must follow."
+}

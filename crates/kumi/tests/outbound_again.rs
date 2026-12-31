@@ -1,0 +1,201 @@
+//! A call whose pooled connection was dead before the database acknowledged anything is run
+//! once more from the start, because nothing of it ran in the database. A request the call
+//! made to another server and waited for is not in the database: run again, the call would
+//! make it twice. Such a call is answered `503` with `Retry-After` instead.
+//!
+//! The moment is narrow (a connection used less than a moment ago, closed by the database
+//! before the call's first statement), so the test makes it: the other server is the test's
+//! own, and while it holds the request it uses the app's pooled connection once more and then
+//! has the database close every connection of the app.
+//!
+//!   cargo test -p kumi --test outbound_again
+use crate::pgkit;
+use kumi_rt::db::Conn;
+use pgkit::*;
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+const PAY: &str = r#"kind = "action"
+route = "POST /pay"
+actor = "user"
+
+[input]
+amount = { type = "int", min = 1, max = 100000 }
+sink = { type = "int", min = 1, max = 65535 }
+
+[output]
+order = "int"
+charge = "text"
+
+[errors]
+declined = 402
+
+[effects]
+write = ["orders"]
+http = [{ host = "127.0.0.1", answer = { status = 200, body = '{"id":"ch_default"}' } }]
+
+[query.insert]
+sql = "INSERT INTO orders (owner_id, amount, charge) VALUES (:owner_id, :amount, :charge) RETURNING id"
+args = { owner_id = "int", amount = "int", charge = "text" }
+returns = "id"
+
+[[example]]
+name = "charges and stores the order"
+input = { amount = 500, sink = 9 }
+http = [{ status = 200, body = '{"id":"ch_1"}' }]
+ok = { order = 1, charge = "ch_1" }
+
+[[example]]
+name = "a refused charge stores nothing"
+input = { amount = 500, sink = 9 }
+http = [{ status = 402, body = '{"error":"card_declined"}' }]
+err = "declined"
+"#;
+
+/// The request comes first: the call's connection is taken at the insert, after the answer.
+const PAY_BODY: &str = r#"pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
+    let answer = cx.http.post_form(&format!("http://127.0.0.1:{}/charge", input.sink), &[("amount", &input.amount.to_string())]);
+    let Some(charge) = answer.text("id").filter(|_| answer.ok()) else { return Err(Error::Declined) };
+    let order = cx.db.insert(cx.actor.id, input.amount, &charge)?;
+    Ok(Output { order, charge })
+}
+"#;
+
+const COUNT: &str = r#"kind = "action"
+route = "POST /count"
+actor = "user"
+
+[output]
+n = "int"
+
+[effects]
+read = ["orders"]
+
+[query.count]
+sql = "SELECT COUNT(*) FROM orders WHERE owner_id = :owner_id"
+args = { owner_id = "int" }
+returns = "scalar:int"
+allow_scan = true
+
+[[example]]
+name = "nothing yet"
+ok = { n = 0 }
+"#;
+
+const COUNT_BODY: &str = r#"pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {
+    Ok(Output { n: cx.db.count(cx.actor.id)? })
+}
+"#;
+
+type Hook = Arc<Mutex<Option<Box<dyn FnMut() + Send>>>>;
+
+/// The other server: counts the requests it gets, and before it answers one it does what
+/// the test asked for.
+fn sink(seen: Arc<Mutex<Vec<String>>>, before_answer: Hook, armed: Arc<AtomicBool>) -> u16 {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for c in listener.incoming() {
+            let Ok(mut c) = c else { continue };
+            let mut all = Vec::new();
+            let mut buf = [0u8; 4096];
+            loop {
+                let text = String::from_utf8_lossy(&all).to_string();
+                if let Some((head, body)) = text.split_once("\r\n\r\n") {
+                    let want = head
+                        .lines()
+                        .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length: ").and_then(|n| n.trim().parse::<usize>().ok()))
+                        .unwrap_or(0);
+                    if body.len() >= want {
+                        break;
+                    }
+                }
+                match c.read(&mut buf) {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => all.extend_from_slice(&buf[..n]),
+                }
+            }
+            seen.lock().unwrap().push(String::from_utf8_lossy(&all).to_string());
+            if armed.swap(false, Ordering::SeqCst)
+                && let Some(hook) = before_answer.lock().unwrap().as_mut()
+            {
+                hook();
+            }
+            let body = "{\"id\":\"ch_9\"}";
+            let _ = c.write_all(format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}", body.len()).as_bytes());
+        }
+    });
+    port
+}
+
+#[test]
+fn a_call_that_made_a_request_it_waited_for_is_not_run_again_on_a_dead_connection() {
+    let Some(pg) = Pg::start("outbound-again") else { return };
+    let dir = tmp("outbound-again-app");
+    write(&dir, "kumi.toml", "name = \"shop_again\"\ndatabase = \"postgres\"\n");
+    write(
+        &dir,
+        "schema.sql",
+        "CREATE TABLE orders (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, owner_id BIGINT NOT NULL, amount BIGINT NOT NULL, charge TEXT NOT NULL);\n",
+    );
+    script(&dir, "shop/pay", PAY, PAY_BODY);
+    script(&dir, "shop/count", COUNT, COUNT_BODY);
+    let (ok, out) = pg.kumi(&dir, &["test"]);
+    assert!(ok, "{out}");
+    let binary = build(&pg, &dir);
+    pg.schema("shop_again");
+    let s = Server::start(&binary, &pg.db("shop_again"), "outbound-again", &[]).unwrap();
+
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let hook: Hook = Arc::new(Mutex::new(None));
+    let armed = Arc::new(AtomicBool::new(false));
+    let port = sink(seen.clone(), hook.clone(), armed.clone());
+    // While the other server holds a request: use the app's pooled connection (so that it
+    // was in use a moment ago and is handed out unlooked-at), then close every connection
+    // the database has for the app. The call's first statement meets a dead connection.
+    let (addr, mut admin) = (s.addr.clone(), pg.connect(None));
+    *hook.lock().unwrap() = Some(Box::new(move || {
+        let (status, _, body) = request(&addr, "POST", "/count", &[JSON, ADA], "{}");
+        assert_eq!(status, 200, "{body}");
+        admin.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND datname = current_database()", &[]).unwrap();
+    }));
+    let pay = || request(&s.addr, "POST", "/pay", &[JSON, ADA], &format!("{{\"amount\":500,\"sink\":{port}}}"));
+    let orders = |pg: &Pg| int(&mut pg.connect(Some("shop_again")), "SELECT COUNT(*) FROM orders");
+
+    // An ordinary call first: one request, one order.
+    let (status, _, body) = pay();
+    assert!(status == 200 && body == "{\"order\":1,\"charge\":\"ch_9\"}", "{status} {body}\n{}", s.log());
+    assert_eq!((seen.lock().unwrap().len(), orders(&pg)), (1, 1));
+
+    // Whether the dead connection is met unlooked-at depends on a tenth of a second, so the
+    // moment is made until it happens. Whatever happens, no call makes its request twice.
+    let mut refused = None;
+    for round in 0..20 {
+        let (before, stored) = (seen.lock().unwrap().len(), orders(&pg));
+        armed.store(true, Ordering::SeqCst);
+        let (status, head, body) = pay();
+        let made = seen.lock().unwrap().len() - before;
+        assert_eq!(made, 1, "round {round}: one call made {made} requests to the other server (answered {status} {body})\n{}", s.log());
+        match status {
+            // The connection was looked at first and replaced: an ordinary call.
+            200 => assert_eq!(orders(&pg), stored + 1, "{body}"),
+            _ => {
+                assert_eq!(orders(&pg), stored, "a refused call stored an order: {status} {body}");
+                refused = Some((status, head, body));
+                break;
+            }
+        }
+    }
+    let (status, head, body) = refused.unwrap_or_else(|| panic!("in 20 rounds no call met a dead connection after its request\n{}", s.log()));
+    assert!(status == 503 && body.contains("\"error\":\"connection_lost\""), "{status} {body}\n{}", s.log());
+    assert!(head.to_ascii_lowercase().contains("\r\nretry-after: 1\r\n"), "{head}");
+    // The server goes on: the next call is an ordinary one.
+    let (before, stored) = (seen.lock().unwrap().len(), orders(&pg));
+    let (status, _, body) = pay();
+    assert!(status == 200, "{status} {body}\n{}", s.log());
+    assert_eq!((seen.lock().unwrap().len() - before, orders(&pg)), (1, stored + 1));
+    drop(s);
+    let _ = std::fs::remove_dir_all(&dir);
+}

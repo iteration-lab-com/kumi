@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Workload per agent",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "A count over an outer join: an agent without tickets has to appear with a zero, which an inner join, or a condition on the ticket in the WHERE clause, loses. For admins only: agents are refused here.",
+  "additive": true
+}

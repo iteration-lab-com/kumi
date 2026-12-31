@@ -1,0 +1,50 @@
+kind = "action"
+route = "POST /webhooks/:id/remove"
+actor = "user"
+doc = "Remove one of the caller's endpoints: nothing more is sent to it. What was delivered stays on record."
+redirect = "/webhooks"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+write = ["webhook_endpoints", "webhook_deliveries"]
+
+[query.remove]
+sql = "UPDATE webhook_endpoints SET disabled_ms = :now WHERE id = :id AND user_id = :user_id AND disabled_ms IS NULL"
+args = { now = "int", id = "int", user_id = "int" }
+returns = "exec"
+
+[query.give_up]
+sql = "UPDATE webhook_deliveries SET state = 'failed', last_ms = :now WHERE endpoint_id = :id AND state = 'waiting'"
+args = { now = "int", id = "int" }
+returns = "exec"
+
+[[example]]
+name = "removes the endpoint and gives up what still waited for it"
+seed = """
+INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);
+INSERT INTO webhook_deliveries (id, endpoint_id, event, payload, state, created_ms, next_ms) VALUES (1, 1, 'invoice.paid', '{}', 'waiting', 0, 0), (2, 1, 'invoice.paid', '{}', 'delivered', 0, 0), (3, 2, 'invoice.paid', '{}', 'waiting', 0, 0);
+"""
+input = { id = 1 }
+now = 1800000000000
+ok = { id = 1 }
+db = [
+  { sql = "SELECT disabled_ms FROM webhook_endpoints WHERE id = 1", is = 1800000000000 },
+  { sql = "SELECT state FROM webhook_deliveries WHERE id = 1", is = "failed" },
+  { sql = "SELECT state FROM webhook_deliveries WHERE id = 2", is = "delivered" },
+  { sql = "SELECT state FROM webhook_deliveries WHERE id = 3", is = "waiting" },
+]
+
+[[example]]
+name = "someone else's endpoint is not found, and stays"
+seed = "INSERT INTO webhook_endpoints (id, user_id, url, secret, events, created_ms, disabled_ms) VALUES (1, 1, 'https://hooks.example.com/in', 'whsec_test_secret', '*', 0, NULL), (2, 1, 'https://other.example.org/x', 'whsec_two', 'invoice.paid,invoice.sent', 0, NULL), (3, 1, 'https://gone.example.com/', 'whsec_three', '*', 0, 5), (4, 2, 'https://grace.example.com/', 'whsec_four', '*', 0, NULL);"
+input = { id = 4 }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM webhook_endpoints WHERE id = 4 AND disabled_ms IS NULL", is = 1 }]

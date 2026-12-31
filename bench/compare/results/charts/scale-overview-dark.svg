@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="372" viewBox="0 0 540 372" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Kumi against the best other framework, per measure (log scale)</title>
+<desc>Start-up to the first answer: level. Memory after start: level. Size to deploy: 1.9× smaller. Edit, then its tests pass, 300 endpoints: 8.5× faster. Edit, then everything checked and tested, 300 endpoints: 69× faster. Edit one constant, then check: 24× faster. Edit one constant, then all tests pass: 2.1× faster.</desc>
+<rect width="540" height="372" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Kumi against the best other framework, per measure (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">How many times better or worse Kumi is than the best of the others on each measure.</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">Equal lengths are equal ratios; under 10 % either way is level.</text>
+<text x="276.8" y="95" font-size="11.5" fill="#9198a1">Kumi is ahead</text>
+<line x1="294.16" y1="102" x2="294.16" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="294.16" y="312" font-size="11" fill="#9198a1" text-anchor="middle">2×</text>
+<line x1="327.67" y1="102" x2="327.67" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="327.67" y="312" font-size="11" fill="#9198a1" text-anchor="middle">5×</text>
+<line x1="353.03" y1="102" x2="353.03" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="353.03" y="312" font-size="11" fill="#9198a1" text-anchor="middle">10×</text>
+<text x="268.8" y="312" font-size="11" fill="#9198a1" text-anchor="middle">1×</text>
+<text x="242.8" y="118.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Start-up to the first answer</text>
+<circle cx="268.8" cy="114" r="4" fill="#0d1117" stroke="#656c76" stroke-width="1.5"/>
+<text x="449.75" y="118.5" font-size="12.5" fill="#9198a1">level</text>
+<text x="242.8" y="142.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Memory after start</text>
+<circle cx="268.8" cy="138" r="4" fill="#0d1117" stroke="#656c76" stroke-width="1.5"/>
+<text x="449.75" y="142.5" font-size="12.5" fill="#9198a1">level</text>
+<text x="242.8" y="166.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Size to deploy</text>
+<path d="M268.8,155H288.62A3,3 0 0 1 291.62,158V166A3,3 0 0 1 288.62,169H268.8Z" fill="#3987e5"/>
+<text x="449.75" y="166.5" font-size="12.5" fill="#f0f6fc">1.9× smaller</text>
+<text x="242.8" y="190.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Edit, then its tests pass, 300</text>
+<text x="242.8" y="204.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">endpoints</text>
+<path d="M268.8,186H344.13A3,3 0 0 1 347.13,189V197A3,3 0 0 1 344.13,200H268.8Z" fill="#3987e5"/>
+<text x="449.75" y="197.5" font-size="12.5" fill="#f0f6fc">8.5× faster</text>
+<text x="242.8" y="228.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Edit, then everything checked and</text>
+<text x="242.8" y="242.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">tested, 300 endpoints</text>
+<path d="M268.8,224H420.75A3,3 0 0 1 423.75,227V235A3,3 0 0 1 420.75,238H268.8Z" fill="#3987e5"/>
+<text x="449.75" y="235.5" font-size="12.5" fill="#f0f6fc">69× faster</text>
+<text x="242.8" y="266.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Edit one constant, then check</text>
+<path d="M268.8,255H382.05A3,3 0 0 1 385.05,258V266A3,3 0 0 1 382.05,269H268.8Z" fill="#3987e5"/>
+<text x="449.75" y="266.5" font-size="12.5" fill="#f0f6fc">24× faster</text>
+<text x="242.8" y="290.5" font-size="12.5" fill="#f0f6fc" text-anchor="end">Edit one constant, then all tests pass</text>
+<path d="M268.8,279H292.94A3,3 0 0 1 295.94,282V290A3,3 0 0 1 292.94,293H268.8Z" fill="#3987e5"/>
+<text x="449.75" y="290.5" font-size="12.5" fill="#f0f6fc">2.1× faster</text>
+<line x1="268.8" y1="100" x2="268.8" y2="300" stroke="#656c76" stroke-width="1.25"/>
+<text x="16" y="338" font-size="11" fill="#9198a1">Scale app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12 threads,</text>
+<text x="16" y="353" font-size="11" fill="#9198a1">63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

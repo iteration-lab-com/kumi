@@ -1,0 +1,42 @@
+diff --git a/app/controllers/reports_controller.rb b/app/controllers/reports_controller.rb
+new file mode 100644
+index 0000000..e440717
+--- /dev/null
++++ b/app/controllers/reports_controller.rb
+@@ -0,0 +1,23 @@
++require "csv"
++
++class ReportsController < ApplicationController
++  COLUMNS = %w[ id subject status priority customer_name assignee_name created_at ]
++
++  before_action -> { require_role "admin" }
++
++  def tickets
++    file = CSV.generate do |csv|
++      csv << COLUMNS
++      Ticket.visible_to(actor).includes(:customer, :assignee).order(:id).each do |ticket|
++        csv << ticket.summary.values_at(*COLUMNS.map(&:to_sym)).map { |value| cell(value) }
++      end
++    end
++    send_data file, filename: "tickets.csv", type: "text/csv"
++  end
++
++  private
++    # A spreadsheet runs a cell that starts with one of these signs as a formula.
++    def cell(value)
++      value.is_a?(String) && value.start_with?("=", "+", "-", "@") ? "'#{value}" : value
++    end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..3aca1c7 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "reports/tickets.csv", to: "reports#tickets", format: false
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

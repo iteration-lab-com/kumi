@@ -1,0 +1,32 @@
+diff --git a/app/controllers/reports_controller.rb b/app/controllers/reports_controller.rb
+new file mode 100644
+index 0000000..04b4879
+--- /dev/null
++++ b/app/controllers/reports_controller.rb
+@@ -0,0 +1,13 @@
++class ReportsController < ApplicationController
++  before_action -> { require_role "admin" }
++
++  def workload
++    tickets = Ticket.visible_to(actor).where.not(status: "closed")
++    open = tickets.group(:assignee_id).count
++    urgent = tickets.where(priority: "urgent").group(:assignee_id).count
++    agents = User.where(org_id: actor.org_id, role: "agent").map do |agent|
++      { id: agent.id, name: agent.name, open: open.fetch(agent.id, 0), urgent: urgent.fetch(agent.id, 0) }
++    end
++    render json: { agents: agents.sort_by { |agent| [ -agent[:open], agent[:id] ] } }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..6fdfb4f 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "reports/workload", to: "reports#workload"
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

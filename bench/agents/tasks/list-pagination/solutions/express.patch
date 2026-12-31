@@ -1,0 +1,56 @@
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..14d2ed6 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -27,7 +27,7 @@ function invoices(db) {
+   const listInvoices = db.prepare(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+-     WHERE invoices.owner_id = ? ORDER BY invoices.id DESC LIMIT ?`,
++     WHERE invoices.owner_id = ? AND invoices.id < ? ORDER BY invoices.id DESC LIMIT ?`,
+   );
+   const ownInvoice = db.prepare("SELECT id FROM invoices WHERE id = ? AND owner_id = ?");
+   const insertLine = db.prepare("INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?, ?, ?, ?)");
+@@ -47,7 +47,14 @@ function invoices(db) {
+     if (typeof limit !== "string" || !/^\d+$/.test(limit) || !inRange(Number(limit), 1, 100)) {
+       return invalid(res, "limit: must be from 1 to 100");
+     }
+-    res.json({ invoices: listInvoices.all(req.actor, Number(limit)) });
++    const { before } = req.query;
++    if (before !== undefined && (typeof before !== "string" || !/^\d{1,15}$/.test(before) || Number(before) < 1)) {
++      return invalid(res, "before: must be at least 1");
++    }
++    // One more than asked for, to know whether an older invoice is left.
++    const rows = listInvoices.all(req.actor, before === undefined ? Number.MAX_SAFE_INTEGER : Number(before), Number(limit) + 1);
++    const page = rows.slice(0, Number(limit));
++    res.json({ invoices: page, next_before: rows.length > Number(limit) ? page[page.length - 1].id : null });
+   });
+ 
+   router.get("/:id", (req, res) => {
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..e1b7842 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -72,7 +72,7 @@ test("the list returns only the caller's invoices, newest first", async () => {
+   assert.equal(res.status, 200);
+   assert.equal(
+     res.text,
+-    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}',
++    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}],"next_before":null}',
+   );
+ });
+ 
+@@ -125,3 +125,13 @@ test("a failure after the insert leaves no line and the old total", async (t0) =
+   assert.equal(t.value("SELECT COUNT(*) FROM lines"), 3);
+   assert.equal(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ });
++
++test("the list pages with before and next_before", async () => {
++  const t = setup();
++  const first = (await t.get("/invoices?limit=1", 7)).body;
++  assert.equal(first.next_before, 3);
++  const second = (await t.get("/invoices?limit=1&before=3", 7)).body;
++  assert.deepEqual(second.invoices.map((invoice) => invoice.id), [1]);
++  assert.equal(second.next_before, null);
++  assert.equal((await t.get("/invoices?before=0", 7)).status, 422);
++});

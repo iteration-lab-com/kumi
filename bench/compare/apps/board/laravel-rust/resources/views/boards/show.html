@@ -1,0 +1,39 @@
+{% extends "layouts.app" %}
+{% block title %}{{ board.name }}{% endblock %}
+{% block content %}
+<h1>{{ board.name }}</h1>
+<div class="board">
+{% for column in columns -%}
+<section>
+<h2>{{ column.status }}</h2>
+<ul id="{{ column.status }}">
+{% for task in column.tasks -%}
+<li id="task-{{ task.id }}"><span class="title">{{ task.title }}</span> <span class="assignee">{{ task.assignee_name }}</span></li>
+{% endfor -%}
+</ul>
+</section>
+{% endfor -%}
+</div>
+<script>
+(() => {
+  const apply = (task) => {
+    const item = document.getElementById("task-" + task.id);
+    if (!item) return;
+    item.querySelector(".title").textContent = task.title;
+    const column = document.getElementById(task.status);
+    if (item.parentElement === column) return;
+    const next = [...column.children].find((other) => Number(other.id.slice(5)) > task.id);
+    column.insertBefore(item, next ?? null);
+  };
+  const load = () =>
+    fetch(location.pathname, { headers: { Accept: "application/json" } })
+      .then((response) => response.json())
+      .then((board) => board.tasks.forEach(apply));
+  const events = new EventSource(location.pathname + "/events");
+  // The page was rendered before the stream opened, and the browser opens a lost stream again: catch up each time.
+  events.onopen = load;
+  events.addEventListener("update", (event) => apply(JSON.parse(event.data)));
+  events.addEventListener("reload", load);
+})();
+</script>
+{% endblock %}

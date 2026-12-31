@@ -1,0 +1,55 @@
+{
+  "url": "http://127.0.0.1:56773",
+  "ok": true,
+  "passed": 1,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "milestones": {
+      "ok": true,
+      "ms": 2329,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/milestones/milestones.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "milestones line up by due date",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "one is completed, which survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "and opened again",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

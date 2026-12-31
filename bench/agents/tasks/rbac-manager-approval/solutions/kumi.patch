@@ -1,0 +1,219 @@
+diff --git a/migrations/0002_invoice_approval.sql b/migrations/0002_invoice_approval.sql
+new file mode 100644
+index 0000000..d384372
+--- /dev/null
++++ b/migrations/0002_invoice_approval.sql
+@@ -0,0 +1,6 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++ALTER TABLE invoices ADD COLUMN approved_by INTEGER;
++ALTER TABLE invoices ADD COLUMN approved_ms INTEGER;
+diff --git a/schema.sql b/schema.sql
+index a923563..52c4a2c 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -18,7 +18,9 @@ CREATE TABLE invoices (
+   customer_id INTEGER NOT NULL REFERENCES customers (id),
+   status TEXT NOT NULL,
+   total INTEGER NOT NULL,
+-  created_ms INTEGER NOT NULL
++  created_ms INTEGER NOT NULL,
++  approved_by INTEGER,
++  approved_ms INTEGER
+ );
+ CREATE INDEX invoices_owner ON invoices (owner_id, id);
+ 
+diff --git a/scripts/invoices/approve/body.rs b/scripts/invoices/approve/body.rs
+new file mode 100644
+index 0000000..90d3b21
+--- /dev/null
++++ b/scripts/invoices/approve/body.rs
+@@ -0,0 +1,13 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv) = cx.db.invoice(input.id)? else {
++        return Err(Error::NotFound);
++    };
++    if inv.status != "draft" {
++        return Err(Error::NotDraft);
++    }
++    if inv.approved_by.is_some() {
++        return Err(Error::AlreadyApproved);
++    }
++    cx.db.approve(cx.actor.id, cx.now, inv.id)?;
++    Ok(Output { id: inv.id, approved_by: cx.actor.id, approved_ms: cx.now })
++}
+diff --git a/scripts/invoices/approve/spec.toml b/scripts/invoices/approve/spec.toml
+new file mode 100644
+index 0000000..ca879fd
+--- /dev/null
++++ b/scripts/invoices/approve/spec.toml
+@@ -0,0 +1,71 @@
++kind = "action"
++route = "POST /invoices/:id/approve"
++actor = ["role:manager", "role:admin"]
++doc = "Approve a draft invoice (manager or admin only)."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++approved_by = "int"
++approved_ms = "int"
++
++[errors]
++not_found = 404
++not_draft = { status = 409, message = "Only a draft invoice can be approved." }
++already_approved = { status = 409, message = "This invoice is already approved." }
++
++[effects]
++read = ["invoices"]
++write = ["invoices"]
++
++[query.invoice]
++sql = "SELECT id, status, approved_by FROM invoices WHERE id = :id"
++args = { id = "int" }
++returns = "one?"
++
++[query.approve]
++sql = "UPDATE invoices SET approved_by = :by, approved_ms = :now WHERE id = :id"
++args = { by = "int", now = "int", id = "int" }
++returns = "exec"
++
++[[example]]
++name = "manager approves draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 99, role = "manager" }
++now = 1790000000000
++input = { id = 1 }
++ok = { id = 1, approved_by = 99, approved_ms = 1790000000000 }
++
++[[example]]
++name = "refuses already approved invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms, approved_by, approved_ms) VALUES (1, 7, 1, 'draft', 0, 0, 99, 100);
++"""
++actor = { id = 100, role = "admin" }
++input = { id = 1 }
++err = "already_approved"
++
++[[example]]
++name = "refuses non-draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 0, 0);
++"""
++actor = { id = 99, role = "manager" }
++input = { id = 1 }
++err = "not_draft"
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 99, role = "manager" }
++input = { id = 99 }
++err = "not_found"
+diff --git a/scripts/invoices/send/body.rs b/scripts/invoices/send/body.rs
+new file mode 100644
+index 0000000..cc5b07b
+--- /dev/null
++++ b/scripts/invoices/send/body.rs
+@@ -0,0 +1,13 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    if inv.status != "draft" {
++        return Err(Error::NotDraft);
++    }
++    if inv.total >= 100_000 && inv.approved_by.is_none() {
++        return Err(Error::ApprovalRequired);
++    }
++    cx.db.mark_sent(inv.id)?;
++    Ok(Output { id: inv.id, status: "sent".to_string() })
++}
+diff --git a/scripts/invoices/send/spec.toml b/scripts/invoices/send/spec.toml
+new file mode 100644
+index 0000000..895474e
+--- /dev/null
++++ b/scripts/invoices/send/spec.toml
+@@ -0,0 +1,71 @@
++kind = "action"
++route = "POST /invoices/:id/send"
++actor = "user"
++doc = "Mark a draft invoice as sent; high-value invoices (>= 100000) require manager/admin approval."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++status = "text"
++
++[errors]
++not_found = 404
++not_draft = { status = 409, message = "Only a draft invoice can be sent." }
++approval_required = { status = 409, message = "Invoices of 1,000.00 or more require manager approval before sending." }
++
++[effects]
++read = ["invoices"]
++write = ["invoices"]
++
++[query.invoice]
++sql = "SELECT id, status, total, approved_by FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.mark_sent]
++sql = "UPDATE invoices SET status = 'sent' WHERE id = :id"
++args = { id = "int" }
++returns = "exec"
++
++[[example]]
++name = "sends low-value draft without approval"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 5000, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Work', 1, 5000);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++ok = { id = 1, status = "sent" }
++
++[[example]]
++name = "refuses unapproved high-value draft"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 150000, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'License', 1, 150000);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++err = "approval_required"
++
++[[example]]
++name = "refuses non-draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++err = "not_draft"
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 7 }
++input = { id = 99 }
++err = "not_found"

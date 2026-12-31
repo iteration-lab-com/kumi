@@ -1,0 +1,1 @@
+<li>{% if activity_entry.link %}<a href="{{ activity_entry.link }}">{{ activity_entry.summary }}</a>{% else %}{{ activity_entry.summary }}{% end %} <small>{{ activity_entry.created_ms | datetime }}</small></li>

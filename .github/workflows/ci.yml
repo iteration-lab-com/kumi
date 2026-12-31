@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint-and-docs:
+    name: Format, Clippy & Docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Rust toolchain rust-toolchain.toml names
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@v2
+      - name: Install libclang (SQLite's bindings are generated during the build)
+        run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Clippy (zero warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Docs & contract consistency tests
+        run: cargo test -p kumi --test docs_lists --test docs_short
+      - name: Benchmark harness unit tests
+        run: python3 -m unittest discover -s bench/compare/tests
+
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Rust toolchain rust-toolchain.toml names
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@v2
+      - name: Install libclang and mold (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y mold libclang-dev
+      - name: Run workspace unit & integration tests
+        run: cargo test --workspace --locked
+      - name: Verify example apps
+        run: |
+          cargo build --locked -p kumi
+          for app in examples/*/; do
+            [ -f "$app/kumi.toml" ] || continue
+            ./target/debug/kumi test --fresh --dir "$app"
+          done
+
+  # The command is meant to compile on Windows, but several test files use Unix file modes and
+  # inodes, so the suite does not compile there yet. This job says whether the command itself
+  # still type-checks; it does not hold up a change.
+  windows:
+    name: Type-check the command (Windows, experimental)
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Rust toolchain rust-toolchain.toml names
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@v2
+      - name: Check the command
+        run: cargo check --locked -p kumi

@@ -1,0 +1,72 @@
+kind = "action"
+route = "POST /api/boards/:id/presence"
+actor = "user"
+
+[input]
+id = { type = "int", min = 1 }
+session_key = { type = "text", min = 4, max = 64 }
+active_card_id = { type = "int?", min = 1 }
+
+[output]
+online = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["boards", "team_members", "users"]
+write = ["board_presence"]
+
+[query.board_access]
+sql = """
+SELECT b.id, u.name, u.avatar_color
+FROM boards b
+JOIN team_members tm ON tm.team_id = b.team_id AND tm.user_id = :user_id
+JOIN users u ON u.id = tm.user_id
+WHERE b.id = :board_id
+"""
+args = { board_id = "int", user_id = "int" }
+returns = "one?"
+
+[query.upsert_presence]
+sql = """
+INSERT INTO board_presence (board_id, session_key, user_id, user_name, avatar_color, active_card_id, last_seen_at)
+VALUES (:board_id, :session_key, :user_id, :user_name, :avatar_color, :active_card_id, :now)
+ON CONFLICT(board_id, session_key) DO UPDATE SET
+    user_id = excluded.user_id,
+    user_name = excluded.user_name,
+    avatar_color = excluded.avatar_color,
+    active_card_id = excluded.active_card_id,
+    last_seen_at = excluded.last_seen_at
+"""
+args = { board_id = "int", session_key = "text", user_id = "int", user_name = "text", avatar_color = "text", active_card_id = "int?", now = "int" }
+returns = "exec"
+
+[query.prune_stale]
+sql = "DELETE FROM board_presence WHERE board_id = :board_id AND last_seen_at < :cutoff"
+args = { board_id = "int", cutoff = "int" }
+returns = "exec"
+
+[query.count_online]
+sql = "SELECT COUNT(*) FROM board_presence WHERE board_id = :board_id AND last_seen_at >= :cutoff"
+args = { board_id = "int", cutoff = "int" }
+returns = "scalar:int"
+
+[[example]]
+name = "viewer can publish live presence"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO users (id, email, name, avatar_color, created_at) VALUES (3, 'clara@acme.test', 'Clara', '#7c3aed', 1);
+INSERT INTO team_members (team_id, user_id, role) VALUES (1, 3, 'viewer');
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+"""
+actor = { id = 3, role = "viewer" }
+input = { id = 1, session_key = "tab-window-b", active_card_id = 5 }
+ok = { online = 1 }
+db = { board_presence = { count = 1 } }
+
+[[example]]
+name = "other tenant gets 404"
+actor = { id = 4, role = "admin" }
+input = { id = 1, session_key = "tab-globex" }
+err = "not_found"

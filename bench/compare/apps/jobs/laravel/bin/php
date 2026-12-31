@@ -1,0 +1,3 @@
+#!/bin/sh
+# PHP's command line: the one inside the FrankenPHP binary.
+exec "$(dirname "$0")/frankenphp" php-cli "$@"

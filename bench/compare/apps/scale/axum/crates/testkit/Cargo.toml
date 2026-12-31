@@ -1,0 +1,17 @@
+[package]
+name = "testkit"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+axum.workspace = true
+common.workspace = true
+http-body-util.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tower.workspace = true

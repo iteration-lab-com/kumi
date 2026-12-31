@@ -1,0 +1,17 @@
+name = "stripe-billing"
+version = 3
+summary = "Subscriptions through Stripe: checkout, the billing portal, the signed webhook that keeps a customer per user and each subscription's state, and a billing page."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Set PRICES (your Stripe price ids) at the top of scripts/stripe/checkout/body.rs.",
+  "In Stripe, add a webhook endpoint at <your address>/stripe/webhook for checkout.session.completed and customer.subscription.created, .updated and .deleted; its signing secret is STRIPE_WEBHOOK_SECRET.",
+]
+links = [
+  { href = "/billing", label = "Billing" },
+]
+
+[settings]
+STRIPE_KEY = "A Stripe secret key (sk_test_... or sk_live_..., or a restricted key that may write Checkout Sessions and Billing Portal sessions). Sent to api.stripe.com with every request, as a Bearer token."
+STRIPE_WEBHOOK_SECRET = "The signing secret of the webhook endpoint (whsec_...), from the endpoint's page in Stripe. Every request to /stripe/webhook is checked with it; never sent anywhere."

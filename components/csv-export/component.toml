@@ -1,0 +1,17 @@
+name = "csv-export"
+version = 2
+summary = "A CSV download of a table of the app that is named when it is added: the caller's own rows as one file a link points at, quoted as CSV is, and with cells that a spreadsheet would run as a formula made harmless."
+format = 1
+databases = ["sqlite", "postgres"]
+next = [
+  "Link to /export/<table>.csv from the page that lists the table: following the link downloads the file.",
+  "Write the example the component could not: it does not know your table's columns, so none of its examples has a row of it. One row with a comma, a quote and a line break in a text and one that begins with =, and what the file must contain (file_text_contains).",
+]
+
+[parameters.table]
+kind = "table"
+about = "the table to export; it needs an integer primary key called id"
+
+[parameters.owner]
+kind = "word"
+about = "the column of that table that holds the id of the user a row belongs to (owner_id): a caller exports their own rows only"

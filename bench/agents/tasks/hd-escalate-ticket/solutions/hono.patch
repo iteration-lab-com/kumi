@@ -1,0 +1,36 @@
+diff --git a/src/tickets.ts b/src/tickets.ts
+index 933b192..1baf90c 100644
+--- a/src/tickets.ts
++++ b/src/tickets.ts
+@@ -85,6 +85,31 @@ export function tickets(db: Database) {
+     },
+   );
+ 
++  const makeUrgent = db.query<null, [number, number]>("UPDATE tickets SET priority = 'urgent', updated_at = ?1 WHERE id = ?2");
++  app.post(
++    "/:id{[0-9]+}/escalate",
++    requireRole("agent", "admin"),
++    validator("json", (json, c) => {
++      const reason = text(fields(json).reason, 500);
++      return reason ? { reason } : invalid(c, "reason: must be 1 to 500 characters");
++    }),
++    (c) => {
++      const { reason } = c.req.valid("json");
++      return db
++        .transaction(() => {
++          const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
++          if (!ticket) return notFound(c);
++          if (ticket.status === "closed") return conflict(c, "ticket_closed", "This ticket is closed.");
++          if (ticket.priority === "urgent") return conflict(c, "already_urgent", "This ticket is urgent already.");
++          const now = Date.now();
++          makeUrgent.run(now, ticket.id);
++          const { id: note_id } = insertReply.get(ticket.id, c.var.actor.id, `Escalated: ${reason}`, 1, now)!;
++          return c.json({ id: ticket.id, priority: "urgent", note_id });
++        })
++        .immediate();
++    },
++  );
++
+   app.get("/:id{[0-9]+}", (c) => {
+     const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
+     if (!ticket) return notFound(c);

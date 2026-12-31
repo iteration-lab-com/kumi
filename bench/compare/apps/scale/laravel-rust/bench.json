@@ -1,0 +1,28 @@
+{
+  "name": "Laravel for Rust",
+  "summary": "Laravel for Rust 0.2 (the laravel-rust crate): one application crate as its skeleton lays one out, with a folder of handlers, a route file and a test file per domain, validation rules and db::query! in every handler",
+  "prepare": ["./prepare.sh"],
+  "versions": {
+    "rustc": ". ./env.sh && rustc --version",
+    "cargo": ". ./env.sh && cargo --version",
+    "laravel-rust": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | grep '^laravel-rust '",
+    "crates": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | tail -n +2",
+    "underneath": "grep -A1 -E 'name = \"(axum|tokio|sqlx|libsqlite3-sys)\"' Cargo.lock | grep -v '^--'"
+  },
+  "build_output": ["target"],
+  "loop_output": ["target"],
+  "deploy": ["target/release/scale-laravel-rust"],
+  "edit": { "file": "src/http/handlers/g00/s000.rs", "marker": "bench-edit" },
+  "code": {
+    "files": ["Cargo.toml", "build.rs", "src/**/*.rs", "database/**/*.rs", "tests/*.rs"],
+    "test_files": ["tests/*.rs", "src/testing.rs"]
+  },
+  "notes": {
+    "scale_layout": "One crate, because that is the framework's application: its guides keep the library named `app`, find routes, handlers and commands in its modules, and give a larger feature \"a module of its own\". An edit to one handler therefore recompiles the whole application crate, at every size. The framework has a packages guide (crates with a service provider) that a team could use to put each domain in a crate of its own, as the axum implementation does; it is written for reusable packages, and the README lists it as the alternative.",
+    "scale_cold": "A fresh checkout has no `target/`: the first check and the first test run each compile the framework and what it is built on, about 400 crates whichever of its parts the app uses, bundled SQLite included. Cargo has no cache of compiled crates shared between checkouts, the framework's skeleton sets one build folder for all of a user's applications, which is left out here as in the other apps, and the harness switches off `sccache`.",
+    "scale_tests": "The narrow run is `cargo test --test <domain> <endpoint>::`: cargo rebuilds the application and that domain's test file, which is a binary of its own that links the framework, and the filter runs the three tests of the endpoint's module. The whole suite is `cargo test`, which builds and links one such binary per domain (and one for the two tests of the whole app). The `dev` profile of the framework's skeleton (`debug = \"line-tables-only\"`, no debug information for dependencies) and the toolchain's default linker.",
+    "check_one": "The same command as `./check.sh`: cargo checks a crate, and the application is one.",
+    "toolchain": "Built with Rust 1.99.1, the oldest release the framework accepts; the other Rust implementations are built with the toolchain the repository pins.",
+    "build": "Cargo's default release profile, as the framework's skeleton and deployment guide build; the axum implementation is built with fat LTO, one codegen unit and stripped."
+  }
+}

@@ -1,0 +1,66 @@
+kind = "action"
+route = "POST /api-keys"
+actor = "user"
+doc = "Create an API key for the caller. The key is in this answer and nowhere else: only its hash is stored."
+limit = "20/hour per actor"
+
+[input]
+name = { type = "text", min = 1, max = 80, trim = true }
+
+[output]
+key = "text"
+prefix = "text"
+
+[errors]
+too_many = { status = 409, message = "You have 20 keys that are not revoked. Revoke one first." }
+
+[effects]
+write = ["api_keys"]
+
+[query.live_count]
+sql = "SELECT COUNT(*) FROM api_keys WHERE user_id = :user_id AND revoked_ms IS NULL"
+args = { user_id = "int" }
+returns = "scalar:int"
+
+[query.insert]
+sql = "INSERT INTO api_keys (user_id, name, prefix, key_hash, created_ms) VALUES (:user_id, :name, :prefix, :key_hash, :now)"
+args = { user_id = "int", name = "text", prefix = "text", key_hash = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "gives the key once and stores only its hash"
+actor = { id = 7 }
+input = { name = "  CI  " }
+ok = {}
+db = [
+  { sql = "SELECT name FROM api_keys WHERE user_id = 7", is = "CI" },
+  { sql = "SELECT length(key_hash) FROM api_keys WHERE user_id = 7", is = 64 },
+  { sql = "SELECT length(prefix) FROM api_keys WHERE user_id = 7", is = 7 },
+  { sql = "SELECT COUNT(*) FROM api_keys WHERE key_hash LIKE 'ek%' OR prefix NOT LIKE 'ek%'", is = 0 },
+]
+
+[[example]]
+name = "a key needs a name"
+input = { name = "   " }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM api_keys", is = 0 }]
+
+[[example]]
+name = "refuses a twenty-first key that is not revoked"
+seed = "INSERT INTO api_keys (id, user_id, name, prefix, key_hash, created_ms) VALUES (1, 1, 'key 1', 'ek_0000', 'hash-1', 0), (2, 1, 'key 2', 'ek_0000', 'hash-2', 0), (3, 1, 'key 3', 'ek_0000', 'hash-3', 0), (4, 1, 'key 4', 'ek_0000', 'hash-4', 0), (5, 1, 'key 5', 'ek_0000', 'hash-5', 0), (6, 1, 'key 6', 'ek_0000', 'hash-6', 0), (7, 1, 'key 7', 'ek_0000', 'hash-7', 0), (8, 1, 'key 8', 'ek_0000', 'hash-8', 0), (9, 1, 'key 9', 'ek_0000', 'hash-9', 0), (10, 1, 'key 10', 'ek_0000', 'hash-10', 0), (11, 1, 'key 11', 'ek_0000', 'hash-11', 0), (12, 1, 'key 12', 'ek_0000', 'hash-12', 0), (13, 1, 'key 13', 'ek_0000', 'hash-13', 0), (14, 1, 'key 14', 'ek_0000', 'hash-14', 0), (15, 1, 'key 15', 'ek_0000', 'hash-15', 0), (16, 1, 'key 16', 'ek_0000', 'hash-16', 0), (17, 1, 'key 17', 'ek_0000', 'hash-17', 0), (18, 1, 'key 18', 'ek_0000', 'hash-18', 0), (19, 1, 'key 19', 'ek_0000', 'hash-19', 0), (20, 1, 'key 20', 'ek_0000', 'hash-20', 0)"
+input = { name = "one more" }
+err = "too_many"
+db = [{ sql = "SELECT COUNT(*) FROM api_keys", is = 20 }]
+
+[[example]]
+name = "revoked keys do not count"
+seed = "INSERT INTO api_keys (id, user_id, name, prefix, key_hash, created_ms, revoked_ms) VALUES (1, 1, 'old', 'ek_0000', 'hash-1', 0, 5)"
+input = { name = "new" }
+ok = {}
+db = [{ sql = "SELECT COUNT(*) FROM api_keys WHERE user_id = 1 AND revoked_ms IS NULL", is = 1 }]
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = { name = "CI" }
+err = "unauthorized"

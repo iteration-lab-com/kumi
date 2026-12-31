@@ -1,0 +1,4 @@
+<% content_for :title, @page > 1 ? "Field Notes, page #{@page}" : "Field Notes" %>
+<h1>Latest articles</h1>
+<%= render partial: "articles/article", collection: @articles, cached: true %>
+<%= render "shared/pages" %>

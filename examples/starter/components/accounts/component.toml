@@ -1,0 +1,21 @@
+name = "accounts"
+version = 5
+summary = "Accounts with a password: sign up, sign in and out, sign out everywhere, change the password, reset it by a mailed one-time link, verify the address by a mailed link."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Under `kumi serve`, sign in as ada@dev.example or grace@dev.example, password `kumi-demo`: two development accounts (rows of the seed file, which a server you deploy never loads). Ada is an admin, Grace a user. What other components show in development belongs to them; an account you sign up is new and has nothing.",
+  "Make the first admin of a server you deploy: nobody there is one until a row of `users` says role = 'admin'. Set a row's role (one UPDATE; under `kumi serve` the dashboard at /_kumi edits tables), and sign in again: a role is as old as its session.",
+]
+links = [
+  { href = "/login", label = "Sign in", for = "signed-out" },
+  { href = "/signup", label = "Sign up", for = "signed-out" },
+  { href = "/account", label = "Your account" },
+  { href = "/logout", label = "Sign out", form = true },
+]
+
+[[kumi_toml]]
+key = "login"
+lines = 'login = "/login"'
+why = "so that a signed-out browser that asks for a page is sent to the sign-in page"

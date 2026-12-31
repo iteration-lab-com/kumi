@@ -1,0 +1,34 @@
+diff --git a/app/controllers/escalations_controller.rb b/app/controllers/escalations_controller.rb
+new file mode 100644
+index 0000000..bf091c2
+--- /dev/null
++++ b/app/controllers/escalations_controller.rb
+@@ -0,0 +1,17 @@
++class EscalationsController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def create
++    reason = params[:reason].is_a?(String) ? params[:reason].strip : ""
++    raise ActionController::BadRequest, "reason: must be 1 to 500 characters" unless reason.length.between?(1, 500)
++
++    note = Ticket.transaction do
++      ticket = Ticket.visible_to(actor).find(params[:ticket_id])
++      raise Conflict.new("ticket_closed", "This ticket is closed.") if ticket.closed?
++      raise Conflict.new("already_urgent", "This ticket is urgent already.") if ticket.priority == "urgent"
++      ticket.update!(priority: "urgent")
++      ticket.replies.create!(author: actor, body: "Escalated: #{reason}", internal: true)
++    end
++    render json: { id: note.ticket_id, priority: "urgent", note_id: note.id }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..8994dab 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resource :escalation, only: :create, path: "escalate"
+   end
+ end

@@ -1,0 +1,84 @@
+diff --git a/scripts/invoices/search/body.rs b/scripts/invoices/search/body.rs
+new file mode 100644
+index 0000000..cc5c5ed
+--- /dev/null
++++ b/scripts/invoices/search/body.rs
+@@ -0,0 +1,10 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let q = input.q.unwrap_or_default();
++    let q_like = if q.is_empty() { String::new() } else { format!("%{}%", q.to_lowercase()) };
++    let status = input.status.unwrap_or_default();
++    let min_total = input.min_total.unwrap_or(-1);
++    let max_total = input.max_total.unwrap_or(-1);
++    let limit = input.limit.unwrap_or(20);
++    let invoices = cx.db.search(cx.actor.id, &status, min_total, max_total, &q, &q_like, limit)?;
++    Ok(Output { invoices })
++}
+diff --git a/scripts/invoices/search/spec.toml b/scripts/invoices/search/spec.toml
+new file mode 100644
+index 0000000..a579ede
+--- /dev/null
++++ b/scripts/invoices/search/spec.toml
+@@ -0,0 +1,50 @@
++kind = "page"
++route = "GET /invoices/search"
++actor = "user"
++title = "Search invoices"
++layout = "main"
++doc = "Search and filter the caller's invoices by customer name, status, and total bounds."
++
++[input]
++q = { type = "text", max = 100, trim = true, optional = true }
++status = { type = "text", one_of = ["draft", "sent", "paid"], optional = true }
++min_total = { type = "int", min = 0, optional = true }
++max_total = { type = "int", min = 0, optional = true }
++limit = { type = "int", min = 1, max = 100, optional = true }
++
++[output]
++invoices = "rows:search"
++
++[effects]
++read = ["invoices", "customers"]
++
++[query.search]
++sql = """
++SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
++FROM invoices JOIN customers ON customers.id = invoices.customer_id
++WHERE invoices.owner_id = :owner_id
++  AND (:status = '' OR invoices.status = :status)
++  AND (:min_total < 0 OR invoices.total >= :min_total)
++  AND (:max_total < 0 OR invoices.total <= :max_total)
++  AND (:q = '' OR LOWER(customers.name) LIKE :q_like)
++ORDER BY invoices.id DESC
++LIMIT :limit
++"""
++args = { owner_id = "int", status = "text", min_total = "int", max_total = "int", q = "text", q_like = "text", limit = "int" }
++returns = "many"
++
++[[example]]
++name = "filters by customer substring and status"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@e.com'), (2, 7, 'Contoso', 'c@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
++  (1, 7, 1, 'paid', 5000, 0), (2, 7, 1, 'draft', 2000, 0), (3, 7, 2, 'paid', 9000, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
++  (1, 1, 'A', 1, 5000), (2, 2, 'B', 1, 2000), (3, 3, 'C', 1, 9000);
++"""
++actor = { id = 7 }
++input = { q = "northwind", status = "paid", min_total = 1000, max_total = 6000 }
++ok = { invoices = 1 }
++html_contains = ["Northwind &lt;Ltd&gt;", "#1"]
++html_lacks = ["Contoso"]
+diff --git a/scripts/invoices/search/view.html b/scripts/invoices/search/view.html
+new file mode 100644
+index 0000000..04e0dc5
+--- /dev/null
++++ b/scripts/invoices/search/view.html
+@@ -0,0 +1,6 @@
++<h1>Search invoices</h1>
++<table>
++{% for inv in invoices %}
++<tr><td>#{{ inv.id }}</td><td>{{ inv.customer_name }}</td><td>{{ inv.status }}</td><td>{{ inv.total | money }}</td></tr>
++{% end %}
++</table>

@@ -1,0 +1,126 @@
+kind = "page"
+route = "GET /"
+actor = "public"
+title = "Field Notes{% if newer %}, page {{ page }}{% end %}"
+layout = "main"
+doc = "The newest articles as cards, twenty to a page."
+
+[input]
+# Text, not int: the site answers 404 for a page that is not a number, and an int input that does not parse is 422.
+page = { type = "text", max = 20, optional = true }
+
+[output]
+cards = "rows:cards"
+tags = "rows:card_tags"
+page = "int"
+pages = "int"
+newer = "int"   # the page before this one, 0 on the first
+older = "int"   # the page after this one, 0 on the last
+
+[errors]
+not_found = { status = 404, message = "Not found" }
+
+[effects]
+read = ["articles", "authors", "tags", "article_tags"]
+
+[query.total]
+sql = "SELECT COUNT(*) FROM articles"
+returns = "scalar:int"
+allow_scan = true
+
+[query.cards]
+sql = """
+SELECT articles.id, articles.slug, articles.title, articles.summary, articles.published_ms, authors.name AS author_name
+FROM articles JOIN authors ON authors.id = articles.author_id
+WHERE articles.id <= (SELECT id FROM articles ORDER BY id DESC LIMIT 1 OFFSET :offset)
+ORDER BY articles.id DESC LIMIT 20
+"""
+args = { offset = "int" }
+returns = "many"
+allow_scan = true
+
+# The tags of those twenty articles in one query, by their ids; the view gives each card its own.
+[query.card_tags]
+sql = """
+SELECT article_tags.article_id, tags.slug, tags.name
+FROM article_tags JOIN tags ON tags.id = article_tags.tag_id
+WHERE article_tags.article_id IN (:ids)
+ORDER BY article_tags.article_id, article_tags.tag_id
+"""
+args = { ids = "list:int" }
+returns = "many"
+
+[[example]]
+name = "the first page lists the 20 newest articles in order, each with its author, date, summary and link"
+fixtures = ["site"]
+input = {}
+ok = { cards = 20, tags = 60, page = 1, pages = 2, newer = 0, older = 2 }
+html_lacks = ["Newer", "note-10\""]
+html_contains = [
+  "<title>Field Notes</title>",
+  "<h1>Latest articles</h1>\n<article class=\"card\">\n<h2><a href=\"/articles/note-30\">",
+  "<h2><a href=\"/articles/note-29\">Brisk notes, part 29</a></h2>\n<p class=\"meta\">Ben Brook · 2026-09-22</p>\n<p>Summary of note 29.</p>",
+  "</article>\n<article class=\"card\">\n<h2><a href=\"/articles/note-28\">Brisk notes, part 28</a></h2>\n<p class=\"meta\">Ada Archer · 2026-09-22</p>",
+  "<h2><a href=\"/articles/note-11\">Amber notes, part 11</a></h2>\n<p class=\"meta\">Ben Brook · 2026-09-22</p>",
+  "<span></span>\n<span class=\"count\">Page 1 of 2</span>\n<a href=\"/?page=2\" rel=\"next\">Older</a>",
+]
+
+[[example]]
+name = "the second page lists the next ones, with Newer and without Older"
+fixtures = ["site"]
+input = { page = "2" }
+ok = { cards = 10, tags = 30, page = 2, pages = 2, newer = 1, older = 0 }
+html_contains = [
+  "<title>Field Notes, page 2</title>",
+  "<h1>Latest articles</h1>\n<article class=\"card\">\n<h2><a href=\"/articles/note-10\">Amber notes, part 10</a></h2>\n<p class=\"meta\">Ada Archer · 2026-09-22</p>",
+  "<h2><a href=\"/articles/note-1\">Amber notes, part 1</a></h2>\n<p class=\"meta\">Ada Archer · 2026-09-21</p>",
+  "<a href=\"/?page=1\" rel=\"prev\">Newer</a>\n<span class=\"count\">Page 2 of 2</span>\n<span></span>",
+]
+
+[[example]]
+name = "a page past the last is not found"
+fixtures = ["site"]
+input = { page = "3" }
+err = "not_found"
+
+[[example]]
+name = "page 0 is not found"
+fixtures = ["site"]
+input = { page = "0" }
+err = "not_found"
+
+[[example]]
+name = "a page that is not a number is not found"
+fixtures = ["site"]
+input = { page = "abc" }
+err = "not_found"
+
+[[example]]
+name = "a card shows the article's three tags as links in order of tag id"
+fixtures = ["site"]
+input = {}
+ok = { cards = 20 }
+html_contains = [
+  "<p>Summary of note 29.</p>\n<ul class=\"tags\">\n<li><a href=\"/tags/bicycles\">Bicycles</a></li>\n<li><a href=\"/tags/cartography\">Cartography</a></li>\n<li><a href=\"/tags/design\">Design</a></li>\n</ul>",
+  "<p>Summary of note 28.</p>\n<ul class=\"tags\">\n<li><a href=\"/tags/architecture\">Architecture</a></li>\n<li><a href=\"/tags/bicycles\">Bicycles</a></li>\n<li><a href=\"/tags/cartography\">Cartography</a></li>\n</ul>",
+]
+
+[[example]]
+name = "a title with <, & and a quote is escaped on a card"
+fixtures = ["site"]
+input = {}
+ok = { cards = 20 }
+html_contains = ["<h2><a href=\"/articles/note-30\">Brisk R&amp;D &lt;notes&gt; &quot;part 30&quot;</a></h2>"]
+
+[[example]]
+name = "the page has the header with its five links and the search form, the footer, the stylesheet and its title"
+fixtures = ["site"]
+input = {}
+ok = { page = 1 }
+html_contains = [
+  "<link rel=\"stylesheet\" href=\"/static/site.css?v=",
+  "<a class=\"site-name\" href=\"/\">Field Notes</a>",
+  "<a href=\"/tags/architecture\">Architecture</a> <a href=\"/tags/bicycles\">Bicycles</a> <a href=\"/tags/cartography\">Cartography</a> <a href=\"/tags/design\">Design</a> <a href=\"/tags/economics\">Economics</a>",
+  "<form action=\"/search\" method=\"get\"><input type=\"text\" name=\"q\" aria-label=\"Search articles\"> <button>Search</button></form>",
+  "Field Notes: a made-up site for measuring web frameworks.",
+]

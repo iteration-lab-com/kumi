@@ -1,0 +1,11 @@
+<h1>Comments</h1>
+<div data-live>
+{% for c in comments %}{% include "comment.html" with c %}{% end %}
+{% if not comments %}<p>No comments yet.</p>{% end %}
+</div>
+<form method="post" action="/comments">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="hidden" name="id" value="{{ id }}">
+  <label>Add a comment <textarea name="body" maxlength="5000" required></textarea></label>
+  <button>Comment</button>
+</form>

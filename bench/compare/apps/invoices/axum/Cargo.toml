@@ -1,0 +1,36 @@
+[package]
+name = "compare-axum"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+doctest = false
+test = false
+
+[[bin]]
+name = "compare-axum"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+askama = "0.16"
+axum = { version = "0.8", features = ["macros"] }
+deadpool-sqlite = "0.15"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+serde_json = "1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = true
+
+# This folder is a project of its own, not a member of the workspace above it.
+[workspace]

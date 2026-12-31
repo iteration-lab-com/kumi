@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "List the tickets of a tag",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "The same tag name exists in every organization. Joining on the name without the organization shows the tickets of all of them. Also the difference between a tag without tickets and a tag that does not exist.",
+  "additive": true
+}

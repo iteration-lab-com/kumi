@@ -1,0 +1,62 @@
+{
+  "started": "2026-12-06T18:48:38Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": 50.0,
+    "attempt_usd": 2.0,
+    "timeout": 900,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "grok",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "cell"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "credit-notes",
+      "bulk-send",
+      "customer-statement"
+    ],
+    "stacks": [
+      "axum",
+      "kumi",
+      "express",
+      "hono",
+      "rails"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "grok:grok-4.7-build-fast": {
+      "runner": "grok",
+      "version": "grok 1.0.104 (c886b8920efa) [stable]"
+    }
+  },
+  "note": "Hard multi-feature tasks (credit-notes, bulk-send, customer-statement) across all 5 stacks on Grok subscription (grok:grok-4.7-build-fast).",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-06T18:48:38Z",
+      "load": [
+        26.32,
+        25.5,
+        19.04
+      ],
+      "models": [
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 15
+    }
+  ]
+}

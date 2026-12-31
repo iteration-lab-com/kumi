@@ -1,0 +1,57 @@
+kind = "action"
+route = "POST /signup"
+actor = "public"
+doc = "Create an account with an email address and a password, and sign in as it."
+redirect = "/"
+# A new account costs a password hash and a row.
+limit = "10/minute per address"
+
+[input]
+email = { type = "text", min = 3, max = 200, trim = true }
+name = { type = "text", min = 1, max = 100, trim = true }
+password = { type = "text", min = 8, max = 200, secret = true }
+
+[output]
+user_id = "int"
+
+[errors]
+email_taken = { status = 409, message = "An account with that email address already exists." }
+
+[effects]
+write = ["users"]
+session = true
+password = true
+
+[query.user_by_email]
+sql = "SELECT id FROM users WHERE email = :email"
+args = { email = "text" }
+returns = "scalar:int?"
+
+[query.insert_user]
+sql = "INSERT INTO users (email, name, password_hash) VALUES (:email, :name, :password_hash)"
+args = { email = "text", name = "text", password_hash = "text" }
+returns = "id"
+
+[[example]]
+name = "creates the account, stores a hash and signs in"
+input = { email = " lin@example.com ", name = "Lin", password = "correct horse" }
+ok = { user_id = 1 }
+session = "signed_in"
+db = [
+  { sql = "SELECT email FROM users WHERE id = 1", is = "lin@example.com" },
+  { sql = "SELECT COUNT(*) FROM users WHERE password_hash LIKE '$scrypt$ln=%' AND password_hash NOT LIKE '%correct horse%'", is = 1 },
+]
+
+[[example]]
+name = "refuses an address that has an account"
+fixtures = ["ada"]
+input = { email = "ada@example.com", name = "Ada again", password = "correct horse" }
+err = "email_taken"
+session = "unchanged"
+db = [{ sql = "SELECT COUNT(*) FROM users", is = 1 }]
+
+[[example]]
+name = "refuses a short password"
+input = { email = "lin@example.com", name = "Lin", password = "short" }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM users", is = 0 }]

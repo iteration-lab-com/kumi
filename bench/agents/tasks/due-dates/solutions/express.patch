@@ -1,0 +1,91 @@
+diff --git a/migrations/0002_due_dates.sql b/migrations/0002_due_dates.sql
+new file mode 100644
+index 0000000..df66593
+--- /dev/null
++++ b/migrations/0002_due_dates.sql
+@@ -0,0 +1,3 @@
++-- Every invoice gets a due date; those that exist are due 30 days after they were created.
++ALTER TABLE invoices ADD COLUMN due_ms INTEGER NOT NULL DEFAULT 0;
++UPDATE invoices SET due_ms = created_ms + 2592000000;
+diff --git a/src/invoices.js b/src/invoices.js
+index 6694a8a..2f32d7d 100644
+--- a/src/invoices.js
++++ b/src/invoices.js
+@@ -15,7 +15,7 @@ function invoices(db) {
+   router.use(requireActor);
+ 
+   const findInvoice = db.prepare(
+-    `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms,
++    `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, invoices.due_ms,
+             customers.name AS customer_name, customers.email AS customer_email
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+      WHERE invoices.id = ? AND invoices.owner_id = ?`,
+@@ -25,7 +25,7 @@ function invoices(db) {
+      FROM lines WHERE invoice_id = ? ORDER BY id`,
+   );
+   const listInvoices = db.prepare(
+-    `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
++    `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, invoices.due_ms, customers.name AS customer_name
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+      WHERE invoices.owner_id = ? ORDER BY invoices.id DESC LIMIT ?`,
+   );
+@@ -42,6 +42,25 @@ function invoices(db) {
+     return { id, line_id, total };
+   });
+ 
++  const createdOf = db.prepare("SELECT created_ms FROM invoices WHERE id = ? AND owner_id = ?");
++  const setDue = db.prepare("UPDATE invoices SET due_ms = ? WHERE id = ? RETURNING id, due_ms");
++  const changeDue = db.transaction((id, owner, due) => {
++    const invoice = createdOf.get(id, owner);
++    if (!invoice) return null;
++    if (due < invoice.created_ms) return "too_early";
++    return setDue.get(due, id);
++  });
++
++  router.put("/:id/due", express.json(), (req, res) => {
++    if (!/^\d+$/.test(req.params.id)) return notFound(res);
++    const { due_ms } = req.body ?? {};
++    if (!Number.isSafeInteger(due_ms)) return invalid(res, "due_ms: must be a number");
++    const changed = changeDue.immediate(Number(req.params.id), req.actor, due_ms);
++    if (changed === "too_early") return invalid(res, "due_ms: must not be earlier than created_ms");
++    if (!changed) return notFound(res);
++    res.json(changed);
++  });
++
+   router.get("/", (req, res) => {
+     const { limit = "20" } = req.query;
+     if (typeof limit !== "string" || !/^\d+$/.test(limit) || !inRange(Number(limit), 1, 100)) {
+diff --git a/test/app.test.js b/test/app.test.js
+index 1b9b81b..7f06659 100644
+--- a/test/app.test.js
++++ b/test/app.test.js
+@@ -42,7 +42,7 @@ test("the invoice as JSON has the invoice, the customer and the lines with compu
+   assert.equal(res.status, 200);
+   assert.equal(
+     res.text,
+-    '{"invoice":{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}',
++    '{"invoice":{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"due_ms":0,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}',
+   );
+ });
+ 
+@@ -72,7 +72,7 @@ test("the list returns only the caller's invoices, newest first", async () => {
+   assert.equal(res.status, 200);
+   assert.equal(
+     res.text,
+-    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}',
++    '{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"due_ms":0,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"due_ms":0,"customer_name":"Northwind <Ltd>"}]}',
+   );
+ });
+ 
+diff --git a/views/invoice.ejs b/views/invoice.ejs
+index a8f038b..00c2f91 100644
+--- a/views/invoice.ejs
++++ b/views/invoice.ejs
+@@ -1,6 +1,7 @@
+ <%- include("header", { title: "Invoice" }) -%>
+ <h1>Invoice #<%= invoice.id %> <span class="status"><%= invoice.status %></span></h1>
+ <p><%= invoice.customer_name %> <span class="muted"><%= invoice.customer_email %></span></p>
++<p>Due <%= new Date(invoice.due_ms).toISOString().slice(0, 10) %></p>
+ <table>
+ <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr>
+ <% for (const line of lines) { -%>

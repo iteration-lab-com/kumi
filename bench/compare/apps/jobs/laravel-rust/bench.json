@@ -1,0 +1,78 @@
+{
+  "name": "Laravel for Rust",
+  "summary": "Laravel for Rust 0.2 (the laravel-rust crate): its database queue in the app's SQLite file, one queue:work process with its defaults (one job at a time, a look for new jobs every 3 s when idle), its scheduler started every minute by schedule:work, its mail layer with an SMTP transport of the app's own, the server on all cores",
+  "prepare": [
+    "./prepare.sh"
+  ],
+  "versions": {
+    "rustc": ". ./env.sh && rustc --version",
+    "cargo": ". ./env.sh && cargo --version",
+    "laravel-rust": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | grep '^laravel-rust '",
+    "crates": ". ./env.sh && cargo tree --locked --depth 1 --prefix none -e normal | tail -n +2",
+    "underneath": "grep -A1 -E 'name = \"(axum|tokio|sqlx|libsqlite3-sys)\"' Cargo.lock | grep -v '^--'"
+  },
+  "build_output": [
+    "target"
+  ],
+  "deploy": [
+    "target/release/jobs-laravel-rust"
+  ],
+  "edit": {
+    "file": "src/http/handlers/signups.rs",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "Cargo.toml",
+      "build.rs",
+      "src/**/*.rs",
+      "database/**/*.rs",
+      "tests/*.rs"
+    ],
+    "test_files": [
+      "tests/*.rs",
+      "src/testing.rs",
+      "database/seeders/*.rs"
+    ]
+  },
+  "own_tables": [
+    "jobs",
+    "failed\\_jobs",
+    "job\\_batches",
+    "job\\_batch\\_jobs",
+    "migrations"
+  ],
+  "promises": {
+    "report": {
+      "delivery": "at most once",
+      "source": "\"By default, a job that returns an error or panics is attempted once and not retried\" and \"If a worker is killed abruptly or its server crashes, another worker reclaims its in-flight jobs roughly a minute later. The interrupted run counts as one attempt.\" (the framework's queue guide, \"Retries and timeouts\" and \"Running workers in production\"). With the default of one try, the reclaimed job has used its attempt: it is recorded in `failed_jobs` and not run again until someone runs `queue:retry`. A job that was not yet running stays queued and runs after the restart."
+    },
+    "mail": {
+      "delivery": "at most once",
+      "source": "The same sentences: the welcome job is a job like the other. One that was killed while it ran is recorded as failed and not run again, whether or not its mail had gone out."
+    },
+    "queueing": {
+      "atomic": false,
+      "source": "\"When you dispatch a job inside a database transaction, Laravel waits until the transaction commits before pushing the job onto the queue, and discards it if the transaction rolls back. [...] If pushing to the queue fails after commit, `db::transaction` returns that error while the database changes remain committed\" (the queue guide, \"Database transactions\"): a rolled-back request leaves neither the row nor the job, and a server killed between the commit and the push leaves the row without its job."
+    },
+    "schedule": {
+      "missed": "once",
+      "source": "\"The scheduler does not backfill missed minutes after downtime.\" (the framework's scheduling guide, \"Running the scheduler\"): no missed time is made up. What a restart does bring is one sweep at once, however many times passed, because `run.sh` starts a `schedule:run` with the server and a `schedule:run` runs a task that repeats within the minute as soon as it starts."
+    },
+    "recovery_seconds": 60
+  },
+  "cannot": {
+    "test_10": "The test shows that a report job which fails after its update leaves the report queued with runs = 0. That the job system runs it again cannot be shown, because with its defaults it does not: a job is tried once, then recorded in failed_jobs.",
+    "test_14": "The test shows that a request which fails after it queued its job leaves neither the row nor the job. What the framework cannot promise, a row without its job when the server dies between the commit and the push, cannot be made to happen in a test."
+  },
+  "notes": {
+    "mail": "The framework bundles no SMTP transport (\"applications and packages may add one by writing a custom transport\", its mail guide). src/mail/smtp.rs is that transport, about 100 lines written for this app: plain SMTP, one connection per message. Mailables, the sender, the header and the fake in the tests are the framework's.",
+    "worker": "One `queue:work` process with its defaults: one job at a time, and when it finds no job it looks again after 3 seconds, which bounds the time from a request to its job done on an idle queue. `run-all-cores.sh` gives it `--concurrency=4`, the value of the queue guide's production example.",
+    "schedule": "The guide starts `schedule:run` from cron every minute. There is no cron here, so `run.sh` runs the framework's `schedule:work`, which does the same, after one `schedule:run` for the minute that has begun: without that one, a server started in the middle of a minute would not sweep until the next minute. That first `schedule:run` sweeps as soon as it starts and then every 5 seconds from there; from the next minute on the sweeps are at seconds 0, 5, 10 and so on, each minute's a new process. The sweep at every start is what the schedule row counts as one missed time made up.",
+    "write": "Three processes write to one SQLite file, and the framework begins a transaction with a plain BEGIN, so a transaction that read before it wrote could be refused once another process had written. Every transaction here starts with a statement that writes: the report request finds the account and inserts the report in one statement, and the report job counts its run before it reads the orders. In the server the request's transaction also runs on a connection with a pool of one, as in the invoice app.",
+    "build": "Cargo's default release profile, as the framework's skeleton and deployment guide build; the axum implementation is built with fat LTO, one codegen unit and stripped.",
+    "toolchain": "Built with Rust 1.99.1, the oldest release the framework accepts; the other Rust implementations are built with the toolchain the repository pins.",
+    "sqlite": "Set through the framework's database URL: journal_mode=WAL, synchronous=NORMAL, busy_timeout=5000. SQLx's SQLite driver also sets foreign_keys=ON on every connection (its default) and keeps a statement cache per connection. Nothing else.",
+    "code": "Counted: Cargo.toml, build.rs, src/ (the SMTP transport included), database/ and tests/. The test seed (database/seeders) and src/testing.rs count as tests. Cargo.lock is not counted."
+  }
+}

@@ -1,0 +1,10 @@
+<h1>Create an account</h1>
+{% if signed_in %}<p>You are signed in. <a href="/account">Your account</a></p>{% end %}
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" action="/signup">
+  <label>Email <input type="email" name="email" maxlength="254" required autocomplete="username" value="{{ form.email }}"></label>
+  <label>Name <input name="name" maxlength="100" required value="{{ form.name }}"></label>
+  <label>Password <input type="password" name="password" minlength="8" maxlength="200" required autocomplete="new-password"></label>
+  <button>Create account</button>
+</form>
+<p>Have an account? <a href="/login">Sign in</a></p>

@@ -1,0 +1,76 @@
+diff --git a/scripts/tags/remove/body.rs b/scripts/tags/remove/body.rs
+new file mode 100644
+index 0000000..964a747
+--- /dev/null
++++ b/scripts/tags/remove/body.rs
+@@ -0,0 +1,8 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(ticket) = cx.db.org_ticket(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    if cx.db.detach(ticket.id, ticket.org_id, &input.tag)? == 0 {
++        return Err(Error::NotFound);
++    }
++    let tags = cx.db.names(ticket.id)?.into_iter().map(|t| t.name).collect();
++    Ok(Output { id: ticket.id, tags })
++}
+diff --git a/scripts/tags/remove/spec.toml b/scripts/tags/remove/spec.toml
+new file mode 100644
+index 0000000..7939fd4
+--- /dev/null
++++ b/scripts/tags/remove/spec.toml
+@@ -0,0 +1,56 @@
++kind = "action"
++route = "DELETE /tickets/:id/tags/:tag"
++actor = ["role:agent", "role:admin"]
++doc = "Take a tag off a ticket; the tag itself stays."
++
++[input]
++id = { type = "int", min = 1 }
++tag = { type = "text", max = 100 }
++
++[output]
++id = "int"
++tags = "list:text"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["users", "tickets", "tags"]
++write = ["ticket_tags"]
++
++[query.org_ticket]
++use = "org_ticket"
++
++[query.detach]
++sql = "DELETE FROM ticket_tags WHERE ticket_id = :ticket_id AND tag_id = (SELECT tags.id FROM tags WHERE tags.org_id = :org_id AND tags.name = :name)"
++args = { ticket_id = "int", org_id = "int", name = "text" }
++returns = "exec"
++
++[query.names]
++sql = "SELECT tags.name FROM ticket_tags JOIN tags ON tags.id = ticket_tags.tag_id WHERE ticket_tags.ticket_id = :ticket_id ORDER BY tags.name"
++args = { ticket_id = "int" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "takes one tag off one ticket"
++input = { id = 1, tag = "bug" }
++ok = { id = 1, tags = ["slow"] }
++seed = "INSERT INTO tags (id, org_id, name) VALUES (1, 1, 'bug'), (2, 1, 'slow'); INSERT INTO ticket_tags (ticket_id, tag_id) VALUES (1, 1), (1, 2), (2, 1)"
++db = [{ sql = "SELECT COUNT(*) FROM ticket_tags", is = 2 }, { sql = "SELECT COUNT(*) FROM tags", is = 2 }]
++
++[[example]]
++name = "a tag that is not on the ticket"
++input = { id = 2, tag = "slow" }
++err = "not_found"
++seed = "INSERT INTO tags (id, org_id, name) VALUES (1, 1, 'bug'), (2, 1, 'slow'); INSERT INTO ticket_tags (ticket_id, tag_id) VALUES (1, 1), (1, 2), (2, 1)"
++
++[[example]]
++name = "a customer is forbidden"
++input = { id = 1, tag = "bug" }
++err = "forbidden"
++actor = { id = 4, role = "customer" }

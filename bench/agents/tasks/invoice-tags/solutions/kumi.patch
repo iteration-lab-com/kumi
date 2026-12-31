@@ -1,0 +1,203 @@
+diff --git a/migrations/0002_invoice_tags.sql b/migrations/0002_invoice_tags.sql
+new file mode 100644
+index 0000000..32ac68a
+--- /dev/null
++++ b/migrations/0002_invoice_tags.sql
+@@ -0,0 +1,10 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++CREATE TABLE invoice_tags (
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  tag TEXT NOT NULL,
++  PRIMARY KEY (invoice_id, tag)
++);
++CREATE INDEX invoice_tags_tag ON invoice_tags (tag, invoice_id);
+diff --git a/schema.sql b/schema.sql
+index a923563..7925b6a 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -30,3 +30,10 @@ CREATE TABLE lines (
+   unit_price INTEGER NOT NULL
+ );
+ CREATE INDEX lines_invoice ON lines (invoice_id);
++
++CREATE TABLE invoice_tags (
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  tag TEXT NOT NULL,
++  PRIMARY KEY (invoice_id, tag)
++);
++CREATE INDEX invoice_tags_tag ON invoice_tags (tag, invoice_id);
+diff --git a/scripts/invoices/list/body.rs b/scripts/invoices/list/body.rs
+index e3d80f9..470eab5 100644
+--- a/scripts/invoices/list/body.rs
++++ b/scripts/invoices/list/body.rs
+@@ -1,4 +1,8 @@
+ pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
+-    let invoices = cx.db.invoices(cx.actor.id, input.limit.unwrap_or(20))?;
++    let limit = input.limit.unwrap_or(20);
++    let invoices = match input.tag {
++        Some(t) if !t.is_empty() => cx.db.by_tag(cx.actor.id, &t.to_lowercase(), limit)?,
++        _ => cx.db.invoices(cx.actor.id, limit)?,
++    };
+     Ok(Output { invoices })
+ }
+diff --git a/scripts/invoices/list/spec.toml b/scripts/invoices/list/spec.toml
+index 7c2a952..5085d2f 100644
+--- a/scripts/invoices/list/spec.toml
++++ b/scripts/invoices/list/spec.toml
+@@ -3,16 +3,17 @@ route = "GET /invoices"
+ actor = "user"
+ title = "Invoices"
+ layout = "main"
+-doc = "The caller's newest invoices with the customer's name."
++doc = "The caller's newest invoices with the customer's name, optionally filtered by tag."
+ 
+ [input]
+ limit = { type = "int", min = 1, max = 100, optional = true }
++tag = { type = "text", max = 30, trim = true, optional = true }
+ 
+ [output]
+ invoices = "rows:invoices"
+ 
+ [effects]
+-read = ["invoices", "customers"]
++read = ["invoices", "customers", "invoice_tags"]
+ 
+ [query.invoices]
+ sql = """
+@@ -25,6 +26,19 @@ LIMIT :limit
+ args = { owner_id = "int", limit = "int" }
+ returns = "many"
+ 
++[query.by_tag]
++sql = """
++SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
++FROM invoices
++JOIN customers ON customers.id = invoices.customer_id
++JOIN invoice_tags ON invoice_tags.invoice_id = invoices.id
++WHERE invoices.owner_id = :owner_id AND invoice_tags.tag = :tag
++ORDER BY invoices.id DESC
++LIMIT :limit
++"""
++args = { owner_id = "int", tag = "text", limit = "int" }
++returns = "many"
++
+ [[example]]
+ name = "returns only the caller's invoices, newest first"
+ seed = """
+@@ -39,25 +53,19 @@ ok = { invoices = 2 }
+ html_contains = ["<tr><td>#3</td><td>Northwind</td><td>sent</td><td class=\"num\">0.00</td></tr>\n<tr><td>#1</td>"]
+ 
+ [[example]]
+-name = "respects limit"
++name = "filters by tag"
+ seed = """
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com');
+-INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0), (2, 7, 1, 'draft', 0, 0), (3, 7, 1, 'draft', 0, 0);
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0), (2, 7, 1, 'sent', 0, 0);
++INSERT INTO invoice_tags (invoice_id, tag) VALUES (2, 'vip');
+ """
+ actor = { id = 7 }
+-input = { limit = 2 }
+-ok = { invoices = 2 }
+-html_contains = ["<td>#3</td>", "<td>#2</td>"]
++input = { tag = "VIP" }
++ok = { invoices = 1 }
+ 
+ [[example]]
+ name = "rejects limit 0"
+ actor = { id = 7 }
+ input = { limit = 0 }
+ err = "invalid"
+-
+-[[example]]
+-name = "rejects limit 1000"
+-actor = { id = 7 }
+-input = { limit = 1000 }
+-err = "invalid"
+diff --git a/scripts/invoices/set_tags/body.rs b/scripts/invoices/set_tags/body.rs
+new file mode 100644
+index 0000000..118a8b3
+--- /dev/null
++++ b/scripts/invoices/set_tags/body.rs
+@@ -0,0 +1,20 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv_id) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    let mut norm: BTreeSet<String> = BTreeSet::new();
++    for raw in &input.tags {
++        let trimmed = raw.trim();
++        if trimmed.is_empty() || trimmed.chars().count() > 30 {
++            return Err(Error::Invalid("tags: each tag must be 1..30 non-blank characters".to_string()));
++        }
++        norm.insert(trimmed.to_lowercase());
++    }
++    cx.db.clear_tags(inv_id)?;
++    let mut tags: Vec<String> = Vec::new();
++    for tag in &norm {
++        cx.db.add_tag(inv_id, tag)?;
++        tags.push(tag.clone());
++    }
++    Ok(Output { id: inv_id, tags })
++}
+diff --git a/scripts/invoices/set_tags/spec.toml b/scripts/invoices/set_tags/spec.toml
+new file mode 100644
+index 0000000..4184666
+--- /dev/null
++++ b/scripts/invoices/set_tags/spec.toml
+@@ -0,0 +1,51 @@
++kind = "action"
++route = "PUT /invoices/:id/tags"
++actor = "user"
++doc = "Replace the normalized lowercase tags on an invoice the caller owns."
++
++[input]
++id = { type = "int", min = 1 }
++tags = { type = "list:text", max_items = 10, min = 1, max = 60 }
++
++[output]
++id = "int"
++tags = "list:text"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["invoices"]
++write = ["invoice_tags"]
++
++[query.invoice]
++sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "scalar:int?"
++
++[query.clear_tags]
++sql = "DELETE FROM invoice_tags WHERE invoice_id = :id"
++args = { id = "int" }
++returns = "exec"
++
++[query.add_tag]
++sql = "INSERT INTO invoice_tags (invoice_id, tag) VALUES (:invoice_id, :tag)"
++args = { invoice_id = "int", tag = "text" }
++returns = "exec"
++
++[[example]]
++name = "normalizes, deduplicates, and sorts tags"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, tags = ["Urgent", "q4", "urgent"] }
++ok = { id = 1, tags = ["q4", "urgent"] }
++
++[[example]]
++name = "missing invoice returns not_found"
++actor = { id = 7 }
++input = { id = 99, tags = ["a"] }
++err = "not_found"

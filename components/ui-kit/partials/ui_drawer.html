@@ -1,0 +1,13 @@
+<div class="uk-drawer" data-state='{"open":false}' data-on:keydown.escape="open=false">
+  <button type="button" class="uk-btn" data-on:click="open=true">{{ ui_drawer.trigger }}</button>
+  <div class="uk-overlay uk-drawer-overlay" data-show="open" hidden>
+    <div class="uk-backdrop" data-on:click="open=false" aria-hidden="true"></div>
+    <aside class="uk-drawer-panel" role="dialog" aria-modal="true" aria-label="{{ ui_drawer.title }}">
+      <div class="uk-panel-header">
+        <h3 class="uk-panel-title">{{ ui_drawer.title }}</h3>
+        <button type="button" class="uk-icon-btn" aria-label="Close" data-on:click="open=false">&times;</button>
+      </div>
+      <p class="uk-panel-body">{{ ui_drawer.body }}</p>
+    </aside>
+  </div>
+</div>

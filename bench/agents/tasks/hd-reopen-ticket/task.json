@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Reopen a closed ticket",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "A state change with one allowed starting state: open and pending are both refused. Checking only for 'open' reopens pending tickets.",
+  "additive": true
+}

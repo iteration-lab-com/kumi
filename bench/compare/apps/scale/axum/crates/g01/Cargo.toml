@@ -1,0 +1,18 @@
+[package]
+name = "g01"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+axum.workspace = true
+common.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+testkit.workspace = true
+tokio.workspace = true

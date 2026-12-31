@@ -1,0 +1,13 @@
+diff --git a/src/invoices.ts b/src/invoices.ts
+index 2ed5af0..08f5611 100644
+--- a/src/invoices.ts
++++ b/src/invoices.ts
+@@ -41,7 +41,7 @@ export function invoices(db: Database) {
+   const listInvoices = db.query<ListedInvoice, [number, number]>(
+     `SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+      FROM invoices JOIN customers ON customers.id = invoices.customer_id
+-     WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2`,
++     WHERE invoices.owner_id = ?1 ORDER BY invoices.customer_id DESC, invoices.id DESC LIMIT ?2`,
+   );
+   const ownInvoice = db.query<{ id: number }, [number, number]>("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2");
+   const insertLine = db.query<{ id: number }, [number, string, number, number]>(

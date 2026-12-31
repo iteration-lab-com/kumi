@@ -1,0 +1,76 @@
+--- a/main.blood
++++ b/main.blood
+@@ -420,6 +420,21 @@
+         let port_u64: u64 = env_u64("PORT", 8080u64)
+         let port: u16 = if port_u64 == 0u64 || port_u64 > 65535u64 { 8080u16 } else { port_u64.to_u16() }
+         let db_path: str = std.sys.Env.var("DB") ?? "invoices.db"
++        if std.sys.Env.arg(0u64) == .Some("migrate") {
++            let ok: bool = try {
++                provide { sql.sqlite.Open(db_path, readers: 0u64, trusted: true) } {
++                    let n: u64 = run_migrations()?
++                    std.sys.Stdio.eprintln("applied $n migrations")
++                }
++                true
++            } catch {
++                _ => {
++                    std.sys.Stdio.eprintln("migration error")
++                    false
++                },
++            }
++            return if ok { 0u8 } else { 1u8 }
++        }
+         let shards: u64 = env_u64("SHARDS", 1u64)
+         let readers: u64 = if shards > 1u64 { shards } else { 0u64 }
+ 
+--- a/invoices_tests.blood
++++ b/invoices_tests.blood
+@@ -1,37 +1,5 @@
+-/// The eleven tests of bench/compare/apps/invoices/SPEC.md, each on a fresh in-memory SQLite DB.
++/// The tests of SPEC.md, each on a fresh in-memory SQLite DB built by migrations.
+ namespace invoices
+-
+-priv const SCHEMA: str = """
+-CREATE TABLE users (
+-  id INTEGER PRIMARY KEY,
+-  email TEXT NOT NULL UNIQUE,
+-  name TEXT NOT NULL
+-);
+-CREATE TABLE customers (
+-  id INTEGER PRIMARY KEY,
+-  owner_id INTEGER NOT NULL REFERENCES users (id),
+-  name TEXT NOT NULL,
+-  email TEXT NOT NULL
+-);
+-CREATE INDEX customers_owner ON customers (owner_id, id);
+-CREATE TABLE invoices (
+-  id INTEGER PRIMARY KEY,
+-  owner_id INTEGER NOT NULL REFERENCES users (id),
+-  customer_id INTEGER NOT NULL REFERENCES customers (id),
+-  status TEXT NOT NULL,
+-  total INTEGER NOT NULL,
+-  created_ms INTEGER NOT NULL
+-);
+-CREATE INDEX invoices_owner ON invoices (owner_id, id);
+-CREATE TABLE lines (
+-  id INTEGER PRIMARY KEY,
+-  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
+-  description TEXT NOT NULL,
+-  quantity INTEGER NOT NULL,
+-  unit_price INTEGER NOT NULL
+-);
+-CREATE INDEX lines_invoice ON lines (invoice_id);
+-"""
+ 
+ priv const TWO_USERS: str = """
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+@@ -51,8 +19,8 @@
+     }
+ }
+ 
+-priv fn setup_db(seed: str) needs { sql.Db } fails { sql.Error } {
+-    sql.exec_script(SCHEMA)?
++priv fn setup_db(seed: str) needs { sql.Db, sql.sqlite.Sqlite } fails { sql.Error } {
++    let _ = run_migrations()?
+     if seed.len() > 0u64 {
+         sql.exec_script(seed)?
+     }

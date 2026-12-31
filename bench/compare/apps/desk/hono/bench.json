@@ -1,0 +1,24 @@
+{
+  "name": "Hono (Bun)",
+  "summary": "Hono 4.13 on Bun 1.4 (one process; one per hardware thread in the all-cores rows), bun:sqlite, SSE streaming, SQLite-backed notification worker, TypeScript",
+  "versions": {
+    "bun": "bun --version",
+    "hono": "grep -o '\"hono@[^\"]*\"' bun.lock",
+    "typescript": "grep -o '\"typescript@[^\"]*\"' bun.lock",
+    "sqlite": "bun -e 'import { Database } from \"bun:sqlite\"; console.log(\"SQLite \" + new Database(\":memory:\").query(\"select sqlite_version() v\").get().v)'"
+  },
+  "build_output": ["node_modules"],
+  "deploy": ["package.json", "src", "node_modules/hono", { "which": "bun" }],
+  "own_tables": ["desk_jobs"],
+  "edit": { "file": "src/desk.ts", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "tsconfig.json", "src/*.ts", "test/*.ts"],
+    "test_files": ["test/*.ts"]
+  },
+  "notes": {
+    "build": "Bun runs TypeScript directly, so the build is `bun install --frozen-lockfile` from Bun's download cache.",
+    "size": "The Bun binary, the sources and `node_modules/hono`, everything `bun install --production` installs.",
+    "all_cores": "`run-all-cores.sh` starts one Bun process per hardware thread with `reusePort` and one process running the background notification worker.",
+    "code": "Counted: package.json, tsconfig.json, src/ and test/. bun.lock is not counted."
+  }
+}

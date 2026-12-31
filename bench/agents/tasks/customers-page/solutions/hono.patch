@@ -1,0 +1,73 @@
+diff --git a/src/app.ts b/src/app.ts
+index bf76179..70a2e8a 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,12 +1,14 @@
+ import type { Database } from "bun:sqlite";
+ import { Hono } from "hono";
+ import { HTTPException } from "hono/http-exception";
++import { customers } from "./customers";
+ import { invoices } from "./invoices";
+ 
+ export function createApp(db: Database) {
+   const app = new Hono();
+   app.get("/ping", (c) => c.json({ ok: true }));
+   app.route("/invoices", invoices(db));
++  app.route("/customers", customers(db));
+   app.notFound((c) => c.json({ error: "not_found", message: "Not found." }, 404));
+   app.onError((error, c) => {
+     // A body that is not JSON: Hono's validator throws a 400. Answer it in this API's error shape.
+diff --git a/src/customers.ts b/src/customers.ts
+new file mode 100644
+index 0000000..62438f0
+--- /dev/null
++++ b/src/customers.ts
+@@ -0,0 +1,20 @@
++import type { Database } from "bun:sqlite";
++import { Hono } from "hono";
++import { type Env, requireActor } from "./auth";
++import { customersPage } from "./views";
++
++export type CustomerRow = { name: string; email: string; invoices: number; billed: number };
++
++export function customers(db: Database) {
++  const app = new Hono<Env>();
++  app.use(requireActor);
++
++  const listCustomers = db.query<CustomerRow, [number]>(
++    `SELECT customers.name, customers.email, COUNT(invoices.id) AS invoices, COALESCE(SUM(invoices.total), 0) AS billed
++     FROM customers LEFT JOIN invoices ON invoices.customer_id = customers.id
++     WHERE customers.owner_id = ?1 GROUP BY customers.id ORDER BY customers.name`,
++  );
++
++  app.get("/", (c) => c.html(customersPage(listCustomers.all(c.var.actor))));
++  return app;
++}
+diff --git a/src/views.ts b/src/views.ts
+index 8bb12a9..a923949 100644
+--- a/src/views.ts
++++ b/src/views.ts
+@@ -1,4 +1,5 @@
+ import { html } from "hono/html";
++import type { CustomerRow } from "./customers";
+ import type { Invoice, Line } from "./invoices";
+ 
+ const format = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+@@ -35,3 +36,17 @@ ${lines.map(
+ )}<tr><th colspan="3">Total</th><th class="num">${money(invoice.total)}</th></tr>
+ </table>`,
+   );
++
++export const customersPage = (customers: CustomerRow[]) =>
++  layout(
++    "Customers",
++    html`<h1>Customers</h1>
++<table>
++<tr><th>Customer</th><th>Email</th><th class="num">Invoices</th><th class="num">Billed</th></tr>
++${customers.map(
++  (customer) =>
++    html`<tr><td>${customer.name}</td><td>${customer.email}</td><td class="num">${customer.invoices}</td><td class="num">${money(customer.billed)}</td></tr>
++`,
++)}</table>
++<p>${customers.length} ${customers.length === 1 ? "customer" : "customers"}</p>`,
++  );

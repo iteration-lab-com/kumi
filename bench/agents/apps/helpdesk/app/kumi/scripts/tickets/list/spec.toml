@@ -1,0 +1,81 @@
+kind = "page"
+route = "GET /tickets"
+actor = ["role:customer", "role:agent", "role:admin"]
+title = "Tickets"
+layout = "main"
+doc = "The newest tickets the caller sees: a customer their own, an agent or admin those of the organization."
+
+[input]
+status = { type = "text", one_of = ["open", "pending", "closed"], optional = true }
+limit = { type = "int", min = 1, max = 100, optional = true }
+
+[output]
+tickets = "rows:org_tickets"
+
+[effects]
+read = ["tickets", "users"]
+
+[query.org_tickets]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.status, tickets.priority, customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
+FROM tickets
+JOIN users AS customers ON customers.id = tickets.customer_id
+LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
+WHERE tickets.org_id = (SELECT org_id FROM users WHERE users.id = :me) AND (:status = '' OR tickets.status = :status)
+ORDER BY tickets.id DESC LIMIT :limit
+"""
+args = { me = "int", status = "text", limit = "int" }
+returns = "many"
+
+[query.own_tickets]
+sql = """
+SELECT tickets.id, tickets.subject, tickets.status, tickets.priority, customers.name AS customer_name, assignees.name AS assignee_name, tickets.created_at
+FROM tickets
+JOIN users AS customers ON customers.id = tickets.customer_id
+LEFT JOIN users AS assignees ON assignees.id = tickets.assignee_id
+WHERE tickets.customer_id = :me AND (:status = '' OR tickets.status = :status)
+ORDER BY tickets.id DESC LIMIT :limit
+"""
+args = { me = "int", status = "text", limit = "int" }
+returns = "many"
+
+[examples]
+fixtures = ["desk"]
+
+[[example]]
+name = "an agent sees the organization's tickets, newest first"
+actor = { id = 2, role = "agent" }
+input = {}
+ok = { tickets = [{ id = 3, assignee_name = "Alan" }, { id = 2, customer_name = "Dora" }, { id = 1, priority = "normal" }] }
+json_contains = ['"assignee_name":null']
+html_contains = ["Carl &lt;Ltd&gt;"]
+
+[[example]]
+name = "a customer sees only their own tickets"
+actor = { id = 4, role = "customer" }
+input = {}
+ok = { tickets = [{ id = 3 }, { id = 1 }] }
+
+[[example]]
+name = "status and limit narrow the list"
+actor = { id = 1, role = "admin" }
+input = { status = "open", limit = 1 }
+ok = { tickets = [{ id = 2 }] }
+
+[[example]]
+name = "rejects limit 0"
+actor = { id = 2, role = "agent" }
+input = { limit = 0 }
+err = "invalid"
+
+[[example]]
+name = "rejects an unknown status"
+actor = { id = 2, role = "agent" }
+input = { status = "lost" }
+err = "invalid"
+
+[[example]]
+name = "another role is forbidden"
+actor = { id = 2, role = "auditor" }
+input = {}
+err = "forbidden"

@@ -1,0 +1,156 @@
+diff --git a/scripts/invoices/split/body.rs b/scripts/invoices/split/body.rs
+new file mode 100644
+index 0000000..5a6faa3
+--- /dev/null
++++ b/scripts/invoices/split/body.rs
+@@ -0,0 +1,40 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    if inv.status != "draft" {
++        return Err(Error::NotDraft);
++    }
++    let all = cx.db.all_lines(inv.id)?;
++    let mut wanted: BTreeSet<i64> = BTreeSet::new();
++    for lid in &input.line_ids {
++        wanted.insert(*lid);
++    }
++    let mut new_total: i64 = 0;
++    let mut found_count: usize = 0;
++    for l in &all {
++        if wanted.contains(&l.id) {
++            found_count += 1;
++            new_total += l.quantity * l.unit_price;
++        }
++    }
++    if found_count != wanted.len() {
++        return Err(Error::LineNotFound);
++    }
++    if found_count >= all.len() {
++        return Err(Error::CannotEmptySource);
++    }
++    let new_id = cx.db.create_invoice(cx.actor.id, inv.customer_id, new_total, cx.now)?;
++    for lid in &wanted {
++        cx.db.move_line(new_id, *lid, inv.id)?;
++    }
++    let source_total = cx.db.set_total(inv.id)?;
++    let verified_new = cx.db.set_total(new_id)?;
++    Ok(Output {
++        source_id: inv.id,
++        source_total,
++        new_id,
++        new_total: verified_new,
++        moved_count: wanted.len() as i64,
++    })
++}
+diff --git a/scripts/invoices/split/spec.toml b/scripts/invoices/split/spec.toml
+new file mode 100644
+index 0000000..74d6488
+--- /dev/null
++++ b/scripts/invoices/split/spec.toml
+@@ -0,0 +1,104 @@
++kind = "action"
++route = "POST /invoices/:id/split"
++actor = "user"
++doc = "Move selected lines from a draft invoice into a newly created draft invoice."
++
++[input]
++id = { type = "int", min = 1 }
++line_ids = { type = "list:int", min_items = 1, max_items = 100, min = 1 }
++
++[output]
++source_id = "int"
++source_total = "int"
++new_id = "int"
++new_total = "int"
++moved_count = "int"
++
++[errors]
++not_found = 404
++line_not_found = { status = 404, message = "One or more line IDs do not belong to this invoice." }
++not_draft = { status = 409, message = "Only a draft invoice can be split." }
++cannot_empty_source = { status = 409, message = "At least one line must remain on the source invoice." }
++
++[effects]
++read = ["invoices", "lines"]
++write = ["invoices", "lines"]
++
++[query.invoice]
++sql = "SELECT id, customer_id, status FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.all_lines]
++sql = "SELECT id, quantity, unit_price FROM lines WHERE invoice_id = :id"
++args = { id = "int" }
++returns = "many"
++
++[query.create_invoice]
++sql = "INSERT INTO invoices (owner_id, customer_id, status, total, created_ms) VALUES (:owner_id, :customer_id, 'draft', :total, :now)"
++args = { owner_id = "int", customer_id = "int", total = "int", now = "int" }
++returns = "id"
++
++[query.move_line]
++sql = "UPDATE lines SET invoice_id = :new_id WHERE id = :line_id AND invoice_id = :source_id"
++args = { new_id = "int", line_id = "int", source_id = "int" }
++returns = "exec"
++
++[query.set_total]
++sql = "UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price), 0) FROM lines WHERE lines.invoice_id = invoices.id) WHERE id = :id RETURNING total"
++args = { id = "int" }
++returns = "scalar:int"
++
++[[example]]
++name = "splits one line into a new draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 300, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (10, 1, 'A', 1, 100), (11, 1, 'B', 1, 200);
++"""
++actor = { id = 7 }
++input = { id = 1, line_ids = [11] }
++ok = { source_id = 1, source_total = 100, new_id = 2, new_total = 200, moved_count = 1 }
++
++[[example]]
++name = "refuses splitting all lines"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 100, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (10, 1, 'A', 1, 100);
++"""
++actor = { id = 7 }
++input = { id = 1, line_ids = [10] }
++err = "cannot_empty_source"
++
++[[example]]
++name = "refuses unknown line id"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 100, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (10, 1, 'A', 1, 100);
++"""
++actor = { id = 7 }
++input = { id = 1, line_ids = [999] }
++err = "line_not_found"
++
++[[example]]
++name = "refuses non-draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 100, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (10, 1, 'A', 1, 100);
++"""
++actor = { id = 7 }
++input = { id = 1, line_ids = [10] }
++err = "not_draft"
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 7 }
++input = { id = 99, line_ids = [1] }
++err = "not_found"

@@ -1,0 +1,53 @@
+diff --git a/app/controllers/invoices_controller.rb b/app/controllers/invoices_controller.rb
+index 500886b..887f14f 100644
+--- a/app/controllers/invoices_controller.rb
++++ b/app/controllers/invoices_controller.rb
+@@ -3,10 +3,17 @@ class InvoicesController < ApplicationController
+     limit = params.fetch(:limit, "20")
+     raise ActionController::BadRequest, "limit: must be from 1 to 100" unless limit.is_a?(String) && limit.match?(/\A\d+\z/) && limit.to_i.between?(1, 100)
+ 
+-    invoices = Invoice.owned_by(actor_id).with_customer.order(id: :desc).limit(limit.to_i)
+-    render json: { invoices: invoices.map { |invoice|
++    before = params[:before]
++    raise ActionController::BadRequest, "before: must be at least 1" unless before.nil? || (before.is_a?(String) && before.match?(/\A\d{1,15}\z/) && before.to_i >= 1)
++
++    invoices = Invoice.owned_by(actor_id).with_customer.order(id: :desc)
++    invoices = invoices.where("invoices.id < ?", before.to_i) if before
++    # One more than asked for, to know whether an older invoice is left.
++    rows = invoices.limit(limit.to_i + 1).to_a
++    page = rows.first(limit.to_i)
++    render json: { invoices: page.map { |invoice|
+       { id: invoice.id, status: invoice.status, total: invoice.total, created_ms: invoice.created_ms, customer_name: invoice.customer_name }
+-    } }
++    }, next_before: rows.size > limit.to_i ? page.last.id : nil }
+   end
+ 
+   def show
+diff --git a/test/controllers/invoices_controller_test.rb b/test/controllers/invoices_controller_test.rb
+index 6700573..a887aa0 100644
+--- a/test/controllers/invoices_controller_test.rb
++++ b/test/controllers/invoices_controller_test.rb
+@@ -48,7 +48,7 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+       { "invoices" => [
+         { "id" => 3, "status" => "draft", "total" => 0, "created_ms" => 1790000003000, "customer_name" => "Northwind <Ltd>" },
+         { "id" => 1, "status" => "sent", "total" => 153450, "created_ms" => 1790000001000, "customer_name" => "Northwind <Ltd>" }
+-      ] },
++      ], "next_before" => nil },
+       response.parsed_body
+     )
+     assert_equal %w[ id status total created_ms customer_name ], response.parsed_body["invoices"].first.keys
+@@ -63,4 +63,14 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     get invoices_path(limit: 1000), headers: as(users(:ada))
+     assert_response :unprocessable_content
+   end
++
++  test "the list pages with before and next_before" do
++    get invoices_path(limit: 1), headers: as(users(:ada))
++    assert_equal 3, response.parsed_body["next_before"]
++    get invoices_path(limit: 1, before: 3), headers: as(users(:ada))
++    assert_equal [ 1 ], response.parsed_body["invoices"].pluck("id")
++    assert_nil response.parsed_body["next_before"]
++    get invoices_path(before: 0), headers: as(users(:ada))
++    assert_response :unprocessable_content
++  end
+ end

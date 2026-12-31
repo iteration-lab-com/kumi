@@ -1,0 +1,1 @@
+-- CREATE TABLE statements. Every query in every script is checked against this file.

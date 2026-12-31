@@ -1,0 +1,79 @@
+kind = "action"
+route = "POST /admin/flags"
+actor = "role:admin"
+doc = "Turn a flag on or off: for everyone, for one user or for one team. Makes the row when there is none."
+redirect = "/admin/flags"
+form = "flags/list"
+
+[input]
+name = { type = "text", min = 1, max = 60, trim = true }
+scope = { type = "text", one_of = ["all", "user", "team"] }
+subject_id = { type = "int", min = 1, optional = true }
+enabled = "bool"
+
+[output]
+enabled = "bool"
+
+[effects]
+write = ["feature_flags"]
+
+[query.row]
+sql = "SELECT id FROM feature_flags WHERE name = :name AND scope = :scope AND subject_id = :subject_id"
+args = { name = "text", scope = "text", subject_id = "int" }
+returns = "one?"
+
+[query.make]
+sql = "INSERT INTO feature_flags (name, scope, subject_id, enabled, updated_ms) VALUES (:name, :scope, :subject_id, :enabled, :now)"
+args = { name = "text", scope = "text", subject_id = "int", enabled = "int", now = "int" }
+returns = "exec"
+
+[query.change]
+sql = "UPDATE feature_flags SET enabled = :enabled, updated_ms = :now WHERE id = :id"
+args = { enabled = "int", now = "int", id = "int" }
+returns = "exec"
+
+[[example]]
+name = "makes a flag, on for everyone"
+actor = { id = 9, role = "admin" }
+input = { name = " new-checkout ", scope = "all", enabled = true }
+now = 1800000000000
+ok = { enabled = true }
+db = [{ sql = "SELECT name || ' ' || scope || ' ' || subject_id || ' ' || enabled || ' ' || updated_ms FROM feature_flags", is = "new-checkout all 0 1 1800000000000" }]
+
+[[example]]
+name = "turns an existing one off, and makes no second row"
+seed = "INSERT INTO feature_flags (id, name, scope, subject_id, enabled) VALUES (1, 'new-checkout', 'all', 0, 1), (2, 'new-checkout', 'user', 7, 0), (3, 'beta', 'all', 0, 0), (4, 'beta', 'team', 3, 1);"
+actor = { id = 9, role = "admin" }
+input = { name = "new-checkout", scope = "all", enabled = false }
+ok = { enabled = false }
+db = [
+  { sql = "SELECT enabled FROM feature_flags WHERE id = 1", is = 0 },
+  { sql = "SELECT COUNT(*) FROM feature_flags", is = 4 },
+]
+
+[[example]]
+name = "a row for one team"
+seed = "INSERT INTO feature_flags (id, name, scope, subject_id, enabled) VALUES (1, 'new-checkout', 'all', 0, 1), (2, 'new-checkout', 'user', 7, 0), (3, 'beta', 'all', 0, 0), (4, 'beta', 'team', 3, 1);"
+actor = { id = 9, role = "admin" }
+input = { name = "new-checkout", scope = "team", subject_id = 3, enabled = false }
+ok = { enabled = false }
+db = [{ sql = "SELECT COUNT(*) FROM feature_flags WHERE name = 'new-checkout' AND scope = 'team' AND subject_id = 3 AND enabled = 0", is = 1 }]
+
+[[example]]
+name = "a user's or a team's row says whose"
+actor = { id = 9, role = "admin" }
+input = { name = "new-checkout", scope = "user", enabled = true }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM feature_flags", is = 0 }]
+
+[[example]]
+name = "a name is a word a script can write"
+actor = { id = 9, role = "admin" }
+input = { name = "New Checkout!", scope = "all", enabled = true }
+err = "invalid"
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { name = "new-checkout", scope = "all", enabled = true }
+err = "forbidden"

@@ -1,0 +1,16 @@
+name: Idea
+description: Something kumi should do, or do differently
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to build, and what stands in the way?
+      description: docs/capabilities.md lists what is there and, under "Not there", what is left out on purpose.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to write instead?
+      description: A `spec.toml`, a `body.rs` or a command as you wish it worked says more than a description.

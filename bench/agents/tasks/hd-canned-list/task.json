@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "List the canned responses",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "The smallest task: one query, one organization, one order. It shows what a stack asks for around a single read.",
+  "additive": true
+}

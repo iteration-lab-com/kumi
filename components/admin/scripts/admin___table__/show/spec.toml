@@ -1,0 +1,38 @@
+kind = "page"
+route = "GET /admin/__table__/:id"
+actor = "role:admin"
+title = "__table__ {{ row.id }}"
+layout = "main"
+doc = "One row of `__table__`: every column, and the form that changes the ones that can be changed here."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+row = "row:row"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["__table__"]
+
+[query.row]
+sql = """
+SELECT id,
+  __column__,
+  id AS row_id
+FROM __table__ WHERE id = :id"""
+args = { id = "int" }
+returns = "one?"
+
+[[example]]
+name = "no such row"
+input = { id = 999999 }
+err = "not_found"
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { id = 1 }
+err = "forbidden"

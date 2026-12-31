@@ -1,0 +1,180 @@
+diff --git a/scripts/invoices/send/body.rs b/scripts/invoices/send/body.rs
+new file mode 100644
+index 0000000..03baf96
+--- /dev/null
++++ b/scripts/invoices/send/body.rs
+@@ -0,0 +1,13 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    if inv.status != "draft" {
++        return Err(Error::InvalidStatus);
++    }
++    if cx.db.line_count(inv.id)? == 0 {
++        return Err(Error::EmptyInvoice);
++    }
++    cx.db.mark_sent(inv.id)?;
++    Ok(Output { id: inv.id, status: "sent".to_string() })
++}
+diff --git a/scripts/invoices/send/spec.toml b/scripts/invoices/send/spec.toml
+new file mode 100644
+index 0000000..46aba49
+--- /dev/null
++++ b/scripts/invoices/send/spec.toml
+@@ -0,0 +1,76 @@
++kind = "action"
++route = "POST /invoices/:id/send"
++actor = "user"
++doc = "Mark a draft invoice with at least one line as sent."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++status = "text"
++
++[errors]
++not_found = 404
++invalid_status = { status = 409, message = "Only a draft invoice can be sent." }
++empty_invoice = { status = 409, message = "An invoice with no lines cannot be sent." }
++
++[effects]
++read = ["invoices", "lines"]
++write = ["invoices"]
++
++[query.invoice]
++sql = "SELECT id, status FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.line_count]
++sql = "SELECT COUNT(*) FROM lines WHERE invoice_id = :id"
++args = { id = "int" }
++returns = "scalar:int"
++
++[query.mark_sent]
++sql = "UPDATE invoices SET status = 'sent' WHERE id = :id"
++args = { id = "int" }
++returns = "exec"
++
++[[example]]
++name = "sends a draft invoice with a line"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 100, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Work', 1, 100);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++ok = { id = 1, status = "sent" }
++
++[[example]]
++name = "refuses empty draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++err = "empty_invoice"
++
++[[example]]
++name = "refuses non-draft invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 100, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Work', 1, 100);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++err = "invalid_status"
++
++[[example]]
++name = "returns not_found for missing invoice"
++actor = { id = 7 }
++input = { id = 99 }
++err = "not_found"
+diff --git a/scripts/invoices/void_invoice/body.rs b/scripts/invoices/void_invoice/body.rs
+new file mode 100644
+index 0000000..952e1c6
+--- /dev/null
++++ b/scripts/invoices/void_invoice/body.rs
+@@ -0,0 +1,10 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    if inv.status != "draft" && inv.status != "sent" {
++        return Err(Error::InvalidStatus);
++    }
++    cx.db.mark_void(inv.id)?;
++    Ok(Output { id: inv.id, status: "void".to_string() })
++}
+diff --git a/scripts/invoices/void_invoice/spec.toml b/scripts/invoices/void_invoice/spec.toml
+new file mode 100644
+index 0000000..b6c4086
+--- /dev/null
++++ b/scripts/invoices/void_invoice/spec.toml
+@@ -0,0 +1,57 @@
++kind = "action"
++route = "POST /invoices/:id/void"
++actor = "user"
++doc = "Void a draft or sent invoice."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++status = "text"
++
++[errors]
++not_found = 404
++invalid_status = { status = 409, message = "Only a draft or sent invoice can be voided." }
++
++[effects]
++read = ["invoices"]
++write = ["invoices"]
++
++[query.invoice]
++sql = "SELECT id, status FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.mark_void]
++sql = "UPDATE invoices SET status = 'void' WHERE id = :id"
++args = { id = "int" }
++returns = "exec"
++
++[[example]]
++name = "voids a sent invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++ok = { id = 1, status = "void" }
++
++[[example]]
++name = "refuses paid invoice"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'paid', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++err = "invalid_status"
++
++[[example]]
++name = "returns not_found for missing invoice"
++actor = { id = 7 }
++input = { id = 99 }
++err = "not_found"

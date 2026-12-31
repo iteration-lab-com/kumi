@@ -1,0 +1,94 @@
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..9fcf9be 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -194,3 +194,37 @@ pub async fn add_line(
+     .map(Json)
+     .ok_or(AppError::NotFound)
+ }
++
++#[derive(Deserialize)]
++pub struct NewInvoice {
++    customer_id: i64,
++}
++
++#[derive(Serialize)]
++pub struct CreatedInvoice {
++    id: i64,
++    status: &'static str,
++    total: i64,
++    created_ms: i64,
++}
++
++pub async fn create(State(db): State<Db>, actor: Actor, AppJson(new): AppJson<NewInvoice>) -> Result<Json<CreatedInvoice>, AppError> {
++    let created_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
++    db.write(move |conn| {
++        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        // The customer has to be one of the caller's own.
++        let customer: Option<i64> = tx
++            .prepare_cached("SELECT id FROM customers WHERE id = ?1 AND owner_id = ?2")?
++            .query_row((new.customer_id, actor.id), |r| r.get(0))
++            .optional()?;
++        let Some(customer) = customer else { return Ok(None) };
++        let id = tx
++            .prepare_cached("INSERT INTO invoices (owner_id, customer_id, status, total, created_ms) VALUES (?1, ?2, 'draft', 0, ?3)")?
++            .insert((actor.id, customer, created_ms))?;
++        tx.commit()?;
++        Ok(Some(CreatedInvoice { id, status: "draft", total: 0, created_ms }))
++    })
++    .await?
++    .map(Json)
++    .ok_or(AppError::NotFound)
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 802e3fc..795e465 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -20,7 +20,7 @@ async fn ping() -> Json<Ping> {
+ pub fn app(db: db::Db) -> Router {
+     Router::new()
+         .route("/ping", get(ping))
+-        .route("/invoices", get(invoices::list))
++        .route("/invoices", get(invoices::list).post(invoices::create))
+         .route("/invoices/{id}", get(invoices::show))
+         .route("/invoices/{id}/lines", post(invoices::add_line))
+         .with_state(db)
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..1cca65a 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -53,6 +53,19 @@ impl TestApp {
+         self.send(request.body(Body::empty()).unwrap()).await
+     }
+ 
++    /// Any request with a JSON body (or none), as this user.
++    async fn call(&self, method: &str, path: &str, actor: i64, body: Option<Value>) -> (StatusCode, Value) {
++        let request = Request::builder()
++            .method(method)
++            .uri(path)
++            .header("x-kumi-actor", format!("{actor}:user"))
++            .header(header::CONTENT_TYPE, "application/json")
++            .body(body.map_or_else(Body::empty, |b| Body::from(b.to_string())))
++            .unwrap();
++        let (status, text) = self.send(request).await;
++        (status, serde_json::from_str(&text).unwrap_or(Value::Null))
++    }
++
+     async fn add_line(&self, invoice: i64, actor: i64, body: Value) -> (StatusCode, Value) {
+         let request = Request::post(format!("/invoices/{invoice}/lines"))
+             .header("x-kumi-actor", format!("{actor}:user"))
+@@ -177,3 +190,14 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn creating_an_invoice_needs_a_customer_of_the_caller() {
++    let t = TestApp::new(TWO_USERS);
++    let (status, body) = t.call("POST", "/invoices", 7, Some(json!({"customer_id": 1}))).await;
++    assert_eq!(status, StatusCode::OK);
++    assert_eq!((&body["id"], &body["status"], &body["total"]), (&json!(4), &json!("draft"), &json!(0)));
++    assert_eq!(t.call("POST", "/invoices", 7, Some(json!({"customer_id": 2}))).await.0, StatusCode::NOT_FOUND);
++    assert_eq!(t.call("POST", "/invoices", 7, Some(json!({"customer_id": "1"}))).await.0, StatusCode::UNPROCESSABLE_ENTITY);
++    assert_eq!(t.value("SELECT COUNT(*) FROM invoices"), 4);
++}

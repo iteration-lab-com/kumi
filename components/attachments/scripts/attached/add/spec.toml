@@ -1,0 +1,48 @@
+kind = "action"
+route = "POST /attachments"
+actor = "user"
+doc = "Attach a file to something: a kind, an id and the file (a PDF, a picture or plain text of at most ten megabytes). A browser goes back to the page the form was on."
+limit = "30/minute per actor"
+
+[input]
+kind = { type = "text", min = 1, max = 40, trim = true }
+id = { type = "int", min = 1 }
+doc = { type = "file", max_bytes = 10000000, accept = ["application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp", "text/plain", "text/csv"] }
+
+[output]
+attached = "int"
+file_name = "text"
+
+[effects]
+write = ["attached_files"]
+files = true
+
+[query.count]
+sql = "SELECT COUNT(*) FROM attached_files WHERE subject_kind = :kind AND subject_id = :id"
+args = { kind = "text", id = "int" }
+returns = "scalar:int"
+
+[query.insert]
+sql = "INSERT INTO attached_files (subject_kind, subject_id, user_id, file, name, size, content_type, created_ms) VALUES (:kind, :id, :user_id, :file, :name, :size, :content_type, :now)"
+args = { kind = "text", id = "int", user_id = "int", file = "int", name = "text", size = "int", content_type = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "as copied, nobody attaches anything: the app has not said who may see what, and no file is kept"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, doc = { name = "receipt.txt", text = "paid in full" } }
+err = "forbidden"
+db = [{ sql = "SELECT COUNT(*) FROM attached_files", is = 0 }, { sql = "SELECT COUNT(*) FROM kumi_files", is = 0 }]
+
+[[example]]
+name = "a page said to be a PDF is not taken"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, doc = { name = "receipt.pdf", type = "application/pdf", text = "<html><script>alert(1)</script></html>" } }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM kumi_files", is = 0 }]
+
+[[example]]
+name = "a kind is a plain word"
+actor = { id = 7 }
+input = { kind = "in voice!", id = 17, doc = { name = "receipt.txt", text = "paid in full" } }
+err = "invalid"

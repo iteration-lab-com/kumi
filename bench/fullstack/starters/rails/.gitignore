@@ -1,0 +1,11 @@
+/vendor/bundle/
+/vendor/cache/
+/log/
+/tmp/
+/storage/
+/config/master.key
+/config/credentials.yml.enc
+/public/assets/
+# Written by `bin/rails db:migrate` from db/migrate/. Not committed, so that branches which each add a
+# migration do not collide in it; test.sh and run.sh migrate and never load it from a checkout.
+/db/schema.rb

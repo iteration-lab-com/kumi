@@ -1,0 +1,119 @@
+kind = "action"
+route = "POST /invoices/with-lines"
+actor = "user"
+doc = "Create an invoice with its lines in one call: all of it, or nothing."
+redirect = "/invoices/{id}"
+
+# One line of the invoice, as the caller sends it. Every field has its bound, as a flat
+# input field has: a caller cannot send a line that `invoices/add_line` would refuse.
+[types.Line]
+description = { type = "text", min = 1, max = 200, trim = true }
+quantity = { type = "int", min = 1, max = 100000 }
+unit_price = { type = "int", min = 0, max = 100000000 }
+
+# A line as it was stored: with its id and what it comes to.
+[types.Billed]
+line_id = "int"
+description = { type = "text", max = 200 }
+amount = "int"
+
+[input]
+customer_id = { type = "int", min = 1 }
+note = { type = "text", min = 1, max = 500, trim = true, optional = true }
+lines = { type = "list:Line", min_items = 1, max_items = 50 }
+
+[output]
+id = "int"
+total = "int"
+lines = "list:Billed"
+
+[errors]
+customer_not_found = 404
+total_too_large = { status = 409, message = "That would make the invoice larger than we can handle." }
+
+[effects]
+read = ["customers"]
+write = ["invoices", "lines"]
+
+[query.customer]
+sql = "SELECT id FROM customers WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.insert_invoice]
+sql = "INSERT INTO invoices (owner_id, customer_id, note, created_ms) VALUES (:owner_id, :customer_id, :note, :now)"
+args = { owner_id = "int", customer_id = "int", note = "text?", now = "int" }
+returns = "id"
+
+[query.insert_line]
+sql = "INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (:invoice_id, :description, :quantity, :unit_price)"
+args = { invoice_id = "int", description = "text", quantity = "int", unit_price = "int" }
+returns = "id"
+
+[query.set_total]
+sql = "UPDATE invoices SET total = :total WHERE id = :id"
+args = { id = "int", total = "int" }
+returns = "exec"
+
+[[example]]
+name = "an invoice with two lines, in one call"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+"""
+actor = { id = 7 }
+input = { customer_id = 1, note = "Website work", lines = [{ description = "  Design  ", quantity = 2, unit_price = 15000 }, { description = "Build", quantity = 3, unit_price = 12050 }] }
+ok = { id = 1, total = 66150, lines = [{ line_id = 1, description = "Design", amount = 30000 }, { line_id = 2, description = "Build", amount = 36150 }] }
+db = [
+  { sql = "SELECT total FROM invoices WHERE id = 1", is = 66150 },
+  { sql = "SELECT COUNT(*) FROM lines WHERE invoice_id = 1", is = 2 },
+  { sql = "SELECT status FROM invoices WHERE id = 1", is = "draft" },
+]
+
+# The second line breaks a rule: the answer names it, and nothing was stored, not the
+# invoice and not the first line.
+[[example]]
+name = "one bad line refuses the whole invoice"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+"""
+actor = { id = 7 }
+input = { customer_id = 1, lines = [{ description = "Design", quantity = 2, unit_price = 15000 }, { description = "Build", quantity = 0, unit_price = 12050 }] }
+err = "invalid"
+db = [
+  { sql = "SELECT COUNT(*) FROM invoices", is = 0 },
+  { sql = "SELECT COUNT(*) FROM lines", is = 0 },
+]
+
+# The lines are fine one by one and too much together: the error comes after the invoice
+# and its first lines were written, and the call's transaction takes them back.
+[[example]]
+name = "a total that is too large stores nothing"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0);
+"""
+actor = { id = 7 }
+input = { customer_id = 1, lines = [{ description = "Ship", quantity = 100000, unit_price = 9000000 }, { description = "Crew", quantity = 100000, unit_price = 2000000 }] }
+err = "total_too_large"
+db = [
+  { sql = "SELECT COUNT(*) FROM invoices", is = 0 },
+  { sql = "SELECT COUNT(*) FROM lines", is = 0 },
+]
+
+[[example]]
+name = "refuses someone else's customer"
+seed = """
+INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 8, 'Contoso', 'c@example.com', 0);
+"""
+actor = { id = 7 }
+input = { customer_id = 1, lines = [{ description = "Design", quantity = 1, unit_price = 100 }] }
+err = "customer_not_found"
+
+[[example]]
+name = "an invoice needs at least one line"
+actor = { id = 7 }
+input = { customer_id = 1 }
+err = "invalid"

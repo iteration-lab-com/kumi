@@ -1,0 +1,62 @@
+kind = "page"
+route = "GET /billing"
+actor = "user"
+title = "Billing"
+layout = "main"
+doc = "The caller's subscription as Stripe last reported it, with the way to subscribe or to manage it."
+
+[input]
+checkout = { type = "text", max = 20, optional = true }
+
+[output]
+subscription = "row?:current"
+active = "bool"
+just_paid = "bool"
+
+[effects]
+read = ["stripe_customers", "stripe_subscriptions"]
+
+[query.current]
+sql = "SELECT s.status, s.price, s.current_period_end_ms FROM stripe_subscriptions s JOIN stripe_customers c ON c.customer = s.customer WHERE c.user_id = :user_id ORDER BY s.updated_ms DESC LIMIT 1"
+args = { user_id = "int" }
+returns = "one?"
+
+[[example]]
+name = "someone without a subscription is offered one"
+input = {}
+ok = { subscription = false, active = false, just_paid = false }
+html_contains = ["You have no subscription.", "data-billing-post=\"/billing/checkout\""]
+html_lacks = ["/billing/portal"]
+
+[[example]]
+name = "a subscriber sees their plan and can manage it"
+seed = """
+INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (1, 'cus_9', 0), (2, 'cus_10', 0);
+INSERT INTO stripe_subscriptions (customer, subscription, status, price, current_period_end_ms, updated_ms) VALUES ('cus_9', 'sub_1', 'active', 'price_basic', 1802592000000, 5), ('cus_10', 'sub_2', 'past_due', 'price_other', NULL, 9);
+"""
+input = {}
+ok = { subscription = true, active = true }
+html_contains = ["active", "price_basic", "2027-02-14", "data-billing-post=\"/billing/portal\""]
+html_lacks = ["past_due", "price_other", "data-billing-post=\"/billing/checkout\""]
+
+[[example]]
+name = "a subscription that ended can be started again"
+seed = """
+INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (1, 'cus_9', 0);
+INSERT INTO stripe_subscriptions (customer, subscription, status, price, current_period_end_ms, updated_ms) VALUES ('cus_9', 'sub_1', 'active', 'price_basic', NULL, 5), ('cus_9', 'sub_1b', 'canceled', 'price_basic', NULL, 9);
+"""
+input = {}
+ok = { subscription = true, active = false }
+html_contains = ["canceled", "data-billing-post=\"/billing/checkout\"", "data-billing-post=\"/billing/portal\""]
+
+[[example]]
+name = "back from a checkout, before the webhook has said so"
+input = { checkout = "done" }
+ok = { just_paid = true, active = false }
+html_contains = ["Thank you. Your subscription shows here as soon as the payment is confirmed"]
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"

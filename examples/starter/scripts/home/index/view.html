@@ -1,0 +1,4 @@
+<h1>starter</h1>
+{% if signed_in %}<p>You are signed in.</p>{% else %}<p>Welcome.</p>{% end %}
+{% if admin %}<h2>For admins</h2>
+<p><a href="/audit">Audit log</a> <a href="/admin/flags">Feature flags</a></p>{% end %}

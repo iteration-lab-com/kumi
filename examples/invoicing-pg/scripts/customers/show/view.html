@@ -1,0 +1,15 @@
+<h1>{{ customer.name }}</h1>
+<p><span class="muted">{{ customer.email }}</span> · customer since {{ customer.created_ms | date }}</p>
+<p>Billed <strong>{{ billed | money }}</strong> · Owed <strong>{{ owed | money }}</strong></p>
+{% if invoices %}<table>
+<tr><th>Invoice</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th><th>Created</th></tr>
+{% for inv in invoices %}<tr><td><a href="/invoices/{{ inv.id }}">#{{ inv.id }}</a></td><td><span class="status">{{ inv.status }}</span></td><td class="num">{{ inv.total | money }}</td><td class="num">{{ inv.paid | money }}</td><td>{{ inv.created_ms | date }}</td></tr>
+{% end %}</table>
+{% else %}<p class="muted">No invoices for this customer yet.</p>
+{% end %}
+<form class="row" method="post" action="/invoices">
+<input type="hidden" name="customer_id" value="{{ customer.id }}">
+<label>Note <input name="note" maxlength="500"></label>
+<button class="primary">Start invoice for {{ customer.name }}</button>
+</form>
+<p><a href="/customers">All customers</a></p>

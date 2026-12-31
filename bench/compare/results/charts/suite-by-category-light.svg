@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="329" viewBox="0 0 540 329" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>All apps at a glance: Kumi vs best other framework (log scale)</title>
+<desc>Throughput: 3.3× better (16/17). CPU efficiency: 2.5× better (5/6). Memory: 1.6× better (7/12). Start-up &amp; deploy size: 1.3× better (8/12). Realtime &amp; jobs: 11× better (5/5). Development loop: 9.8× better (14/14). Latency &amp; runtime: 1.2× better (1/3).</desc>
+<rect width="540" height="329" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">All apps at a glance: Kumi vs best other framework (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Geometric mean across every headline measure in all 6 apps, by category. Counts are</text>
+<text x="16" y="64" font-size="12" fill="#59636e">(ahead / total); under 10 % either way is level.</text>
+<text x="182.75" y="95" font-size="11.5" fill="#59636e">Kumi is ahead</text>
+<line x1="236.37" y1="102" x2="236.37" y2="270" stroke="#d8dee4" stroke-width="1"/>
+<text x="236.37" y="284" font-size="11" fill="#59636e" text-anchor="middle">2×</text>
+<line x1="317.82" y1="102" x2="317.82" y2="270" stroke="#d8dee4" stroke-width="1"/>
+<text x="317.82" y="284" font-size="11" fill="#59636e" text-anchor="middle">5×</text>
+<line x1="379.44" y1="102" x2="379.44" y2="270" stroke="#d8dee4" stroke-width="1"/>
+<text x="379.44" y="284" font-size="11" fill="#59636e" text-anchor="middle">10×</text>
+<text x="174.75" y="284" font-size="11" fill="#59636e" text-anchor="middle">1×</text>
+<text x="148.75" y="118.5" font-size="12.5" fill="#1f2328" text-anchor="end">Throughput</text>
+<path d="M174.75,107H276.78A3,3 0 0 1 279.78,110V118A3,3 0 0 1 276.78,121H174.75Z" fill="#2a78d6"/>
+<text x="412.5" y="118.5" font-size="12.5" fill="#1f2328">3.3× better (16/17)</text>
+<text x="148.75" y="142.5" font-size="12.5" fill="#1f2328" text-anchor="end">CPU efficiency</text>
+<path d="M174.75,131H252A3,3 0 0 1 255,134V142A3,3 0 0 1 252,145H174.75Z" fill="#2a78d6"/>
+<text x="412.5" y="142.5" font-size="12.5" fill="#1f2328">2.5× better (5/6)</text>
+<text x="148.75" y="166.5" font-size="12.5" fill="#1f2328" text-anchor="end">Memory</text>
+<path d="M174.75,155H215.85A3,3 0 0 1 218.85,158V166A3,3 0 0 1 215.85,169H174.75Z" fill="#2a78d6"/>
+<text x="412.5" y="166.5" font-size="12.5" fill="#1f2328">1.6× better (7/12)</text>
+<text x="148.75" y="190.5" font-size="12.5" fill="#1f2328" text-anchor="end">Start-up &amp; deploy size</text>
+<path d="M174.75,179H198.08A3,3 0 0 1 201.08,182V190A3,3 0 0 1 198.08,193H174.75Z" fill="#2a78d6"/>
+<text x="412.5" y="190.5" font-size="12.5" fill="#1f2328">1.3× better (8/12)</text>
+<text x="148.75" y="214.5" font-size="12.5" fill="#1f2328" text-anchor="end">Realtime &amp; jobs</text>
+<path d="M174.75,203H383.5A3,3 0 0 1 386.5,206V214A3,3 0 0 1 383.5,217H174.75Z" fill="#2a78d6"/>
+<text x="412.5" y="214.5" font-size="12.5" fill="#1f2328">11× better (5/5)</text>
+<text x="148.75" y="238.5" font-size="12.5" fill="#1f2328" text-anchor="end">Development loop</text>
+<path d="M174.75,227H374.85A3,3 0 0 1 377.85,230V238A3,3 0 0 1 374.85,241H174.75Z" fill="#2a78d6"/>
+<text x="412.5" y="238.5" font-size="12.5" fill="#1f2328">9.8× better (14/14)</text>
+<text x="148.75" y="262.5" font-size="12.5" fill="#1f2328" text-anchor="end">Latency &amp; runtime</text>
+<path d="M174.75,251H188.39A3,3 0 0 1 191.39,254V262A3,3 0 0 1 188.39,265H174.75Z" fill="#2a78d6"/>
+<text x="412.5" y="262.5" font-size="12.5" fill="#1f2328">1.2× better (1/3)</text>
+<line x1="174.75" y1="100" x2="174.75" y2="272" stroke="#8c959f" stroke-width="1.25"/>
+<text x="16" y="310" font-size="11" fill="#59636e">6 apps · 2026-12-31 · AMD Ryzen 5 3600 6-Core Processor (6 cores, 12 threads, 63 GB)</text>
+</svg>

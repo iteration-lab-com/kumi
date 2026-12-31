@@ -1,0 +1,80 @@
+diff --git a/scripts/tickets/notes/body.rs b/scripts/tickets/notes/body.rs
+new file mode 100644
+index 0000000..629ffe9
+--- /dev/null
++++ b/scripts/tickets/notes/body.rs
+@@ -0,0 +1,5 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(ticket) = cx.db.org_ticket(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    let notes = cx.db.notes(ticket.id)?;
++    Ok(Output { id: ticket.id, notes })
++}
+diff --git a/scripts/tickets/notes/spec.toml b/scripts/tickets/notes/spec.toml
+new file mode 100644
+index 0000000..09e9a94
+--- /dev/null
++++ b/scripts/tickets/notes/spec.toml
+@@ -0,0 +1,53 @@
++kind = "page"
++route = "GET /tickets/:id/notes"
++actor = ["role:agent", "role:admin"]
++title = "Notes"
++layout = "main"
++doc = "The internal notes of a ticket, for agents and admins."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++notes = "rows:notes"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["tickets", "users", "replies"]
++
++[query.org_ticket]
++use = "org_ticket"
++
++[query.notes]
++sql = """
++SELECT replies.id, replies.author_id, users.name AS author_name, replies.body, replies.created_at
++FROM replies JOIN users ON users.id = replies.author_id
++WHERE replies.ticket_id = :id AND replies.internal ORDER BY replies.created_at, replies.id
++"""
++args = { id = "int" }
++returns = "many"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "only the notes"
++input = { id = 1 }
++ok = { id = 1, notes = [{ id = 2, author_name = "Grace" }] }
++html_contains = ["Seen before."]
++
++[[example]]
++name = "another organization's ticket is not found"
++input = { id = 4 }
++err = "not_found"
++
++[[example]]
++name = "a customer is forbidden"
++input = { id = 1 }
++err = "forbidden"
++actor = { id = 4, role = "customer" }
+diff --git a/scripts/tickets/notes/view.html b/scripts/tickets/notes/view.html
+new file mode 100644
+index 0000000..020215f
+--- /dev/null
++++ b/scripts/tickets/notes/view.html
+@@ -0,0 +1,4 @@
++<h1>Notes on ticket #{{ id }}</h1>
++<ul>
++{% for note in notes %}<li><b>{{ note.author_name }}</b>: {{ note.body }}</li>
++{% end %}</ul>

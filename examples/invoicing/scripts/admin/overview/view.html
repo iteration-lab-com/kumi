@@ -1,0 +1,7 @@
+<h1>Overview</h1>
+<p class="muted">Every user's invoices.</p>
+<table>
+<tr><th>Status</th><th class="num">Invoices</th><th class="num">Total</th></tr>
+{% for s in statuses %}<tr><td><span class="status">{{ s.status }}</span></td><td class="num">{{ s.invoices }}</td><td class="num">{{ s.total | money }}</td></tr>
+{% end %}<tr><th>All</th><th class="num">{{ invoices }}</th><th class="num">{{ total | money }}</th></tr>
+</table>

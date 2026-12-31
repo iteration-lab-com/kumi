@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="1378" viewBox="0 0 540 1378" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Failed check rounds per attempt</title>
+<desc>gpt-6-luna (codex): Kumi, 2026-12-03 1.33, Kumi, 2026-12-04-kumi-short-guide 0.83, Kumi, this run 0.83, axum, 2026-12-03 0.62, Express, 2026-12-03 0.42, Hono, 2026-12-03 0.50, Rails, 2026-12-03 0.62. claude-haiku-5-5 (claude): Kumi, 2026-12-03 0.71, Kumi, 2026-12-04-kumi-short-guide 0.50, Kumi, this run 0.33, axum, 2026-12-03 0.54, Express, 2026-12-03 0.12, Hono, 2026-12-03 0.21, Rails, 2026-12-03 0.25. claude-sonnet-5-5 (claude): Kumi, 2026-12-03 0.58, Kumi, 2026-12-04-kumi-short-guide 0.33, Kumi, this run 0.58, axum, 2026-12-03 0.25, Express, 2026-12-03 0.08, Hono, 2026-12-03 0.33, Rails, 2026-12-03 0.25. gpt-6.2-sol (codex): Kumi, 2026-12-03 0.38, Kumi, 2026-12-04-kumi-short-guide 0.25, Kumi, this run 0.17, axum, 2026-12-03 0.12, Express, 2026-12-03 0.20, Hono, 2026-12-03 0.33, Rails, 2026-12-03 0.07. claude-opus-5-5 (claude): Kumi, 2026-12-03 0.42, Kumi, 2026-12-04-kumi-short-guide 0.67, Kumi, this run 0.92, axum, 2026-12-03 0.83, Express, 2026-12-03 0.08, Hono, 2026-12-03 0.33, Rails, 2026-12-03 0.17.</desc>
+<rect width="540" height="1378" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Failed check rounds per attempt</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">How often the agent ran the project's own build, check or tests and they failed, mean per</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">attempt. Shorter is better. 12 tasks on the same app in each stack; 12 to 24 attempts per</text>
+<text x="16" y="80" font-size="12" fill="#9198a1">model and stack.</text>
+<text x="16" y="112" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6-luna (codex)</text>
+<line x1="343.26" y1="120" x2="343.26" y2="274" stroke="#2a313c" stroke-width="1"/>
+<line x1="414.18" y1="120" x2="414.18" y2="274" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="120" x2="485.09" y2="274" stroke="#2a313c" stroke-width="1"/>
+<text x="262.35" y="135.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M272.35,124H457.98A3,3 0 0 1 460.98,127V135A3,3 0 0 1 457.98,138H272.35Z" fill="#3987e5"/>
+<text x="466.98" y="135.5" font-size="13" fill="#f0f6fc">1.33</text>
+<text x="262.35" y="157.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-04-kumi-short-guide</text>
+<path d="M272.35,146H387.07A3,3 0 0 1 390.07,149V157A3,3 0 0 1 387.07,160H272.35Z" fill="#3987e5"/>
+<text x="396.07" y="157.5" font-size="13" fill="#f0f6fc">0.83</text>
+<text x="262.35" y="179.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, this run</text>
+<path d="M272.35,168H387.07A3,3 0 0 1 390.07,171V179A3,3 0 0 1 387.07,182H272.35Z" fill="#3987e5"/>
+<text x="396.07" y="179.5" font-size="13" fill="#f0f6fc">0.83</text>
+<text x="262.35" y="201.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum, 2026-12-03</text>
+<path d="M272.35,190H357.28A3,3 0 0 1 360.28,193V201A3,3 0 0 1 357.28,204H272.35Z" fill="#d95926"/>
+<text x="366.28" y="201.5" font-size="13" fill="#f0f6fc">0.62</text>
+<text x="262.35" y="223.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express, 2026-12-03</text>
+<path d="M272.35,212H328.92A3,3 0 0 1 331.92,215V223A3,3 0 0 1 328.92,226H272.35Z" fill="#199e70"/>
+<text x="337.92" y="223.5" font-size="13" fill="#f0f6fc">0.42</text>
+<text x="262.35" y="245.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M272.35,234H340.26A3,3 0 0 1 343.26,237V245A3,3 0 0 1 340.26,248H272.35Z" fill="#c98500"/>
+<text x="349.26" y="245.5" font-size="13" fill="#f0f6fc">0.50</text>
+<text x="262.35" y="267.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M272.35,256H357.28A3,3 0 0 1 360.28,259V267A3,3 0 0 1 357.28,270H272.35Z" fill="#d55181"/>
+<text x="366.28" y="267.5" font-size="13" fill="#f0f6fc">0.62</text>
+<line x1="272.35" y1="120" x2="272.35" y2="274" stroke="#656c76" stroke-width="1"/>
+<text x="272.35" y="287" font-size="11" fill="#9198a1">0</text>
+<text x="343.26" y="287" font-size="11" fill="#9198a1" text-anchor="middle">0.5</text>
+<text x="414.18" y="287" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="485.09" y="287" font-size="11" fill="#9198a1" text-anchor="middle">1.5 </text>
+<text x="16" y="312" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-haiku-5-5 (claude)</text>
+<line x1="325.54" y1="320" x2="325.54" y2="474" stroke="#2a313c" stroke-width="1"/>
+<line x1="378.72" y1="320" x2="378.72" y2="474" stroke="#2a313c" stroke-width="1"/>
+<line x1="431.9" y1="320" x2="431.9" y2="474" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="320" x2="485.09" y2="474" stroke="#2a313c" stroke-width="1"/>
+<text x="262.35" y="335.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M272.35,324H458.16A3,3 0 0 1 461.16,327V335A3,3 0 0 1 458.16,338H272.35Z" fill="#3987e5"/>
+<text x="467.16" y="335.5" font-size="13" fill="#f0f6fc">0.71</text>
+<text x="262.35" y="357.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-04-kumi-short-guide</text>
+<path d="M272.35,346H402.31A3,3 0 0 1 405.31,349V357A3,3 0 0 1 402.31,360H272.35Z" fill="#3987e5"/>
+<text x="411.31" y="357.5" font-size="13" fill="#f0f6fc">0.50</text>
+<text x="262.35" y="379.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, this run</text>
+<path d="M272.35,368H357.11A3,3 0 0 1 360.11,371V379A3,3 0 0 1 357.11,382H272.35Z" fill="#3987e5"/>
+<text x="366.11" y="379.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="262.35" y="401.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum, 2026-12-03</text>
+<path d="M272.35,390H412.95A3,3 0 0 1 415.95,393V401A3,3 0 0 1 412.95,404H272.35Z" fill="#d95926"/>
+<text x="421.95" y="401.5" font-size="13" fill="#f0f6fc">0.54</text>
+<text x="262.35" y="423.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express, 2026-12-03</text>
+<path d="M272.35,412H301.26A3,3 0 0 1 304.26,415V423A3,3 0 0 1 301.26,426H272.35Z" fill="#199e70"/>
+<text x="310.26" y="423.5" font-size="13" fill="#f0f6fc">0.12</text>
+<text x="262.35" y="445.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M272.35,434H325.19A3,3 0 0 1 328.19,437V445A3,3 0 0 1 325.19,448H272.35Z" fill="#c98500"/>
+<text x="334.19" y="445.5" font-size="13" fill="#f0f6fc">0.21</text>
+<text x="262.35" y="467.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M272.35,456H335.83A3,3 0 0 1 338.83,459V467A3,3 0 0 1 335.83,470H272.35Z" fill="#d55181"/>
+<text x="344.83" y="467.5" font-size="13" fill="#f0f6fc">0.25</text>
+<line x1="272.35" y1="320" x2="272.35" y2="474" stroke="#656c76" stroke-width="1"/>
+<text x="272.35" y="487" font-size="11" fill="#9198a1">0</text>
+<text x="325.54" y="487" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="378.72" y="487" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="431.9" y="487" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="485.09" y="487" font-size="11" fill="#9198a1" text-anchor="middle">0.8 </text>
+<text x="16" y="512" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-sonnet-5-5 (claude)</text>
+<line x1="343.26" y1="520" x2="343.26" y2="674" stroke="#2a313c" stroke-width="1"/>
+<line x1="414.18" y1="520" x2="414.18" y2="674" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="520" x2="485.09" y2="674" stroke="#2a313c" stroke-width="1"/>
+<text x="262.35" y="535.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M272.35,524H475A3,3 0 0 1 478,527V535A3,3 0 0 1 475,538H272.35Z" fill="#3987e5"/>
+<text x="484" y="535.5" font-size="13" fill="#f0f6fc">0.58</text>
+<text x="262.35" y="557.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-04-kumi-short-guide</text>
+<path d="M272.35,546H386.36A3,3 0 0 1 389.36,549V557A3,3 0 0 1 386.36,560H272.35Z" fill="#3987e5"/>
+<text x="395.36" y="557.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="262.35" y="579.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, this run</text>
+<path d="M272.35,568H475A3,3 0 0 1 478,571V579A3,3 0 0 1 475,582H272.35Z" fill="#3987e5"/>
+<text x="484" y="579.5" font-size="13" fill="#f0f6fc">0.58</text>
+<text x="262.35" y="601.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum, 2026-12-03</text>
+<path d="M272.35,590H357.99A3,3 0 0 1 360.99,593V601A3,3 0 0 1 357.99,604H272.35Z" fill="#d95926"/>
+<text x="366.99" y="601.5" font-size="13" fill="#f0f6fc">0.25</text>
+<text x="262.35" y="623.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express, 2026-12-03</text>
+<path d="M272.35,612H297.72A3,3 0 0 1 300.72,615V623A3,3 0 0 1 297.72,626H272.35Z" fill="#199e70"/>
+<text x="306.72" y="623.5" font-size="13" fill="#f0f6fc">0.08</text>
+<text x="262.35" y="645.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M272.35,634H386.36A3,3 0 0 1 389.36,637V645A3,3 0 0 1 386.36,648H272.35Z" fill="#c98500"/>
+<text x="395.36" y="645.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="262.35" y="667.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M272.35,656H357.99A3,3 0 0 1 360.99,659V667A3,3 0 0 1 357.99,670H272.35Z" fill="#d55181"/>
+<text x="366.99" y="667.5" font-size="13" fill="#f0f6fc">0.25</text>
+<line x1="272.35" y1="520" x2="272.35" y2="674" stroke="#656c76" stroke-width="1"/>
+<text x="272.35" y="687" font-size="11" fill="#9198a1">0</text>
+<text x="343.26" y="687" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="414.18" y="687" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="485.09" y="687" font-size="11" fill="#9198a1" text-anchor="middle">0.6 </text>
+<text x="16" y="712" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="325.54" y1="720" x2="325.54" y2="874" stroke="#2a313c" stroke-width="1"/>
+<line x1="378.72" y1="720" x2="378.72" y2="874" stroke="#2a313c" stroke-width="1"/>
+<line x1="431.9" y1="720" x2="431.9" y2="874" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="720" x2="485.09" y2="874" stroke="#2a313c" stroke-width="1"/>
+<text x="262.35" y="735.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M272.35,724H471.45A3,3 0 0 1 474.45,727V735A3,3 0 0 1 471.45,738H272.35Z" fill="#3987e5"/>
+<text x="480.45" y="735.5" font-size="13" fill="#f0f6fc">0.38</text>
+<text x="262.35" y="757.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-04-kumi-short-guide</text>
+<path d="M272.35,746H402.31A3,3 0 0 1 405.31,749V757A3,3 0 0 1 402.31,760H272.35Z" fill="#3987e5"/>
+<text x="411.31" y="757.5" font-size="13" fill="#f0f6fc">0.25</text>
+<text x="262.35" y="779.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, this run</text>
+<path d="M272.35,768H359.76A3,3 0 0 1 362.76,771V779A3,3 0 0 1 359.76,782H272.35Z" fill="#3987e5"/>
+<text x="368.76" y="779.5" font-size="13" fill="#f0f6fc">0.17</text>
+<text x="262.35" y="801.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum, 2026-12-03</text>
+<path d="M272.35,790H333.17A3,3 0 0 1 336.17,793V801A3,3 0 0 1 333.17,804H272.35Z" fill="#d95926"/>
+<text x="342.17" y="801.5" font-size="13" fill="#f0f6fc">0.12</text>
+<text x="262.35" y="823.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express, 2026-12-03</text>
+<path d="M272.35,812H375.72A3,3 0 0 1 378.72,815V823A3,3 0 0 1 375.72,826H272.35Z" fill="#199e70"/>
+<text x="384.72" y="823.5" font-size="13" fill="#f0f6fc">0.20</text>
+<text x="262.35" y="845.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M272.35,834H444.86A3,3 0 0 1 447.86,837V845A3,3 0 0 1 444.86,848H272.35Z" fill="#c98500"/>
+<text x="453.86" y="845.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="262.35" y="867.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M272.35,856H306.58A3,3 0 0 1 309.58,859V867A3,3 0 0 1 306.58,870H272.35Z" fill="#d55181"/>
+<text x="315.58" y="867.5" font-size="13" fill="#f0f6fc">0.07</text>
+<line x1="272.35" y1="720" x2="272.35" y2="874" stroke="#656c76" stroke-width="1"/>
+<text x="272.35" y="887" font-size="11" fill="#9198a1">0</text>
+<text x="325.54" y="887" font-size="11" fill="#9198a1" text-anchor="middle">0.1</text>
+<text x="378.72" y="887" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="431.9" y="887" font-size="11" fill="#9198a1" text-anchor="middle">0.3</text>
+<text x="485.09" y="887" font-size="11" fill="#9198a1" text-anchor="middle">0.4 </text>
+<text x="16" y="912" font-size="12.5" fill="#f0f6fc" font-weight="600">claude-opus-5-5 (claude)</text>
+<line x1="314.9" y1="920" x2="314.9" y2="1074" stroke="#2a313c" stroke-width="1"/>
+<line x1="357.45" y1="920" x2="357.45" y2="1074" stroke="#2a313c" stroke-width="1"/>
+<line x1="399.99" y1="920" x2="399.99" y2="1074" stroke="#2a313c" stroke-width="1"/>
+<line x1="442.54" y1="920" x2="442.54" y2="1074" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="920" x2="485.09" y2="1074" stroke="#2a313c" stroke-width="1"/>
+<text x="262.35" y="935.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-03</text>
+<path d="M272.35,924H358.7A3,3 0 0 1 361.7,927V935A3,3 0 0 1 358.7,938H272.35Z" fill="#3987e5"/>
+<text x="367.7" y="935.5" font-size="13" fill="#f0f6fc">0.42</text>
+<text x="262.35" y="957.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-04-kumi-short-guide</text>
+<path d="M272.35,946H411.89A3,3 0 0 1 414.89,949V957A3,3 0 0 1 411.89,960H272.35Z" fill="#3987e5"/>
+<text x="420.89" y="957.5" font-size="13" fill="#f0f6fc">0.67</text>
+<text x="262.35" y="979.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, this run</text>
+<path d="M272.35,968H465.07A3,3 0 0 1 468.07,971V979A3,3 0 0 1 465.07,982H272.35Z" fill="#3987e5"/>
+<text x="474.07" y="979.5" font-size="13" fill="#f0f6fc">0.92</text>
+<text x="262.35" y="1001.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum, 2026-12-03</text>
+<path d="M272.35,990H445.92A3,3 0 0 1 448.92,993V1001A3,3 0 0 1 445.92,1004H272.35Z" fill="#d95926"/>
+<text x="454.92" y="1001.5" font-size="13" fill="#f0f6fc">0.83</text>
+<text x="262.35" y="1023.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express, 2026-12-03</text>
+<path d="M272.35,1012H286.37A3,3 0 0 1 289.37,1015V1023A3,3 0 0 1 286.37,1026H272.35Z" fill="#199e70"/>
+<text x="295.37" y="1023.5" font-size="13" fill="#f0f6fc">0.08</text>
+<text x="262.35" y="1045.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono, 2026-12-03</text>
+<path d="M272.35,1034H339.55A3,3 0 0 1 342.55,1037V1045A3,3 0 0 1 339.55,1048H272.35Z" fill="#c98500"/>
+<text x="348.55" y="1045.5" font-size="13" fill="#f0f6fc">0.33</text>
+<text x="262.35" y="1067.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M272.35,1056H305.52A3,3 0 0 1 308.52,1059V1067A3,3 0 0 1 305.52,1070H272.35Z" fill="#d55181"/>
+<text x="314.52" y="1067.5" font-size="13" fill="#f0f6fc">0.17</text>
+<line x1="272.35" y1="920" x2="272.35" y2="1074" stroke="#656c76" stroke-width="1"/>
+<text x="272.35" y="1087" font-size="11" fill="#9198a1">0</text>
+<text x="314.9" y="1087" font-size="11" fill="#9198a1" text-anchor="middle">0.2</text>
+<text x="357.45" y="1087" font-size="11" fill="#9198a1" text-anchor="middle">0.4</text>
+<text x="399.99" y="1087" font-size="11" fill="#9198a1" text-anchor="middle">0.6</text>
+<text x="442.54" y="1087" font-size="11" fill="#9198a1" text-anchor="middle">0.8</text>
+<text x="485.09" y="1087" font-size="11" fill="#9198a1" text-anchor="middle">1 </text>
+<text x="16" y="1112" font-size="12.5" fill="#9198a1">claude-opus-5-5 (claude): the small ones again, on a scale of their own</text>
+<line x1="325.54" y1="1120" x2="325.54" y2="1274" stroke="#2a313c" stroke-width="1"/>
+<line x1="378.72" y1="1120" x2="378.72" y2="1274" stroke="#2a313c" stroke-width="1"/>
+<line x1="431.9" y1="1120" x2="431.9" y2="1274" stroke="#2a313c" stroke-width="1"/>
+<line x1="485.09" y1="1120" x2="485.09" y2="1274" stroke="#2a313c" stroke-width="1"/>
+<text x="262.35" y="1135.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-03</text>
+<text x="278.35" y="1135.5" font-size="12" fill="#9198a1">0.42: beyond this scale</text>
+<text x="262.35" y="1157.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, 2026-12-04-kumi-short-guide</text>
+<text x="278.35" y="1157.5" font-size="12" fill="#9198a1">0.67: beyond this scale</text>
+<text x="262.35" y="1179.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi, this run</text>
+<text x="278.35" y="1179.5" font-size="12" fill="#9198a1">0.92: beyond this scale</text>
+<text x="262.35" y="1201.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum, 2026-12-03</text>
+<text x="278.35" y="1201.5" font-size="12" fill="#9198a1">0.83: beyond this scale</text>
+<text x="262.35" y="1223.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express, 2026-12-03</text>
+<path d="M272.35,1212H354.45A3,3 0 0 1 357.45,1215V1223A3,3 0 0 1 354.45,1226H272.35Z" fill="#199e70"/>
+<text x="363.45" y="1223.5" font-size="13" fill="#f0f6fc">0.08</text>
+<text x="262.35" y="1245.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono, 2026-12-03</text>
+<text x="278.35" y="1245.5" font-size="12" fill="#9198a1">0.33: beyond this scale</text>
+<text x="262.35" y="1267.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails, 2026-12-03</text>
+<path d="M272.35,1256H450.18A3,3 0 0 1 453.18,1259V1267A3,3 0 0 1 450.18,1270H272.35Z" fill="#d55181"/>
+<text x="459.18" y="1267.5" font-size="13" fill="#f0f6fc">0.17</text>
+<line x1="272.35" y1="1120" x2="272.35" y2="1274" stroke="#656c76" stroke-width="1"/>
+<text x="272.35" y="1287" font-size="11" fill="#9198a1">0</text>
+<text x="325.54" y="1287" font-size="11" fill="#9198a1" text-anchor="middle">0.05</text>
+<text x="378.72" y="1287" font-size="11" fill="#9198a1" text-anchor="middle">0.1</text>
+<text x="431.9" y="1287" font-size="11" fill="#9198a1" text-anchor="middle">0.15</text>
+<text x="485.09" y="1287" font-size="11" fill="#9198a1" text-anchor="middle">0.2 </text>
+<text x="16" y="1314" font-size="11" fill="#9198a1">Counted from the transcripts, the same way for every stack: a non-zero exit code, or a failure in</text>
+<text x="16" y="1329" font-size="11" fill="#9198a1">the words of the stack's tools. Bars named after another run (2026-12-03,</text>
+<text x="16" y="1344" font-size="11" fill="#9198a1">2026-12-04-kumi-short-guide) are those earlier runs'; they differ from this one as the report</text>
+<text x="16" y="1359" font-size="11" fill="#9198a1">says.</text>
+</svg>

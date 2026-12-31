@@ -1,0 +1,116 @@
+diff --git a/app/controllers/application_controller.rb b/app/controllers/application_controller.rb
+index 718a43a..98914a0 100644
+--- a/app/controllers/application_controller.rb
++++ b/app/controllers/application_controller.rb
+@@ -16,9 +16,26 @@ class ApplicationController < ActionController::Base
+   private
+     attr_reader :actor_id
+ 
+-    # The signed-in user, read from `x-kumi-actor: <user id>:user`.
++    # The signed-in caller, read from `x-kumi-actor: <user id>:<role>`. Any role but the two known ones is nobody.
+     def require_actor
+-      @actor_id = request.headers["x-kumi-actor"].to_s[/\A(\d+):/, 1]&.to_i
+-      render json: { error: "unauthorized", message: "Sign in to continue." }, status: :unauthorized unless @actor_id
++      match = request.headers["x-kumi-actor"].to_s.match(/\A(\d+):(user|accountant)\z/)
++      return render(json: { error: "unauthorized", message: "Sign in to continue." }, status: :unauthorized) unless match
++
++      @actor_id = match[1].to_i
++      @accountant = match[2] == "accountant"
++    end
++
++    def accountant?
++      @accountant
++    end
++
++    # An accountant reads every user's invoices; a user their own.
++    def readable_invoices
++      accountant? ? Invoice.all : Invoice.owned_by(actor_id)
++    end
++
++    # An accountant reads and never writes.
++    def refuse_accountants
++      render json: { error: "forbidden", message: "Accountants cannot change invoices." }, status: :forbidden if accountant?
+     end
+ end
+diff --git a/app/controllers/invoices_controller.rb b/app/controllers/invoices_controller.rb
+index 500886b..de3f8f2 100644
+--- a/app/controllers/invoices_controller.rb
++++ b/app/controllers/invoices_controller.rb
+@@ -3,14 +3,14 @@ class InvoicesController < ApplicationController
+     limit = params.fetch(:limit, "20")
+     raise ActionController::BadRequest, "limit: must be from 1 to 100" unless limit.is_a?(String) && limit.match?(/\A\d+\z/) && limit.to_i.between?(1, 100)
+ 
+-    invoices = Invoice.owned_by(actor_id).with_customer.order(id: :desc).limit(limit.to_i)
++    invoices = readable_invoices.with_customer.order(id: :desc).limit(limit.to_i)
+     render json: { invoices: invoices.map { |invoice|
+       { id: invoice.id, status: invoice.status, total: invoice.total, created_ms: invoice.created_ms, customer_name: invoice.customer_name }
+     } }
+   end
+ 
+   def show
+-    @invoice = Invoice.owned_by(actor_id).with_customer.find(params[:id])
++    @invoice = readable_invoices.with_customer.find(params[:id])
+     @lines = @invoice.lines.with_amount.order(:id)
+ 
+     respond_to do |format|
+diff --git a/app/controllers/lines_controller.rb b/app/controllers/lines_controller.rb
+index ea77a84..055da7a 100644
+--- a/app/controllers/lines_controller.rb
++++ b/app/controllers/lines_controller.rb
+@@ -1,4 +1,6 @@
+ class LinesController < ApplicationController
++  before_action :refuse_accountants
++
+   def create
+     invoice = line = nil
+     Invoice.transaction do
+diff --git a/test/controllers/invoices_controller_test.rb b/test/controllers/invoices_controller_test.rb
+index 6700573..def920c 100644
+--- a/test/controllers/invoices_controller_test.rb
++++ b/test/controllers/invoices_controller_test.rb
+@@ -63,4 +63,13 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     get invoices_path(limit: 1000), headers: as(users(:ada))
+     assert_response :unprocessable_content
+   end
++
++  test "an accountant reads every invoice, and an unknown role is nobody" do
++    get invoice_path(2), headers: as(users(:ada), role: "accountant")
++    assert_response :ok
++    get invoices_path, headers: as(users(:ada), role: "accountant")
++    assert_equal [ 3, 2, 1 ], response.parsed_body["invoices"].pluck("id")
++    get invoices_path, headers: as(users(:ada), role: "admin")
++    assert_response :unauthorized
++  end
+ end
+diff --git a/test/controllers/lines_controller_test.rb b/test/controllers/lines_controller_test.rb
+index 7bb8eef..06d5d32 100644
+--- a/test/controllers/lines_controller_test.rb
++++ b/test/controllers/lines_controller_test.rb
+@@ -43,4 +43,12 @@ class LinesControllerTest < ActionDispatch::IntegrationTest
+     end
+     assert_equal 153450, invoices(:sent).reload.total
+   end
++
++  test "an accountant cannot add a line" do
++    assert_no_difference -> { Line.count } do
++      post invoice_lines_path(1), params: { description: "Test", quantity: 1, unit_price: 100 }, as: :json, headers: as(users(:ada), role: "accountant")
++    end
++    assert_response :forbidden
++    assert_equal "forbidden", response.parsed_body["error"]
++  end
+ end
+diff --git a/test/test_helper.rb b/test/test_helper.rb
+index 3d35642..e2b4f3d 100644
+--- a/test/test_helper.rb
++++ b/test/test_helper.rb
+@@ -13,8 +13,8 @@ module ActiveSupport
+     # Add more helper methods to be used by all tests here...
+ 
+     # The headers of a request by this user (nil: signed out).
+-    def as(user, accept: "application/json")
+-      { "Accept" => accept }.merge(user ? { "x-kumi-actor" => "#{user.id}:user" } : {})
++    def as(user, accept: "application/json", role: "user")
++      { "Accept" => accept }.merge(user ? { "x-kumi-actor" => "#{user.id}:#{role}" } : {})
+     end
+   end
+ end

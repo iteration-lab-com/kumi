@@ -1,0 +1,8 @@
+<h1>Delete __table__ {{ row.id }}?</h1>
+<table>
+  <tr><th>id</th><td>{{ row.id }}</td></tr>
+  <tr><th>__column__</th><td>{{ row.__column__ }}</td></tr>
+</table>
+<p>This cannot be taken back.</p>
+<form method="post" action="/admin/__table__/{{ row.id }}/delete"><button>Delete it</button></form>
+<p><a href="/admin/__table__/{{ row.id }}">Keep it</a></p>

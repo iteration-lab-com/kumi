@@ -1,0 +1,57 @@
+kind = "action"
+route = "POST /admin/__table__/:id"
+actor = "role:admin"
+doc = "Change a row of `__table__`: the columns that hold plain numbers and texts. Keys to other tables and columns with rules of their own are not changed here."
+redirect = "/admin/__table__/{id}"
+form = "admin___table__/show"
+
+[input]
+id = { type = "int", min = 1 }
+__column:int__ = { type = "int" }
+__column:int?__ = { type = "int", optional = true }
+__column:text__ = { type = "text", max = 10000 }
+__column:text?__ = { type = "text", max = 10000, optional = true }
+
+[output]
+id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+write = ["__table__"]
+
+[query.save]
+sql = """
+UPDATE __table__ SET
+  __column:int*__ = :__column:int*__,
+  __column:text*__ = :__column:text*__,
+  id = id
+WHERE id = :id"""
+returns = "exec"
+
+[query.save.args]
+__column:int__ = "int"
+__column:int?__ = "int?"
+__column:text__ = "text"
+__column:text?__ = "text?"
+id = "int"
+
+[[example]]
+name = "no such row"
+err = "not_found"
+
+[example.input]
+id = 999999
+__column:int__ = 1
+__column:text__ = "x"
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+err = "forbidden"
+
+[example.input]
+id = 1
+__column:int__ = 1
+__column:text__ = "x"

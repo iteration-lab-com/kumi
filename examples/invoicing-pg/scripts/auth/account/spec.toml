@@ -1,0 +1,36 @@
+kind = "page"
+route = "GET /account"
+actor = "user"
+title = "Your account"
+layout = "main"
+doc = "The caller's own account, with the form that changes the password."
+
+[input]
+
+[output]
+account = "row:account"
+
+[errors]
+gone = { status = 404, message = "This account no longer exists." }
+
+[effects]
+read = ["users"]
+
+[query.account]
+sql = "SELECT email, name FROM users WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+[[example]]
+name = "shows the account and the password form"
+fixtures = ["ada"]
+actor = { id = 7 }
+input = {}
+ok = {}
+html_contains = ["ada@example.com", "action=\"/account/password\"", "name=\"current\"", "name=\"new\""]
+
+[[example]]
+name = "a session that outlived its account gets no page"
+actor = { id = 99 }
+input = {}
+err = "gone"

@@ -1,0 +1,10 @@
+<% content_for :title, "Ticket" %>
+<h1>Ticket #<%= @ticket.id %>: <%= @ticket.subject %></h1>
+<p><span class="status"><%= @ticket.status %></span> <span class="priority"><%= @ticket.priority %></span></p>
+<p>From <%= @ticket.customer.name %>, <%= @ticket.assignee ? "assigned to #{@ticket.assignee.name}" : "not assigned" %></p>
+<p><%= @ticket.body %></p>
+<ul>
+<% @replies.each do |reply| -%>
+<li><b><%= reply.author.name %></b><% if reply.internal %> <i>internal note</i><% end %>: <%= reply.body %></li>
+<% end -%>
+</ul>

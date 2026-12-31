@@ -1,0 +1,39 @@
+# Coverage-guided fuzz targets, run with `cargo fuzz` (see README.md in this folder).
+# They need a nightly compiler, so this package stands outside the workspace: nothing here
+# is built by `cargo build` or `cargo test`, and the runtime and the CLI gain no dependency.
+[package]
+name = "kumi-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+kumi-rt = { path = "../crates/kumi-rt" }
+
+[workspace]
+
+[[bin]]
+name = "http"
+path = "fuzz_targets/http.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "json"
+path = "fuzz_targets/json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "body"
+path = "fuzz_targets/body.rs"
+test = false
+doc = false
+bench = false

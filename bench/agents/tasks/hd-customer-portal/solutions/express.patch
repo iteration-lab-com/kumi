@@ -1,0 +1,61 @@
+diff --git a/src/app.js b/src/app.js
+index 52d3a0f..0075042 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -2,6 +2,7 @@ const path = require("node:path");
+ const express = require("express");
+ const { requireActor } = require("./auth");
+ const { Refusal, invalid, notFound } = require("./errors");
++const portal = require("./portal");
+ const tickets = require("./tickets");
+ 
+ function createApp(db) {
+@@ -14,6 +15,7 @@ function createApp(db) {
+   app.use(requireActor(db));
+   app.use(express.json());
+   app.use("/tickets", tickets(db));
++  app.use("/portal", portal(db));
+ 
+   app.use(() => {
+     throw notFound();
+diff --git a/src/portal.js b/src/portal.js
+new file mode 100644
+index 0000000..97cd7dc
+--- /dev/null
++++ b/src/portal.js
+@@ -0,0 +1,20 @@
++const express = require("express");
++const { requireRole } = require("./auth");
++
++/** The routes under /portal, on the given database. */
++function portal(db) {
++  const router = express.Router();
++  router.use(requireRole("customer"));
++
++  const own = db.prepare(
++    `SELECT id, subject, status, priority,
++       (SELECT body FROM replies WHERE ticket_id = tickets.id AND NOT internal ORDER BY created_at DESC, id DESC LIMIT 1) AS last_reply
++     FROM tickets WHERE customer_id = ? ORDER BY id DESC`,
++  );
++
++  router.get("/tickets", (req, res) => res.render("portal", { tickets: own.all(req.actor.id) }));
++
++  return router;
++}
++
++module.exports = portal;
+diff --git a/views/portal.ejs b/views/portal.ejs
+new file mode 100644
+index 0000000..b22319d
+--- /dev/null
++++ b/views/portal.ejs
+@@ -0,0 +1,9 @@
++<%- include("header", { title: "My tickets" }) -%>
++<h1>My tickets</h1>
++<table>
++<tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Priority</th><th>Latest reply</th></tr>
++<% for (const ticket of tickets) { -%>
++<tr><td>#<%= ticket.id %></td><td><%= ticket.subject %></td><td><%= ticket.status %></td><td><%= ticket.priority %></td><td><%= ticket.last_reply ?? "–" %></td></tr>
++<% } -%>
++</table>
++<%- include("footer") -%>

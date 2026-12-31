@@ -1,0 +1,45 @@
+ada:
+  id: 1
+  email: ada@example.com
+  name: Ada
+  created_ms: 1781360000000
+  last_seen_ms: 1790000001000
+  welcomed: 0
+  dormant: 0
+
+grace:
+  id: 2
+  email: grace@example.com
+  name: Grace
+  created_ms: 1781360000000
+  last_seen_ms: 1790000002000
+  welcomed: 1
+  dormant: 0
+
+# Last seen one millisecond before the sweep's cut-off, and exactly at it.
+gone:
+  id: 3
+  email: gone@example.com
+  name: Gone
+  created_ms: 1781360000000
+  last_seen_ms: 1787407999999
+  welcomed: 1
+  dormant: 0
+
+edge:
+  id: 4
+  email: edge@example.com
+  name: Edge
+  created_ms: 1781360000000
+  last_seen_ms: 1787408000000
+  welcomed: 1
+  dormant: 0
+
+long_gone:
+  id: 5
+  email: long@example.com
+  name: Long gone
+  created_ms: 1781360000000
+  last_seen_ms: 5
+  welcomed: 1
+  dormant: 0

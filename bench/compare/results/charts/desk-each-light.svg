@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="544" viewBox="0 0 540 544" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Kumi against each framework (log scale)</title>
+<desc>axum: 2.0× faster. Express (Node): 18× faster. Hono (Bun): 4.2× faster. axum: 1.9× less memory. Express (Node): 26× less memory. Hono (Bun): 14× less memory. axum: 8.3× less CPU. Express (Node): 7.6× less CPU. Hono (Bun): 2.3× less CPU. axum: 10× more requests. Express (Node): 7.6× more requests. Hono (Bun): 2.3× more requests.</desc>
+<rect width="540" height="544" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Kumi against each framework (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">How many times better or worse Kumi is than each framework, on the measures that</text>
+<text x="16" y="64" font-size="12" fill="#59636e">say most about a server. Equal lengths are equal ratios.</text>
+<text x="140" y="95" font-size="11.5" fill="#59636e">Kumi is ahead</text>
+<line x1="185.79" y1="110" x2="185.79" y2="470" stroke="#d8dee4" stroke-width="1"/>
+<text x="185.79" y="484" font-size="11" fill="#59636e" text-anchor="middle">2×</text>
+<line x1="256.9" y1="110" x2="256.9" y2="470" stroke="#d8dee4" stroke-width="1"/>
+<text x="256.9" y="484" font-size="11" fill="#59636e" text-anchor="middle">5×</text>
+<line x1="310.69" y1="110" x2="310.69" y2="470" stroke="#d8dee4" stroke-width="1"/>
+<text x="310.69" y="484" font-size="11" fill="#59636e" text-anchor="middle">10×</text>
+<text x="132" y="484" font-size="11" fill="#59636e" text-anchor="middle">1×</text>
+<rect x="16" y="100" width="508" height="40" fill="#ffffff"/>
+<text x="16" y="131" font-size="12.5" fill="#1f2328" font-weight="600">Start-up to the first answer</text>
+<text x="106" y="154.5" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M132,144H181.88A3,3 0 0 1 184.88,147V153A3,3 0 0 1 181.88,156H132Z" fill="#2a78d6"/>
+<text x="410.62" y="154.5" font-size="12.5" fill="#1f2328">2.0× faster</text>
+<text x="106" y="174.5" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M132,164H353.53A3,3 0 0 1 356.53,167V173A3,3 0 0 1 353.53,176H132Z" fill="#2a78d6"/>
+<text x="410.62" y="174.5" font-size="12.5" fill="#1f2328">18× faster</text>
+<text x="106" y="194.5" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M132,184H240.25A3,3 0 0 1 243.25,187V193A3,3 0 0 1 240.25,196H132Z" fill="#2a78d6"/>
+<text x="410.62" y="194.5" font-size="12.5" fill="#1f2328">4.2× faster</text>
+<rect x="16" y="200" width="508" height="30" fill="#ffffff"/>
+<text x="16" y="221" font-size="12.5" fill="#1f2328" font-weight="600">Peak memory under load</text>
+<text x="106" y="244.5" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M132,234H176.8A3,3 0 0 1 179.8,237V243A3,3 0 0 1 176.8,246H132Z" fill="#2a78d6"/>
+<text x="410.62" y="244.5" font-size="12.5" fill="#1f2328">1.9× less memory</text>
+<text x="106" y="264.5" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M132,254H381.62A3,3 0 0 1 384.62,257V263A3,3 0 0 1 381.62,266H132Z" fill="#2a78d6"/>
+<text x="410.62" y="264.5" font-size="12.5" fill="#1f2328">26× less memory</text>
+<text x="106" y="284.5" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M132,274H333.15A3,3 0 0 1 336.15,277V283A3,3 0 0 1 333.15,286H132Z" fill="#2a78d6"/>
+<text x="410.62" y="284.5" font-size="12.5" fill="#1f2328">14× less memory</text>
+<rect x="16" y="290" width="508" height="30" fill="#ffffff"/>
+<text x="16" y="311" font-size="12.5" fill="#1f2328" font-weight="600">CPU per request, GET /tickets/:id</text>
+<text x="106" y="334.5" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M132,324H293.2A3,3 0 0 1 296.2,327V333A3,3 0 0 1 293.2,336H132Z" fill="#2a78d6"/>
+<text x="410.62" y="334.5" font-size="12.5" fill="#1f2328">8.3× less CPU</text>
+<text x="106" y="354.5" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M132,344H286.45A3,3 0 0 1 289.45,347V353A3,3 0 0 1 286.45,356H132Z" fill="#2a78d6"/>
+<text x="410.62" y="354.5" font-size="12.5" fill="#1f2328">7.6× less CPU</text>
+<text x="106" y="374.5" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M132,364H191.96A3,3 0 0 1 194.96,367V373A3,3 0 0 1 191.96,376H132Z" fill="#2a78d6"/>
+<text x="410.62" y="374.5" font-size="12.5" fill="#1f2328">2.3× less CPU</text>
+<rect x="16" y="380" width="508" height="30" fill="#ffffff"/>
+<text x="16" y="401" font-size="12.5" fill="#1f2328" font-weight="600">GET /tickets/:id, req/s</text>
+<text x="106" y="424.5" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M132,414H309.35A3,3 0 0 1 312.35,417V423A3,3 0 0 1 309.35,426H132Z" fill="#2a78d6"/>
+<text x="410.62" y="424.5" font-size="12.5" fill="#1f2328">10× more requests</text>
+<text x="106" y="444.5" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M132,434H286.53A3,3 0 0 1 289.53,437V443A3,3 0 0 1 286.53,446H132Z" fill="#2a78d6"/>
+<text x="410.62" y="444.5" font-size="12.5" fill="#1f2328">7.6× more requests</text>
+<text x="106" y="464.5" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M132,454H192.25A3,3 0 0 1 195.25,457V463A3,3 0 0 1 192.25,466H132Z" fill="#2a78d6"/>
+<text x="410.62" y="464.5" font-size="12.5" fill="#1f2328">2.3× more requests</text>
+<line x1="132" y1="139" x2="132" y2="201" stroke="#8c959f" stroke-width="1.25"/>
+<line x1="132" y1="229" x2="132" y2="291" stroke="#8c959f" stroke-width="1.25"/>
+<line x1="132" y1="319" x2="132" y2="381" stroke="#8c959f" stroke-width="1.25"/>
+<line x1="132" y1="409" x2="132" y2="471" stroke="#8c959f" stroke-width="1.25"/>
+<text x="16" y="510" font-size="11" fill="#59636e">Support desk app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="525" font-size="11" fill="#59636e">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

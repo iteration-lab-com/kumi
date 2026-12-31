@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Invoice tagging (PUT tags + list filter)",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "Schema migration (invoice_tags join table), list-of-text input normalization/deduplication, and extending existing GET /invoices with an optional ?tag= filter without breaking SPEC.",
+  "additive": true
+}

@@ -1,0 +1,223 @@
+kind = "action"
+route = "POST /oauth/finish/google"
+actor = "public"
+doc = "Finish a sign-in with Google: exchange the code for an identity token at Google's token endpoint, and sign in as the user that identity is tied to."
+# Each call may ask the provider. A browser finishes once.
+limit = "20/minute per address"
+
+[input]
+code = { type = "text", min = 1, max = 2000, secret = true }
+state = { type = "text", min = 1, max = 100, secret = true }
+browser = { type = "text", min = 32, max = 64, secret = true }
+
+[output]
+user_id = "int"
+
+[errors]
+invalid_state = { status = 400, message = "This sign-in was not begun in this browser, or it took too long. Begin again." }
+provider_unavailable = { status = 424, message = "Google did not answer. Try again in a moment." }
+provider_refused = { status = 424, message = "Google did not confirm this sign-in. Begin again." }
+email_not_verified = { status = 422, message = "Google has not confirmed the e-mail address of that account, so it cannot be tied to an account here." }
+no_account = { status = 404, message = "No account here has that e-mail address confirmed. Sign up first, or confirm your address here." }
+already_linked = { status = 409, message = "That Google account is tied to another account here." }
+
+[effects]
+read = ["users"]
+write = ["oauth_states", "oauth_identities"]
+session = true
+env = ["OAUTH_SITE", "GOOGLE_CLIENT_ID"]
+http = [{ host = "oauth2.googleapis.com", secret = "GOOGLE_CLIENT_SECRET", field = "client_secret", headers = ["accept"], answer = { status = 200, body = '{"id_token":"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJyZXBsYWNlLW1lLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tIiwic3ViIjoic3ViLTEiLCJlbWFpbCI6IkFkYUBFeGFtcGxlLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJleHAiOjE5MDAwMDAwMDB9.c2ln","access_token":"at"}' } }]
+
+# The sign-in this browser began, if it is still open: by the state's hash, for this provider.
+[query.begun]
+sql = "SELECT id, verifier, browser_hash, user_id FROM oauth_states WHERE state_hash = :state_hash AND provider = 'google' AND used_ms IS NULL AND expires_ms > :now"
+args = { state_hash = "text", now = "int" }
+returns = "one?"
+
+[query.used]
+sql = "UPDATE oauth_states SET used_ms = :now WHERE id = :id"
+args = { now = "int", id = "int" }
+returns = "exec"
+
+[query.identity]
+sql = "SELECT user_id FROM oauth_identities WHERE provider = 'google' AND subject = :subject"
+args = { subject = "text" }
+returns = "scalar:int?"
+
+[query.user]
+sql = "SELECT id, role FROM users WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+# Tying by address needs both sides: the provider says the address is confirmed there, and
+# it is confirmed here. An account someone made here with an address they never confirmed
+# is not handed to whoever owns that address elsewhere, nor the other way round.
+[query.confirmed_user]
+sql = "SELECT id, role FROM users WHERE email = :email AND verified_ms IS NOT NULL"
+args = { email = "text" }
+returns = "one?"
+
+[query.tie]
+sql = "INSERT INTO oauth_identities (user_id, provider, subject, email, created_ms) VALUES (:user_id, 'google', :subject, :email, :now)"
+args = { user_id = "int", subject = "text", email = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "signs in a user whose address is confirmed on both sides, and ties the account to them"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { user_id = 7 }
+session = "signed_in"
+http_sent = 1
+http_contains = ["POST https://oauth2.googleapis.com/token", "grant_type=authorization_code", "code=the-code", "code_verifier=the-verifier", "client_id=", "redirect_uri="]
+db = [
+  { sql = "SELECT provider || ' ' || subject || ' ' || email FROM oauth_identities WHERE user_id = 7", is = "google sub-1 ada@example.com" },
+  { sql = "SELECT used_ms FROM oauth_states WHERE id = 1", is = 1800000000000 },
+]
+
+[[example]]
+name = "an account that was tied before signs in by the provider's id, whatever its address is now"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL); INSERT INTO oauth_identities (user_id, provider, subject, email, created_ms) VALUES (7, 'google', 'sub-1', 'old@example.com', 0);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"id_token":"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJyZXBsYWNlLW1lLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tIiwic3ViIjoic3ViLTEiLCJlbWFpbCI6Im5ld0BlbHNld2hlcmUuZXhhbXBsZSIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiZXhwIjoxOTAwMDAwMDAwfQ.c2ln","access_token":"at"}' }]
+ok = { user_id = 7 }
+session = "signed_in"
+db = [{ sql = "SELECT COUNT(*) FROM oauth_identities", is = 1 }]
+
+[[example]]
+name = "an address the provider has not confirmed ties nothing"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"id_token":"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJyZXBsYWNlLW1lLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tIiwic3ViIjoic3ViLTEiLCJlbWFpbCI6IkFkYUBFeGFtcGxlLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiZXhwIjoxOTAwMDAwMDAwfQ.c2ln","access_token":"at"}' }]
+err = "email_not_verified"
+session = "unchanged"
+db = [{ sql = "SELECT COUNT(*) FROM oauth_identities", is = 0 }]
+
+[[example]]
+name = "an address nobody confirmed here ties nothing: an account made with someone else's address is not theirs to take, nor to be given"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', NULL); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "no_account"
+session = "unchanged"
+db = [{ sql = "SELECT COUNT(*) FROM oauth_identities", is = 0 }]
+
+[[example]]
+name = "a signed-in user ties the account to themselves, whatever its address"
+actor = { id = 7 }
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 7, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"id_token":"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJyZXBsYWNlLW1lLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tIiwic3ViIjoic3ViLTEiLCJlbWFpbCI6IndvcmtAZWxzZXdoZXJlLmV4YW1wbGUiLCJlbWFpbF92ZXJpZmllZCI6ZmFsc2UsImV4cCI6MTkwMDAwMDAwMH0.c2ln","access_token":"at"}' }]
+ok = { user_id = 7 }
+db = [{ sql = "SELECT email FROM oauth_identities WHERE user_id = 7", is = "work@elsewhere.example" }]
+
+[[example]]
+name = "but not an account that is someone else's here"
+actor = { id = 7 }
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 7, 0, 1900000000000, NULL); INSERT INTO oauth_identities (user_id, provider, subject, email, created_ms) VALUES (8, 'google', 'sub-1', 'grace@example.com', 0);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "already_linked"
+db = [{ sql = "SELECT user_id FROM oauth_identities", is = 8 }]
+
+[[example]]
+name = "a sign-in begun to tie an account is finished by that user or by nobody"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 7, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_state"
+session = "unchanged"
+
+[[example]]
+name = "a state this server never gave out asks the provider nothing"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "ffffffffffffffffffffffffffffffff", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_state"
+http_sent = 0
+
+[[example]]
+name = "another browser cannot finish a sign-in it did not begin"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "ffffffffffffffffffffffffffffffff" }
+now = 1800000000000
+err = "invalid_state"
+http_sent = 0
+session = "unchanged"
+
+[[example]]
+name = "a state works once, and not after it ran out"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'v', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 1900000000000, 5);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_state"
+http_sent = 0
+
+[[example]]
+name = "a state of another provider is no state here"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'other', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+err = "invalid_state"
+http_sent = 0
+
+[[example]]
+name = "the provider does not answer"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 0 }]
+err = "provider_unavailable"
+session = "unchanged"
+db = [{ sql = "SELECT COUNT(*) FROM oauth_states WHERE used_ms IS NULL", is = 1 }]
+
+[[example]]
+name = "the provider refuses the code"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 400, body = '{"error":"invalid_grant"}' }]
+err = "provider_refused"
+
+[[example]]
+name = "a token made for another app is refused"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"id_token":"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJzb21lb25lLWVsc2VzLWNsaWVudCIsInN1YiI6InN1Yi0xIiwiZW1haWwiOiJBZGFARXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZXhwIjoxOTAwMDAwMDAwfQ.c2ln","access_token":"at"}' }]
+err = "provider_refused"
+session = "unchanged"
+
+[[example]]
+name = "a token that ran out, or is no token, is refused"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"id_token":"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJyZXBsYWNlLW1lLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tIiwic3ViIjoic3ViLTEiLCJlbWFpbCI6IkFkYUBFeGFtcGxlLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJleHAiOjE3MDAwMDAwMDB9.c2ln","access_token":"at"}' }]
+err = "provider_refused"
+
+[[example]]
+name = "an answer without an identity token is refused"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'google', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"at"}' }]
+err = "provider_refused"

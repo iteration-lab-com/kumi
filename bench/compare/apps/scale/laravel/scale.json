@@ -1,0 +1,41 @@
+{
+ "endpoints": 6,
+ "per_domain": 3,
+ "domains": [
+  "g00",
+  "g01"
+ ],
+ "tests_per_endpoint": 3,
+ "edits": {
+  "s000": {
+   "domain": "g00",
+   "file": "app/Http/Controllers/G00/S000Controller.php",
+   "line": "MAX_AMOUNT ="
+  },
+  "s001": {
+   "domain": "g00",
+   "file": "app/Http/Controllers/G00/S001Controller.php",
+   "line": "MAX_AMOUNT ="
+  },
+  "s002": {
+   "domain": "g00",
+   "file": "app/Http/Controllers/G00/S002Controller.php",
+   "line": "MAX_AMOUNT ="
+  },
+  "s003": {
+   "domain": "g01",
+   "file": "app/Http/Controllers/G01/S003Controller.php",
+   "line": "MAX_AMOUNT ="
+  },
+  "s004": {
+   "domain": "g01",
+   "file": "app/Http/Controllers/G01/S004Controller.php",
+   "line": "MAX_AMOUNT ="
+  },
+  "s005": {
+   "domain": "g01",
+   "file": "app/Http/Controllers/G01/S005Controller.php",
+   "line": "MAX_AMOUNT ="
+  }
+ }
+}

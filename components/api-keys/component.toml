@@ -1,0 +1,19 @@
+name = "api-keys"
+version = 2
+summary = "API keys a user creates, lists and revokes: shown once, stored hashed, and accepted as the caller by every script through Authorization: Bearer."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = []
+links = [
+  { href = "/api-keys", label = "API keys" },
+]
+
+[[kumi_toml]]
+key = "api_keys"
+lines = """
+[api_keys]
+query = "SELECT user_id FROM api_keys WHERE key_hash = :key_hash AND revoked_ms IS NULL"
+used = "UPDATE api_keys SET last_used_ms = :now WHERE key_hash = :key_hash"
+"""
+why = "so that every script with actor = \"user\" takes a key sent as Authorization: Bearer (README: \"Accepting a key\")"

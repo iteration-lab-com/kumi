@@ -1,0 +1,8 @@
+{
+  "app": "invoice",
+  "title": "A page of customers",
+  "kind": "page",
+  "difficulty": "medium",
+  "reveals": "A server-rendered page from the stack's template system: a query with counts and sums over a join, escaping, money formatting, a word that depends on a number, and a customer with no invoices who must still be listed. Shows how much of a page the stack gives for free and whether the agent leaks another user's rows into it.",
+  "additive": true
+}

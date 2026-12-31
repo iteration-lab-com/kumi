@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Edit an invoice line (PATCH)",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "PATCH endpoint with optional fields (partial update), draft-only guard, line-to-invoice ownership check, and maintaining the invoice total invariant.",
+  "additive": true
+}

@@ -1,0 +1,13 @@
+name = "compare"
+schema = "schema.sql"
+seed = "seed.sql"
+
+[[invariant]]
+name = "every task is in one of the three columns"
+sql = "SELECT COUNT(*) FROM tasks WHERE status NOT IN ('todo', 'doing', 'done')"
+is = 0
+
+[[invariant]]
+name = "no task has a blank title"
+sql = "SELECT COUNT(*) FROM tasks WHERE trim(title) = ''"
+is = 0

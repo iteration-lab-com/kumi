@@ -1,0 +1,19 @@
+kind = "page"
+route = "GET /health"
+actor = "public"
+title = "Health"
+layout = ""
+doc = "Says the server is up. Touches no table."
+
+[input]
+
+[output]
+ok = "bool"
+
+[effects]
+
+[[example]]
+name = "answers without a caller"
+anonymous = true
+input = {}
+ok = { ok = true }

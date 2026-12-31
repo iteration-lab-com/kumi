@@ -1,0 +1,21 @@
+diff --git a/src/tickets.js b/src/tickets.js
+index c2538d8..41fdbbd 100644
+--- a/src/tickets.js
++++ b/src/tickets.js
+@@ -61,6 +61,16 @@ function tickets(db) {
+     res.json({ tickets: list.all({ id, org_id, status, limit: Number(limit) }) });
+   });
+ 
++  router.get("/:id/notes", requireRole("agent", "admin"), (req, res) => {
++    const ticket = visibleTicket(req);
++    if (!ticket) throw notFound();
++    const notes = findReplies
++      .all(ticket.id)
++      .filter((reply) => reply.internal === 1)
++      .map(({ id, author_id, author_name, body, created_at }) => ({ id, author_id, author_name, body, created_at }));
++    res.json({ id: ticket.id, notes });
++  });
++
+   router.get("/:id", (req, res) => {
+     const ticket = visibleTicket(req);
+     if (!ticket) throw notFound();

@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Take a tag off a ticket",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "A row of a join table named by two things in the URL, one of them a name that several organizations use. Deleting the tag itself instead of its place on the ticket takes it off every other ticket too.",
+  "additive": true
+}

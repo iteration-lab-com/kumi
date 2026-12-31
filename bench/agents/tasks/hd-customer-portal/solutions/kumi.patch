@@ -1,0 +1,69 @@
+diff --git a/scripts/portal/tickets/body.rs b/scripts/portal/tickets/body.rs
+new file mode 100644
+index 0000000..c8c28c6
+--- /dev/null
++++ b/scripts/portal/tickets/body.rs
+@@ -0,0 +1,4 @@
++pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {
++    let tickets = cx.db.tickets(cx.actor.id)?;
++    Ok(Output { tickets })
++}
+diff --git a/scripts/portal/tickets/spec.toml b/scripts/portal/tickets/spec.toml
+new file mode 100644
+index 0000000..5ed4a19
+--- /dev/null
++++ b/scripts/portal/tickets/spec.toml
+@@ -0,0 +1,42 @@
++kind = "page"
++route = "GET /portal/tickets"
++actor = "role:customer"
++title = "My tickets"
++layout = "main"
++doc = "The customer's own tickets with the latest public reply of each."
++
++[input]
++
++[output]
++tickets = "rows:tickets"
++
++[effects]
++read = ["tickets", "replies"]
++
++[query.tickets]
++sql = """
++SELECT tickets.id, tickets.subject, tickets.status, tickets.priority,
++  COALESCE((SELECT replies.body FROM replies WHERE replies.ticket_id = tickets.id AND NOT replies.internal ORDER BY replies.created_at DESC, replies.id DESC LIMIT 1), '–') AS last_reply
++FROM tickets WHERE tickets.customer_id = :me ORDER BY tickets.id DESC
++"""
++args = { me = "int" }
++returns = "many"
++cols = { last_reply = "text" }
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "shows the latest public reply, never a note"
++input = {}
++ok = { tickets = [{ id = 3, last_reply = "–" }, { id = 1, last_reply = "Try again now." }] }
++actor = { id = 4, role = "customer" }
++html_contains = ["<td>#1</td><td>Cannot sign in</td>"]
++html_lacks = ["Seen before."]
++
++[[example]]
++name = "an agent is forbidden"
++input = {}
++err = "forbidden"
+diff --git a/scripts/portal/tickets/view.html b/scripts/portal/tickets/view.html
+new file mode 100644
+index 0000000..8522fdd
+--- /dev/null
++++ b/scripts/portal/tickets/view.html
+@@ -0,0 +1,5 @@
++<h1>My tickets</h1>
++<table>
++<tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Priority</th><th>Latest reply</th></tr>
++{% for ticket in tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.subject }}</td><td>{{ ticket.status }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.last_reply }}</td></tr>
++{% end %}</table>

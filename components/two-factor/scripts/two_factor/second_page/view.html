@@ -1,0 +1,10 @@
+<h1>Second step</h1>
+{% if signed_in %}<p>You are signed in. <a href="/account">Go on</a></p>
+<meta http-equiv="refresh" content="0; url=/account">{% else %}{% if left %}
+<p>Enter the code your authenticator app shows now, or one of your recovery codes. {{ left }} tries left.</p>
+<form method="post" action="/login/second">
+  <input type="hidden" name="challenge" value="{{ challenge }}">
+  <label>Code <input name="code" maxlength="40" required autofocus autocomplete="one-time-code"></label>
+  <button>Sign in</button>
+</form>{% else %}
+<p>This sign-in is over: it took too long, or too many codes were wrong. <a href="/login">Begin again</a></p>{% end %}{% end %}

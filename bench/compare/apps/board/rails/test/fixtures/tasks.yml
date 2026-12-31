@@ -1,0 +1,27 @@
+plan:
+  id: 1
+  board_id: 1
+  assignee_id: 7
+  status: todo
+  title: Write <the> plan
+
+room:
+  id: 2
+  board_id: 1
+  assignee_id: 8
+  status: doing
+  title: Book a room
+
+date:
+  id: 3
+  board_id: 1
+  assignee_id: 7
+  status: done
+  title: Pick a date
+
+ad:
+  id: 4
+  board_id: 2
+  assignee_id: 8
+  status: todo
+  title: Post the ad

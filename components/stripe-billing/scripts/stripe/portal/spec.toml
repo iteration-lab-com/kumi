@@ -1,0 +1,54 @@
+kind = "action"
+route = "POST /billing/portal"
+actor = "user"
+doc = "Open Stripe's billing portal for the caller, where they change their card, their plan, or cancel."
+limit = "10/minute per actor"
+
+[input]
+
+[output]
+url = "text"
+
+[errors]
+no_customer = { status = 409, message = "There is no subscription to manage yet." }
+stripe_unavailable = { status = 424, message = "The payment service did not answer. Try again in a moment." }
+stripe_refused = { status = 424, message = "The payment service refused the request." }
+
+[effects]
+read = ["stripe_customers"]
+http = [{ host = "api.stripe.com", secret = "STRIPE_KEY", answer = { status = 200, body = '{"id":"bps_test_1","url":"https://billing.stripe.com/p/session/test_1"}' } }]
+
+[query.customer]
+sql = "SELECT customer FROM stripe_customers WHERE user_id = :user_id"
+args = { user_id = "int" }
+returns = "one?"
+
+[[example]]
+name = "opens the portal for the caller's own customer"
+seed = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (7, 'cus_9', 0), (8, 'cus_10', 0)"
+actor = { id = 7 }
+input = {}
+http = [{ status = 200, body = '{"id":"bps_1","url":"https://billing.stripe.com/p/session/abc"}' }]
+ok = { url = "https://billing.stripe.com/p/session/abc" }
+http_sent = 1
+http_contains = ["POST https://api.stripe.com/v1/billing_portal/sessions", "customer=cus_9"]
+
+[[example]]
+name = "someone who never paid has nothing to manage"
+input = {}
+err = "no_customer"
+http_sent = 0
+
+[[example]]
+name = "Stripe does not answer"
+seed = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (1, 'cus_9', 0)"
+input = {}
+http = [{ status = 0 }]
+err = "stripe_unavailable"
+
+[[example]]
+name = "Stripe refuses"
+seed = "INSERT INTO stripe_customers (user_id, customer, created_ms) VALUES (1, 'cus_9', 0)"
+input = {}
+http = [{ status = 404, body = '{"error":{"message":"No such customer"}}' }]
+err = "stripe_refused"

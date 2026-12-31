@@ -1,0 +1,45 @@
+# What tools/gate.sh holds the framework to.
+
+# Clippy has no budget: the gate fails on any warning (`tools/gate.sh`).
+
+# Timings of the 300-script app (bench/gen_scale.py), per machine class, in seconds: the
+# fastest of three runs of each step, with an optimized kumi. `tools/gate.sh --timings
+# <class>` fails a step that takes more than `factor` times its budget.
+#
+# A budget is what the step took on that class of machine when the numbers were last
+# accepted. Change one only together with the change that moved it, and say in the
+# changelog why it moved. A class is a kind of machine, named by its processor; add a
+# section for a new one by running the gate there on an idle machine and writing down
+# what it measured.
+
+# 6-core AMD Ryzen 5 3600 (Linux): the machine the README's "How fast" table was measured
+# on, 2026-12-03, with other work running. These are that table's numbers.
+[ryzen-3600]
+factor = 2.0
+check_fresh = 1.02
+test_fresh = 2.47
+build_fresh = 1.97
+nothing_changed = 0.20
+edit_check = 0.35
+edit_test = 0.65
+edit_build = 0.64
+
+# What the smallest apps cost: a release that uses none of the runtime's optional parts.
+# `cargo test` holds the first two (crates/kumi/tests/minimal_binary.rs), the `minimal` step of
+# `tools/gate.sh` the others (tools/gate_minimal.py), on x86_64 Linux.
+#
+# A size is exact: over the budget fails, and so does a budget more than 5 % above the size.
+# When a change makes a release smaller, lower the number in the same change; when one makes it
+# larger, the changelog says what every app gets for it. There is one per linker, because kumi
+# uses mold where it is installed and the compiler's own lld elsewhere, which does not fold equal
+# functions together.
+#
+# Memory and time are the best of 15 starts and have room for a machine doing other work.
+[minimal-binary]
+linked_by_mold = 1_806_000      # measured 1,796,464
+linked_by_lld = 1_984_000       # measured 1,969,528
+invoices_by_mold = 1_887_000    # under 1.8 MiB; measured 1,871,216
+invoices_by_lld = 2_070_000     # measured 2,053,752
+idle_own_kb = 380               # measured 312
+idle_pss_kb = 2_300             # measured 2,048; 2,190 when the binary was only just written
+start_ms = 6.0                  # measured 1.6 to listening, on a database that is there

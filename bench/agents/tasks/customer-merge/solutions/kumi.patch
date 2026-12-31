@@ -1,0 +1,89 @@
+diff --git a/scripts/customers/merge/body.rs b/scripts/customers/merge/body.rs
+new file mode 100644
+index 0000000..d38ca04
+--- /dev/null
++++ b/scripts/customers/merge/body.rs
+@@ -0,0 +1,11 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    if input.source_id == input.target_id {
++        return Err(Error::Invalid("target_id: cannot merge a customer into itself".to_string()));
++    }
++    if cx.db.customer(input.source_id, cx.actor.id)?.is_none() || cx.db.customer(input.target_id, cx.actor.id)?.is_none() {
++        return Err(Error::NotFound);
++    }
++    let moved = cx.db.move_invoices(input.target_id, cx.actor.id, input.source_id)?;
++    cx.db.delete_customer(input.source_id, cx.actor.id)?;
++    Ok(Output { source_id: input.source_id, target_id: input.target_id, invoices_moved: moved })
++}
+diff --git a/scripts/customers/merge/spec.toml b/scripts/customers/merge/spec.toml
+new file mode 100644
+index 0000000..405a0bb
+--- /dev/null
++++ b/scripts/customers/merge/spec.toml
+@@ -0,0 +1,66 @@
++kind = "action"
++route = "POST /customers/:source_id/merge"
++actor = "user"
++doc = "Move all invoices from source customer to target customer and delete the source."
++
++[input]
++source_id = { type = "int", min = 1 }
++target_id = { type = "int", min = 1 }
++
++[output]
++source_id = "int"
++target_id = "int"
++invoices_moved = "int"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["customers"]
++write = ["customers", "invoices"]
++
++[query.customer]
++sql = "SELECT id FROM customers WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "scalar:int?"
++
++[query.move_invoices]
++sql = "UPDATE invoices SET customer_id = :target_id WHERE owner_id = :owner_id AND customer_id = :source_id"
++args = { target_id = "int", owner_id = "int", source_id = "int" }
++returns = "exec"
++
++[query.delete_customer]
++sql = "DELETE FROM customers WHERE id = :source_id AND owner_id = :owner_id"
++args = { source_id = "int", owner_id = "int" }
++returns = "exec"
++
++[[example]]
++name = "moves invoices and deletes source customer"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Old', 'o@e.com'), (2, 7, 'New', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { source_id = 1, target_id = 2 }
++ok = { source_id = 1, target_id = 2, invoices_moved = 1 }
++db = [
++  { sql = "SELECT COUNT(*) FROM customers WHERE id = 1", is = 0 },
++  { sql = "SELECT customer_id FROM invoices WHERE id = 1", is = 2 },
++]
++
++[[example]]
++name = "rejects self merge"
++actor = { id = 7 }
++input = { source_id = 1, target_id = 1 }
++err = "invalid"
++
++[[example]]
++name = "returns not_found if target missing"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Old', 'o@e.com');
++"""
++actor = { id = 7 }
++input = { source_id = 1, target_id = 99 }
++err = "not_found"

@@ -1,0 +1,95 @@
+{
+  "started": "2026-12-09T16:37:08Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-48-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": null,
+    "attempt_usd": 2.0,
+    "timeout": 600,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "grok",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "cell"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "create-invoice",
+      "payments",
+      "accountant-role",
+      "copy-lines",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "axum",
+      "kumi",
+      "express",
+      "hono",
+      "rails"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "grok:grok-4.7-build-fast": {
+      "runner": "grok",
+      "version": "grok 1.0.106 (f5c6f2a85b5a) [alpha]"
+    }
+  },
+  "note": "Core 12 tasks across all 5 stacks on Grok subscription (grok:grok-4.7-build-fast).",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-09T11:36:47Z",
+      "load": [
+        8.97,
+        6.88,
+        6.52
+      ],
+      "models": [
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 60
+    },
+    {
+      "started": "2026-12-09T15:40:53Z",
+      "load": [
+        38.15,
+        38.84,
+        41.48
+      ],
+      "models": [
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 11
+    },
+    {
+      "started": "2026-12-09T16:37:08Z",
+      "load": [
+        42.2,
+        45.3,
+        43.41
+      ],
+      "models": [
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 1
+    }
+  ]
+}

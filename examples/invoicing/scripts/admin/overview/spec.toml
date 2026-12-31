@@ -1,0 +1,70 @@
+kind = "page"
+route = "GET /admin"
+actor = "role:admin"
+title = "Overview"
+layout = "main"
+doc = "For admins: how many invoices there are and what they add up to, per status, across all users."
+
+[input]
+
+[output]
+statuses = "rows:statuses"
+invoices = "int"
+total = "int"
+
+[effects]
+read = ["invoices"]
+
+[query.statuses]
+sql = """
+SELECT known.status, COUNT(invoices.id) AS invoices, COALESCE(SUM(invoices.total), 0) AS total
+FROM (SELECT 'draft' AS status, 1 AS position UNION ALL SELECT 'sent', 2 UNION ALL SELECT 'paid', 3 UNION ALL SELECT 'void', 4) AS known
+LEFT JOIN invoices ON invoices.status = known.status
+GROUP BY known.status, known.position
+ORDER BY known.position
+"""
+returns = "many"
+cols = { status = "text", invoices = "int", total = "int" }
+allow_scan = true
+
+[[example]]
+name = "counts and sums every user's invoices per status"
+seed = """
+INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'), (8, 'grace@example.com', 'Grace', 'user'), (9, 'admin@example.com', 'Admin', 'admin');
+INSERT INTO customers (id, owner_id, name, email, created_ms) VALUES (1, 7, 'Northwind', 'n@example.com', 0), (2, 8, 'Contoso', 'c@example.com', 0);
+INSERT INTO invoices (id, owner_id, customer_id, status, sent_ms, paid_ms, total, created_ms) VALUES
+  (1, 7, 1, 'draft', NULL, NULL, 30000, 0),
+  (2, 8, 2, 'draft', NULL, NULL, 12345, 0),
+  (3, 7, 1, 'sent', 5, NULL, 500000, 0),
+  (4, 8, 2, 'paid', 5, 6, 20000, 0);
+INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (1, 'Design', 2, 15000), (2, 'Build', 1, 12345), (3, 'Launch', 1, 500000), (4, 'Audit', 1, 20000);
+INSERT INTO payments (invoice_id, amount, received_ms) VALUES (4, 20000, 6);
+"""
+actor = { id = 9, role = "admin" }
+input = {}
+ok = { statuses = 4, invoices = 4, total = 562345 }
+html_contains = [
+  "<tr><td><span class=\"status\">draft</span></td><td class=\"num\">2</td><td class=\"num\">423.45</td></tr>",
+  "<tr><td><span class=\"status\">sent</span></td><td class=\"num\">1</td><td class=\"num\">5,000.00</td></tr>",
+  "<tr><td><span class=\"status\">paid</span></td><td class=\"num\">1</td><td class=\"num\">200.00</td></tr>",
+  "<tr><td><span class=\"status\">void</span></td><td class=\"num\">0</td><td class=\"num\">0.00</td></tr>",
+  "<tr><th>All</th><th class=\"num\">4</th><th class=\"num\">5,623.45</th></tr>",
+]
+
+[[example]]
+name = "shows every status at zero when there are no invoices"
+actor = { id = 9, role = "admin" }
+input = {}
+ok = { statuses = 4, invoices = 0, total = 0 }
+
+[[example]]
+name = "is closed to ordinary users"
+actor = { id = 7, role = "user" }
+input = {}
+err = "forbidden"
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"

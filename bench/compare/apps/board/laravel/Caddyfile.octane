@@ -1,0 +1,68 @@
+# Laravel Octane's Caddyfile for FrankenPHP (vendor/laravel/octane/src/Commands/stubs/Caddyfile),
+# unchanged but for the two blocks marked below: Octane starts FrankenPHP with it (--caddyfile).
+{
+	{$CADDY_GLOBAL_OPTIONS}
+
+	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	frankenphp {
+		worker {
+			file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+			{$CADDY_SERVER_WORKER_DIRECTIVE}
+			{$CADDY_SERVER_WATCH_DIRECTIVES}
+		}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$CADDY_SERVER_SERVER_NAME} {
+	log {
+		level {$CADDY_SERVER_LOG_LEVEL}
+
+		# Redact the authorization query parameter that can be set by Mercure...
+		format filter {
+			wrap {$CADDY_SERVER_LOGGER}
+			fields {
+				request>uri query {
+					replace authorization REDACTED
+				}
+			}
+		}
+	}
+
+	# Compressing the Mercure stream costs memory per subscriber and enables BREACH-style attacks...
+	@compressible not path /.well-known/mercure
+
+	route {
+		root * "{$APP_PUBLIC_PATH}"
+		encode @compressible zstd br gzip
+
+		# One rule of this benchmark: a request to the hub without the x-kumi-actor header is refused.
+		@signed_out {
+			path /.well-known/mercure
+			not header X-Kumi-Actor *
+		}
+		respond @signed_out 401
+
+		# The hub, as in the Caddyfile next to this one. (Octane would write a hub from
+		# config/broadcasting.php here, without `anonymous`.)
+		mercure {
+			issuer {$APP_URL} {
+				subscriber {
+					jwt {$MERCURE_JWT_SECRET}
+				}
+			}
+			# What the tokens name as their audience: the hub's address as the app knows it (APP_URL).
+			resource_identifier {$APP_URL}/.well-known/mercure
+			anonymous
+		}
+
+		php_server {
+			index frankenphp-worker.php
+			try_files {path} frankenphp-worker.php
+			# Required for the public/storage/ directory...
+			resolve_root_symlink
+		}
+	}
+}

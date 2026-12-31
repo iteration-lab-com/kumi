@@ -1,0 +1,60 @@
+kind = "action"
+route = "POST /tickets"
+actor = "role:customer"
+doc = "A customer writes a new ticket: open, assigned to nobody, in the customer's organization."
+status = 201
+redirect = "/tickets/{id}"
+
+[input]
+subject = { type = "text", min = 1, max = 200, trim = true }
+body = { type = "text", min = 1, max = 5000, trim = true }
+priority = { type = "text", one_of = ["low", "normal", "high", "urgent"], optional = true }
+
+[output]
+id = "int"
+status = "text"
+priority = "text"
+
+[effects]
+read = ["users"]
+write = ["tickets"]
+
+[query.my_org]
+sql = "SELECT org_id FROM users WHERE id = :me"
+args = { me = "int" }
+returns = "scalar:int?"
+
+[query.insert_ticket]
+sql = """
+INSERT INTO tickets (org_id, customer_id, subject, body, status, priority, created_at, updated_at)
+VALUES (:org_id, :me, :subject, :body, 'open', :priority, :now, :now)
+"""
+args = { org_id = "int", me = "int", subject = "text", body = "text", priority = "text", now = "int" }
+returns = "id"
+
+[examples]
+fixtures = ["desk"]
+actor = { id = 4 }
+
+[[example]]
+name = "stores the trimmed ticket, open and with normal priority"
+now = 1800000000000
+input = { subject = "  Late parcel ", body = " Still not here. " }
+ok = { id = 5, status = "open", priority = "normal" }
+db = [{ sql = "SELECT COUNT(*) FROM tickets WHERE id = 5 AND org_id = 1 AND customer_id = 4 AND assignee_id IS NULL AND subject = 'Late parcel' AND body = 'Still not here.' AND created_at = 1800000000000 AND updated_at = 1800000000000", is = 1 }]
+
+[[example]]
+name = "rejects a blank subject"
+input = { subject = "   ", body = "Text" }
+err = "invalid"
+
+[[example]]
+name = "rejects an unknown priority"
+input = { subject = "Text", body = "Text", priority = "asap" }
+err = "invalid"
+
+[[example]]
+name = "an agent cannot write a ticket"
+actor = { id = 2, role = "agent" }
+input = { subject = "Text", body = "Text" }
+err = "forbidden"

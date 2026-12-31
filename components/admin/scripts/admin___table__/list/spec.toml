@@ -1,0 +1,48 @@
+kind = "page"
+route = "GET /admin/__table__"
+actor = "role:admin"
+title = "__table__"
+layout = "main"
+doc = "Every row of `__table__`, newest first, fifty to a page: all of them, or those whose `__search__` holds a text."
+
+[input]
+before = { type = "int", min = 1, optional = true }
+q = { type = "text", max = 100, trim = true, optional = true }
+
+[output]
+rows = "rows:page"
+older = "int?"
+q = "text"
+
+[effects]
+read = ["__table__"]
+
+# One more row than a page shows: its presence says there is an older page. The rows are
+# walked through the primary key, newest first; a search looks at them in that order.
+[query.page]
+sql = """
+SELECT id,
+  __column__,
+  id AS row_id
+FROM __table__ WHERE id < :before AND (:q = '' OR __search__ LIKE :pattern ESCAPE '!') ORDER BY id DESC LIMIT 51"""
+args = { before = "int", q = "text", pattern = "text" }
+returns = "many"
+
+[[example]]
+name = "an empty table says so"
+input = {}
+ok = { rows = 0, q = "" }
+absent = ["older"]
+html_contains = ["No rows.", "action=\"/admin/__table__\""]
+
+[[example]]
+name = "a search that finds nothing says so"
+input = { q = " nothing like this " }
+ok = { rows = 0, q = "nothing like this" }
+html_contains = ["No rows hold", "nothing like this"]
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = {}
+err = "forbidden"

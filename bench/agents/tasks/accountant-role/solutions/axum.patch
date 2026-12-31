@@ -1,0 +1,151 @@
+diff --git a/src/auth.rs b/src/auth.rs
+index f5bd578..6be9a14 100644
+--- a/src/auth.rs
++++ b/src/auth.rs
+@@ -2,22 +2,24 @@ use crate::error::AppError;
+ use axum::extract::FromRequestParts;
+ use axum::http::request::Parts;
+ 
+-/// The signed-in user, read from `x-kumi-actor: <user id>:user`.
++/// The signed-in caller, read from `x-kumi-actor: <user id>:<role>`.
++/// A user works with their own invoices; an accountant reads everyone's and changes nothing.
+ pub struct Actor {
+     pub id: i64,
++    pub accountant: bool,
+ }
+ 
+ impl<S: Send + Sync> FromRequestParts<S> for Actor {
+     type Rejection = AppError;
+ 
+     async fn from_request_parts(parts: &mut Parts, _: &S) -> Result<Self, Self::Rejection> {
+-        parts
+-            .headers
+-            .get("x-kumi-actor")
+-            .and_then(|v| v.to_str().ok())
+-            .and_then(|v| v.split_once(':'))
+-            .and_then(|(id, _role)| id.parse().ok())
+-            .map(|id| Actor { id })
+-            .ok_or(AppError::Unauthorized)
++        let (id, role) = parts.headers.get("x-kumi-actor").and_then(|v| v.to_str().ok()).and_then(|v| v.split_once(':')).ok_or(AppError::Unauthorized)?;
++        let id = id.parse().map_err(|_| AppError::Unauthorized)?;
++        // Any role but the two known ones is nobody.
++        match role {
++            "user" => Ok(Actor { id, accountant: false }),
++            "accountant" => Ok(Actor { id, accountant: true }),
++            _ => Err(AppError::Unauthorized),
++        }
+     }
+ }
+diff --git a/src/error.rs b/src/error.rs
+index 2a7f5c5..b513416 100644
+--- a/src/error.rs
++++ b/src/error.rs
+@@ -8,6 +8,7 @@ use serde::Serialize;
+ #[derive(Debug)]
+ pub enum AppError {
+     Unauthorized,
++    Forbidden,
+     NotFound,
+     Invalid(String),
+     Internal(String),
+@@ -23,6 +24,7 @@ impl IntoResponse for AppError {
+     fn into_response(self) -> Response {
+         let (status, error, message) = match &self {
+             AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized", "Sign in to continue."),
++            AppError::Forbidden => (StatusCode::FORBIDDEN, "forbidden", "Accountants cannot change invoices."),
+             AppError::NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
+             AppError::Invalid(what) => (StatusCode::UNPROCESSABLE_ENTITY, "invalid", what.as_str()),
+             AppError::Internal(what) => {
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..175f160 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -66,14 +66,15 @@ fn wants_html(headers: &HeaderMap) -> bool {
+ pub async fn show(State(db): State<Db>, actor: Actor, AppPath(id): AppPath<i64>, headers: HeaderMap) -> Result<Response, AppError> {
+     let page = db
+         .read(move |conn| {
++            // An accountant reads every user's invoices (their own id owns none: ?3 opens the filter).
+             let invoice = conn
+                 .prepare_cached(
+                     "SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, \
+                      customers.name, customers.email \
+                      FROM invoices JOIN customers ON customers.id = invoices.customer_id \
+-                     WHERE invoices.id = ?1 AND invoices.owner_id = ?2",
++                     WHERE invoices.id = ?1 AND (?3 OR invoices.owner_id = ?2)",
+                 )?
+-                .query_row((id, actor.id), |r| {
++                .query_row((id, actor.id, actor.accountant), |r| {
+                     Ok(Invoice {
+                         id: r.get(0)?,
+                         status: r.get(1)?,
+@@ -127,15 +128,27 @@ pub async fn list(State(db): State<Db>, actor: Actor, AppQuery(params): AppQuery
+     }
+     let invoices = db
+         .read(move |conn| {
+-            conn.prepare_cached(
+-                "SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name \
+-                 FROM invoices JOIN customers ON customers.id = invoices.customer_id \
+-                 WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2",
+-            )?
+-            .query_map((actor.id, limit), |r| {
++            let listed = |r: &rusqlite::Row| {
+                 Ok(ListedInvoice { id: r.get(0)?, status: r.get(1)?, total: r.get(2)?, created_ms: r.get(3)?, customer_name: r.get(4)? })
+-            })?
+-            .collect::<rusqlite::Result<Vec<_>>>()
++            };
++            if actor.accountant {
++                // An accountant reads every user's invoices.
++                conn.prepare_cached(
++                    "SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name \
++                     FROM invoices JOIN customers ON customers.id = invoices.customer_id \
++                     ORDER BY invoices.id DESC LIMIT ?1",
++                )?
++                .query_map([limit], listed)?
++                .collect::<rusqlite::Result<Vec<_>>>()
++            } else {
++                conn.prepare_cached(
++                    "SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name \
++                     FROM invoices JOIN customers ON customers.id = invoices.customer_id \
++                     WHERE invoices.owner_id = ?1 ORDER BY invoices.id DESC LIMIT ?2",
++                )?
++                .query_map((actor.id, limit), listed)?
++                .collect::<rusqlite::Result<Vec<_>>>()
++            }
+         })
+         .await?;
+     Ok(Json(InvoiceList { invoices }))
+@@ -161,6 +174,10 @@ pub async fn add_line(
+     AppPath(id): AppPath<i64>,
+     AppJson(line): AppJson<NewLine>,
+ ) -> Result<Json<AddedLine>, AppError> {
++    // An accountant reads and never writes.
++    if actor.accountant {
++        return Err(AppError::Forbidden);
++    }
+     let description = line.description.trim().to_string();
+     if !(1..=MAX_DESCRIPTION).contains(&description.chars().count()) {
+         return Err(AppError::Invalid(format!("description: must be 1 to {MAX_DESCRIPTION} characters")));
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..1eb447b 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -177,3 +177,19 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn an_accountant_reads_every_invoice_and_changes_none() {
++    let t = TestApp::new(TWO_USERS);
++    let as_role = |method: &str, path: &str, role: &str, body: Body| {
++        let request = Request::builder().method(method).uri(path).header("x-kumi-actor", format!("9:{role}")).header(header::CONTENT_TYPE, JSON).body(body).unwrap();
++        t.send(request)
++    };
++    assert_eq!(as_role("GET", "/invoices/2", "accountant", Body::empty()).await.0, StatusCode::OK);
++    let list: Value = serde_json::from_str(&as_role("GET", "/invoices", "accountant", Body::empty()).await.1).unwrap();
++    assert_eq!(list["invoices"].as_array().unwrap().iter().map(|i| i["id"].as_i64().unwrap()).collect::<Vec<_>>(), [3, 2, 1]);
++    let line = json!({"description": "Test", "quantity": 1, "unit_price": 100}).to_string();
++    assert_eq!(as_role("POST", "/invoices/1/lines", "accountant", Body::from(line)).await.0, StatusCode::FORBIDDEN);
++    assert_eq!(as_role("GET", "/invoices", "admin", Body::empty()).await.0, StatusCode::UNAUTHORIZED);
++    assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
++}

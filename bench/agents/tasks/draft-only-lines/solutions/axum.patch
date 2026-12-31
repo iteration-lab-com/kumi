@@ -1,0 +1,99 @@
+diff --git a/src/error.rs b/src/error.rs
+index 2a7f5c5..110b85d 100644
+--- a/src/error.rs
++++ b/src/error.rs
+@@ -10,6 +10,8 @@ pub enum AppError {
+     Unauthorized,
+     NotFound,
+     Invalid(String),
++    /// A request that is understood and refused for the state things are in: its code and its message.
++    Conflict(&'static str, &'static str),
+     Internal(String),
+ }
+ 
+@@ -25,6 +27,7 @@ impl IntoResponse for AppError {
+             AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized", "Sign in to continue."),
+             AppError::NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
+             AppError::Invalid(what) => (StatusCode::UNPROCESSABLE_ENTITY, "invalid", what.as_str()),
++            AppError::Conflict(code, message) => (StatusCode::CONFLICT, *code, *message),
+             AppError::Internal(what) => {
+                 eprintln!("error: {what}");
+                 (StatusCode::INTERNAL_SERVER_ERROR, "internal", "Something went wrong on our side.")
+diff --git a/src/invoices.rs b/src/invoices.rs
+index 6d98519..f31d55f 100644
+--- a/src/invoices.rs
++++ b/src/invoices.rs
+@@ -173,11 +173,14 @@ pub async fn add_line(
+     }
+     db.write(move |conn| {
+         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+-        let found: Option<i64> = tx
+-            .prepare_cached("SELECT id FROM invoices WHERE id = ?1 AND owner_id = ?2")?
+-            .query_row((id, actor.id), |r| r.get(0))
++        let found: Option<(i64, String)> = tx
++            .prepare_cached("SELECT id, status FROM invoices WHERE id = ?1 AND owner_id = ?2")?
++            .query_row((id, actor.id), |r| Ok((r.get(0)?, r.get(1)?)))
+             .optional()?;
+-        let Some(id) = found else { return Ok(None) };
++        let Some((id, status)) = found else { return Ok(Err(AppError::NotFound)) };
++        if status != "draft" {
++            return Ok(Err(AppError::Conflict("not_a_draft", "Only a draft takes new lines.")));
++        }
+         let line_id = tx
+             .prepare_cached("INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES (?1, ?2, ?3, ?4)")?
+             .insert((id, &description, line.quantity, line.unit_price))?;
+@@ -188,9 +191,8 @@ pub async fn add_line(
+             )?
+             .query_row([id], |r| r.get(0))?;
+         tx.commit()?;
+-        Ok(Some(AddedLine { id, line_id, total }))
++        Ok(Ok(AddedLine { id, line_id, total }))
+     })
+     .await?
+     .map(Json)
+-    .ok_or(AppError::NotFound)
+ }
+diff --git a/tests/api.rs b/tests/api.rs
+index b426462..b090fa3 100644
+--- a/tests/api.rs
++++ b/tests/api.rs
+@@ -13,7 +13,7 @@ const TWO_USERS: &str = "
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind <Ltd>', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
+ INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES
+-  (1, 7, 1, 'sent', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
++  (1, 7, 1, 'draft', 153450, 1790000001000), (2, 8, 2, 'draft', 500, 1790000002000), (3, 7, 1, 'draft', 0, 1790000003000);
+ INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES
+   (5, 1, 'Design', 2, 15000), (6, 1, 'Build', 1, 123450), (7, 2, 'Hosting', 1, 500);
+ ";
+@@ -79,7 +79,7 @@ async fn invoice_json_has_the_invoice_the_customer_and_the_lines_with_amounts()
+     assert_eq!(status, StatusCode::OK);
+     assert_eq!(
+         body,
+-        r#"{"invoice":{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}"#
++        r#"{"invoice":{"id":1,"status":"draft","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>","customer_email":"n@example.com"},"lines":[{"id":5,"description":"Design","quantity":2,"unit_price":15000,"amount":30000},{"id":6,"description":"Build","quantity":1,"unit_price":123450,"amount":123450}]}"#
+     );
+ }
+ 
+@@ -116,7 +116,7 @@ async fn the_list_returns_only_the_callers_invoices_newest_first() {
+     assert_eq!(status, StatusCode::OK);
+     assert_eq!(
+         body,
+-        r#"{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"sent","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}"#
++        r#"{"invoices":[{"id":3,"status":"draft","total":0,"created_ms":1790000003000,"customer_name":"Northwind <Ltd>"},{"id":1,"status":"draft","total":153450,"created_ms":1790000001000,"customer_name":"Northwind <Ltd>"}]}"#
+     );
+ }
+ 
+@@ -177,3 +177,12 @@ async fn a_failure_after_the_insert_leaves_no_line_and_the_old_total() {
+     assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
+     assert_eq!(t.value("SELECT total FROM invoices WHERE id = 1"), 153450);
+ }
++
++#[tokio::test]
++async fn an_invoice_that_is_not_a_draft_takes_no_line() {
++    let t = TestApp::new(&format!("{TWO_USERS} UPDATE invoices SET status = 'sent' WHERE id = 1;"));
++    let (status, body) = t.add_line(1, 7, json!({"description": "Test", "quantity": 1, "unit_price": 100})).await;
++    assert_eq!(status, StatusCode::CONFLICT);
++    assert_eq!(body["error"], "not_a_draft");
++    assert_eq!(t.value("SELECT COUNT(*) FROM lines"), 3);
++}

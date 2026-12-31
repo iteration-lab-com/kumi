@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="332" viewBox="0 0 404 332" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>The edit loop</title>
+<desc>Edit, then check: Kumi 9 ms, axum 331 ms, Express (Node) 269 ms, Hono (Bun) 148 ms. Edit, then all tests pass: Kumi 21 ms, Kumi, quick: interpreter + type check, not the verdict 13.6 ms (first answer 12.7 ms), axum 1.19 s, Express (Node) 247 ms, Hono (Bun) 27 ms.</desc>
+<rect width="404" height="332" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">The edit loop</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Lower is better. Each group has its own scale.</text>
+<text x="16" y="80" font-size="12.5" fill="#f0f6fc" font-weight="600">Edit, then check</text>
+<text x="106" y="101.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M116,91.5H117.09A1.09,1.09 0 0 1 118.18,92.59V102.41A1.09,1.09 0 0 1 117.09,103.5H116Z" fill="#3987e5"/>
+<line x1="118.18" y1="97.5" x2="128.13" y2="97.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="118.18" y1="94.5" x2="118.18" y2="100.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="128.13" y1="94.5" x2="128.13" y2="100.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="134.13" y="101.8" font-size="12.5" fill="#f0f6fc">9 ms</text>
+<text x="106" y="120.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M116,110.5H193.3A3,3 0 0 1 196.3,113.5V119.5A3,3 0 0 1 193.3,122.5H116Z" fill="#d95926"/>
+<line x1="193.14" y1="116.5" x2="206" y2="116.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="193.14" y1="113.5" x2="193.14" y2="119.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="206" y1="113.5" x2="206" y2="119.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="212" y="120.8" font-size="12.5" fill="#f0f6fc">331 ms</text>
+<text x="106" y="139.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M116,129.5H178.26A3,3 0 0 1 181.26,132.5V138.5A3,3 0 0 1 178.26,141.5H116Z" fill="#199e70"/>
+<line x1="180.04" y1="135.5" x2="182.47" y2="135.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="180.04" y1="132.5" x2="180.04" y2="138.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="182.47" y1="132.5" x2="182.47" y2="138.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="188.47" y="139.8" font-size="12.5" fill="#f0f6fc">269 ms</text>
+<text x="106" y="158.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M116,148.5H148.9A3,3 0 0 1 151.9,151.5V157.5A3,3 0 0 1 148.9,160.5H116Z" fill="#c98500"/>
+<line x1="150.45" y1="154.5" x2="153.36" y2="154.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="150.45" y1="151.5" x2="150.45" y2="157.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="153.36" y1="151.5" x2="153.36" y2="157.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="159.36" y="158.8" font-size="12.5" fill="#f0f6fc">148 ms</text>
+<line x1="116" y1="88" x2="116" y2="164" stroke="#656c76" stroke-width="1"/>
+<text x="16" y="186" font-size="12.5" fill="#f0f6fc" font-weight="600">Edit, then all tests pass</text>
+<text x="106" y="207.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M116,197.5H116.77A0.77,0.77 0 0 1 117.55,198.27V208.73A0.77,0.77 0 0 1 116.77,209.5H116Z" fill="#3987e5"/>
+<line x1="117.55" y1="203.5" x2="117.77" y2="203.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="117.55" y1="200.5" x2="117.55" y2="206.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="117.77" y1="200.5" x2="117.77" y2="206.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="123.77" y="207.8" font-size="12.5" fill="#f0f6fc">21 ms</text>
+<text x="122" y="226" font-size="11.5" fill="#9198a1">Kumi, quick: interpreter + type check, not the verdict</text>
+<path d="M116,231.5H116.5A0.5,0.5 0 0 1 117,232V243A0.5,0.5 0 0 1 116.5,243.5H116Z" fill="#3987e5" fill-opacity="0.55"/>
+<line x1="117" y1="237.5" x2="117.33" y2="237.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="117" y1="234.5" x2="117" y2="240.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="117.33" y1="234.5" x2="117.33" y2="240.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="123.33" y="241.8" font-size="12.5" fill="#f0f6fc">13.6 ms (first answer 12.7 ms)</text>
+<text x="106" y="260.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M116,250.5H200.5A3,3 0 0 1 203.5,253.5V259.5A3,3 0 0 1 200.5,262.5H116Z" fill="#d95926"/>
+<line x1="196.28" y1="256.5" x2="206" y2="256.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="196.28" y1="253.5" x2="196.28" y2="259.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="206" y1="253.5" x2="206" y2="259.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="212" y="260.8" font-size="12.5" fill="#f0f6fc">1.19 s</text>
+<text x="106" y="279.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<path d="M116,269.5H131.19A3,3 0 0 1 134.19,272.5V278.5A3,3 0 0 1 131.19,281.5H116Z" fill="#199e70"/>
+<line x1="133.9" y1="275.5" x2="135.22" y2="275.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="133.9" y1="272.5" x2="133.9" y2="278.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="135.22" y1="272.5" x2="135.22" y2="278.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="141.22" y="279.8" font-size="12.5" fill="#f0f6fc">247 ms</text>
+<text x="106" y="298.8" font-size="12.5" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<path d="M116,288.5H116.99A0.99,0.99 0 0 1 117.99,289.49V299.51A0.99,0.99 0 0 1 116.99,300.5H116Z" fill="#c98500"/>
+<line x1="117.99" y1="294.5" x2="118.06" y2="294.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="117.99" y1="291.5" x2="117.99" y2="297.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="118.06" y1="291.5" x2="118.06" y2="297.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<text x="124.06" y="298.8" font-size="12.5" fill="#f0f6fc">27 ms</text>
+<line x1="116" y1="194" x2="116" y2="304" stroke="#656c76" stroke-width="1"/>
+</svg>

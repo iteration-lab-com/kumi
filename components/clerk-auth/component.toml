@@ -1,0 +1,12 @@
+name = "clerk-auth"
+version = 1
+summary = "Clerk authentication and organization sync: RS256/JWKS JWT exchange into Kumi sessions, plus a signed webhook that keeps users, organizations and memberships in sync."
+format = 1
+databases = ["sqlite", "postgres"]
+next = [
+  "Set CLERK_ISSUER and CLERK_JWKS_JSON (and optionally CLERK_AUDIENCE and CLERK_AZP) in the server's environment from your Clerk instance's /.well-known/jwks.json endpoint.",
+  "In Clerk, add a webhook endpoint at <your address>/webhooks/clerk for user.created, user.updated, user.deleted, organizationMembership.created and organizationMembership.deleted; set its signing secret as CLERK_WEBHOOK_SECRET.",
+]
+
+[settings]
+CLERK_WEBHOOK_SECRET = "The signing secret of the Clerk webhook endpoint. Every request to /webhooks/clerk is checked with it; never sent anywhere."

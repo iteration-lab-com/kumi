@@ -1,0 +1,11 @@
+<%- include("header", { title: "Ticket" }) -%>
+<h1>Ticket #<%= ticket.id %>: <%= ticket.subject %></h1>
+<p><span class="status"><%= ticket.status %></span> <span class="priority"><%= ticket.priority %></span></p>
+<p>From <%= ticket.customer_name %>, <%= ticket.assignee_name ? `assigned to ${ticket.assignee_name}` : "not assigned" %></p>
+<p><%= ticket.body %></p>
+<ul>
+<% for (const reply of replies) { -%>
+<li><b><%= reply.author_name %></b><% if (reply.internal) { %> <i>internal note</i><% } %>: <%= reply.body %></li>
+<% } -%>
+</ul>
+<%- include("footer") -%>

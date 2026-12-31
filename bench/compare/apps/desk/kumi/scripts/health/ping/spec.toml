@@ -1,0 +1,12 @@
+kind = "page"
+route = "GET /ping"
+actor = "public"
+title = "ok"
+doc = "Health check."
+
+[output]
+ok = "bool"
+
+[[example]]
+name = "answers ok"
+ok = { ok = true }

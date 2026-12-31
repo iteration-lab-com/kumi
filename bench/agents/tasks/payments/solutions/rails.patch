@@ -1,0 +1,113 @@
+diff --git a/app/controllers/payments_controller.rb b/app/controllers/payments_controller.rb
+new file mode 100644
+index 0000000..2e4f95c
+--- /dev/null
++++ b/app/controllers/payments_controller.rb
+@@ -0,0 +1,27 @@
++class PaymentsController < ApplicationController
++  def create
++    amount = params[:amount]
++    raise ActionController::BadRequest, "amount: must be a number of at least 1" unless amount.is_a?(Integer) && amount >= 1
++
++    # One transaction (on SQLite: BEGIN IMMEDIATE), so that nobody else pays between reading what
++    # has been paid and recording this payment.
++    refusal = payment = paid = invoice = nil
++    Invoice.transaction do
++      invoice = Invoice.owned_by(actor_id).find(params[:invoice_id])
++      if invoice.status != "sent"
++        refusal = [ "not_payable", "Only a sent invoice takes payments." ]
++        next
++      end
++      paid = invoice.payments.sum(:amount) + amount
++      if paid > invoice.total
++        refusal = [ "overpaid", "That is more than is left to pay." ]
++        next
++      end
++      payment = invoice.payments.create!(amount: amount, created_ms: (Time.now.to_f * 1000).to_i)
++      invoice.update!(status: "paid") if paid == invoice.total
++    end
++    return render(json: { error: refusal[0], message: refusal[1] }, status: :conflict) if refusal
++
++    render json: { id: invoice.id, payment_id: payment.id, paid: paid, status: invoice.status }
++  end
++end
+diff --git a/app/models/invoice.rb b/app/models/invoice.rb
+index 437badf..27167a5 100644
+--- a/app/models/invoice.rb
++++ b/app/models/invoice.rb
+@@ -2,6 +2,7 @@ class Invoice < ApplicationRecord
+   belongs_to :owner, class_name: "User"
+   belongs_to :customer
+   has_many :lines
++  has_many :payments
+ 
+   scope :owned_by, ->(user_id) { where(owner_id: user_id) }
+   scope :with_customer, -> { joins(:customer).select("invoices.*", "customers.name AS customer_name", "customers.email AS customer_email") }
+diff --git a/app/models/payment.rb b/app/models/payment.rb
+new file mode 100644
+index 0000000..cfd8a4f
+--- /dev/null
++++ b/app/models/payment.rb
+@@ -0,0 +1,3 @@
++class Payment < ApplicationRecord
++  belongs_to :invoice
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index 602c90b..b39e249 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :invoices, only: %i[ index show ] do
+     resources :lines, only: :create
++    resources :payments, only: :create
+   end
+ end
+diff --git a/db/migrate/20261204000000_create_payments.rb b/db/migrate/20261204000000_create_payments.rb
+new file mode 100644
+index 0000000..870c33f
+--- /dev/null
++++ b/db/migrate/20261204000000_create_payments.rb
+@@ -0,0 +1,9 @@
++class CreatePayments < ActiveRecord::Migration[8.1]
++  def change
++    create_table :payments do |t|
++      t.references :invoice, null: false, foreign_key: true
++      t.integer :amount, null: false
++      t.integer :created_ms, null: false
++    end
++  end
++end
+diff --git a/db/schema.rb b/db/schema.rb
+index f1d663c..bee912b 100644
+--- a/db/schema.rb
++++ b/db/schema.rb
+@@ -10,7 +10,7 @@
+ #
+ # It's strongly recommended that you check this file into your version control system.
+ 
+-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
++ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
+   create_table "customers", force: :cascade do |t|
+     t.integer "owner_id", null: false
+     t.string "name", null: false
+@@ -35,6 +35,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
+     t.index ["invoice_id"], name: "index_lines_on_invoice_id"
+   end
+ 
++  create_table "payments", force: :cascade do |t|
++    t.integer "invoice_id", null: false
++    t.integer "amount", null: false
++    t.integer "created_ms", null: false
++    t.index ["invoice_id"], name: "index_payments_on_invoice_id"
++  end
++
+   create_table "users", force: :cascade do |t|
+     t.string "email", null: false
+     t.string "name", null: false
+@@ -45,4 +52,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
+   add_foreign_key "invoices", "customers"
+   add_foreign_key "invoices", "users", column: "owner_id"
+   add_foreign_key "lines", "invoices"
++  add_foreign_key "payments", "invoices"
+ end

@@ -1,0 +1,176 @@
+kind = "action"
+route = "POST /oauth/finish/github"
+actor = "public"
+doc = "Finish a sign-in with GitHub: exchange the code for an access token, ask GitHub's API who it belongs to and for their confirmed primary address, and sign in as the user that account is tied to."
+# Each call may ask GitHub three times. A browser finishes once.
+limit = "20/minute per address"
+
+[input]
+code = { type = "text", min = 1, max = 2000, secret = true }
+state = { type = "text", min = 1, max = 100, secret = true }
+browser = { type = "text", min = 32, max = 64, secret = true }
+
+[output]
+user_id = "int"
+
+[errors]
+invalid_state = { status = 400, message = "This sign-in was not begun in this browser, or it took too long. Begin again." }
+provider_unavailable = { status = 424, message = "GitHub did not answer. Try again in a moment." }
+provider_refused = { status = 424, message = "GitHub did not confirm this sign-in. Begin again." }
+email_not_verified = { status = 422, message = "GitHub has not confirmed the e-mail address of that account, so it cannot be tied to an account here." }
+no_account = { status = 404, message = "No account here has that e-mail address confirmed. Sign up first, or confirm your address here." }
+already_linked = { status = 409, message = "That GitHub account is tied to another account here." }
+
+[effects]
+read = ["users"]
+write = ["oauth_states", "oauth_identities"]
+session = true
+env = ["OAUTH_SITE", "GITHUB_CLIENT_ID"]
+http = [{ host = "github.com", secret = "GITHUB_CLIENT_SECRET", field = "client_secret", headers = ["accept"], answer = { status = 200, body = '{"access_token":"gho_test","token_type":"bearer"}' } }, { host = "api.github.com", bearer = true, headers = ["accept"], answer = { status = 200, body = '{"id":4711,"login":"ada","0":{"email":"Ada@Example.com","primary":true,"verified":true}}' } }]
+
+# The sign-in this browser began, if it is still open: by the state's hash, for this provider.
+[query.begun]
+sql = "SELECT id, verifier, browser_hash, user_id FROM oauth_states WHERE state_hash = :state_hash AND provider = 'github' AND used_ms IS NULL AND expires_ms > :now"
+args = { state_hash = "text", now = "int" }
+returns = "one?"
+
+[query.used]
+sql = "UPDATE oauth_states SET used_ms = :now WHERE id = :id"
+args = { now = "int", id = "int" }
+returns = "exec"
+
+[query.identity]
+sql = "SELECT user_id FROM oauth_identities WHERE provider = 'github' AND subject = :subject"
+args = { subject = "text" }
+returns = "scalar:int?"
+
+[query.user]
+sql = "SELECT id, role FROM users WHERE id = :id"
+args = { id = "int" }
+returns = "one?"
+
+# Tying by address needs both sides: the provider says the address is confirmed there, and
+# it is confirmed here. An account someone made here with an address they never confirmed
+# is not handed to whoever owns that address elsewhere, nor the other way round.
+[query.confirmed_user]
+sql = "SELECT id, role FROM users WHERE email = :email AND verified_ms IS NOT NULL"
+args = { email = "text" }
+returns = "one?"
+
+[query.tie]
+sql = "INSERT INTO oauth_identities (user_id, provider, subject, email, created_ms) VALUES (:user_id, 'github', :subject, :email, :now)"
+args = { user_id = "int", subject = "text", email = "text", now = "int" }
+returns = "exec"
+
+# The stand-in answer of api.github.com above is one object that reads as both of its answers
+# (who the token belongs to, and their addresses by position): a host has one stand-in, and
+# this script asks that host two things. The examples below give each request its own.
+
+[[example]]
+name = "signs in a user whose address is confirmed on both sides, and ties the account to them"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"gho_1"}' }, { status = 200, body = '{"id":4711,"login":"ada"}' }, { status = 200, body = '[{"email":"other@example.com","primary":false,"verified":true},{"email":"Ada@Example.com","primary":true,"verified":true}]' }]
+ok = { user_id = 7 }
+session = "signed_in"
+http_sent = 3
+http_contains = ["POST https://github.com/login/oauth/access_token", "code=the-code", "code_verifier=the-verifier", "GET https://api.github.com/user", "authorization: Bearer gho_1", "GET https://api.github.com/user/emails"]
+db = [
+  { sql = "SELECT provider || ' ' || subject || ' ' || email FROM oauth_identities WHERE user_id = 7", is = "github 4711 ada@example.com" },
+  { sql = "SELECT used_ms FROM oauth_states WHERE id = 1", is = 1800000000000 },
+]
+
+[[example]]
+name = "an account that was tied before signs in by GitHub's id, and its addresses are not asked for"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL); INSERT INTO oauth_identities (user_id, provider, subject, email, created_ms) VALUES (7, 'github', '4711', 'old@example.com', 0);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"gho_1"}' }, { status = 200, body = '{"id":4711,"login":"ada"}' }, { status = 200, body = '[]' }]
+ok = { user_id = 7 }
+session = "signed_in"
+
+[[example]]
+name = "a primary address GitHub has not confirmed ties nothing"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"gho_1"}' }, { status = 200, body = '{"id":4711,"login":"ada"}' }, { status = 200, body = '[{"email":"ada@example.com","primary":true,"verified":false},{"email":"ada@example.com","primary":false,"verified":true}]' }]
+err = "email_not_verified"
+session = "unchanged"
+
+[[example]]
+name = "an address nobody confirmed here ties nothing"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', NULL); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"gho_1"}' }, { status = 200, body = '{"id":4711,"login":"ada"}' }, { status = 200, body = '[{"email":"ada@example.com","primary":true,"verified":true}]' }]
+err = "no_account"
+session = "unchanged"
+
+[[example]]
+name = "a signed-in user ties the account to themselves"
+actor = { id = 7 }
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 7, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"gho_1"}' }, { status = 200, body = '{"id":4711,"login":"ada"}' }, { status = 200, body = '[{"email":"work@elsewhere.example","primary":true,"verified":false}]' }]
+ok = { user_id = 7 }
+db = [{ sql = "SELECT subject FROM oauth_identities WHERE user_id = 7", is = "4711" }]
+
+[[example]]
+name = "but not an account that is someone else's here"
+actor = { id = 7 }
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 7, 0, 1900000000000, NULL); INSERT INTO oauth_identities (user_id, provider, subject, email, created_ms) VALUES (8, 'github', '4711', 'grace@example.com', 0);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"gho_1"}' }, { status = 200, body = '{"id":4711,"login":"ada"}' }, { status = 200, body = '[{"email":"ada@example.com","primary":true,"verified":true}]' }]
+err = "already_linked"
+db = [{ sql = "SELECT user_id FROM oauth_identities", is = 8 }]
+
+[[example]]
+name = "another browser cannot finish a sign-in it did not begin, and GitHub is not asked"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "ffffffffffffffffffffffffffffffff" }
+now = 1800000000000
+err = "invalid_state"
+http_sent = 0
+
+[[example]]
+name = "a state this server never gave out asks GitHub nothing"
+anonymous = true
+input = { code = "the-code", state = "ffffffffffffffffffffffffffffffff", browser = "0123456789abcdef0123456789abcdef" }
+err = "invalid_state"
+http_sent = 0
+
+[[example]]
+name = "GitHub does not answer"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 0 }]
+err = "provider_unavailable"
+
+[[example]]
+name = "GitHub refuses the code (it answers 200 with an error)"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"error":"bad_verification_code"}' }]
+err = "provider_refused"
+
+[[example]]
+name = "GitHub does not say who the token belongs to"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role, verified_ms) VALUES (7, 'ada@example.com', 'Ada', 'user', 5); INSERT INTO oauth_states (id, provider, state_hash, verifier, browser_hash, user_id, created_ms, expires_ms, used_ms) VALUES (1, 'github', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 'the-verifier', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', NULL, 0, 1900000000000, NULL);"
+input = { code = "the-code", state = "0123456789abcdef0123456789abcdef", browser = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+http = [{ status = 200, body = '{"access_token":"gho_1"}' }, { status = 401, body = '{"message":"Bad credentials"}' }]
+err = "provider_refused"

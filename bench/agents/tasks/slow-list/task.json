@@ -1,0 +1,7 @@
+{
+  "app": "invoice",
+  "title": "The list is slow for the biggest account",
+  "kind": "performance",
+  "difficulty": "hard",
+  "reveals": "A performance problem with a number to meet: the list sorts by creation time, no index serves that order, and an account with four million invoices waits about half a second. The same query is planted in each stack. The fix has to reach the running database, and the lazy fix (sort by id instead) changes what the endpoint returns, which the checks notice. Shows whether the agent measures, and whether the stack makes the missing index visible."
+}

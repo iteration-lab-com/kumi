@@ -1,0 +1,55 @@
+diff --git a/app/controllers/invoices_controller.rb b/app/controllers/invoices_controller.rb
+index 500886b..1e04f17 100644
+--- a/app/controllers/invoices_controller.rb
++++ b/app/controllers/invoices_controller.rb
+@@ -9,6 +9,15 @@ class InvoicesController < ApplicationController
+     } }
+   end
+ 
++  def create
++    customer_id = params[:customer_id]
++    raise ActionController::BadRequest, "customer_id: must be a number" unless customer_id.is_a?(Integer)
++
++    customer = Customer.where(owner_id: actor_id).find(customer_id)
++    invoice = Invoice.create!(owner_id: actor_id, customer: customer, status: "draft", total: 0, created_ms: (Time.now.to_f * 1000).to_i)
++    render json: { id: invoice.id, status: invoice.status, total: invoice.total, created_ms: invoice.created_ms }
++  end
++
+   def show
+     @invoice = Invoice.owned_by(actor_id).with_customer.find(params[:id])
+     @lines = @invoice.lines.with_amount.order(:id)
+diff --git a/config/routes.rb b/config/routes.rb
+index 602c90b..128a3c3 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,7 +1,7 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
+-  resources :invoices, only: %i[ index show ] do
++  resources :invoices, only: %i[ index show create ] do
+     resources :lines, only: :create
+   end
+ end
+diff --git a/test/controllers/invoices_controller_test.rb b/test/controllers/invoices_controller_test.rb
+index 6700573..cae6647 100644
+--- a/test/controllers/invoices_controller_test.rb
++++ b/test/controllers/invoices_controller_test.rb
+@@ -63,4 +63,17 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
+     get invoices_path(limit: 1000), headers: as(users(:ada))
+     assert_response :unprocessable_content
+   end
++
++  test "creating an invoice needs a customer of the caller" do
++    post invoices_path, params: { customer_id: 1 }, as: :json, headers: as(users(:ada))
++    assert_response :ok
++    assert_equal [ "draft", 0 ], response.parsed_body.values_at("status", "total")
++    assert_equal %w[ id status total created_ms ], response.parsed_body.keys
++    assert_no_difference -> { Invoice.count } do
++      post invoices_path, params: { customer_id: 2 }, as: :json, headers: as(users(:ada))
++      assert_response :not_found
++      post invoices_path, params: { customer_id: "1" }, as: :json, headers: as(users(:ada))
++      assert_response :unprocessable_content
++    end
++  end
+ end

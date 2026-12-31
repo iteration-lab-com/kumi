@@ -1,0 +1,54 @@
+{
+  "name": "Rails",
+  "summary": "Rails 8.1 on Ruby 3.3, Puma 8 as `rails new` configures it (one process with 3 threads; one worker per hardware thread in the all-cores rows), Turbo Streams over Action Cable with Solid Cable, broadcast from a Solid Queue job, Active Record on SQLite, ERB",
+  "prepare": ["bundle cache --no-install > /dev/null 2>&1 || { rm -rf vendor/cache && bundle cache --no-install; }"],
+  "versions": {
+    "ruby": "ruby --version",
+    "yjit": "ruby -e 'puts defined?(RubyVM::YJIT) ? \"YJIT is available and Rails turns it on\" : \"this Ruby was built without YJIT\"' 2> /dev/null",
+    "jemalloc": "ls /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 2> /dev/null || echo 'not installed: the system allocator is used'",
+    "rails": "grep -m1 '^    rails (' Gemfile.lock",
+    "puma": "grep -m1 '^    puma (' Gemfile.lock",
+    "turbo-rails": "grep -m1 '^    turbo-rails (' Gemfile.lock",
+    "solid_cable": "grep -m1 '^    solid_cable (' Gemfile.lock",
+    "solid_queue": "grep -m1 '^    solid_queue (' Gemfile.lock",
+    "sqlite3 gem": "grep -m1 -o '^    sqlite3 ([0-9.]*' Gemfile.lock",
+    "sqlite": "bundle exec ruby -e 'require \"sqlite3\"; puts \"SQLite \" + SQLite3::SQLITE_VERSION'",
+    "bundler": "bundle --version"
+  },
+  "build_output": ["vendor/bundle", "tmp", "log", "storage", "public/assets"],
+  "deploy": [
+    "app", "bin", "config", "config.ru", "db", "public", "Gemfile", "Gemfile.lock", "Rakefile", ".bundle/config", "tmp/cache/bootsnap",
+    { "command": "./deploy-files.sh" }
+  ],
+  "edit": { "file": "app/models/task.rb", "marker": "bench-edit" },
+  "code": {
+    "files": [
+      "app/controllers/*.rb", "app/channels/application_cable/connection.rb", "app/models/user.rb", "app/models/board.rb", "app/models/task.rb",
+      "app/views/boards/*.erb", "app/views/tasks/*.erb", "app/views/layouts/application.html.erb", "app/assets/stylesheets/application.css",
+      "config/routes.rb", "db/migrate/*.rb",
+      "test/test_helper.rb", "test/controllers/*.rb", "test/channels/application_cable/*.rb", "test/fixtures/*.yml"
+    ],
+    "test_files": ["test/test_helper.rb", "test/controllers/*.rb", "test/channels/application_cable/*.rb", "test/fixtures/*.yml"]
+  },
+  "live": {
+    "transport": "websocket",
+    "path": "/cable",
+    "headers": { "Origin": "https://127.0.0.1:{port}", "Sec-WebSocket-Protocol": "actioncable-v1-json, actioncable-unsupported" },
+    "extract": { "stream": "signed-stream-name=\"([^\"]+)\"" },
+    "send": ["{\"command\":\"subscribe\",\"identifier\":\"{\\\"channel\\\":\\\"Turbo::StreamsChannel\\\",\\\"signed_stream_name\\\":\\\"{stream}\\\"}\"}"],
+    "script_bytes": { "page": "\"(/assets/[^\"]+\\.js)\"" }
+  },
+  "own_databases": ["storage/production_cable.sqlite3", "storage/production_queue.sqlite3", "storage/production_cache.sqlite3"],
+  "notes": {
+    "push": "`broadcasts_to :board` in the Task model: after the change is committed, a job renders the task's partial and broadcasts it as a Turbo Stream that replaces the task on every open page of the board. The update is the task's HTML inside Action Cable's JSON.",
+    "push_latency": "Two defaults wait before a push leaves, and both are kept. The broadcast is a job, and a Solid Queue worker looks for new jobs once a second (`polling_interval: 1` in the generated config/queue.yml). Solid Cable then looks for new messages every 0.1 seconds (`polling_interval: 0.1.seconds` in the generated config/cable.yml). So a change reaches the pages about half a second after it was made, on average, whatever the load.",
+    "idle": "Action Cable sends every open connection a ping every 3 seconds, and Solid Cable asks its database for new messages ten times a second.",
+    "databases": "Besides the app's database, `rails new` gives Solid Cable, Solid Queue and Solid Cache each a SQLite file of their own under storage/. They are kept as configured; every write to the queue and the cable goes to another file than the app's, so it does not wait for the app's writer.",
+    "processes": "`SOLID_QUEUE_IN_PUMA=1` runs the job supervisor inside Puma, as the generated config/puma.rb offers; it forks a dispatcher, a worker and a scheduler. The memory figures are the whole tree.",
+    "speed": "Measured on the Ruby 3.3 of the operating system, which is built without YJIT. Rails turns YJIT on by default where Ruby has it; with such a Ruby these figures would be better.",
+    "logging": "Rails in production writes several log lines for every request and every job (level `info`, to standard output). That is its default and it is on here.",
+    "script": "The page loads Turbo (with the Action Cable client inside it) through an import map. Turbo does far more than live updates.",
+    "all_cores": "`run-all-cores.sh` sets `WEB_CONCURRENCY=auto`: one Puma worker per processor, three threads each. A broadcast reaches the pages of every worker because Solid Cable carries it through its database.",
+    "code": "Counted: the files that were written or edited after `rails new`: controllers, the cable connection, models, the views, the stylesheet, config/routes.rb, the migration, and the tests with their fixtures and test_helper.rb. Not counted: the files `rails new` generated that nobody touched or that got one line changed (config/database.yml), db/schema.rb and Gemfile.lock."
+  }
+}

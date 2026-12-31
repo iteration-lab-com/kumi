@@ -1,0 +1,14 @@
+ada:
+  id: 1
+  name: Ada Archer
+  bio: Writes about maps & bridges.
+
+ben:
+  id: 2
+  name: Ben Brook
+  bio: Rides to work.
+
+cleo:
+  id: 3
+  name: Cleo Castell
+  bio: Draws plans.

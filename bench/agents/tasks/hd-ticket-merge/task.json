@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Merge a duplicate ticket",
+  "kind": "multi-feature",
+  "difficulty": "hard",
+  "reveals": "One change over two tickets and their replies, with a check on each: both visible, both open, not the same, both by one customer. Merging tickets of two customers shows one of them the other's replies.",
+  "additive": true
+}

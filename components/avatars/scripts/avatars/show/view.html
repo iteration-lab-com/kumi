@@ -1,0 +1,8 @@
+<h1>Your picture</h1>
+{% if picture %}<p>{% include "avatar.html" with picture %}</p>
+<form method="post" action="/account/avatar/remove"><button>Remove it</button></form>{% else %}<p>You have no picture yet.</p>{% end %}
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" enctype="multipart/form-data" action="/account/avatar">
+  <label>A picture (PNG, JPEG, GIF or WebP, at most one megabyte) <input type="file" name="picture" accept="image/png,image/jpeg,image/gif,image/webp" required></label>
+  <button>Use this picture</button>
+</form>

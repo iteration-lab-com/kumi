@@ -1,0 +1,33 @@
+diff --git a/app/controllers/tagged_tickets_controller.rb b/app/controllers/tagged_tickets_controller.rb
+new file mode 100644
+index 0000000..ed8f079
+--- /dev/null
++++ b/app/controllers/tagged_tickets_controller.rb
+@@ -0,0 +1,14 @@
++class TaggedTicketsController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def index
++    if params.key?(:status) && !params[:status].in?(Ticket::STATUSES)
++      raise ActionController::BadRequest, "status: must be one of #{Ticket::STATUSES.join(", ")}"
++    end
++
++    tag = Tag.find_by!(org_id: actor.org_id, name: params[:tag])
++    tickets = tag.tickets.includes(:customer, :assignee).order(id: :desc)
++    tickets = tickets.where(status: params[:status]) if params.key?(:status)
++    render json: { tag: tag.name, tickets: tickets.map(&:summary) }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..25dff0b 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,6 +1,8 @@
+ Rails.application.routes.draw do
+   get "ping", to: "ping#show"
+ 
++  get "tags/:tag/tickets", to: "tagged_tickets#index", constraints: { tag: %r{[^/]+} }
++
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
+   end

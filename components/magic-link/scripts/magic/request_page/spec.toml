@@ -1,0 +1,28 @@
+kind = "page"
+route = "GET /login/link"
+actor = "public"
+title = "Sign in by mail"
+layout = "main"
+doc = "The form that asks for a sign-in link by mail."
+
+[input]
+sent = { type = "bool", optional = true }
+
+[output]
+sent = "bool"
+
+[effects]
+
+[[example]]
+name = "shows the form"
+anonymous = true
+input = {}
+ok = { sent = false }
+html_contains = ["action=\"/login/link\"", "name=\"email\""]
+
+[[example]]
+name = "says the same after any address was sent"
+anonymous = true
+input = { sent = true }
+ok = { sent = true }
+html_contains = ["If that address has an account"]

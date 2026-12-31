@@ -1,0 +1,67 @@
+diff --git a/src/app.ts b/src/app.ts
+index dba336e..a2c37c6 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -3,6 +3,7 @@ import { Hono } from "hono";
+ import { HTTPException } from "hono/http-exception";
+ import { type Env, requireActor } from "./auth";
+ import { invalid, notFound } from "./errors";
++import { canned } from "./canned";
+ import { tickets } from "./tickets";
+ 
+ export function createApp(db: Database) {
+@@ -10,6 +11,7 @@ export function createApp(db: Database) {
+   app.get("/ping", (c) => c.json({ ok: true }));
+   app.use(requireActor(db));
+   app.route("/tickets", tickets(db));
++  app.route("/canned", canned(db));
+   app.notFound(notFound);
+   app.onError((error, c) => {
+     // A body that is not JSON: Hono's validator throws a 400. Answer it in this API's error shape.
+diff --git a/src/canned.ts b/src/canned.ts
+new file mode 100644
+index 0000000..48f71ad
+--- /dev/null
++++ b/src/canned.ts
+@@ -0,0 +1,41 @@
++import type { Database } from "bun:sqlite";
++import { Hono } from "hono";
++import { type Env, requireRole } from "./auth";
++import { validator } from "hono/validator";
++import { conflict, invalid } from "./errors";
++
++/** The trimmed text when it has 1 to `max` characters, else null. */
++function text(value: unknown, max: number): string | null {
++  const trimmed = typeof value === "string" ? value.trim() : "";
++  return trimmed !== "" && [...trimmed].length <= max ? trimmed : null;
++}
++
++/** The routes under /canned, on the given database. */
++export function canned(db: Database) {
++  const app = new Hono<Env>();
++  app.use(requireRole("agent", "admin"));
++
++  const insert = db.query<{ id: number }, [number, string, string]>(
++    "INSERT INTO canned_responses (org_id, title, body) VALUES (?1, ?2, ?3) ON CONFLICT (org_id, title) DO NOTHING RETURNING id",
++  );
++
++  app.post(
++    "/",
++    validator("json", (json: unknown, c) => {
++      const given = (typeof json === "object" && json !== null ? json : {}) as Record<string, unknown>;
++      const title = text(given.title, 80);
++      const body = text(given.body, 2000);
++      if (!title) return invalid(c, "title: must be 1 to 80 characters");
++      if (!body) return invalid(c, "body: must be 1 to 2000 characters");
++      return { title, body };
++    }),
++    (c) => {
++      const { title, body } = c.req.valid("json");
++      const created = insert.get(c.var.actor.org_id, title, body);
++      if (!created) return conflict(c, "title_taken", "There is a canned response with this title.");
++      return c.json({ id: created.id, title, body }, 201);
++    },
++  );
++
++  return app;
++}

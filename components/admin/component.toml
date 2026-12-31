@@ -1,0 +1,21 @@
+name = "admin"
+version = 1
+summary = "An admin screen for one table you name: its rows with paging and a search, a row with a form to edit it, and delete with a confirmation. For role admin."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "The screens are for role `admin`: change `actor` in the five specs if your admins have another role.",
+  "Read the scripts once: they were made from the table's columns as they are today. A column you add later is yours to add to them.",
+]
+links = [
+  { href = "/admin/__table__", label = "Admin: __table__", role = "admin" },
+]
+
+[parameters.table]
+kind = "table"
+about = "the table to make the screen for; it needs an integer primary key called id"
+
+[parameters.search]
+kind = "column"
+about = "a text column of that table, to search by"

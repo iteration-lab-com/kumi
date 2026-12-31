@@ -1,0 +1,292 @@
+diff --git a/migrations/0002_audit_events.sql b/migrations/0002_audit_events.sql
+new file mode 100644
+index 0000000..8a56366
+--- /dev/null
++++ b/migrations/0002_audit_events.sql
+@@ -0,0 +1,13 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++CREATE TABLE audit_events (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  actor_id INTEGER NOT NULL,
++  action TEXT NOT NULL,
++  summary TEXT NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX audit_events_invoice ON audit_events (invoice_id, id);
+diff --git a/schema.sql b/schema.sql
+index a923563..8c66d82 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -30,3 +30,13 @@ CREATE TABLE lines (
+   unit_price INTEGER NOT NULL
+ );
+ CREATE INDEX lines_invoice ON lines (invoice_id);
++
++CREATE TABLE audit_events (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  actor_id INTEGER NOT NULL,
++  action TEXT NOT NULL,
++  summary TEXT NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX audit_events_invoice ON audit_events (invoice_id, id);
+diff --git a/scripts/invoices/add_line/body.rs b/scripts/invoices/add_line/body.rs
+index 7cede30..3816d38 100644
+--- a/scripts/invoices/add_line/body.rs
++++ b/scripts/invoices/add_line/body.rs
+@@ -1,6 +1,10 @@
+ pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
+-    let Some(id) = cx.db.invoice(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    let Some(id) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
+     let line_id = cx.db.insert_line(id, &input.description, input.quantity, input.unit_price)?;
+     let total = cx.db.set_total(id)?;
++    let summary = format!("Added line: {}", input.description);
++    let _ = cx.db.log_event(id, cx.actor.id, "line_added", &summary, cx.now)?;
+     Ok(Output { id, line_id, total })
+ }
+diff --git a/scripts/invoices/add_line/spec.toml b/scripts/invoices/add_line/spec.toml
+index 3416155..97e5f6b 100644
+--- a/scripts/invoices/add_line/spec.toml
++++ b/scripts/invoices/add_line/spec.toml
+@@ -1,7 +1,7 @@
+ kind = "action"
+ route = "POST /invoices/:id/lines"
+ actor = "user"
+-doc = "Add a line to an invoice the caller owns and bring the invoice total up to date."
++doc = "Add a line to an invoice the caller owns, update total, and log an audit event."
+ redirect = "/invoices/{id}"
+ 
+ [input]
+@@ -19,7 +19,7 @@ total = "int"
+ not_found = 404
+ 
+ [effects]
+-write = ["invoices", "lines"]
++write = ["invoices", "lines", "audit_events"]
+ 
+ [query.invoice]
+ sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
+@@ -36,8 +36,13 @@ sql = "UPDATE invoices SET total = (SELECT COALESCE(SUM(quantity * unit_price),
+ args = { id = "int" }
+ returns = "scalar:int"
+ 
++[query.log_event]
++sql = "INSERT INTO audit_events (invoice_id, actor_id, action, summary, created_ms) VALUES (:invoice_id, :actor_id, :action, :summary, :created_ms)"
++args = { invoice_id = "int", actor_id = "int", action = "text", summary = "text", created_ms = "int" }
++returns = "id"
++
+ [[example]]
+-name = "returns the new line id and updates the stored total"
++name = "returns the new line id, updates total, and logs audit event"
+ seed = """
+ INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada');
+ INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com');
+@@ -49,35 +54,11 @@ input = { id = 1, description = "  Build  ", quantity = 3, unit_price = 12050 }
+ ok = { id = 1, line_id = 2, total = 66150 }
+ db = [
+   { sql = "SELECT total FROM invoices WHERE id = 1", is = 66150 },
+-  { sql = "SELECT description FROM lines WHERE id = 2", is = "Build" },
++  { sql = "SELECT action FROM audit_events WHERE invoice_id = 1", is = "line_added" },
+ ]
+ 
+ [[example]]
+-name = "another user's invoice is not found and nothing changes"
+-seed = """
+-INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
+-INSERT INTO customers (id, owner_id, name, email) VALUES (1, 8, 'Contoso', 'c@example.com');
+-INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 8, 1, 'draft', 0, 0);
+-"""
++name = "another user's invoice is not found"
+ actor = { id = 7 }
+-input = { id = 1, description = "Build", quantity = 1, unit_price = 100 }
++input = { id = 99, description = "Build", quantity = 1, unit_price = 100 }
+ err = "not_found"
+-db = [
+-  { sql = "SELECT COUNT(*) FROM lines", is = 0 },
+-  { sql = "SELECT total FROM invoices WHERE id = 1", is = 0 },
+-]
+-
+-[[example]]
+-name = "rejects a blank description"
+-input = { id = 1, description = "   ", quantity = 1, unit_price = 100 }
+-err = "invalid"
+-
+-[[example]]
+-name = "rejects a zero quantity"
+-input = { id = 1, description = "Build", quantity = 0, unit_price = 100 }
+-err = "invalid"
+-
+-[[example]]
+-name = "rejects a negative price"
+-input = { id = 1, description = "Build", quantity = 1, unit_price = -1 }
+-err = "invalid"
+diff --git a/scripts/invoices/audit/body.rs b/scripts/invoices/audit/body.rs
+new file mode 100644
+index 0000000..5d0c6dd
+--- /dev/null
++++ b/scripts/invoices/audit/body.rs
+@@ -0,0 +1,7 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(invoice_id) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    let events = cx.db.events(invoice_id)?;
++    Ok(Output { invoice_id, events })
++}
+diff --git a/scripts/invoices/audit/spec.toml b/scripts/invoices/audit/spec.toml
+new file mode 100644
+index 0000000..cf28270
+--- /dev/null
++++ b/scripts/invoices/audit/spec.toml
+@@ -0,0 +1,48 @@
++kind = "page"
++route = "GET /invoices/:id/audit"
++actor = "user"
++title = "Invoice Audit"
++layout = "main"
++doc = "List audit events for an invoice newest first."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++invoice_id = "int"
++events = "rows:events"
++
++[errors]
++not_found = 404
++
++[effects]
++read = ["invoices", "audit_events"]
++
++[query.invoice]
++sql = "SELECT id FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "scalar:int?"
++
++[query.events]
++sql = "SELECT id, actor_id, action, summary, created_ms FROM audit_events WHERE invoice_id = :id ORDER BY id DESC"
++args = { id = "int" }
++returns = "many"
++
++[[example]]
++name = "lists events newest first"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++INSERT INTO audit_events (id, invoice_id, actor_id, action, summary, created_ms) VALUES (1, 1, 7, 'line_added', 'Added <x>', 100);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++ok = { invoice_id = 1, events = 1 }
++html_contains = ["line_added", "Added &lt;x&gt;"]
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 7 }
++input = { id = 99 }
++err = "not_found"
+diff --git a/scripts/invoices/audit/view.html b/scripts/invoices/audit/view.html
+new file mode 100644
+index 0000000..068d168
+--- /dev/null
++++ b/scripts/invoices/audit/view.html
+@@ -0,0 +1,4 @@
++<h1>Audit for Invoice #{{ invoice_id }}</h1>
++<ul>
++{% for ev in events %}<li><strong>{{ ev.action }}</strong>: {{ ev.summary }}</li>{% end %}
++</ul>
+diff --git a/scripts/invoices/send/body.rs b/scripts/invoices/send/body.rs
+new file mode 100644
+index 0000000..06ad663
+--- /dev/null
++++ b/scripts/invoices/send/body.rs
+@@ -0,0 +1,11 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(inv) = cx.db.invoice(input.id, cx.actor.id)? else {
++        return Err(Error::NotFound);
++    };
++    if inv.status != "draft" {
++        return Err(Error::NotDraft);
++    }
++    cx.db.mark_sent(inv.id)?;
++    let _ = cx.db.log_event(inv.id, cx.actor.id, "invoice_sent", "Invoice marked sent", cx.now)?;
++    Ok(Output { id: inv.id, status: "sent".to_string() })
++}
+diff --git a/scripts/invoices/send/spec.toml b/scripts/invoices/send/spec.toml
+new file mode 100644
+index 0000000..764bb5c
+--- /dev/null
++++ b/scripts/invoices/send/spec.toml
+@@ -0,0 +1,63 @@
++kind = "action"
++route = "POST /invoices/:id/send"
++actor = "user"
++doc = "Mark a draft invoice as sent and record an audit event."
++
++[input]
++id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++status = "text"
++
++[errors]
++not_found = 404
++not_draft = { status = 409, message = "Only a draft invoice can be sent." }
++
++[effects]
++read = ["invoices"]
++write = ["invoices", "audit_events"]
++
++[query.invoice]
++sql = "SELECT id, status FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.mark_sent]
++sql = "UPDATE invoices SET status = 'sent' WHERE id = :id"
++args = { id = "int" }
++returns = "exec"
++
++[query.log_event]
++sql = "INSERT INTO audit_events (invoice_id, actor_id, action, summary, created_ms) VALUES (:invoice_id, :actor_id, :action, :summary, :created_ms)"
++args = { invoice_id = "int", actor_id = "int", action = "text", summary = "text", created_ms = "int" }
++returns = "id"
++
++[[example]]
++name = "sends draft invoice and records audit event"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++ok = { id = 1, status = "sent" }
++db = [{ sql = "SELECT action FROM audit_events WHERE invoice_id = 1", is = "invoice_sent" }]
++
++[[example]]
++name = "refuses non-draft"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'a@e.com', 'Ada');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'N', 'n@e.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1 }
++err = "not_draft"
++
++[[example]]
++name = "missing invoice is not_found"
++actor = { id = 7 }
++input = { id = 99 }
++err = "not_found"

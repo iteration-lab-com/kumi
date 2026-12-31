@@ -1,0 +1,5 @@
+<article class="comment" id="comment-{{ comment.id }}">
+  <p>{{ comment.body }}</p>
+  <small>user {{ comment.user_id }}, {{ comment.created_ms | datetime }}</small>
+  {% if comment.mine %}<form method="post" action="/comments/{{ comment.id }}/remove"><button>Remove</button></form>{% end %}
+</article>

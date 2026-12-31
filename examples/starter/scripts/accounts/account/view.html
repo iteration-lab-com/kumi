@@ -1,0 +1,14 @@
+<h1>Your account</h1>
+<p>{{ user.name }}, {{ user.email }}{% if verified %} (confirmed){% else %} (not confirmed){% end %}. With us since {{ user.created_ms | date }}.</p>
+{% if not verified %}<form method="post" action="/account/verify"><button>Send the confirmation link again</button></form>{% end %}
+<h2>Change your password</h2>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" action="/account/password">
+  <label>Current password <input type="password" name="current" maxlength="200" required autocomplete="current-password"></label>
+  <label>New password <input type="password" name="new" minlength="8" maxlength="200" required autocomplete="new-password"></label>
+  <button>Change password</button>
+</form>
+<p>Changing your password signs you out on every other device.</p>
+<h2>Sign out</h2>
+<form method="post" action="/logout"><button>Sign out here</button></form>
+<form method="post" action="/logout-everywhere"><button>Sign out everywhere</button></form>

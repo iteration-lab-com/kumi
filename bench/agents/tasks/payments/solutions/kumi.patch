@@ -1,0 +1,166 @@
+diff --git a/migrations/0002_payments.sql b/migrations/0002_payments.sql
+new file mode 100644
+index 0000000..6cd9fd3
+--- /dev/null
++++ b/migrations/0002_payments.sql
+@@ -0,0 +1,11 @@
++-- Written by `kumi migrate new` from the difference between the migrations before this one
++-- and schema.sql. The server runs this file once per database, inside one transaction.
++-- Changes to rows (UPDATE, INSERT, DELETE) belong here too.
++
++CREATE TABLE payments (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  amount INTEGER NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX payments_invoice ON payments (invoice_id);
+diff --git a/schema.sql b/schema.sql
+index a923563..2438e55 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -30,3 +30,11 @@ CREATE TABLE lines (
+   unit_price INTEGER NOT NULL
+ );
+ CREATE INDEX lines_invoice ON lines (invoice_id);
++
++CREATE TABLE payments (
++  id INTEGER PRIMARY KEY,
++  invoice_id INTEGER NOT NULL REFERENCES invoices (id),
++  amount INTEGER NOT NULL,
++  created_ms INTEGER NOT NULL
++);
++CREATE INDEX payments_invoice ON payments (invoice_id);
+diff --git a/scripts/invoices/pay/body.rs b/scripts/invoices/pay/body.rs
+new file mode 100644
+index 0000000..8dc4b5b
+--- /dev/null
++++ b/scripts/invoices/pay/body.rs
+@@ -0,0 +1,18 @@
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(invoice) = cx.db.invoice(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    if invoice.status != "sent" {
++        return Err(Error::NotPayable);
++    }
++    let paid = cx.db.paid(input.id)? + input.amount;
++    if paid > invoice.total {
++        return Err(Error::Overpaid);
++    }
++    let payment_id = cx.db.insert_payment(input.id, input.amount, cx.now)?;
++    let status = if paid == invoice.total {
++        cx.db.mark_paid(input.id)?;
++        "paid"
++    } else {
++        "sent"
++    };
++    Ok(Output { id: input.id, payment_id, paid, status: status.to_string() })
++}
+diff --git a/scripts/invoices/pay/spec.toml b/scripts/invoices/pay/spec.toml
+new file mode 100644
+index 0000000..74f3e9c
+--- /dev/null
++++ b/scripts/invoices/pay/spec.toml
+@@ -0,0 +1,103 @@
++kind = "action"
++route = "POST /invoices/:id/payments"
++actor = "user"
++doc = "Record a payment on a sent invoice of the caller. Never more than the total; the invoice becomes paid when the total is reached."
++
++[input]
++id = { type = "int", min = 1 }
++amount = { type = "int", min = 1, max = 100000000000 }
++
++[output]
++id = "int"
++payment_id = "int"
++paid = "int"
++status = "text"
++
++[errors]
++not_found = 404
++not_payable = { status = 409, message = "Only a sent invoice takes payments." }
++overpaid = { status = 409, message = "That is more than is left to pay." }
++
++[effects]
++write = ["invoices", "payments"]
++
++[query.invoice]
++sql = "SELECT status, total FROM invoices WHERE id = :id AND owner_id = :owner_id"
++args = { id = "int", owner_id = "int" }
++returns = "one?"
++
++[query.paid]
++sql = "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE invoice_id = :id"
++args = { id = "int" }
++returns = "scalar:int"
++
++[query.insert_payment]
++sql = "INSERT INTO payments (invoice_id, amount, created_ms) VALUES (:invoice_id, :amount, :now)"
++args = { invoice_id = "int", amount = "int", now = "int" }
++returns = "id"
++
++[query.mark_paid]
++sql = "UPDATE invoices SET status = 'paid' WHERE id = :id"
++args = { id = "int" }
++returns = "exec"
++
++[[example]]
++name = "records a payment"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 500, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Hosting', 1, 500);
++"""
++actor = { id = 7 }
++input = { id = 1, amount = 200 }
++ok = { id = 1, payment_id = 1, paid = 200, status = "sent" }
++
++[[example]]
++name = "the last payment makes it paid"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 500, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Hosting', 1, 500);
++INSERT INTO payments (id, invoice_id, amount, created_ms) VALUES (1, 1, 300, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, amount = 200 }
++ok = { paid = 500, status = "paid" }
++db = [{ sql = "SELECT status FROM invoices WHERE id = 1", is = "paid" }]
++
++[[example]]
++name = "more than is left is refused"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'sent', 500, 0);
++INSERT INTO lines (id, invoice_id, description, quantity, unit_price) VALUES (1, 1, 'Hosting', 1, 500);
++"""
++actor = { id = 7 }
++input = { id = 1, amount = 501 }
++err = "overpaid"
++db = [{ sql = "SELECT COUNT(*) FROM payments", is = 0 }]
++
++[[example]]
++name = "a draft is not payable"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 7, 1, 'draft', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, amount = 1 }
++err = "not_payable"
++
++[[example]]
++name = "another user's invoice is not found"
++seed = """
++INSERT INTO users (id, email, name) VALUES (7, 'ada@example.com', 'Ada'), (8, 'grace@example.com', 'Grace');
++INSERT INTO customers (id, owner_id, name, email) VALUES (1, 7, 'Northwind', 'n@example.com'), (2, 8, 'Contoso', 'c@example.com');
++INSERT INTO invoices (id, owner_id, customer_id, status, total, created_ms) VALUES (1, 8, 2, 'sent', 0, 0);
++"""
++actor = { id = 7 }
++input = { id = 1, amount = 1 }
++err = "not_found"

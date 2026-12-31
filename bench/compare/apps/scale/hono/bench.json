@@ -1,0 +1,22 @@
+{
+  "name": "Hono (Bun)",
+  "summary": "Hono 4.13 on Bun 1.4, bun:sqlite, TypeScript: a router file and a test file per domain, one tsconfig for the project",
+  "versions": {
+    "bun": "bun --version",
+    "hono": "grep -o '\"hono@[^\"]*\"' bun.lock",
+    "typescript": "grep -o '\"typescript@[^\"]*\"' bun.lock",
+    "sqlite": "bun -e 'import { Database } from \"bun:sqlite\"; console.log(\"SQLite \" + new Database(\":memory:\").query(\"select sqlite_version() v\").get().v)'"
+  },
+  "build_output": ["node_modules"],
+  "loop_output": [],
+  "deploy": ["package.json", "src", "node_modules/hono", { "which": "bun" }],
+  "edit": { "file": "src/routes/g00.ts", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "tsconfig.json", "src/*.ts", "src/routes/*.ts", "test/*.ts"],
+    "test_files": ["test/*.ts"]
+  },
+  "notes": {
+    "scale_check": "`tsc --noEmit` checks the whole project on every run: TypeScript has no check of one file that honours tsconfig.json, so the narrow check is the same command. Incremental builds (`incremental`, project references) are the documented alternative for large projects and are not on, as in a project `bun init` or `create-hono` sets up.",
+    "scale_tests": "Nothing is compiled: `bun test` loads the files it runs. The narrow run is `bun test test/<domain>.test.ts`, the 75 tests of the edited endpoint's domain. Each test opens a new in-memory SQLite database."
+  }
+}

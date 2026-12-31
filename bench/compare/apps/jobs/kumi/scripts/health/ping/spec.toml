@@ -1,0 +1,18 @@
+kind = "page"
+route = "GET /ping"
+actor = "public"
+title = "Ping"
+doc = "Says the server is up. Touches no table."
+
+[input]
+
+[output]
+ok = "bool"
+
+[effects]
+
+[[example]]
+name = "answers without a caller"
+anonymous = true
+input = {}
+ok = { ok = true }

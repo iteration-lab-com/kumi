@@ -1,0 +1,455 @@
+/// Invoice app implementing bench/compare/apps/invoices/SPEC.md in Blood
+/// using first-party packages: `http`, `sql`, `sql.sqlite` (`bsqlite`), `html`, and `std.json`.
+namespace invoices
+
+const MAX_DESCRIPTION: u64 = 200u64
+const MAX_QUANTITY: i64 = 1000i64
+const MAX_UNIT_PRICE: i64 = 10000000 // bench-edit
+
+@derive(Copy, std.Json)
+priv struct PingOut {
+    ok: bool,
+}
+
+@derive(std.Json)
+priv struct ErrorBody {
+    error: str,
+    message: str,
+}
+
+@derive(std.Json, sql.Row)
+pub struct Invoice {
+    pub id: i64,
+    pub status: str,
+    pub total: i64,
+    pub created_ms: i64,
+    pub customer_name: str,
+    pub customer_email: str,
+}
+
+@derive(std.Json, sql.Row)
+pub struct Line {
+    pub id: i64,
+    pub description: str,
+    pub quantity: i64,
+    pub unit_price: i64,
+    pub amount: i64,
+}
+
+@derive(std.Json)
+pub struct InvoicePage {
+    pub invoice: Invoice,
+    pub lines: Vec<Line>,
+}
+
+@derive(std.Json, sql.Row)
+pub struct ListedInvoice {
+    pub id: i64,
+    pub status: str,
+    pub total: i64,
+    pub created_ms: i64,
+    pub customer_name: str,
+}
+
+@derive(std.Json)
+pub struct InvoiceList {
+    pub invoices: Vec<ListedInvoice>,
+}
+
+@derive(std.Json)
+pub struct NewLine {
+    pub description: str,
+    pub quantity: i64,
+    pub unit_price: i64,
+}
+
+@derive(Copy, std.Json)
+pub struct AddedLine {
+    pub id: i64,
+    pub line_id: i64,
+    pub total: i64,
+}
+
+@derive(Copy, sql.Row)
+priv struct IdRow {
+    id: i64,
+}
+
+@derive(Copy, sql.Row)
+priv struct TotalRow {
+    total: i64,
+}
+
+priv fn json_error(status: u16, code: str, message: str) -> http.Response {
+    http.Response.json(status, ErrorBody { error: code.clone(), message: message.clone() })
+}
+
+priv fn parse_actor(req: http.Request) -> Option<i64> {
+    let .Some(raw) = req.header("x-kumi-actor") else { return .None }
+    let pair = try {
+        std.text.split_once(raw, ":")?
+    } catch {
+        std.NotFound { .. } => return .None,
+    }
+    if pair.after.len() == 0u64 {
+        return .None
+    }
+    let id: i64 = try {
+        std.num.parse_i64(pair.before)?
+    } catch {
+        std.Malformed { .. } => return .None,
+        std.Overflow { .. } => return .None,
+    }
+    if id <= 0i64 { .None } else { .Some(id) }
+}
+
+priv fn wants_html(req: http.Request) -> bool {
+    match req.header("accept") {
+        .Some(v) => v.contains("text/html"),
+        .None => false,
+    }
+}
+
+priv fn parse_limit(req: http.Request) -> Result<i64, str> {
+    let qbytes: [u8] = req.query()
+    if qbytes.len() == 0u64 {
+        return .Ok(20i64)
+    }
+    let qstr: str = try {
+        std.text.from_utf8_slice(qbytes)?
+    } catch {
+        std.Malformed { .. } => return .Err("invalid query encoding"),
+    }
+    let pairs: Vec<(str, str)> = try {
+        http.parse_query_pairs(qstr)?
+    } catch {
+        http.QueryError.MalformedQuery { .. } => return .Err("malformed query string"),
+        _ => return .Err("malformed query string"),
+    }
+    let limit: i64 = 20i64
+    let seen: bool = false
+    for pair in pairs {
+        if pair.0 == "limit" {
+            if seen {
+                return .Err("duplicate limit parameter")
+            }
+            seen = true
+            let parsed: i64 = try {
+                std.num.parse_i64(pair.1)?
+            } catch {
+                std.Malformed { .. } => return .Err("limit must be an integer"),
+                std.Overflow { .. } => return .Err("limit out of range"),
+            }
+            limit = parsed
+        }
+    }
+    if limit < 1i64 || limit > 100i64 {
+        return .Err("limit must be from 1 to 100")
+    }
+    .Ok(limit)
+}
+
+pub fn format_money(cents: i64) -> str {
+    let neg: bool = cents < 0i64
+    let abs_cents: u64 = if neg {
+        (0i64 - cents).to_u64()
+    } else {
+        cents.to_u64()
+    }
+    let whole: u64 = abs_cents / 100u64
+    let frac: u64 = abs_cents % 100u64
+    let whole_s: str = std.text.with_capacity(24u64)
+    std.text.push_u64(mut whole_s, whole)
+    let wlen: u64 = whole_s.len()
+    let out: str = std.text.with_capacity(wlen + wlen / 3u64 + 5u64)
+    if neg {
+        out.push("-")
+    }
+    for i in 0u64..wlen {
+        if i > 0u64 && (wlen - i) % 3u64 == 0u64 {
+            out.push(",")
+        }
+        let digit: u8 = whole_s.byte(i)
+        if digit < 128u8 {
+            std.text.push_byte(mut out, digit)
+        }
+    }
+    out.push(".")
+    if frac < 10u64 {
+        out.push("0")
+    }
+    std.text.push_u64(mut out, frac)
+    out
+}
+
+priv fn render_invoice_html(page: InvoicePage) -> html.Html {
+    let b: html.Buffer = html.Buffer.with_capacity(1024u64)
+    b.doctype()
+    b.open("html", [("lang", "en")])
+    b.open("head", [])
+    b.void_element("meta", [("charset", "utf-8")])
+    b.open("title", [])
+    b.text("Invoice #")
+    b.i64(page.invoice.id)
+    b.close("title")
+    b.close("head")
+    b.open("body", [])
+    b.open("h1", [])
+    b.text("Invoice #")
+    b.i64(page.invoice.id)
+    b.text(" ")
+    b.element("span", [("class", "status")], page.invoice.status)
+    b.close("h1")
+    b.open("p", [("class", "customer")])
+    b.text(page.invoice.customer_name)
+    b.text(" (")
+    b.text(page.invoice.customer_email)
+    b.text(")")
+    b.close("p")
+    b.open("table", [])
+    b.open("thead", [])
+    b.open("tr", [])
+    b.element("th", [], "Description")
+    b.element("th", [("class", "num")], "Qty")
+    b.element("th", [("class", "num")], "Unit price")
+    b.element("th", [("class", "num")], "Amount")
+    b.close("tr")
+    b.close("thead")
+    b.open("tbody", [])
+    for line in page.lines {
+        b.open("tr", [])
+        b.element("td", [], line.description)
+        b.open("td", [("class", "num")])
+        b.i64(line.quantity)
+        b.close("td")
+        b.element("td", [("class", "num")], format_money(line.unit_price))
+        b.element("td", [("class", "num")], format_money(line.amount))
+        b.close("tr")
+    }
+    b.close("tbody")
+    b.open("tfoot", [])
+    b.open("tr", [])
+    b.element("th", [("colspan", "3")], "Total")
+    b.element("th", [("class", "num")], format_money(page.invoice.total))
+    b.close("tr")
+    b.close("tfoot")
+    b.close("table")
+    b.close("body")
+    b.close("html")
+    b.finish()
+}
+
+priv fn handle_show(req: http.Request, owner_id: i64) -> http.Response needs { sql.Db } {
+    let .Some(id_raw) = req.param(0u64) else {
+        return json_error(404u16, "not_found", "invoice not found")
+    }
+    let invoice_id: i64 = try {
+        std.num.parse_i64(id_raw)?
+    } catch {
+        std.Malformed { .. } => return json_error(404u16, "not_found", "invoice not found"),
+        std.Overflow { .. } => return json_error(404u16, "not_found", "invoice not found"),
+    }
+    let inv_opt: Option<Invoice> = try {
+        sql"SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name, customers.email AS customer_email FROM invoices JOIN customers ON customers.id = invoices.customer_id WHERE invoices.id = $invoice_id AND invoices.owner_id = $owner_id"
+            .query_opt<Invoice>()?
+    } catch {
+        err => return json_error(500u16, "internal", "database error: $err"),
+    }
+    let .Some(invoice) = inv_opt else {
+        return json_error(404u16, "not_found", "invoice not found")
+    }
+    let lines: Vec<Line> = try {
+        sql"SELECT id, description, quantity, unit_price, quantity * unit_price AS amount FROM lines WHERE invoice_id = $invoice_id ORDER BY id"
+            .query_as<Line>()?
+    } catch {
+        err => return json_error(500u16, "internal", "database error: $err"),
+    }
+    let page = InvoicePage { invoice, lines }
+    if wants_html(req) {
+        http.Response.html(200u16, render_invoice_html(page))
+    } else {
+        http.Response.json(200u16, page)
+    }
+}
+
+priv fn handle_list(req: http.Request, owner_id: i64) -> http.Response needs { sql.Db } {
+    let limit: i64 = match parse_limit(req) {
+        .Ok(n) => n,
+        .Err(msg) => return json_error(422u16, "invalid", msg),
+    }
+    let invoices: Vec<ListedInvoice> = try {
+        sql"SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name FROM invoices JOIN customers ON customers.id = invoices.customer_id WHERE invoices.owner_id = $owner_id ORDER BY invoices.id DESC LIMIT $limit"
+            .query_as<ListedInvoice>()?
+    } catch {
+        err => return json_error(500u16, "internal", "database error: $err"),
+    }
+    http.Response.json(200u16, InvoiceList { invoices })
+}
+
+priv fn handle_add_line(req: http.Request, owner_id: i64) -> http.Response needs { sql.Db } {
+    let .Some(id_raw) = req.param(0u64) else {
+        return json_error(404u16, "not_found", "invoice not found")
+    }
+    let invoice_id: i64 = try {
+        std.num.parse_i64(id_raw)?
+    } catch {
+        std.Malformed { .. } => return json_error(404u16, "not_found", "invoice not found"),
+        std.Overflow { .. } => return json_error(404u16, "not_found", "invoice not found"),
+    }
+    let line: NewLine = try {
+        std.json.decode_bytes<NewLine>(req.body_bytes())?
+    } catch {
+        std.json.Bad { .. } => return json_error(422u16, "invalid", "invalid JSON body"),
+    }
+    let desc: str = line.description.trim()
+    let desc_chars: u64 = std.text.char_count(desc)
+    if desc_chars < 1u64 || desc_chars > MAX_DESCRIPTION {
+        return json_error(422u16, "invalid", "description must be 1 to 200 characters")
+    }
+    if line.quantity < 1i64 || line.quantity > MAX_QUANTITY {
+        return json_error(422u16, "invalid", "quantity must be from 1 to 1000")
+    }
+    if line.unit_price < 0i64 || line.unit_price > MAX_UNIT_PRICE {
+        return json_error(422u16, "invalid", "unit_price out of range")
+    }
+    let qty: i64 = line.quantity
+    let price: i64 = line.unit_price
+    let res: Option<AddedLine> = try {
+        sql.tx_write(|mut tx: sql.Tx| -> Option<AddedLine> {
+            let found: Option<IdRow> = tx.query_opt<IdRow>(
+                sql"SELECT id FROM invoices WHERE id = $invoice_id AND owner_id = $owner_id",
+            )?
+            if found is .None {
+                return .None
+            }
+            let inserted: IdRow = tx.returning_one<IdRow>(
+                sql"INSERT INTO lines (invoice_id, description, quantity, unit_price) VALUES ($invoice_id, $desc, $qty, $price) RETURNING id",
+            )?
+            let sum_row: TotalRow = tx.query_one<TotalRow>(
+                sql"SELECT COALESCE(SUM(quantity * unit_price), 0) AS total FROM lines WHERE invoice_id = $invoice_id",
+            )?
+            let new_total: i64 = sum_row.total
+            let _ = tx.exec(
+                sql"UPDATE invoices SET total = $new_total WHERE id = $invoice_id",
+            )?
+            .Some(AddedLine { id: invoice_id, line_id: inserted.id, total: new_total })
+        })?
+    } catch {
+        err => return json_error(500u16, "internal", "database error: $err"),
+    }
+    match res {
+        .Some(added) => http.Response.json(200u16, added),
+        .None => json_error(404u16, "not_found", "invoice not found"),
+    }
+}
+
+pub layer InvoicesApp: http.App needs { sql.Db } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(http.Method.Get, "/ping", 0u32)?
+        b.add(http.Method.Get, "/invoices", 1u32)?
+        b.add(http.Method.Get, "/invoices/{id}", 2u32)?
+        b.add(http.Method.Post, "/invoices/{id}/lines", 3u32)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(answer) {
+            return answer
+        }
+        let rid: u32 = req.route_id()
+        if rid == 0u32 {
+            return http.Response.json(200u16, PingOut { ok: true })
+        }
+        let .Some(owner_id) = parse_actor(req) else {
+            return json_error(401u16, "unauthorized", "missing or invalid x-kumi-actor header")
+        }
+        if rid == 1u32 {
+            handle_list(req, owner_id)
+        } else if rid == 2u32 {
+            handle_show(req, owner_id)
+        } else if rid == 3u32 {
+            handle_add_line(req, owner_id)
+        } else {
+            json_error(404u16, "not_found", "not found")
+        }
+    }
+}
+
+priv fn env_u64(name: str, fallback: u64) -> u64 needs { std.sys.Env } {
+    match std.sys.Env.var(name) {
+        .Some(s) => std.num.parse_u64(s) catch {
+            std.Malformed { .. } => fallback,
+            std.Overflow { .. } => fallback,
+        },
+        .None => fallback,
+    }
+}
+
+priv fn serve_one_reuseport(port: u16) needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
+    let listener: std.os.Fd = http.listen_reuseport_on(http.LOOPBACK, port)?
+    defer { std.sys.Net.close(move listener) ?? () }
+    http.serve_on(listener, http.ServeOptions {}, |_ms: u64| -> http.TickAction { http.TickAction.Continue })?
+}
+
+priv fn serve_sharded(port: u16, shards: u64) needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError, http.RouteConflict } {
+    scope {
+        let tasks: Vec<std.tasks.Task<(), std.tasks.NoError>> = Vec.new_linear<std.tasks.Task<(), std.tasks.NoError>>()
+        defer {
+            for t in move tasks {
+                std.tasks.Task.join_ok(move t)
+            }
+        }
+        let i: u64 = 1u64
+        while i < shards {
+            let t = fork {
+                try {
+                    serve_one_reuseport(port)?
+                } catch {
+                    std.sys.IoError { .. } => std.sys.Stdio.eprintln("shard io error"),
+                    _ => std.sys.Stdio.eprintln("shard route conflict"),
+                }
+            }
+            tasks.push_linear(move t)
+            i += 1u64
+        }
+        serve_one_reuseport(port)?
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let port_u64: u64 = env_u64("PORT", 8080u64)
+        let port: u16 = if port_u64 == 0u64 || port_u64 > 65535u64 { 8080u16 } else { port_u64.to_u16() }
+        let db_path: str = std.sys.Env.var("DB") ?? "invoices.db"
+        let shards: u64 = env_u64("SHARDS", 1u64)
+        let readers: u64 = if shards > 1u64 { shards } else { 0u64 }
+
+        let sig_guard = std.sys.ignore_sigpipe_scoped() catch {
+            _ => {
+                std.sys.Stdio.eprintln("error: failed to ignore SIGPIPE")
+                return 1u8
+            }
+        }
+        defer sig_guard.restore()
+
+        let res: bool = try {
+            provide { sql.sqlite.Open(db_path, readers: readers, trusted: true), InvoicesApp } {
+                if shards <= 1u64 {
+                    http.serve(port)?
+                } else {
+                    serve_sharded(port, shards)?
+                }
+            }
+            true
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("server error: io error")
+                false
+            },
+            _ => {
+                std.sys.Stdio.eprintln("server error")
+                false
+            },
+        }
+        if res { 0u8 } else { 1u8 }
+    }
+}

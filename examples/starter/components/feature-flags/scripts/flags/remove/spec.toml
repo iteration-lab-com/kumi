@@ -1,0 +1,42 @@
+kind = "action"
+route = "POST /admin/flags/:id/remove"
+actor = "role:admin"
+doc = "Remove one row: the flag then is for that user or team what it is for everyone, or off when the row for everyone goes."
+redirect = "/admin/flags"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+write = ["feature_flags"]
+
+[query.remove]
+sql = "DELETE FROM feature_flags WHERE id = :id"
+args = { id = "int" }
+returns = "exec"
+
+[[example]]
+name = "removes the row and no other"
+seed = "INSERT INTO feature_flags (id, name, scope, subject_id, enabled) VALUES (1, 'new-checkout', 'all', 0, 1), (2, 'new-checkout', 'user', 7, 0), (3, 'beta', 'all', 0, 0), (4, 'beta', 'team', 3, 1);"
+actor = { id = 9, role = "admin" }
+input = { id = 2 }
+ok = { id = 2 }
+db = [{ sql = "SELECT COUNT(*) FROM feature_flags", is = 3 }]
+
+[[example]]
+name = "no such row"
+actor = { id = 9, role = "admin" }
+input = { id = 99 }
+err = "not_found"
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { id = 1 }
+err = "forbidden"

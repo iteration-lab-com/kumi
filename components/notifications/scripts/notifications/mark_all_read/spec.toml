@@ -1,0 +1,36 @@
+kind = "action"
+route = "POST /notifications/read-all"
+actor = "user"
+doc = "Mark every notification of the caller as read."
+redirect = "/notifications"
+
+[input]
+
+[output]
+marked = "int"
+
+[effects]
+write = ["notifications"]
+
+[query.read_all]
+sql = "UPDATE notifications SET read_ms = :now WHERE user_id = :user_id AND read_ms IS NULL"
+args = { now = "int", user_id = "int" }
+returns = "exec"
+
+[[example]]
+name = "marks the caller's unread ones, and nobody else's"
+seed = "INSERT INTO notifications (id, user_id, kind, title, link, created_ms, read_ms) VALUES (1, 1, 'invoice.paid', 'Invoice 17 was paid', '/invoices/17', 1800000000000, NULL), (2, 1, 'comment', 'Grace wrote <b>to</b> you', '', 1800000060000, 1800000100000), (3, 2, 'invoice.paid', 'Somebody else', '', 1800000000000, NULL);"
+input = {}
+ok = { marked = 1 }
+db = [
+  { sql = "SELECT COUNT(*) FROM notifications WHERE user_id = 1 AND read_ms IS NULL", is = 0 },
+  { sql = "SELECT COUNT(*) FROM notifications WHERE user_id = 2 AND read_ms IS NULL", is = 1 },
+]
+pushes = [{ page = "notifications/list", actor = { id = 1 } }, { page = "notifications/list", actor = { id = 2 }, not = true }]
+
+[[example]]
+name = "nothing to mark"
+actor = { id = 9 }
+input = {}
+ok = { marked = 0 }
+pushes = []

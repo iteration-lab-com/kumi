@@ -1,0 +1,103 @@
+kind = "action"
+route = "POST /login/link"
+actor = "public"
+doc = "Mail a one-time sign-in link to the account with this address. Answers the same whether or not there is one, and mails one account at most once a minute."
+redirect = "/login/link?sent=true"
+form = "magic/request_page"
+# Each call may send a mail to an address the caller chose.
+limit = "5/minute per address"
+
+[input]
+email = { type = "text", min = 3, max = 254, trim = true }
+
+[output]
+sent = "bool"
+
+[effects]
+read = ["users"]
+write = ["magic_links"]
+mail = true
+
+[query.id_of]
+sql = "SELECT id FROM users WHERE email = :email"
+args = { email = "text" }
+returns = "scalar:int?"
+
+# One account is mailed at most once a minute, whoever asks and from wherever: the limit
+# above is per address of the caller, this one is per mailbox.
+[query.recent]
+sql = "SELECT COUNT(*) FROM magic_links WHERE user_id = :user_id AND created_ms > :since"
+args = { user_id = "int", since = "int" }
+returns = "scalar:int"
+
+# A new link ends the ones before it: there is one good link per account at a time.
+[query.end_older]
+sql = "UPDATE magic_links SET used_ms = :now WHERE user_id = :user_id AND used_ms IS NULL"
+args = { now = "int", user_id = "int" }
+returns = "exec"
+
+[query.keep]
+sql = "INSERT INTO magic_links (user_id, token_hash, created_ms, expires_ms) VALUES (:user_id, :token_hash, :now, :expires_ms)"
+args = { user_id = "int", token_hash = "text", now = "int", expires_ms = "int" }
+returns = "exec"
+
+# Links that ran out long ago are of no use to anyone.
+[query.forget]
+sql = "DELETE FROM magic_links WHERE expires_ms < :before"
+args = { before = "int" }
+returns = "exec"
+allow_scan = true
+
+[[example]]
+name = "mails the link to an address that has an account, and stores its hash"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user');"
+input = { email = " Ada@Example.com " }
+now = 1800000000000
+ok = { sent = true }
+mails = 1
+mail_contains = ["ada@example.com", "/login/link/open?token="]
+db = [
+  { sql = "SELECT length(token_hash) || ' ' || (expires_ms - created_ms) || ' ' || COALESCE(used_ms, 0) FROM magic_links WHERE user_id = 7", is = "64 900000 0" },
+]
+
+[[example]]
+name = "answers the same for an address nobody has, and mails nothing"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user');"
+input = { email = "nobody@example.com" }
+ok = { sent = true }
+mails = 0
+db = [{ sql = "SELECT COUNT(*) FROM magic_links", is = 0 }]
+
+[[example]]
+name = "a new link ends the one before it"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1799999880000, 1800000900000, NULL);"
+input = { email = "ada@example.com" }
+now = 1800000000000
+ok = { sent = true }
+mails = 1
+db = [
+  { sql = "SELECT used_ms FROM magic_links WHERE id = 1", is = 1800000000000 },
+  { sql = "SELECT COUNT(*) FROM magic_links WHERE user_id = 7 AND used_ms IS NULL", is = 1 },
+]
+
+[[example]]
+name = "one mailbox gets one mail a minute, however often it is asked for"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 7, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 1799999980000, 1800000900000, NULL);"
+input = { email = "ada@example.com" }
+now = 1800000000000
+ok = { sent = true }
+mails = 0
+db = [{ sql = "SELECT COUNT(*) FROM magic_links WHERE used_ms IS NULL", is = 1 }]
+
+[[example]]
+name = "what ran out a day ago is forgotten on the way"
+anonymous = true
+seed = "INSERT INTO users (id, email, name, role) VALUES (7, 'ada@example.com', 'Ada', 'user'); INSERT INTO magic_links (id, user_id, token_hash, created_ms, expires_ms, used_ms) VALUES (1, 8, '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 5, NULL);"
+input = { email = "ada@example.com" }
+now = 1800000000000
+ok = { sent = true }
+db = [{ sql = "SELECT COUNT(*) FROM magic_links WHERE user_id = 8", is = 0 }]

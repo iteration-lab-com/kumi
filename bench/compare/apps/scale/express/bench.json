@@ -1,0 +1,22 @@
+{
+  "name": "Express (Node)",
+  "summary": "Express 5.3 on Node 26, better-sqlite3, plain JavaScript: a router file and a test file per domain, ESLint over the project",
+  "versions": {
+    "node": "node --version",
+    "express": "grep -A1 '\"node_modules/express\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "sqlite": "node -e 'console.log(\"SQLite \" + require(\"better-sqlite3\")(\":memory:\").prepare(\"select sqlite_version()\").pluck().get())'"
+  },
+  "build_output": ["node_modules"],
+  "loop_output": [],
+  "deploy": ["package.json", "src", "node_modules/express", { "command": "npm ls --omit=dev --all --parseable | tail -n +2" }, { "which": "node" }],
+  "edit": { "file": "src/routes/g00.js", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "eslint.config.js", "src/*.js", "src/routes/*.js", "support/*.js", "test/*.js"],
+    "test_files": ["support/*.js", "test/*.js"]
+  },
+  "notes": {
+    "scale_check": "The whole-project check is `eslint .` with the recommended rules and no cache, as `npm init @eslint/config` sets it up; the narrow check lints the edited router file. `eslint --cache` is the documented alternative for the whole project and is not on.",
+    "scale_tests": "Nothing is compiled. `node --test` runs every test file in a process of its own, several at once; the narrow run is `node --test test/<domain>.test.js`, the 75 tests of the edited endpoint's domain. Each test opens a new in-memory SQLite database."
+  }
+}

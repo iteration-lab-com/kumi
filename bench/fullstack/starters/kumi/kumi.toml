@@ -1,0 +1,10 @@
+name = "pulseboard"
+format = 1
+kumi = ">=0.1.36"
+schema = "schema.sql"
+default_layout = "main"
+# seed = "seed.sql"      # rows for a new database (run.sh), `kumi serve` and property tests
+# login = "/login"       # where a signed-out browser is sent
+
+# [fixtures]             # seed SQL by name, for examples that say fixtures = ["ada"]
+# ada = "INSERT INTO users (id, email) VALUES (1, 'ada@example.com')"

@@ -1,0 +1,53 @@
+# Working in this project
+
+The invoice app of [SPEC.md](SPEC.md), written with Ruby on Rails: Active Record on SQLite, controllers that render JSON, one ERB page.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `./build.sh` | installs the gems into `vendor/bundle` and precompiles bootsnap's cache |
+| `./check.sh` | the fast check of an edit: RuboCop (`bin/rubocop`) |
+| `./test.sh` | `bin/rails test` |
+| `./run.sh` | Puma in the production environment on `127.0.0.1:$PORT` with the database file `$DB` |
+| `./migrate.sh` | `bin/rails db:migrate` on the database at `$DB`, in the production environment |
+
+One test: `bin/rails test test/controllers/lines_controller_test.rb -n "/part of its name/"`.
+
+## Layout
+
+```
+config/routes.rb                             the routes
+app/controllers/application_controller.rb    the caller from the x-kumi-actor header; the error answers
+app/controllers/invoices_controller.rb       GET /invoices and GET /invoices/:id (JSON or the page)
+app/controllers/lines_controller.rb          POST /invoices/:id/lines
+app/models/                                  User, Customer, Invoice, Line (validation lives here)
+app/helpers/application_helper.rb            money
+app/views/invoices/show.html.erb             the page, in app/views/layouts/application.html.erb
+db/migrate/, db/schema.rb                    the migrations, and the schema Rails writes from them
+test/controllers/, test/fixtures/            the tests and their rows
+```
+
+## Adding an endpoint
+
+1. Add the route in `config/routes.rb` and the action in a controller.
+2. Put the rules in the model (`validates`); `RecordInvalid` is answered `422 {"error":"invalid",…}` and `RecordNotFound` `404` by `ApplicationController`.
+3. Add tests in `test/controllers/` (fixtures in `test/fixtures/`) for the success and each refusal.
+4. `./check.sh`, then `./test.sh`.
+
+## Changing the schema
+
+1. `bin/rails generate migration <Name>`, then write it: the change and, where existing rows need values, the statements that carry them over.
+2. `bin/rails db:migrate` runs it on the development database and rewrites `db/schema.rb`, which the tests load. Commit both.
+3. Never edit a migration that has been applied; add a new one. `./migrate.sh` applies it to a real database.
+
+## Conventions
+
+- The caller is `actor_id` (set by `require_actor` from the header `x-kumi-actor: <user id>:<role>`). Every query that touches a user's rows starts from `Invoice.owned_by(actor_id)` or its like; a row of another user is `404 not_found`, never `403`.
+- Errors are JSON `{"error": code, "message": text}`; an invalid input is `422 invalid`.
+- Money is integer cents; totals are recomputed from the lines in SQL.
+- A write is one `Invoice.transaction` block.
+
+## Done means
+
+`./check.sh` and `./test.sh` pass, and what changed has tests.

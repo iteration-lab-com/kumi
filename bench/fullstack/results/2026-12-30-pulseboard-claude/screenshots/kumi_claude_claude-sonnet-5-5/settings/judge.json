@@ -1,0 +1,50 @@
+{
+  "url": "http://127.0.0.1:34549",
+  "ok": true,
+  "passed": 1,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "settings": {
+      "ok": true,
+      "ms": 1692,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "error": null,
+      "screenshot": "screenshots/kumi_claude_claude-sonnet-5-5/settings/settings.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "name and accent are saved and shown after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "one click downloads the CSV",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

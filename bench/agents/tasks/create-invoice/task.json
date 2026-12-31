@@ -1,0 +1,8 @@
+{
+  "app": "invoice",
+  "title": "Create an invoice",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "The basic move: a new endpoint with input validation and an ownership rule on a row named in the body. How much has to be written and learned before the first new route works, and whether the project's own checks notice a missing ownership check.",
+  "additive": true
+}

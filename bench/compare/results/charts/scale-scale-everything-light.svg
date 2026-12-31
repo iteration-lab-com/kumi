@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="392" viewBox="0 0 540 392" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Edit one endpoint, then everything checked and tested, by app size (log scale)</title>
+<desc>20 endpoints: Kumi 32 ms, axum 12.5 s, Express (Node) 830 ms, Hono (Bun) 321 ms, Laravel (PHP) 1.05 s, Laravel for Rust 3.00 s, Next.js (Node) 3.82 s, Rails 2.94 s. 100 endpoints: Kumi 43 ms, axum 44.7 s, Express (Node) 2.07 s, Hono (Bun) 1.38 s, Laravel (PHP) 3.12 s, Laravel for Rust 12.1 s, Next.js (Node) 5.25 s, Rails 2.62 s. 300 endpoints: Kumi 71 ms, axum 121.8 s, Express (Node) 9.81 s, Hono (Bun) 9.37 s, Laravel (PHP) 12.3 s, Laravel for Rust 29.7 s, Next.js (Node) 8.41 s, Rails 4.91 s.</desc>
+<rect width="540" height="392" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Edit one endpoint, then everything checked and tested, by app size</text>
+<text x="16" y="51" font-size="15" fill="#1f2328" font-weight="600">(log scale)</text>
+<text x="16" y="68" font-size="12" fill="#59636e">Lower is better. The same edit, then the whole project's check and its whole test suite:</text>
+<text x="16" y="84" font-size="12" fill="#59636e">median of 5 edits. Both axes are logarithmic: equal steps are equal ratios, and a flat line</text>
+<text x="16" y="100" font-size="12" fill="#59636e">is a loop that does not slow down as the app grows.</text>
+<line x1="62.94" y1="318" x2="367" y2="318" stroke="#8c959f" stroke-width="1"/>
+<text x="56.94" y="322" font-size="11" fill="#59636e" text-anchor="end">0.01</text>
+<line x1="62.94" y1="280" x2="367" y2="280" stroke="#d8dee4" stroke-width="1"/>
+<text x="56.94" y="284" font-size="11" fill="#59636e" text-anchor="end">0.1</text>
+<line x1="62.94" y1="242" x2="367" y2="242" stroke="#d8dee4" stroke-width="1"/>
+<text x="56.94" y="246" font-size="11" fill="#59636e" text-anchor="end">1</text>
+<line x1="62.94" y1="204" x2="367" y2="204" stroke="#d8dee4" stroke-width="1"/>
+<text x="56.94" y="208" font-size="11" fill="#59636e" text-anchor="end">10</text>
+<line x1="62.94" y1="166" x2="367" y2="166" stroke="#d8dee4" stroke-width="1"/>
+<text x="56.94" y="170" font-size="11" fill="#59636e" text-anchor="end">100</text>
+<line x1="62.94" y1="128" x2="367" y2="128" stroke="#d8dee4" stroke-width="1"/>
+<text x="56.94" y="132" font-size="11" fill="#59636e" text-anchor="end">1,000 s</text>
+<line x1="74.94" y1="318" x2="74.94" y2="322" stroke="#8c959f" stroke-width="1"/>
+<text x="74.94" y="335" font-size="11" fill="#59636e" text-anchor="middle">20</text>
+<line x1="241.38" y1="318" x2="241.38" y2="322" stroke="#8c959f" stroke-width="1"/>
+<text x="241.38" y="335" font-size="11" fill="#59636e" text-anchor="middle">100</text>
+<line x1="355" y1="318" x2="355" y2="322" stroke="#8c959f" stroke-width="1"/>
+<text x="365" y="335" font-size="11" fill="#59636e" text-anchor="end">300 endpoints</text>
+<polyline points="74.94,298.8 241.38,293.93 355,285.65" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="298.8" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="293.93" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="285.65" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="74.94,200.38 241.38,179.29 355,162.74" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="200.38" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="179.29" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="162.74" r="4" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="74.94,245.08 241.38,229.98 355,204.31" fill="none" stroke="#199e70" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="245.08" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="229.98" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="204.31" r="4" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="74.94,260.75 241.38,236.71 355,205.07" fill="none" stroke="#c98500" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="260.75" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="236.71" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="205.07" r="4" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="74.94,241.15 241.38,223.2 355,200.58" fill="none" stroke="#008300" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="241.15" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="223.2" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="200.58" r="4" fill="#008300" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="74.94,223.87 241.38,200.81 355,186.05" fill="none" stroke="#e34948" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="223.87" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="200.81" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="186.05" r="4" fill="#e34948" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="74.94,219.89 241.38,214.64 355,206.86" fill="none" stroke="#6250d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="219.89" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="214.64" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="206.86" r="4" fill="#6250d6" stroke="#ffffff" stroke-width="1.5"/>
+<polyline points="74.94,224.2 241.38,226.07 355,215.75" fill="none" stroke="#d55181" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74.94" cy="224.2" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="241.38" cy="226.07" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="355" cy="215.75" r="4" fill="#d55181" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="361" y1="285.65" x2="375" y2="285.65" stroke="#2a78d6" stroke-width="1"/>
+<circle cx="379" cy="285.65" r="3.5" fill="#2a78d6"/>
+<text x="387" y="289.65" font-size="12" fill="#1f2328">Kumi  71 ms</text>
+<line x1="361" y1="162.74" x2="375" y2="162.74" stroke="#eb6834" stroke-width="1"/>
+<circle cx="379" cy="162.74" r="3.5" fill="#eb6834"/>
+<text x="387" y="166.74" font-size="12" fill="#1f2328">axum  121.8 s</text>
+<line x1="361" y1="204.31" x2="375" y2="216.05" stroke="#199e70" stroke-width="1"/>
+<circle cx="379" cy="216.05" r="3.5" fill="#199e70"/>
+<text x="387" y="220.05" font-size="12" fill="#1f2328">Express (Node)  9.81 s</text>
+<line x1="361" y1="205.07" x2="375" y2="231.05" stroke="#c98500" stroke-width="1"/>
+<circle cx="379" cy="231.05" r="3.5" fill="#c98500"/>
+<text x="387" y="235.05" font-size="12" fill="#1f2328">Hono (Bun)  9.37 s</text>
+<line x1="361" y1="200.58" x2="375" y2="201.05" stroke="#008300" stroke-width="1"/>
+<circle cx="379" cy="201.05" r="3.5" fill="#008300"/>
+<text x="387" y="205.05" font-size="12" fill="#1f2328">Laravel (PHP)  12.3 s</text>
+<line x1="361" y1="186.05" x2="375" y2="186.05" stroke="#e34948" stroke-width="1"/>
+<circle cx="379" cy="186.05" r="3.5" fill="#e34948"/>
+<text x="387" y="190.05" font-size="12" fill="#1f2328">Laravel for Rust  29.7 s</text>
+<line x1="361" y1="206.86" x2="375" y2="246.05" stroke="#6250d6" stroke-width="1"/>
+<circle cx="379" cy="246.05" r="3.5" fill="#6250d6"/>
+<text x="387" y="250.05" font-size="12" fill="#1f2328">Next.js (Node)  8.41 s</text>
+<line x1="361" y1="215.75" x2="375" y2="261.05" stroke="#d55181" stroke-width="1"/>
+<circle cx="379" cy="261.05" r="3.5" fill="#d55181"/>
+<text x="387" y="265.05" font-size="12" fill="#1f2328">Rails  4.91 s</text>
+<text x="16" y="358" font-size="11" fill="#59636e">Scale app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12 threads,</text>
+<text x="16" y="373" font-size="11" fill="#59636e">63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

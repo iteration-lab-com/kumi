@@ -1,0 +1,7 @@
+{
+  "title": "Helpdesk",
+  "compare": "../../agents/apps/helpdesk/app",
+  "summary": "A support desk for several organizations: tickets, replies, internal notes, tags, canned responses, service levels, three roles. Five endpoints to start from, SQLite.",
+  "seed_rows": { "organizations": 6, "users": 101, "tickets": 2000, "replies": 4000, "tags": 40, "ticket_tags": 2000, "canned_responses": 25, "sla_policies": 15 },
+  "ping": "/ping"
+}

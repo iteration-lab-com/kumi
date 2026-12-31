@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="668" viewBox="0 0 540 668" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>p99 latency per endpoint (log scale)</title>
+<desc>GET /tickets?status=open&amp;limit=20: Kumi 1.50 ms, axum 16.71 ms, Express (Node) 27.61 ms, Hono (Bun) 26.94 ms. GET /tickets/:id: Kumi 0.50 ms, axum 5.08 ms, Express (Node) 7.50 ms, Hono (Bun) 2.64 ms. GET /search?q=prefix: Kumi 1.46 ms, axum 3.35 ms, Express (Node) 7.74 ms, Hono (Bun) 4.22 ms. POST /tickets/:id/replies: Kumi 14.88 ms, axum 39.38 ms, Express (Node) 508.93 ms, Hono (Bun) 1221.16 ms.</desc>
+<rect width="540" height="668" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">p99 latency per endpoint (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Lower is better. The same runs: median of the p99 that wrk reports, the thin line from</text>
+<text x="16" y="64" font-size="12" fill="#59636e">the lowest to the highest run. One log axis for all endpoints: equal steps are equal ratios.</text>
+<text x="16" y="96" font-size="12.5" fill="#1f2328" font-weight="600">GET /tickets?status=open&amp;limit=20</text>
+<line x1="119.6" y1="104" x2="119.6" y2="192" stroke="#8c959f" stroke-width="1"/>
+<line x1="183.55" y1="104" x2="183.55" y2="192" stroke="#d8dee4" stroke-width="1"/>
+<line x1="247.49" y1="104" x2="247.49" y2="192" stroke="#d8dee4" stroke-width="1"/>
+<line x1="311.44" y1="104" x2="311.44" y2="192" stroke="#d8dee4" stroke-width="1"/>
+<line x1="375.38" y1="104" x2="375.38" y2="192" stroke="#d8dee4" stroke-width="1"/>
+<line x1="439.33" y1="104" x2="439.33" y2="192" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="119.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<line x1="194.49" y1="115" x2="202.59" y2="115" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="194.49" y1="111.5" x2="194.49" y2="118.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="202.59" y1="111.5" x2="202.59" y2="118.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="194.77" cy="115" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<text x="208.59" y="119.5" font-size="13" fill="#1f2328">1.50 ms</text>
+<text x="109.6" y="141.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<line x1="261.38" y1="137" x2="262.52" y2="137" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="261.38" y1="133.5" x2="261.38" y2="140.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="262.52" y1="133.5" x2="262.52" y2="140.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="261.76" cy="137" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<text x="272.76" y="141.5" font-size="13" fill="#1f2328">16.71 ms</text>
+<text x="109.6" y="163.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<line x1="275.43" y1="159" x2="275.93" y2="159" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="275.43" y1="155.5" x2="275.43" y2="162.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="275.93" y1="155.5" x2="275.93" y2="162.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="275.7" cy="159" r="5" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<text x="286.7" y="163.5" font-size="13" fill="#1f2328">27.61 ms</text>
+<text x="109.6" y="185.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<line x1="274.33" y1="181" x2="275.02" y2="181" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="274.33" y1="177.5" x2="274.33" y2="184.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="275.02" y1="177.5" x2="275.02" y2="184.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="275.01" cy="181" r="5" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<text x="286.01" y="185.5" font-size="13" fill="#1f2328">26.94 ms</text>
+<text x="439.33" y="205" font-size="11" fill="#59636e" text-anchor="middle">10,000 ms</text>
+<text x="375.38" y="205" font-size="11" fill="#59636e" text-anchor="middle">1,000</text>
+<text x="311.44" y="205" font-size="11" fill="#59636e" text-anchor="middle">100</text>
+<text x="247.49" y="205" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<text x="183.55" y="205" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<text x="119.6" y="205" font-size="11" fill="#59636e">0.1</text>
+<text x="16" y="230" font-size="12.5" fill="#1f2328" font-weight="600">GET /tickets/:id</text>
+<line x1="119.6" y1="238" x2="119.6" y2="326" stroke="#8c959f" stroke-width="1"/>
+<line x1="183.55" y1="238" x2="183.55" y2="326" stroke="#d8dee4" stroke-width="1"/>
+<line x1="247.49" y1="238" x2="247.49" y2="326" stroke="#d8dee4" stroke-width="1"/>
+<line x1="311.44" y1="238" x2="311.44" y2="326" stroke="#d8dee4" stroke-width="1"/>
+<line x1="375.38" y1="238" x2="375.38" y2="326" stroke="#d8dee4" stroke-width="1"/>
+<line x1="439.33" y1="238" x2="439.33" y2="326" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="253.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<line x1="164.3" y1="249" x2="167.59" y2="249" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="164.3" y1="245.5" x2="164.3" y2="252.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="167.59" y1="245.5" x2="167.59" y2="252.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="164.3" cy="249" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<text x="175.3" y="253.5" font-size="13" fill="#1f2328">0.50 ms</text>
+<text x="109.6" y="275.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<line x1="228.63" y1="271" x2="237.5" y2="271" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="228.63" y1="267.5" x2="228.63" y2="274.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="237.5" y1="267.5" x2="237.5" y2="274.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="228.71" cy="271" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<text x="243.5" y="275.5" font-size="13" fill="#1f2328">5.08 ms</text>
+<text x="109.6" y="297.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<line x1="239.04" y1="293" x2="240.14" y2="293" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="239.04" y1="289.5" x2="239.04" y2="296.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="240.14" y1="289.5" x2="240.14" y2="296.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="239.51" cy="293" r="5" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<text x="250.51" y="297.5" font-size="13" fill="#1f2328">7.50 ms</text>
+<text x="109.6" y="319.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<line x1="207.33" y1="315" x2="211.86" y2="315" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="207.33" y1="311.5" x2="207.33" y2="318.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="211.86" y1="311.5" x2="211.86" y2="318.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="210.51" cy="315" r="5" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<text x="221.51" y="319.5" font-size="13" fill="#1f2328">2.64 ms</text>
+<text x="439.33" y="339" font-size="11" fill="#59636e" text-anchor="middle">10,000 ms</text>
+<text x="375.38" y="339" font-size="11" fill="#59636e" text-anchor="middle">1,000</text>
+<text x="311.44" y="339" font-size="11" fill="#59636e" text-anchor="middle">100</text>
+<text x="247.49" y="339" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<text x="183.55" y="339" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<text x="119.6" y="339" font-size="11" fill="#59636e">0.1</text>
+<text x="16" y="364" font-size="12.5" fill="#1f2328" font-weight="600">GET /search?q=prefix</text>
+<line x1="119.6" y1="372" x2="119.6" y2="460" stroke="#8c959f" stroke-width="1"/>
+<line x1="183.55" y1="372" x2="183.55" y2="460" stroke="#d8dee4" stroke-width="1"/>
+<line x1="247.49" y1="372" x2="247.49" y2="460" stroke="#d8dee4" stroke-width="1"/>
+<line x1="311.44" y1="372" x2="311.44" y2="460" stroke="#d8dee4" stroke-width="1"/>
+<line x1="375.38" y1="372" x2="375.38" y2="460" stroke="#d8dee4" stroke-width="1"/>
+<line x1="439.33" y1="372" x2="439.33" y2="460" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="387.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<line x1="191" y1="383" x2="197" y2="383" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="191" y1="379.5" x2="191" y2="386.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="197" y1="379.5" x2="197" y2="386.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="194.02" cy="383" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<text x="205.02" y="387.5" font-size="13" fill="#1f2328">1.46 ms</text>
+<text x="109.6" y="409.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<line x1="214.57" y1="405" x2="217.63" y2="405" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="214.57" y1="401.5" x2="214.57" y2="408.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="217.63" y1="401.5" x2="217.63" y2="408.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="217.12" cy="405" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<text x="228.12" y="409.5" font-size="13" fill="#1f2328">3.35 ms</text>
+<text x="109.6" y="431.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<line x1="239.95" y1="427" x2="240.76" y2="427" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="239.95" y1="423.5" x2="239.95" y2="430.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="240.76" y1="423.5" x2="240.76" y2="430.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="240.39" cy="427" r="5" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<text x="251.39" y="431.5" font-size="13" fill="#1f2328">7.74 ms</text>
+<text x="109.6" y="453.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<line x1="220.58" y1="449" x2="227.5" y2="449" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="220.58" y1="445.5" x2="220.58" y2="452.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="227.5" y1="445.5" x2="227.5" y2="452.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="223.52" cy="449" r="5" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<text x="234.52" y="453.5" font-size="13" fill="#1f2328">4.22 ms</text>
+<text x="439.33" y="473" font-size="11" fill="#59636e" text-anchor="middle">10,000 ms</text>
+<text x="375.38" y="473" font-size="11" fill="#59636e" text-anchor="middle">1,000</text>
+<text x="311.44" y="473" font-size="11" fill="#59636e" text-anchor="middle">100</text>
+<text x="247.49" y="473" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<text x="183.55" y="473" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<text x="119.6" y="473" font-size="11" fill="#59636e">0.1</text>
+<text x="16" y="498" font-size="12.5" fill="#1f2328" font-weight="600">POST /tickets/:id/replies</text>
+<line x1="119.6" y1="506" x2="119.6" y2="594" stroke="#8c959f" stroke-width="1"/>
+<line x1="183.55" y1="506" x2="183.55" y2="594" stroke="#d8dee4" stroke-width="1"/>
+<line x1="247.49" y1="506" x2="247.49" y2="594" stroke="#d8dee4" stroke-width="1"/>
+<line x1="311.44" y1="506" x2="311.44" y2="594" stroke="#d8dee4" stroke-width="1"/>
+<line x1="375.38" y1="506" x2="375.38" y2="594" stroke="#d8dee4" stroke-width="1"/>
+<line x1="439.33" y1="506" x2="439.33" y2="594" stroke="#d8dee4" stroke-width="1"/>
+<text x="109.6" y="521.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<line x1="258.09" y1="517" x2="258.89" y2="517" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="258.09" y1="513.5" x2="258.09" y2="520.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="258.89" y1="513.5" x2="258.89" y2="520.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="258.53" cy="517" r="5" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/>
+<text x="269.53" y="521.5" font-size="13" fill="#1f2328">14.88 ms</text>
+<text x="109.6" y="543.5" font-size="13" fill="#1f2328" text-anchor="end">axum</text>
+<line x1="283.67" y1="539" x2="289.77" y2="539" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="283.67" y1="535.5" x2="283.67" y2="542.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="289.77" y1="535.5" x2="289.77" y2="542.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="285.56" cy="539" r="5" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/>
+<text x="296.56" y="543.5" font-size="13" fill="#1f2328">39.38 ms</text>
+<text x="109.6" y="565.5" font-size="13" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<line x1="347.23" y1="561" x2="378.15" y2="561" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="347.23" y1="557.5" x2="347.23" y2="564.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="378.15" y1="557.5" x2="378.15" y2="564.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="356.63" cy="561" r="5" fill="#199e70" stroke="#ffffff" stroke-width="1.5"/>
+<text x="384.15" y="565.5" font-size="13" fill="#1f2328">508.93 ms</text>
+<text x="109.6" y="587.5" font-size="13" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<line x1="357.05" y1="583" x2="389.21" y2="583" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="357.05" y1="579.5" x2="357.05" y2="586.5" stroke="#1f2328" stroke-width="1.25"/>
+<line x1="389.21" y1="579.5" x2="389.21" y2="586.5" stroke="#1f2328" stroke-width="1.25"/>
+<circle cx="380.93" cy="583" r="5" fill="#c98500" stroke="#ffffff" stroke-width="1.5"/>
+<text x="395.21" y="587.5" font-size="13" fill="#1f2328">1221.16 ms</text>
+<text x="439.33" y="607" font-size="11" fill="#59636e" text-anchor="middle">10,000 ms</text>
+<text x="375.38" y="607" font-size="11" fill="#59636e" text-anchor="middle">1,000</text>
+<text x="311.44" y="607" font-size="11" fill="#59636e" text-anchor="middle">100</text>
+<text x="247.49" y="607" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<text x="183.55" y="607" font-size="11" fill="#59636e" text-anchor="middle">1</text>
+<text x="119.6" y="607" font-size="11" fill="#59636e">0.1</text>
+<text x="16" y="634" font-size="11" fill="#59636e">Support desk app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="649" font-size="11" fill="#59636e">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

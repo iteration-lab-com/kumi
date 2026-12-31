@@ -1,0 +1,32 @@
+:root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent); --accent: #2f6fed; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; }
+header { display: flex; gap: 20px; align-items: center; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+header form { margin-left: auto; }
+main { max-width: 860px; margin: 0 auto; padding: 24px; }
+a { color: var(--accent); text-decoration: none; }
+h1 { font-size: 22px; margin: 0 0 16px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+form.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin: 12px 0; }
+label { display: grid; gap: 4px; font-size: 13px; }
+input, select, button { font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.status { display: inline-block; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); font-size: 12px; }
+.muted { opacity: 0.65; }
+h2 { font-size: 16px; margin: 24px 0 8px; }
+td form { margin: 0; }
+button.danger { border-color: #c0392b; color: #c0392b; }
+.error { color: #c0392b; }
+body.bare main { max-width: 420px; padding-top: 80px; }
+/* Inside the native apps (kumi mobile) the tab bar is the navigation: <html class="kumi-app">. */
+.kumi-app header a { display: none; }
+@media (max-width: 520px) {
+  header { padding: 8px 16px; }
+  main { padding: 16px; }
+  table { font-size: 14px; }
+  th, td { padding: 8px 6px; }
+  td button { padding: 4px 8px; }
+}

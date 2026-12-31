@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="444" viewBox="0 0 540 444" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Time of one attempt at a task</title>
+<desc>gpt-6.2-sol (codex): Kumi 82 s, axum 106 s, Express 77 s, Hono 78 s, Rails 92 s. gpt-6-luna (codex): Kumi 106 s, axum 90 s, Express 71 s, Hono 86 s, Rails 85 s.</desc>
+<rect width="540" height="444" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Time of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Median wall time of the agent, in seconds. Shorter is better. 3 tasks on the same app in</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">each stack; 3 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6.2-sol (codex)</text>
+<line x1="156.19" y1="104" x2="156.19" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="236.6" y1="104" x2="236.6" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="317" y1="104" x2="317" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="397.41" y1="104" x2="397.41" y2="214" stroke="#2a313c" stroke-width="1"/>
+<line x1="477.81" y1="104" x2="477.81" y2="214" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="119.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,108H338.12A3,3 0 0 1 341.12,111V119A3,3 0 0 1 338.12,122H75.79Z" fill="#3987e5"/>
+<text x="347.12" y="119.5" font-size="13" fill="#f0f6fc">82 s</text>
+<text x="65.79" y="141.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,130H413.7A3,3 0 0 1 416.7,133V141A3,3 0 0 1 413.7,144H75.79Z" fill="#d95926"/>
+<text x="422.7" y="141.5" font-size="13" fill="#f0f6fc">106 s</text>
+<text x="65.79" y="163.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,152H321.08A3,3 0 0 1 324.08,155V163A3,3 0 0 1 321.08,166H75.79Z" fill="#199e70"/>
+<text x="330.08" y="163.5" font-size="13" fill="#f0f6fc">77 s</text>
+<text x="65.79" y="185.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,174H324.62A3,3 0 0 1 327.62,177V185A3,3 0 0 1 324.62,188H75.79Z" fill="#c98500"/>
+<text x="333.62" y="185.5" font-size="13" fill="#f0f6fc">78 s</text>
+<text x="65.79" y="207.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,196H367.39A3,3 0 0 1 370.39,199V207A3,3 0 0 1 367.39,210H75.79Z" fill="#d55181"/>
+<text x="376.39" y="207.5" font-size="13" fill="#f0f6fc">92 s</text>
+<line x1="75.79" y1="104" x2="75.79" y2="214" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="227" font-size="11" fill="#9198a1">0</text>
+<text x="156.19" y="227" font-size="11" fill="#9198a1" text-anchor="middle">25</text>
+<text x="236.6" y="227" font-size="11" fill="#9198a1" text-anchor="middle">50</text>
+<text x="317" y="227" font-size="11" fill="#9198a1" text-anchor="middle">75</text>
+<text x="397.41" y="227" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="477.81" y="227" font-size="11" fill="#9198a1" text-anchor="middle">125 s</text>
+<text x="16" y="252" font-size="12.5" fill="#f0f6fc" font-weight="600">gpt-6-luna (codex)</text>
+<line x1="156.19" y1="260" x2="156.19" y2="370" stroke="#2a313c" stroke-width="1"/>
+<line x1="236.6" y1="260" x2="236.6" y2="370" stroke="#2a313c" stroke-width="1"/>
+<line x1="317" y1="260" x2="317" y2="370" stroke="#2a313c" stroke-width="1"/>
+<line x1="397.41" y1="260" x2="397.41" y2="370" stroke="#2a313c" stroke-width="1"/>
+<line x1="477.81" y1="260" x2="477.81" y2="370" stroke="#2a313c" stroke-width="1"/>
+<text x="65.79" y="275.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<path d="M75.79,264H414.02A3,3 0 0 1 417.02,267V275A3,3 0 0 1 414.02,278H75.79Z" fill="#3987e5"/>
+<text x="423.02" y="275.5" font-size="13" fill="#f0f6fc">106 s</text>
+<text x="65.79" y="297.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<path d="M75.79,286H363.53A3,3 0 0 1 366.53,289V297A3,3 0 0 1 363.53,300H75.79Z" fill="#d95926"/>
+<text x="372.53" y="297.5" font-size="13" fill="#f0f6fc">90 s</text>
+<text x="65.79" y="319.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M75.79,308H300.49A3,3 0 0 1 303.49,311V319A3,3 0 0 1 300.49,322H75.79Z" fill="#199e70"/>
+<text x="309.49" y="319.5" font-size="13" fill="#f0f6fc">71 s</text>
+<text x="65.79" y="341.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono</text>
+<path d="M75.79,330H349.38A3,3 0 0 1 352.38,333V341A3,3 0 0 1 349.38,344H75.79Z" fill="#c98500"/>
+<text x="358.38" y="341.5" font-size="13" fill="#f0f6fc">86 s</text>
+<text x="65.79" y="363.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M75.79,352H345.2A3,3 0 0 1 348.2,355V363A3,3 0 0 1 345.2,366H75.79Z" fill="#d55181"/>
+<text x="354.2" y="363.5" font-size="13" fill="#f0f6fc">85 s</text>
+<line x1="75.79" y1="260" x2="75.79" y2="370" stroke="#656c76" stroke-width="1"/>
+<text x="75.79" y="383" font-size="11" fill="#9198a1">0</text>
+<text x="156.19" y="383" font-size="11" fill="#9198a1" text-anchor="middle">25</text>
+<text x="236.6" y="383" font-size="11" fill="#9198a1" text-anchor="middle">50</text>
+<text x="317" y="383" font-size="11" fill="#9198a1" text-anchor="middle">75</text>
+<text x="397.41" y="383" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="477.81" y="383" font-size="11" fill="#9198a1" text-anchor="middle">125 s</text>
+<text x="16" y="410" font-size="11" fill="#9198a1">Wall time on a machine that was doing other work. It is mostly the model's answering time: see</text>
+<text x="16" y="425" font-size="11" fill="#9198a1">the report for the CPU time of each stack.</text>
+</svg>

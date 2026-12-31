@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "suite": "v2",
+  "title": "Clone an invoice with all its lines",
+  "kind": "endpoint",
+  "difficulty": "easy",
+  "reveals": "Atomic multi-table copy creating a new draft invoice with copied lines in order and exact total.",
+  "additive": true
+}

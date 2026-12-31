@@ -1,0 +1,41 @@
+kind = "job"
+retry = { max = 3, backoff = "1s", max_backoff = "10s" }
+timeout = "30s"
+
+[input]
+team_id = "int"
+board_id = "int"
+card_id = "int?"
+event_type = { type = "text", max = 80 }
+payload = { type = "text", max = 500 }
+
+[output]
+dispatch_id = "int"
+status = "text"
+
+[effects]
+read = ["boards"]
+write = ["webhook_dispatches"]
+
+[query.board_exists]
+sql = "SELECT id FROM boards WHERE id = :board_id AND team_id = :team_id"
+args = { board_id = "int", team_id = "int" }
+returns = "scalar:int?"
+
+[query.insert_dispatch]
+sql = """
+INSERT INTO webhook_dispatches (team_id, board_id, card_id, event_type, payload, status, attempts, created_at, processed_at)
+VALUES (:team_id, :board_id, :card_id, :event_type, :payload, 'delivered', :attempts, :now, :now)
+"""
+args = { team_id = "int", board_id = "int", card_id = "int?", event_type = "text", payload = "text", attempts = "int", now = "int" }
+returns = "id"
+
+[[example]]
+name = "delivers a card move event"
+seed = """
+INSERT INTO teams (id, slug, name, created_at) VALUES (1, 'acme', 'Acme', 1);
+INSERT INTO boards (id, team_id, slug, name, created_at) VALUES (1, 1, 'ops', 'Ops', 1);
+"""
+input = { team_id = 1, board_id = 1, card_id = 5, event_type = "card.moved", payload = "Moved to Review" }
+ok = { status = "delivered" }
+db = { webhook_dispatches = { count = 1 } }

@@ -1,0 +1,62 @@
+kind = "action"
+route = "POST /g00/s000/:id"
+actor = "user"
+doc = "Adjust a row in invoices and post the change to the ledger."
+
+[input]
+id = { type = "int", min = 1 }
+amount = { type = "int", min = -1000, max = 100000 } # bench-edit
+note = { type = "text", max = 200 }
+
+[output]
+id = "int"
+total = "int"
+entries = "int"
+
+[errors]
+not_found = 404
+zero_amount = 422
+
+[effects]
+write = ["invoices", "ledger"]
+
+[query.row]
+sql = "SELECT id, amount FROM invoices WHERE id = :id AND owner_id = :owner_id"
+args = { id = "int", owner_id = "int" }
+returns = "one?"
+
+[query.set_amount]
+sql = "UPDATE invoices SET amount = :amount WHERE id = :id"
+args = { amount = "int", id = "int" }
+returns = "exec"
+
+[query.post]
+sql = "INSERT INTO ledger (source, ref_id, amount, note) VALUES ('invoices', :ref_id, :amount, :note)"
+args = { ref_id = "int", amount = "int", note = "text" }
+returns = "id"
+
+[query.entries]
+sql = "SELECT COUNT(*) FROM ledger WHERE source = 'invoices' AND ref_id = :ref_id"
+args = { ref_id = "int" }
+returns = "scalar:int"
+
+[[example]]
+name = "adds and posts"
+seed = "INSERT INTO invoices (id, owner_id, amount, note) VALUES (1, 7, 100, 'x')"
+actor = { id = 7 }
+input = { id = 1, amount = 50, note = "a" }
+ok = { id = 1, total = 150, entries = 1 }
+
+[[example]]
+name = "hides other owners"
+seed = "INSERT INTO invoices (id, owner_id, amount, note) VALUES (1, 8, 100, 'x')"
+actor = { id = 7 }
+input = { id = 1, amount = 50, note = "a" }
+err = "not_found"
+
+[[example]]
+name = "rejects a zero change"
+seed = "INSERT INTO invoices (id, owner_id, amount, note) VALUES (1, 7, 100, 'x')"
+actor = { id = 7 }
+input = { id = 1, amount = 0, note = "a" }
+err = "zero_amount"

@@ -1,0 +1,91 @@
+{
+  "started": "2026-12-05T12:19:40Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": null,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "codex",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "model"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "accountant-role",
+      "copy-lines",
+      "create-invoice",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "payments",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "kumi"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "codex:gpt-6-luna": {
+      "runner": "codex",
+      "version": "codex-cli 0.166.0"
+    },
+    "claude:claude-haiku-5-5": {
+      "runner": "claude",
+      "version": "2.1.325 (Claude Code)"
+    },
+    "claude:claude-sonnet-5-5": {
+      "runner": "claude",
+      "version": "2.1.325 (Claude Code)"
+    },
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.166.0"
+    },
+    "claude:claude-opus-5-5": {
+      "runner": "claude",
+      "version": "2.1.325 (Claude Code)"
+    }
+  },
+  "note": "Kumi only, as the framework is on 2026-12-05, third pass: the same twelve tasks and five models as results/2026-12-03 and results/2026-12-04-kumi-short-guide, one attempt per model. Since the second pass: `kumi docs` answers with an index of small topics and one short entry per diagnostic code instead of sections of the complete guide, the short guide in the prompt was rewritten (15.4 KB), every checker diagnostic ends in a fix line, and the framework grew (components, uploads, nested input, replay). It cannot say which change did what, and the other four stacks were not run again.",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-05T12:19:40Z",
+      "load": [
+        1.51,
+        2.67,
+        6.87
+      ],
+      "models": [
+        "codex:gpt-6-luna",
+        "claude:claude-haiku-5-5",
+        "claude:claude-sonnet-5-5",
+        "codex:gpt-6.2-sol",
+        "claude:claude-opus-5-5"
+      ],
+      "to_run": 60
+    }
+  ],
+  "beside": [
+    "../2026-12-03",
+    "../2026-12-04-kumi-short-guide"
+  ]
+}

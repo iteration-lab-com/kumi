@@ -1,0 +1,9 @@
+{
+  "app": "invoice",
+  "title": "Record payments",
+  "kind": "trap",
+  "difficulty": "hard",
+  "reveals": "The trap is time. A payment may not take an invoice over its total; code that reads what has been paid, compares, and then writes is right for one request and wrong for two at the same moment, and the request does not mention concurrency. The checks send twenty to forty payments at once, eight times over, with the app started on all cores. Also a new table in a running database. Shows whether the stack makes a handler atomic by default or leaves that to whoever writes it.",
+  "additive": true,
+  "serve": "all-cores"
+}

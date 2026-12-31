@@ -1,0 +1,196 @@
+{
+ "app": "invoicing",
+ "binary_bytes": 3071032,
+ "started": "2026-12-03 11:24:46 UTC",
+ "machine": {
+  "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+  "threads": 12,
+  "memory_gb": 62,
+  "kernel": "7.0.0-44-generic",
+  "wrk": "wrk debian/4.1.0-4build3 [epoll] Copyright (C) 2012 Will Glozer",
+  "load_average": [
+   10.62158203125,
+   29.14208984375,
+   30.27099609375
+  ]
+ },
+ "seconds": 5,
+ "repeat": 3,
+ "server_env": [],
+ "db_dir": "/dev/shm",
+ "server_cpus": [
+  0,
+  6,
+  1,
+  7,
+  2,
+  8
+ ],
+ "wrk_cpus": [
+  3,
+  9
+ ],
+ "http": {
+  "write": {
+   "1": {
+    "requests": 54128,
+    "duration_us": 5099797,
+    "p50_us": 87,
+    "p90_us": 101,
+    "p99_us": 526,
+    "p999_us": 903,
+    "max_us": 3220,
+    "non_2xx": 0,
+    "err_connect": 0,
+    "err_read": 0,
+    "err_write": 0,
+    "err_timeout": 0,
+    "rps": 10614,
+    "server_cpu_us_per_req": 75.7,
+    "server_sys_share": 0.62,
+    "server_cores": 0.8,
+    "other_cores": 0.19,
+    "peak_rss_mb": 12.4,
+    "peak_threads": 3,
+    "peak_fds": 10,
+    "rps_runs": [
+     9496,
+     10614,
+     10862
+    ],
+    "p99_runs_us": [
+     458,
+     526,
+     582
+    ],
+    "requests_all_runs": 157948,
+    "seconds": 5,
+    "repeat": 3,
+    "before_rss_mb": 10.3,
+    "before_threads": 2,
+    "after_rss_mb": 12.4,
+    "after_threads": 2
+   },
+   "64": {
+    "requests": 45069,
+    "duration_us": 5013172,
+    "p50_us": 3294,
+    "p90_us": 122739,
+    "p99_us": 593830,
+    "p999_us": 950934,
+    "max_us": 1329454,
+    "non_2xx": 0,
+    "err_connect": 0,
+    "err_read": 0,
+    "err_write": 0,
+    "err_timeout": 0,
+    "rps": 8990,
+    "server_cpu_us_per_req": 126.3,
+    "server_sys_share": 0.6,
+    "server_cores": 1.12,
+    "other_cores": 0.41,
+    "peak_rss_mb": 81.7,
+    "peak_threads": 67,
+    "peak_fds": 274,
+    "rps_runs": [
+     8990,
+     9934,
+     12599
+    ],
+    "p99_runs_us": [
+     573224,
+     593830,
+     642620
+    ],
+    "requests_all_runs": 158072,
+    "seconds": 5,
+    "repeat": 3,
+    "before_rss_mb": 10.5,
+    "before_threads": 2,
+    "after_rss_mb": 81.1,
+    "after_threads": 2
+   },
+   "256": {
+    "requests": 50002,
+    "duration_us": 5034540,
+    "p50_us": 18385,
+    "p90_us": 390380,
+    "p99_us": 1149577,
+    "p999_us": 1779306,
+    "max_us": 2349791,
+    "non_2xx": 0,
+    "err_connect": 0,
+    "err_read": 0,
+    "err_write": 0,
+    "err_timeout": 0,
+    "rps": 9932,
+    "server_cpu_us_per_req": 149.0,
+    "server_sys_share": 0.59,
+    "server_cores": 1.47,
+    "other_cores": 0.74,
+    "peak_rss_mb": 108.8,
+    "peak_threads": 302,
+    "peak_fds": 1221,
+    "rps_runs": [
+     8961,
+     9932,
+     12969
+    ],
+    "p99_runs_us": [
+     1097600,
+     1149577,
+     1243504
+    ],
+    "requests_all_runs": 160455,
+    "seconds": 5,
+    "repeat": 3,
+    "before_rss_mb": 10.4,
+    "before_threads": 2,
+    "after_rss_mb": 122.0,
+    "after_threads": 2
+   },
+   "1024": {
+    "requests": 31544,
+    "duration_us": 3086568,
+    "p50_us": 33536,
+    "p90_us": 733051,
+    "p99_us": 1753492,
+    "p999_us": 2559177,
+    "max_us": 2986342,
+    "non_2xx": 0,
+    "err_connect": 0,
+    "err_read": 0,
+    "err_write": 0,
+    "err_timeout": 0,
+    "rps": 10220,
+    "server_cpu_us_per_req": 228.3,
+    "server_sys_share": 0.57,
+    "server_cores": 2.27,
+    "other_cores": 1.35,
+    "peak_rss_mb": 273.6,
+    "peak_threads": 1274,
+    "peak_fds": 5081,
+    "rps_runs": [
+     10220,
+     11611
+    ],
+    "p99_runs_us": [
+     1660227,
+     1753492
+    ],
+    "requests_all_runs": 67395,
+    "seconds": 3,
+    "repeat": 2,
+    "before_rss_mb": 10.4,
+    "before_threads": 2,
+    "after_rss_mb": 257.9,
+    "after_threads": 2
+   }
+  }
+ },
+ "load_average_at_end": [
+  6.490234375,
+  23.9375,
+  28.373046875
+ ]
+}

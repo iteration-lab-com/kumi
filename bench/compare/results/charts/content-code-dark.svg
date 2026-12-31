@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="334" viewBox="0 0 540 334" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Hand-written lines</title>
+<desc>Kumi 376 + 231 = 607, axum 513 + 222 = 735, Express (Node) 276 + 192 = 468, Hono (Bun) 279 + 180 = 459, Laravel (PHP) 432 + 226 = 658, Laravel for Rust 483 + 240 = 723, Next.js (Node) 439 + 224 = 663, Rails 228 + 238 = 466.</desc>
+<rect width="540" height="334" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">Hand-written lines</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Lines that are not blank in the files a developer writes: application + tests = total. The</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">faded part of each bar is the tests.</text>
+<line x1="197" y1="84" x2="197" y2="260" stroke="#2a313c" stroke-width="1"/>
+<line x1="268.81" y1="84" x2="268.81" y2="260" stroke="#2a313c" stroke-width="1"/>
+<line x1="340.61" y1="84" x2="340.61" y2="260" stroke="#2a313c" stroke-width="1"/>
+<line x1="412.42" y1="84" x2="412.42" y2="260" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="99.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<rect x="125.19" y="88" width="133" height="14" fill="#3987e5"/>
+<path d="M260.19,88H340.13A3,3 0 0 1 343.13,91V99A3,3 0 0 1 340.13,102H260.19Z" fill="#3987e5" fill-opacity="0.55"/>
+<text x="349.13" y="99.5" font-size="13" fill="#f0f6fc">376 + 231 = 607</text>
+<text x="115.19" y="121.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<rect x="125.19" y="110" width="182.19" height="14" fill="#d95926"/>
+<path d="M309.38,110H386.08A3,3 0 0 1 389.08,113V121A3,3 0 0 1 386.08,124H309.38Z" fill="#d95926" fill-opacity="0.55"/>
+<text x="395.08" y="121.5" font-size="13" fill="#f0f6fc">513 + 222 = 735</text>
+<text x="115.19" y="143.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<rect x="125.19" y="132" width="97.09" height="14" fill="#199e70"/>
+<path d="M224.28,132H290.22A3,3 0 0 1 293.22,135V143A3,3 0 0 1 290.22,146H224.28Z" fill="#199e70" fill-opacity="0.55"/>
+<text x="299.22" y="143.5" font-size="13" fill="#f0f6fc">276 + 192 = 468</text>
+<text x="115.19" y="165.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<rect x="125.19" y="154" width="98.17" height="14" fill="#c98500"/>
+<path d="M225.36,154H286.99A3,3 0 0 1 289.99,157V165A3,3 0 0 1 286.99,168H225.36Z" fill="#c98500" fill-opacity="0.55"/>
+<text x="295.99" y="165.5" font-size="13" fill="#f0f6fc">279 + 180 = 459</text>
+<text x="115.19" y="187.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<rect x="125.19" y="176" width="153.1" height="14" fill="#0ca30c"/>
+<path d="M280.29,176H358.44A3,3 0 0 1 361.44,179V187A3,3 0 0 1 358.44,190H280.29Z" fill="#0ca30c" fill-opacity="0.55"/>
+<text x="367.44" y="187.5" font-size="13" fill="#f0f6fc">432 + 226 = 658</text>
+<text x="115.19" y="209.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<rect x="125.19" y="198" width="171.42" height="14" fill="#e66767"/>
+<path d="M298.61,198H381.77A3,3 0 0 1 384.77,201V209A3,3 0 0 1 381.77,212H298.61Z" fill="#e66767" fill-opacity="0.55"/>
+<text x="390.77" y="209.5" font-size="13" fill="#f0f6fc">483 + 240 = 723</text>
+<text x="115.19" y="231.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<rect x="125.19" y="220" width="155.62" height="14" fill="#9085e9"/>
+<path d="M282.81,220H360.23A3,3 0 0 1 363.23,223V231A3,3 0 0 1 360.23,234H282.81Z" fill="#9085e9" fill-opacity="0.55"/>
+<text x="369.23" y="231.5" font-size="13" fill="#f0f6fc">439 + 224 = 663</text>
+<text x="115.19" y="253.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<rect x="125.19" y="242" width="79.86" height="14" fill="#d55181"/>
+<path d="M207.05,242H289.5A3,3 0 0 1 292.5,245V253A3,3 0 0 1 289.5,256H207.05Z" fill="#d55181" fill-opacity="0.55"/>
+<text x="298.5" y="253.5" font-size="13" fill="#f0f6fc">228 + 238 = 466</text>
+<line x1="125.19" y1="84" x2="125.19" y2="260" stroke="#656c76" stroke-width="1"/>
+<text x="125.19" y="273" font-size="11" fill="#9198a1">0</text>
+<text x="197" y="273" font-size="11" fill="#9198a1" text-anchor="middle">200</text>
+<text x="268.81" y="273" font-size="11" fill="#9198a1" text-anchor="middle">400</text>
+<text x="340.61" y="273" font-size="11" fill="#9198a1" text-anchor="middle">600</text>
+<text x="412.42" y="273" font-size="11" fill="#9198a1" text-anchor="middle">800 lines</text>
+<text x="16" y="300" font-size="11" fill="#9198a1">Content site app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="315" font-size="11" fill="#9198a1">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

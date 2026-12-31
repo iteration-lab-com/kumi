@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="498" viewBox="0 0 680 498" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>AI agent coding benchmark: Kumi across 4 providers (15 tasks)</title>
+<desc>Wall time · Claude Sonnet 5.5 (lower is better): Kumi 15.7 s, Express 18.6 s, Rails 17.4 s. Wall time · Codex GPT-6.2-Sol (lower is better): Kumi 45.0 s, Express 50.2 s, Rails 66.0 s. Wall time · Gemini 4 Neon (lower is better): Kumi 2.0 min, Express 1.9 min, Rails 3.0 min. Wall time · Grok 4.7 (lower is better): Kumi 5.1 min, Express 3.8 min, Rails 4.9 min. Local tool CPU · 4-provider geomean (lower is better): Kumi 2.51 s, Express 3.09 s, Rails 8.73 s. Peak RAM · 4-provider median (lower is better): Kumi 530 MB, Express 560 MB, Rails 646 MB.</desc>
+<rect width="680" height="498" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">AI agent coding benchmark: Kumi across 4 providers (15 tasks)</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">15 backend tasks (12 core + 3 hard multi-feature) × 4 providers (180 attempts, 100 % solved). Kumi: 60/60</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">solved, 0 false greens, 2.51 s CPU geomean, 530 MB median peak RAM; #1 on Claude (15.7 s) &amp; Codex (45.0 s).</text>
+<text x="16" y="103" font-size="12.5" fill="#f0f6fc" font-weight="600">Wall time · Claude Sonnet 5.5 (lower is better)</text>
+<line x1="69.96" y1="112" x2="69.96" y2="178" stroke="#656c76" stroke-width="1"/>
+<text x="69.96" y="191" font-size="10.5" fill="#9198a1">0</text>
+<line x1="122.96" y1="112" x2="122.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="122.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="middle">5</text>
+<line x1="175.96" y1="112" x2="175.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="175.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="middle">10</text>
+<line x1="228.96" y1="112" x2="228.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="228.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="middle">15</text>
+<line x1="281.96" y1="112" x2="281.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="281.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="end">20 s</text>
+<text x="61.96" y="127" font-size="12" fill="#f0f6fc" text-anchor="end" font-weight="600">Kumi</text>
+<path d="M69.96,116.5H233.38A3,3 0 0 1 236.38,119.5V126.5A3,3 0 0 1 233.38,129.5H69.96Z" fill="#3987e5"/>
+<text x="242.38" y="127" font-size="11.5" fill="#f0f6fc" font-weight="600">15.7 s</text>
+<text x="61.96" y="149" font-size="12" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M69.96,138.5H264.12A3,3 0 0 1 267.12,141.5V148.5A3,3 0 0 1 264.12,151.5H69.96Z" fill="#199e70"/>
+<text x="273.12" y="149" font-size="11.5" fill="#9198a1">18.6 s</text>
+<text x="61.96" y="171" font-size="12" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M69.96,160.5H251.4A3,3 0 0 1 254.4,163.5V170.5A3,3 0 0 1 251.4,173.5H69.96Z" fill="#d55181"/>
+<text x="260.4" y="171" font-size="11.5" fill="#9198a1">17.4 s</text>
+<text x="354" y="103" font-size="12.5" fill="#f0f6fc" font-weight="600">Wall time · Codex GPT-6.2-Sol (lower is better)</text>
+<line x1="407.96" y1="112" x2="407.96" y2="178" stroke="#656c76" stroke-width="1"/>
+<text x="407.96" y="191" font-size="10.5" fill="#9198a1">0</text>
+<line x1="460.96" y1="112" x2="460.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="460.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="middle">20</text>
+<line x1="513.96" y1="112" x2="513.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="513.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="middle">40</text>
+<line x1="566.96" y1="112" x2="566.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="566.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="middle">60</text>
+<line x1="619.96" y1="112" x2="619.96" y2="178" stroke="#2a313c" stroke-width="1"/>
+<text x="619.96" y="191" font-size="10.5" fill="#9198a1" text-anchor="end">80 s</text>
+<text x="399.96" y="127" font-size="12" fill="#f0f6fc" text-anchor="end" font-weight="600">Kumi</text>
+<path d="M407.96,116.5H524.21A3,3 0 0 1 527.21,119.5V126.5A3,3 0 0 1 524.21,129.5H407.96Z" fill="#3987e5"/>
+<text x="533.21" y="127" font-size="11.5" fill="#f0f6fc" font-weight="600">45.0 s</text>
+<text x="399.96" y="149" font-size="12" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M407.96,138.5H537.99A3,3 0 0 1 540.99,141.5V148.5A3,3 0 0 1 537.99,151.5H407.96Z" fill="#199e70"/>
+<text x="546.99" y="149" font-size="11.5" fill="#9198a1">50.2 s</text>
+<text x="399.96" y="171" font-size="12" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M407.96,160.5H579.86A3,3 0 0 1 582.86,163.5V170.5A3,3 0 0 1 579.86,173.5H407.96Z" fill="#d55181"/>
+<text x="588.86" y="171" font-size="11.5" fill="#9198a1">66.0 s</text>
+<text x="16" y="223" font-size="12.5" fill="#f0f6fc" font-weight="600">Wall time · Gemini 4 Neon (lower is better)</text>
+<line x1="69.96" y1="232" x2="69.96" y2="298" stroke="#656c76" stroke-width="1"/>
+<text x="69.96" y="311" font-size="10.5" fill="#9198a1">0</text>
+<line x1="121.12" y1="232" x2="121.12" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="121.12" y="311" font-size="10.5" fill="#9198a1" text-anchor="middle">50</text>
+<line x1="172.28" y1="232" x2="172.28" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="172.28" y="311" font-size="10.5" fill="#9198a1" text-anchor="middle">100</text>
+<line x1="223.44" y1="232" x2="223.44" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="223.44" y="311" font-size="10.5" fill="#9198a1" text-anchor="middle">150</text>
+<line x1="274.6" y1="232" x2="274.6" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="274.6" y="311" font-size="10.5" fill="#9198a1" text-anchor="end">200 s</text>
+<text x="61.96" y="247" font-size="12" fill="#f0f6fc" text-anchor="end" font-weight="600">Kumi</text>
+<path d="M69.96,236.5H190.46A3,3 0 0 1 193.46,239.5V246.5A3,3 0 0 1 190.46,249.5H69.96Z" fill="#3987e5"/>
+<text x="199.46" y="247" font-size="11.5" fill="#f0f6fc" font-weight="600">2.0 min</text>
+<text x="61.96" y="269" font-size="12" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M69.96,258.5H184.12A3,3 0 0 1 187.12,261.5V268.5A3,3 0 0 1 184.12,271.5H69.96Z" fill="#199e70"/>
+<text x="193.12" y="269" font-size="11.5" fill="#9198a1">1.9 min</text>
+<text x="61.96" y="291" font-size="12" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M69.96,280.5H252.57A3,3 0 0 1 255.57,283.5V290.5A3,3 0 0 1 252.57,293.5H69.96Z" fill="#d55181"/>
+<text x="261.57" y="291" font-size="11.5" fill="#9198a1">3.0 min</text>
+<text x="354" y="223" font-size="12.5" fill="#f0f6fc" font-weight="600">Wall time · Grok 4.7 (lower is better)</text>
+<line x1="407.96" y1="232" x2="407.96" y2="298" stroke="#656c76" stroke-width="1"/>
+<text x="407.96" y="311" font-size="10.5" fill="#9198a1">0</text>
+<line x1="459.12" y1="232" x2="459.12" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="459.12" y="311" font-size="10.5" fill="#9198a1" text-anchor="middle">100</text>
+<line x1="510.28" y1="232" x2="510.28" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="510.28" y="311" font-size="10.5" fill="#9198a1" text-anchor="middle">200</text>
+<line x1="561.44" y1="232" x2="561.44" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="561.44" y="311" font-size="10.5" fill="#9198a1" text-anchor="middle">300</text>
+<line x1="612.6" y1="232" x2="612.6" y2="298" stroke="#2a313c" stroke-width="1"/>
+<text x="612.6" y="311" font-size="10.5" fill="#9198a1" text-anchor="end">400 s</text>
+<text x="399.96" y="247" font-size="12" fill="#f0f6fc" text-anchor="end" font-weight="600">Kumi</text>
+<path d="M407.96,236.5H560.33A3,3 0 0 1 563.33,239.5V246.5A3,3 0 0 1 560.33,249.5H407.96Z" fill="#3987e5"/>
+<text x="569.33" y="247" font-size="11.5" fill="#f0f6fc" font-weight="600">5.1 min</text>
+<text x="399.96" y="269" font-size="12" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M407.96,258.5H521.2A3,3 0 0 1 524.2,261.5V268.5A3,3 0 0 1 521.2,271.5H407.96Z" fill="#199e70"/>
+<text x="530.2" y="269" font-size="11.5" fill="#9198a1">3.8 min</text>
+<text x="399.96" y="291" font-size="12" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M407.96,280.5H556.04A3,3 0 0 1 559.04,283.5V290.5A3,3 0 0 1 556.04,293.5H407.96Z" fill="#d55181"/>
+<text x="565.04" y="291" font-size="11.5" fill="#9198a1">4.9 min</text>
+<text x="16" y="343" font-size="12.5" fill="#f0f6fc" font-weight="600">Local tool CPU · 4-provider geomean (lower is better)</text>
+<line x1="69.96" y1="352" x2="69.96" y2="418" stroke="#656c76" stroke-width="1"/>
+<text x="69.96" y="431" font-size="10.5" fill="#9198a1">0</text>
+<line x1="112.36" y1="352" x2="112.36" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="112.36" y="431" font-size="10.5" fill="#9198a1" text-anchor="middle">2</text>
+<line x1="154.76" y1="352" x2="154.76" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="154.76" y="431" font-size="10.5" fill="#9198a1" text-anchor="middle">4</text>
+<line x1="197.16" y1="352" x2="197.16" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="197.16" y="431" font-size="10.5" fill="#9198a1" text-anchor="middle">6</text>
+<line x1="239.56" y1="352" x2="239.56" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="239.56" y="431" font-size="10.5" fill="#9198a1" text-anchor="middle">8</text>
+<line x1="281.96" y1="352" x2="281.96" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="281.96" y="431" font-size="10.5" fill="#9198a1" text-anchor="end">10 s</text>
+<text x="61.96" y="367" font-size="12" fill="#f0f6fc" text-anchor="end" font-weight="600">Kumi</text>
+<path d="M69.96,356.5H120.23A3,3 0 0 1 123.23,359.5V366.5A3,3 0 0 1 120.23,369.5H69.96Z" fill="#3987e5"/>
+<text x="129.23" y="367" font-size="11.5" fill="#f0f6fc" font-weight="600">2.51 s</text>
+<text x="61.96" y="389" font-size="12" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M69.96,378.5H132.52A3,3 0 0 1 135.52,381.5V388.5A3,3 0 0 1 132.52,391.5H69.96Z" fill="#199e70"/>
+<text x="141.52" y="389" font-size="11.5" fill="#9198a1">3.09 s</text>
+<text x="61.96" y="411" font-size="12" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M69.96,400.5H252.03A3,3 0 0 1 255.03,403.5V410.5A3,3 0 0 1 252.03,413.5H69.96Z" fill="#d55181"/>
+<text x="261.03" y="411" font-size="11.5" fill="#9198a1">8.73 s</text>
+<text x="354" y="343" font-size="12.5" fill="#f0f6fc" font-weight="600">Peak RAM · 4-provider median (lower is better)</text>
+<line x1="407.96" y1="352" x2="407.96" y2="418" stroke="#656c76" stroke-width="1"/>
+<text x="407.96" y="431" font-size="10.5" fill="#9198a1">0</text>
+<line x1="458.95" y1="352" x2="458.95" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="458.95" y="431" font-size="10.5" fill="#9198a1" text-anchor="middle">200</text>
+<line x1="509.94" y1="352" x2="509.94" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="509.94" y="431" font-size="10.5" fill="#9198a1" text-anchor="middle">400</text>
+<line x1="560.92" y1="352" x2="560.92" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="560.92" y="431" font-size="10.5" fill="#9198a1" text-anchor="middle">600</text>
+<line x1="611.91" y1="352" x2="611.91" y2="418" stroke="#2a313c" stroke-width="1"/>
+<text x="611.91" y="431" font-size="10.5" fill="#9198a1" text-anchor="end">800 MB</text>
+<text x="399.96" y="367" font-size="12" fill="#f0f6fc" text-anchor="end" font-weight="600">Kumi</text>
+<path d="M407.96,356.5H539.95A3,3 0 0 1 542.95,359.5V366.5A3,3 0 0 1 539.95,369.5H407.96Z" fill="#3987e5"/>
+<text x="548.95" y="367" font-size="11.5" fill="#f0f6fc" font-weight="600">530 MB</text>
+<text x="399.96" y="389" font-size="12" fill="#f0f6fc" text-anchor="end">Express</text>
+<path d="M407.96,378.5H547.73A3,3 0 0 1 550.73,381.5V388.5A3,3 0 0 1 547.73,391.5H407.96Z" fill="#199e70"/>
+<text x="556.73" y="389" font-size="11.5" fill="#9198a1">560 MB</text>
+<text x="399.96" y="411" font-size="12" fill="#f0f6fc" text-anchor="end">Rails</text>
+<path d="M407.96,400.5H569.78A3,3 0 0 1 572.78,403.5V410.5A3,3 0 0 1 569.78,413.5H407.96Z" fill="#d55181"/>
+<text x="578.78" y="411" font-size="11.5" fill="#9198a1">646 MB</text>
+<text x="16" y="464" font-size="11" fill="#9198a1">Subscription logins (2026-12-10..11, 180 attempts) (Kumi Pass 7 on Codex, Gemini &amp; Grok) across Kumi, Express and</text>
+<text x="16" y="479" font-size="11" fill="#9198a1">Rails · Lower is better · AMD Ryzen 5 3600</text>
+</svg>

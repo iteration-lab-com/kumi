@@ -1,0 +1,5 @@
+<h1>{{ board.name }}</h1>
+<div class="board">
+<h2>todo</h2><h2>doing</h2><h2>done</h2>
+{% for task in tasks %}<article class="{{ task.status }}" id="task-{{ task.id }}"><span class="title">{{ task.title }}</span> <span class="assignee">{{ task.assignee_name }}</span></article>
+{% end %}</div>

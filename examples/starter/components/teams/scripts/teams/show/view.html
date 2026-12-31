@@ -1,0 +1,32 @@
+<h1>{{ team.name }}</h1>
+<p>You are {{ my_role }} of this team. <a href="/teams">All your teams</a></p>
+<h2>Members</h2>
+<table>
+  <thead><tr><th>Who</th><th>Role</th><th>Since</th><th></th></tr></thead>
+  <tbody>
+  {% for m in members %}<tr>
+    <td>user {{ m.user_id }}{% if m.is_me %} (you){% end %}</td>
+    <td>{{ m.role }}</td>
+    <td>{{ m.joined_ms | date }}</td>
+    <td>
+      {% if m.can_promote %}<form method="post" action="/teams/{{ team.id }}/members/{{ m.user_id }}/role"><input type="hidden" name="role" value="admin"><button>Make admin</button></form>{% end %}
+      {% if m.can_demote %}<form method="post" action="/teams/{{ team.id }}/members/{{ m.user_id }}/role"><input type="hidden" name="role" value="member"><button>Make member</button></form>{% end %}
+      {% if m.can_remove %}<form method="post" action="/teams/{{ team.id }}/members/{{ m.user_id }}/remove"><button>Remove</button></form>{% end %}
+      {% if m.can_leave %}<form method="post" action="/teams/{{ team.id }}/members/{{ m.user_id }}/remove"><button>Leave</button></form>{% end %}
+    </td>
+  </tr>
+  {% end %}</tbody>
+</table>
+{% if manages %}
+<h2>Invite someone</h2>
+{% if form_error %}<p class="error">{{ form_error }}</p>{% end %}
+<form method="post" action="/teams/{{ team.id }}/invitations">
+  <label>Mail address <input name="email" type="email" maxlength="254" required value="{{ form.email }}"></label>
+  <label>As <select name="role"><option value="member">member</option><option value="admin">admin</option></select></label>
+  <button>Send invitation</button>
+</form>
+{% if invitations %}<h2>Open invitations</h2>
+<ul>
+  {% for i in invitations %}<li>{{ i.email }} as {{ i.role }}, until {{ i.expires_ms | date }} <form method="post" action="/teams/{{ team.id }}/invitations/{{ i.id }}/revoke"><button>Take back</button></form></li>
+  {% end %}</ul>{% end %}
+{% end %}

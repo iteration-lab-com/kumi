@@ -1,0 +1,70 @@
+{
+  "url": "http://127.0.0.1:49349",
+  "ok": true,
+  "passed": 1,
+  "total": 1,
+  "console_errors": 0,
+  "page_errors": 0,
+  "live_sync_passed": null,
+  "live_sync_ms": null,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "team": {
+      "ok": true,
+      "ms": 3648,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "error": null,
+      "screenshot": "screenshots/kumi_claude_claude-sonnet-5-5/team/team.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the three people are listed with their roles",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the role filter narrows the list",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an admin invites someone, which survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a member may invite too",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a viewer sees the team and no form",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a viewer who posts the invite anyway gets 403",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+kind = "page"
+route = "GET /api-keys"
+actor = "user"
+title = "API keys"
+layout = "main"
+doc = "The caller's API keys, newest first, with the form that creates one."
+
+[input]
+
+[output]
+keys = "rows:mine"
+
+[effects]
+read = ["api_keys"]
+
+[query.mine]
+sql = "SELECT id, name, prefix, created_ms, last_used_ms, revoked_ms FROM api_keys WHERE user_id = :user_id ORDER BY id DESC LIMIT 100"
+args = { user_id = "int" }
+returns = "many"
+
+[[example]]
+name = "lists the caller's keys, never a hash, and nobody else's"
+seed = "INSERT INTO api_keys (id, user_id, name, prefix, key_hash, created_ms, last_used_ms, revoked_ms) VALUES (1, 1, 'CI', 'ek_1a2b', 'stored-hash-one', 1800000000000, NULL, NULL), (2, 1, 'Old laptop', 'ek_9f9f', 'stored-hash-two', 1700000000000, 1740000000000, 1750000000000), (3, 2, 'Someone else', 'ek_ffff', 'stored-hash-three', 0, NULL, NULL)"
+input = {}
+ok = { keys = 2 }
+html_contains = ["CI", "ek_1a2b", "never", "Old laptop", "revoked 2025-06-15", "/api-keys/1/revoke"]
+html_lacks = ["Someone else", "stored-hash", "/api-keys/2/revoke"]
+
+[[example]]
+name = "says so when there are none"
+input = {}
+ok = { keys = 0 }
+html_contains = ["No keys yet."]
+
+[[example]]
+name = "needs a signed-in user"
+anonymous = true
+input = {}
+err = "unauthorized"

@@ -1,0 +1,12 @@
+name = "expo-push"
+version = 1
+summary = "Expo Push Notifications for mobile apps: device token registration, batched delivery to exp.host, receipt polling on a schedule, and automatic deactivation of unregistered devices."
+format = 1
+databases = ["sqlite", "postgres"]
+next = [
+  "Queue `expo_push/send` from any action or job (`cx.jobs.expo_push_send(0, user_id, title, body, None)`) after adding `\"expo_push/send\"` to its `[effects] jobs`.",
+  "If your Expo project has push security enabled, set `EXPO_ACCESS_TOKEN` in the server environment; otherwise it may stay unset.",
+]
+
+[settings]
+EXPO_ACCESS_TOKEN = "Optional Expo access token sent as Bearer auth to exp.host when Expo push security is enabled."

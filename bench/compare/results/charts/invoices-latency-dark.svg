@@ -1,0 +1,345 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="1352" viewBox="0 0 540 1352" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>p99 latency per endpoint (log scale)</title>
+<desc>GET /ping: Kumi 0.24 ms, axum 2.87 ms, Blood 1.31 ms, Express (Node) 2.85 ms, Hono (Bun) 0.93 ms, Laravel (PHP) 31.51 ms, Laravel for Rust 1.05 ms, Next.js (Node) 35.07 ms, Rails 22.34 ms. GET /invoices/:id as JSON: Kumi 0.47 ms, axum 4.19 ms, Blood 1.27 ms, Express (Node) 7.15 ms, Hono (Bun) 2.18 ms, Laravel (PHP) 40.65 ms, Laravel for Rust 5.53 ms, Next.js (Node) 39.18 ms, Rails 54.41 ms. GET /invoices/:id as HTML: Kumi 0.47 ms, axum 4.15 ms, Blood 1.48 ms, Express (Node) 10.72 ms, Hono (Bun) 2.90 ms, Laravel (PHP) 41.65 ms, Laravel for Rust 6.55 ms, Next.js (Node) 131.65 ms, Rails 67.88 ms. GET /invoices?limit=20: Kumi 0.89 ms, axum 3.29 ms, Blood 3.29 ms, Express (Node) 6.24 ms, Hono (Bun) 3.65 ms, Laravel (PHP) 45.30 ms, Laravel for Rust 6.54 ms, Next.js (Node) 36.16 ms, Rails 48.04 ms. POST /invoices/:id/lines: Kumi 3.69 ms, axum 28.92 ms, Blood 44.47 ms, Express (Node) 100.08 ms, Hono (Bun) 911.35 ms, Laravel (PHP) 257.25 ms, Laravel for Rust 42.33 ms, Next.js (Node) 58.13 ms, Rails 199.88 ms.</desc>
+<rect width="540" height="1352" fill="#0d1117"/>
+<text x="16" y="31" font-size="15" fill="#f0f6fc" font-weight="600">p99 latency per endpoint (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#9198a1">Lower is better. The same runs: median of the p99 that wrk reports, the thin line from</text>
+<text x="16" y="64" font-size="12" fill="#9198a1">the lowest to the highest run. One log axis for all endpoints: equal steps are equal ratios.</text>
+<text x="16" y="96" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /ping</text>
+<line x1="125.19" y1="104" x2="125.19" y2="302" stroke="#656c76" stroke-width="1"/>
+<line x1="189.53" y1="104" x2="189.53" y2="302" stroke="#2a313c" stroke-width="1"/>
+<line x1="253.86" y1="104" x2="253.86" y2="302" stroke="#2a313c" stroke-width="1"/>
+<line x1="318.2" y1="104" x2="318.2" y2="302" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.53" y1="104" x2="382.53" y2="302" stroke="#2a313c" stroke-width="1"/>
+<line x1="446.87" y1="104" x2="446.87" y2="302" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="119.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<line x1="149.77" y1="115" x2="150.11" y2="115" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="149.77" y1="111.5" x2="149.77" y2="118.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="150.11" y1="111.5" x2="150.11" y2="118.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="150" cy="115" r="5" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<text x="161" y="119.5" font-size="13" fill="#f0f6fc">0.24 ms</text>
+<text x="115.19" y="141.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<line x1="215.78" y1="137" x2="219.26" y2="137" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="215.78" y1="133.5" x2="215.78" y2="140.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="219.26" y1="133.5" x2="219.26" y2="140.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="218.97" cy="137" r="5" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<text x="229.97" y="141.5" font-size="13" fill="#f0f6fc">2.87 ms</text>
+<text x="115.19" y="163.5" font-size="13" fill="#f0f6fc" text-anchor="end">Blood</text>
+<line x1="161.14" y1="159" x2="205.78" y2="159" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="161.14" y1="155.5" x2="161.14" y2="162.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="205.78" y1="155.5" x2="205.78" y2="162.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="197.07" cy="159" r="5" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<text x="211.78" y="163.5" font-size="13" fill="#f0f6fc">1.31 ms</text>
+<text x="115.19" y="185.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<line x1="217.47" y1="181" x2="220.32" y2="181" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="217.47" y1="177.5" x2="217.47" y2="184.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="220.32" y1="177.5" x2="220.32" y2="184.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="218.79" cy="181" r="5" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<text x="229.79" y="185.5" font-size="13" fill="#f0f6fc">2.85 ms</text>
+<text x="115.19" y="207.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<line x1="183.98" y1="203" x2="198.55" y2="203" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="183.98" y1="199.5" x2="183.98" y2="206.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="198.55" y1="199.5" x2="198.55" y2="206.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="187.59" cy="203" r="5" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<text x="204.55" y="207.5" font-size="13" fill="#f0f6fc">0.93 ms</text>
+<text x="115.19" y="229.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<line x1="285.54" y1="225" x2="286.56" y2="225" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="285.54" y1="221.5" x2="285.54" y2="228.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="286.56" y1="221.5" x2="286.56" y2="228.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="285.93" cy="225" r="5" fill="#0ca30c" stroke="#0d1117" stroke-width="1.5"/>
+<text x="296.93" y="229.5" font-size="13" fill="#f0f6fc">31.51 ms</text>
+<text x="115.19" y="251.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<line x1="190.02" y1="247" x2="190.89" y2="247" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="190.02" y1="243.5" x2="190.02" y2="250.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="190.89" y1="243.5" x2="190.89" y2="250.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="190.86" cy="247" r="5" fill="#e66767" stroke="#0d1117" stroke-width="1.5"/>
+<text x="201.86" y="251.5" font-size="13" fill="#f0f6fc">1.05 ms</text>
+<text x="115.19" y="273.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<line x1="288.51" y1="269" x2="293.1" y2="269" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="288.51" y1="265.5" x2="288.51" y2="272.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="293.1" y1="265.5" x2="293.1" y2="272.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="288.92" cy="269" r="5" fill="#9085e9" stroke="#0d1117" stroke-width="1.5"/>
+<text x="299.92" y="273.5" font-size="13" fill="#f0f6fc">35.07 ms</text>
+<text x="115.19" y="295.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<line x1="275.31" y1="291" x2="278.07" y2="291" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="275.31" y1="287.5" x2="275.31" y2="294.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="278.07" y1="287.5" x2="278.07" y2="294.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="276.33" cy="291" r="5" fill="#d55181" stroke="#0d1117" stroke-width="1.5"/>
+<text x="287.33" y="295.5" font-size="13" fill="#f0f6fc">22.34 ms</text>
+<text x="446.87" y="315" font-size="11" fill="#9198a1" text-anchor="middle">10,000 ms</text>
+<text x="382.53" y="315" font-size="11" fill="#9198a1" text-anchor="middle">1,000</text>
+<text x="318.2" y="315" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="253.86" y="315" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="189.53" y="315" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="125.19" y="315" font-size="11" fill="#9198a1">0.1</text>
+<text x="16" y="340" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /invoices/:id as JSON</text>
+<line x1="125.19" y1="348" x2="125.19" y2="546" stroke="#656c76" stroke-width="1"/>
+<line x1="189.53" y1="348" x2="189.53" y2="546" stroke="#2a313c" stroke-width="1"/>
+<line x1="253.86" y1="348" x2="253.86" y2="546" stroke="#2a313c" stroke-width="1"/>
+<line x1="318.2" y1="348" x2="318.2" y2="546" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.53" y1="348" x2="382.53" y2="546" stroke="#2a313c" stroke-width="1"/>
+<line x1="446.87" y1="348" x2="446.87" y2="546" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="363.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<line x1="166.46" y1="359" x2="168.61" y2="359" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="166.46" y1="355.5" x2="166.46" y2="362.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="168.61" y1="355.5" x2="168.61" y2="362.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="168.37" cy="359" r="5" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<text x="179.37" y="363.5" font-size="13" fill="#f0f6fc">0.47 ms</text>
+<text x="115.19" y="385.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<line x1="227.97" y1="381" x2="231.01" y2="381" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="227.97" y1="377.5" x2="227.97" y2="384.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="231.01" y1="377.5" x2="231.01" y2="384.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="229.57" cy="381" r="5" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<text x="240.57" y="385.5" font-size="13" fill="#f0f6fc">4.19 ms</text>
+<text x="115.19" y="407.5" font-size="13" fill="#f0f6fc" text-anchor="end">Blood</text>
+<line x1="195.54" y1="403" x2="199.4" y2="403" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="195.54" y1="399.5" x2="195.54" y2="406.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="199.4" y1="399.5" x2="199.4" y2="406.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="196.23" cy="403" r="5" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<text x="207.23" y="407.5" font-size="13" fill="#f0f6fc">1.27 ms</text>
+<text x="115.19" y="429.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<line x1="243.07" y1="425" x2="246.26" y2="425" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="243.07" y1="421.5" x2="243.07" y2="428.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="246.26" y1="421.5" x2="246.26" y2="428.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="244.49" cy="425" r="5" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<text x="255.49" y="429.5" font-size="13" fill="#f0f6fc">7.15 ms</text>
+<text x="115.19" y="451.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<line x1="211.07" y1="447" x2="211.86" y2="447" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="211.07" y1="443.5" x2="211.07" y2="450.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="211.86" y1="443.5" x2="211.86" y2="450.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="211.31" cy="447" r="5" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<text x="222.31" y="451.5" font-size="13" fill="#f0f6fc">2.18 ms</text>
+<text x="115.19" y="473.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<line x1="292.94" y1="469" x2="294.31" y2="469" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="292.94" y1="465.5" x2="292.94" y2="472.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="294.31" y1="465.5" x2="294.31" y2="472.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="293.05" cy="469" r="5" fill="#0ca30c" stroke="#0d1117" stroke-width="1.5"/>
+<text x="304.05" y="473.5" font-size="13" fill="#f0f6fc">40.65 ms</text>
+<text x="115.19" y="495.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<line x1="237.17" y1="491" x2="237.74" y2="491" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="237.17" y1="487.5" x2="237.17" y2="494.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="237.74" y1="487.5" x2="237.74" y2="494.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="237.28" cy="491" r="5" fill="#e66767" stroke="#0d1117" stroke-width="1.5"/>
+<text x="248.28" y="495.5" font-size="13" fill="#f0f6fc">5.53 ms</text>
+<text x="115.19" y="517.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<line x1="291.7" y1="513" x2="294.33" y2="513" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="291.7" y1="509.5" x2="291.7" y2="516.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="294.33" y1="509.5" x2="294.33" y2="516.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="292.02" cy="513" r="5" fill="#9085e9" stroke="#0d1117" stroke-width="1.5"/>
+<text x="303.02" y="517.5" font-size="13" fill="#f0f6fc">39.18 ms</text>
+<text x="115.19" y="539.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<line x1="300.69" y1="535" x2="302.63" y2="535" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="300.69" y1="531.5" x2="300.69" y2="538.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="302.63" y1="531.5" x2="302.63" y2="538.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="301.19" cy="535" r="5" fill="#d55181" stroke="#0d1117" stroke-width="1.5"/>
+<text x="312.19" y="539.5" font-size="13" fill="#f0f6fc">54.41 ms</text>
+<text x="446.87" y="559" font-size="11" fill="#9198a1" text-anchor="middle">10,000 ms</text>
+<text x="382.53" y="559" font-size="11" fill="#9198a1" text-anchor="middle">1,000</text>
+<text x="318.2" y="559" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="253.86" y="559" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="189.53" y="559" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="125.19" y="559" font-size="11" fill="#9198a1">0.1</text>
+<text x="16" y="584" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /invoices/:id as HTML</text>
+<line x1="125.19" y1="592" x2="125.19" y2="790" stroke="#656c76" stroke-width="1"/>
+<line x1="189.53" y1="592" x2="189.53" y2="790" stroke="#2a313c" stroke-width="1"/>
+<line x1="253.86" y1="592" x2="253.86" y2="790" stroke="#2a313c" stroke-width="1"/>
+<line x1="318.2" y1="592" x2="318.2" y2="790" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.53" y1="592" x2="382.53" y2="790" stroke="#2a313c" stroke-width="1"/>
+<line x1="446.87" y1="592" x2="446.87" y2="790" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="607.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<line x1="167.83" y1="603" x2="191.86" y2="603" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="167.83" y1="599.5" x2="167.83" y2="606.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="191.86" y1="599.5" x2="191.86" y2="606.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="168.43" cy="603" r="5" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<text x="197.86" y="607.5" font-size="13" fill="#f0f6fc">0.47 ms</text>
+<text x="115.19" y="629.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<line x1="229.08" y1="625" x2="240.31" y2="625" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="229.08" y1="621.5" x2="229.08" y2="628.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="240.31" y1="621.5" x2="240.31" y2="628.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="229.28" cy="625" r="5" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<text x="246.31" y="629.5" font-size="13" fill="#f0f6fc">4.15 ms</text>
+<text x="115.19" y="651.5" font-size="13" fill="#f0f6fc" text-anchor="end">Blood</text>
+<line x1="198.14" y1="647" x2="200.78" y2="647" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="198.14" y1="643.5" x2="198.14" y2="650.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="200.78" y1="643.5" x2="200.78" y2="650.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="200.5" cy="647" r="5" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<text x="211.5" y="651.5" font-size="13" fill="#f0f6fc">1.48 ms</text>
+<text x="115.19" y="673.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<line x1="253.84" y1="669" x2="255.95" y2="669" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="253.84" y1="665.5" x2="253.84" y2="672.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="255.95" y1="665.5" x2="255.95" y2="672.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="255.82" cy="669" r="5" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<text x="266.82" y="673.5" font-size="13" fill="#f0f6fc">10.72 ms</text>
+<text x="115.19" y="695.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<line x1="218.87" y1="691" x2="220.66" y2="691" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="218.87" y1="687.5" x2="218.87" y2="694.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="220.66" y1="687.5" x2="220.66" y2="694.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="219.26" cy="691" r="5" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<text x="230.26" y="695.5" font-size="13" fill="#f0f6fc">2.90 ms</text>
+<text x="115.19" y="717.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<line x1="293.61" y1="713" x2="294.17" y2="713" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="293.61" y1="709.5" x2="293.61" y2="716.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="294.17" y1="709.5" x2="294.17" y2="716.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="293.73" cy="713" r="5" fill="#0ca30c" stroke="#0d1117" stroke-width="1.5"/>
+<text x="304.73" y="717.5" font-size="13" fill="#f0f6fc">41.65 ms</text>
+<text x="115.19" y="739.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<line x1="241.39" y1="735" x2="242.24" y2="735" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="241.39" y1="731.5" x2="241.39" y2="738.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="242.24" y1="731.5" x2="242.24" y2="738.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="242.04" cy="735" r="5" fill="#e66767" stroke="#0d1117" stroke-width="1.5"/>
+<text x="253.04" y="739.5" font-size="13" fill="#f0f6fc">6.55 ms</text>
+<text x="115.19" y="761.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<line x1="321.89" y1="757" x2="326.77" y2="757" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="321.89" y1="753.5" x2="321.89" y2="760.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="326.77" y1="753.5" x2="326.77" y2="760.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="325.88" cy="757" r="5" fill="#9085e9" stroke="#0d1117" stroke-width="1.5"/>
+<text x="336.88" y="761.5" font-size="13" fill="#f0f6fc">131.65 ms</text>
+<text x="115.19" y="783.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<line x1="306.8" y1="779" x2="307.84" y2="779" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="306.8" y1="775.5" x2="306.8" y2="782.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="307.84" y1="775.5" x2="307.84" y2="782.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="307.37" cy="779" r="5" fill="#d55181" stroke="#0d1117" stroke-width="1.5"/>
+<text x="318.37" y="783.5" font-size="13" fill="#f0f6fc">67.88 ms</text>
+<text x="446.87" y="803" font-size="11" fill="#9198a1" text-anchor="middle">10,000 ms</text>
+<text x="382.53" y="803" font-size="11" fill="#9198a1" text-anchor="middle">1,000</text>
+<text x="318.2" y="803" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="253.86" y="803" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="189.53" y="803" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="125.19" y="803" font-size="11" fill="#9198a1">0.1</text>
+<text x="16" y="828" font-size="12.5" fill="#f0f6fc" font-weight="600">GET /invoices?limit=20</text>
+<line x1="125.19" y1="836" x2="125.19" y2="1034" stroke="#656c76" stroke-width="1"/>
+<line x1="189.53" y1="836" x2="189.53" y2="1034" stroke="#2a313c" stroke-width="1"/>
+<line x1="253.86" y1="836" x2="253.86" y2="1034" stroke="#2a313c" stroke-width="1"/>
+<line x1="318.2" y1="836" x2="318.2" y2="1034" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.53" y1="836" x2="382.53" y2="1034" stroke="#2a313c" stroke-width="1"/>
+<line x1="446.87" y1="836" x2="446.87" y2="1034" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="851.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<line x1="182.62" y1="847" x2="187.2" y2="847" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="182.62" y1="843.5" x2="182.62" y2="850.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="187.2" y1="843.5" x2="187.2" y2="850.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="186.27" cy="847" r="5" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<text x="197.27" y="851.5" font-size="13" fill="#f0f6fc">0.89 ms</text>
+<text x="115.19" y="873.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<line x1="222.72" y1="869" x2="225.07" y2="869" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="222.72" y1="865.5" x2="222.72" y2="872.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="225.07" y1="865.5" x2="225.07" y2="872.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="222.76" cy="869" r="5" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<text x="233.76" y="873.5" font-size="13" fill="#f0f6fc">3.29 ms</text>
+<text x="115.19" y="895.5" font-size="13" fill="#f0f6fc" text-anchor="end">Blood</text>
+<line x1="222.23" y1="891" x2="222.82" y2="891" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="222.23" y1="887.5" x2="222.23" y2="894.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="222.82" y1="887.5" x2="222.82" y2="894.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="222.79" cy="891" r="5" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<text x="233.79" y="895.5" font-size="13" fill="#f0f6fc">3.29 ms</text>
+<text x="115.19" y="917.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<line x1="239.69" y1="913" x2="240.76" y2="913" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="239.69" y1="909.5" x2="239.69" y2="916.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="240.76" y1="909.5" x2="240.76" y2="916.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="240.7" cy="913" r="5" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<text x="251.7" y="917.5" font-size="13" fill="#f0f6fc">6.24 ms</text>
+<text x="115.19" y="939.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<line x1="225.52" y1="935" x2="229.76" y2="935" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="225.52" y1="931.5" x2="225.52" y2="938.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="229.76" y1="931.5" x2="229.76" y2="938.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="225.67" cy="935" r="5" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<text x="236.67" y="939.5" font-size="13" fill="#f0f6fc">3.65 ms</text>
+<text x="115.19" y="961.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<line x1="295.86" y1="957" x2="296.38" y2="957" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="295.86" y1="953.5" x2="295.86" y2="960.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="296.38" y1="953.5" x2="296.38" y2="960.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="296.08" cy="957" r="5" fill="#0ca30c" stroke="#0d1117" stroke-width="1.5"/>
+<text x="307.08" y="961.5" font-size="13" fill="#f0f6fc">45.30 ms</text>
+<text x="115.19" y="983.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<line x1="241.09" y1="979" x2="242.15" y2="979" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="241.09" y1="975.5" x2="241.09" y2="982.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="242.15" y1="975.5" x2="242.15" y2="982.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="241.98" cy="979" r="5" fill="#e66767" stroke="#0d1117" stroke-width="1.5"/>
+<text x="252.98" y="983.5" font-size="13" fill="#f0f6fc">6.54 ms</text>
+<text x="115.19" y="1005.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<line x1="288.64" y1="1001" x2="290.27" y2="1001" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="288.64" y1="997.5" x2="288.64" y2="1004.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="290.27" y1="997.5" x2="290.27" y2="1004.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="289.78" cy="1001" r="5" fill="#9085e9" stroke="#0d1117" stroke-width="1.5"/>
+<text x="300.78" y="1005.5" font-size="13" fill="#f0f6fc">36.16 ms</text>
+<text x="115.19" y="1027.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<line x1="296.62" y1="1023" x2="298.43" y2="1023" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="296.62" y1="1019.5" x2="296.62" y2="1026.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="298.43" y1="1019.5" x2="298.43" y2="1026.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="297.71" cy="1023" r="5" fill="#d55181" stroke="#0d1117" stroke-width="1.5"/>
+<text x="308.71" y="1027.5" font-size="13" fill="#f0f6fc">48.04 ms</text>
+<text x="446.87" y="1047" font-size="11" fill="#9198a1" text-anchor="middle">10,000 ms</text>
+<text x="382.53" y="1047" font-size="11" fill="#9198a1" text-anchor="middle">1,000</text>
+<text x="318.2" y="1047" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="253.86" y="1047" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="189.53" y="1047" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="125.19" y="1047" font-size="11" fill="#9198a1">0.1</text>
+<text x="16" y="1072" font-size="12.5" fill="#f0f6fc" font-weight="600">POST /invoices/:id/lines</text>
+<line x1="125.19" y1="1080" x2="125.19" y2="1278" stroke="#656c76" stroke-width="1"/>
+<line x1="189.53" y1="1080" x2="189.53" y2="1278" stroke="#2a313c" stroke-width="1"/>
+<line x1="253.86" y1="1080" x2="253.86" y2="1278" stroke="#2a313c" stroke-width="1"/>
+<line x1="318.2" y1="1080" x2="318.2" y2="1278" stroke="#2a313c" stroke-width="1"/>
+<line x1="382.53" y1="1080" x2="382.53" y2="1278" stroke="#2a313c" stroke-width="1"/>
+<line x1="446.87" y1="1080" x2="446.87" y2="1278" stroke="#2a313c" stroke-width="1"/>
+<text x="115.19" y="1095.5" font-size="13" fill="#f0f6fc" text-anchor="end">Kumi</text>
+<line x1="221.92" y1="1091" x2="268.45" y2="1091" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="221.92" y1="1087.5" x2="221.92" y2="1094.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="268.45" y1="1087.5" x2="268.45" y2="1094.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="226" cy="1091" r="5" fill="#3987e5" stroke="#0d1117" stroke-width="1.5"/>
+<text x="274.45" y="1095.5" font-size="13" fill="#f0f6fc">3.69 ms</text>
+<text x="115.19" y="1117.5" font-size="13" fill="#f0f6fc" text-anchor="end">axum</text>
+<line x1="281.84" y1="1113" x2="307.83" y2="1113" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="281.84" y1="1109.5" x2="281.84" y2="1116.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="307.83" y1="1109.5" x2="307.83" y2="1116.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="283.53" cy="1113" r="5" fill="#d95926" stroke="#0d1117" stroke-width="1.5"/>
+<text x="313.83" y="1117.5" font-size="13" fill="#f0f6fc">28.92 ms</text>
+<text x="115.19" y="1139.5" font-size="13" fill="#f0f6fc" text-anchor="end">Blood</text>
+<line x1="293.41" y1="1135" x2="297.68" y2="1135" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="293.41" y1="1131.5" x2="293.41" y2="1138.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="297.68" y1="1131.5" x2="297.68" y2="1138.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="295.56" cy="1135" r="5" fill="#8b949e" stroke="#0d1117" stroke-width="1.5"/>
+<text x="306.56" y="1139.5" font-size="13" fill="#f0f6fc">44.47 ms</text>
+<text x="115.19" y="1161.5" font-size="13" fill="#f0f6fc" text-anchor="end">Express (Node)</text>
+<line x1="313.11" y1="1157" x2="339.62" y2="1157" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="313.11" y1="1153.5" x2="313.11" y2="1160.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="339.62" y1="1153.5" x2="339.62" y2="1160.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="318.22" cy="1157" r="5" fill="#199e70" stroke="#0d1117" stroke-width="1.5"/>
+<text x="345.62" y="1161.5" font-size="13" fill="#f0f6fc">100.08 ms</text>
+<text x="115.19" y="1183.5" font-size="13" fill="#f0f6fc" text-anchor="end">Hono (Bun)</text>
+<line x1="376.76" y1="1179" x2="391.38" y2="1179" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="376.76" y1="1175.5" x2="376.76" y2="1182.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="391.38" y1="1175.5" x2="391.38" y2="1182.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="379.94" cy="1179" r="5" fill="#c98500" stroke="#0d1117" stroke-width="1.5"/>
+<text x="397.38" y="1183.5" font-size="13" fill="#f0f6fc">911.35 ms</text>
+<text x="115.19" y="1205.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel (PHP)</text>
+<line x1="342.53" y1="1201" x2="347.8" y2="1201" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="342.53" y1="1197.5" x2="342.53" y2="1204.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="347.8" y1="1197.5" x2="347.8" y2="1204.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="344.6" cy="1201" r="5" fill="#0ca30c" stroke="#0d1117" stroke-width="1.5"/>
+<text x="355.6" y="1205.5" font-size="13" fill="#f0f6fc">257.25 ms</text>
+<text x="115.19" y="1227.5" font-size="13" fill="#f0f6fc" text-anchor="end">Laravel for Rust</text>
+<line x1="288.89" y1="1223" x2="309.66" y2="1223" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="288.89" y1="1219.5" x2="288.89" y2="1226.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="309.66" y1="1219.5" x2="309.66" y2="1226.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="294.18" cy="1223" r="5" fill="#e66767" stroke="#0d1117" stroke-width="1.5"/>
+<text x="315.66" y="1227.5" font-size="13" fill="#f0f6fc">42.33 ms</text>
+<text x="115.19" y="1249.5" font-size="13" fill="#f0f6fc" text-anchor="end">Next.js (Node)</text>
+<line x1="302.8" y1="1245" x2="331.81" y2="1245" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="302.8" y1="1241.5" x2="302.8" y2="1248.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="331.81" y1="1241.5" x2="331.81" y2="1248.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="303.04" cy="1245" r="5" fill="#9085e9" stroke="#0d1117" stroke-width="1.5"/>
+<text x="337.81" y="1249.5" font-size="13" fill="#f0f6fc">58.13 ms</text>
+<text x="115.19" y="1271.5" font-size="13" fill="#f0f6fc" text-anchor="end">Rails</text>
+<line x1="336.21" y1="1267" x2="349.85" y2="1267" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="336.21" y1="1263.5" x2="336.21" y2="1270.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<line x1="349.85" y1="1263.5" x2="349.85" y2="1270.5" stroke="#f0f6fc" stroke-width="1.25"/>
+<circle cx="337.55" cy="1267" r="5" fill="#d55181" stroke="#0d1117" stroke-width="1.5"/>
+<text x="355.85" y="1271.5" font-size="13" fill="#f0f6fc">199.88 ms</text>
+<text x="446.87" y="1291" font-size="11" fill="#9198a1" text-anchor="middle">10,000 ms</text>
+<text x="382.53" y="1291" font-size="11" fill="#9198a1" text-anchor="middle">1,000</text>
+<text x="318.2" y="1291" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<text x="253.86" y="1291" font-size="11" fill="#9198a1" text-anchor="middle">10</text>
+<text x="189.53" y="1291" font-size="11" fill="#9198a1" text-anchor="middle">1</text>
+<text x="125.19" y="1291" font-size="11" fill="#9198a1">0.1</text>
+<text x="16" y="1318" font-size="11" fill="#9198a1">Invoices app · measured 2026-12-31 on AMD Ryzen 5 3600 6-Core Processor (6 cores, 12</text>
+<text x="16" y="1333" font-size="11" fill="#9198a1">threads, 63 GB) · servers on 4 hardware threads, load generator on 4 others</text>
+</svg>

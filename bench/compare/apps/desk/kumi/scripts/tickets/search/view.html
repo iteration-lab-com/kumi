@@ -1,0 +1,11 @@
+<h1>Search results</h1>
+<ul class="tickets">
+{% for t in tickets %}
+<li id="ticket-{{ t.id }}">
+  <a href="/tickets/{{ t.id }}">{{ t.subject }}</a>
+  <span class="status">{{ t.status }}</span>
+  <span class="customer">{{ t.customer_name }}</span>
+  <span class="replies">{{ t.reply_count }} replies</span>
+</li>
+{% end %}
+</ul>

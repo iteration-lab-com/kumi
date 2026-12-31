@@ -1,0 +1,21 @@
+<h1>API keys</h1>
+<p>A key lets a program call this app as you. It is shown once, when it is made: copy it then. A key you no longer use, or that someone else may have seen, should be revoked.</p>
+<form id="new-api-key" data-create="/api-keys">
+  <label>Name <input name="name" maxlength="80" required placeholder="What will use it"></label>
+  <button>Create key</button>
+</form>
+<p id="new-api-key-shown" hidden>Your new key, shown this once: <code></code></p>
+{% if keys %}<table>
+  <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+  <tbody>
+  {% for key in keys %}<tr>
+    <td>{{ key.name }}</td>
+    <td><code>{{ key.prefix }}…</code></td>
+    <td>{{ key.created_ms | date }}</td>
+    <td>{% if key.last_used_ms %}{{ key.last_used_ms | date }}{% else %}never{% end %}</td>
+    <td>{% if key.revoked_ms %}revoked {{ key.revoked_ms | date }}{% else %}<form method="post" action="/api-keys/{{ key.id }}/revoke"><button>Revoke</button></form>{% end %}</td>
+  </tr>
+  {% end %}</tbody>
+</table>{% end %}
+{% if not keys %}<p>No keys yet.</p>{% end %}
+<script src="/static/api_keys.js" defer></script>

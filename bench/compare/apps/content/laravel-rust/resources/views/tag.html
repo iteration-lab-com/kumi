@@ -1,0 +1,10 @@
+{% extends "layouts.site" %}
+{% block title %}{{ name }} | Field Notes{% endblock %}
+{% block content -%}
+<h1>{{ name }}</h1>
+<p class="meta">{% if total == 1 %}1 article{% else %}{{ total }} articles{% endif %}</p>
+{% for card in cards -%}
+{% include "partials.card" -%}
+{% endfor -%}
+{% include "partials.pages" -%}
+{% endblock %}

@@ -1,0 +1,119 @@
+{
+  "name": "Laravel (PHP)",
+  "summary": "Laravel 13 on PHP 8.6 in FrankenPHP 1.14, Laravel's queue on its `database` driver in the app's own SQLite file, one `queue:work` process with its defaults (eight, as in the queue guide's Supervisor example, in the all-cores rows), the mailer by SMTP, the scheduler with a task every five seconds",
+  "prepare": [
+    "bin/get-runtime.sh",
+    "bin/composer install --download-only --no-interaction --no-progress --prefer-dist > /dev/null"
+  ],
+  "versions": {
+    "php": "bin/php --version",
+    "frankenphp": "bin/frankenphp version",
+    "laravel": "bin/php artisan --version",
+    "octane": "bin/php -r 'require \"vendor/autoload.php\"; echo \"laravel/octane \", Composer\\InstalledVersions::getPrettyVersion(\"laravel/octane\"), \"\\n\";'",
+    "phpunit": "bin/php vendor/bin/phpunit --version",
+    "sqlite": "bin/php -r 'echo \"SQLite \", (new PDO(\"sqlite::memory:\"))->query(\"select sqlite_version()\")->fetchColumn(), \"\\n\";'",
+    "composer": "bin/composer --version"
+  },
+  "build_output": [
+    "vendor",
+    "storage",
+    "bootstrap/cache",
+    ".env",
+    "php.ini",
+    "public/frankenphp-worker.php",
+    ".phpunit.result.cache"
+  ],
+  "deploy": [
+    "app",
+    "bootstrap",
+    "config",
+    "database",
+    "public",
+    "resources",
+    "routes",
+    "storage/framework/views",
+    "artisan",
+    "composer.json",
+    "composer.lock",
+    ".env",
+    "php.ini",
+    {
+      "command": "./deploy-files.sh"
+    }
+  ],
+  "edit": {
+    "file": "app/Http/Requests/SignupRequest.php",
+    "marker": "bench-edit"
+  },
+  "code": {
+    "files": [
+      "app/Http/Controllers/SignupController.php",
+      "app/Http/Controllers/ReportController.php",
+      "app/Http/Middleware/*.php",
+      "app/Http/Requests/*.php",
+      "app/Models/*.php",
+      "app/Jobs/*.php",
+      "app/Mail/*.php",
+      "app/Tasks/*.php",
+      "app/Providers/AppServiceProvider.php",
+      "bootstrap/app.php",
+      "routes/api.php",
+      "routes/console.php",
+      "resources/views/mail/*.blade.php",
+      "database/migrations/2026_12_04_000000_create_jobs_app_tables.php",
+      "database/seeders/*.php",
+      "tests/TestCase.php",
+      "tests/Feature/*.php"
+    ],
+    "test_files": [
+      "database/seeders/*.php",
+      "tests/TestCase.php",
+      "tests/Feature/*.php"
+    ]
+  },
+  "notes": {
+    "runtime": "PHP is not taken from the operating system: one pinned binary, FrankenPHP 1.14.1 (glibc build), holds PHP 8.6.0 (thread-safe, with about 70 extensions) and the web server. `bin/get-runtime.sh` downloads it, Composer 2.11.3 and PHP's `php.ini-production`, each checked against a SHA-256.",
+    "php": "PHP runs with `php.ini-production` unchanged, as FrankenPHP's documentation says for its static binary. OPcache is on with its defaults (it checks a file for changes at most every 2 s); the JIT is off, which is PHP's default, and neither Laravel's nor FrankenPHP's documentation asks for it.",
+    "edit_check": "The check is Pint, the linter a new Laravel app ships with (`pint --test`), over the whole project; unchanged files come from its cache. `php -l` on the one file is faster and finds only syntax errors.",
+    "default": "The web server of the default start is the command of Laravel's deployment guide, `frankenphp php-server -r public/` (classic mode: every request loads the framework, as under PHP-FPM). Next to it `run.sh` starts one `php artisan queue:work` and the scheduler, as processes of their own in the same process tree; Laravel's documentation runs them under Supervisor and cron, which a benchmark that installs nothing cannot use.",
+    "polling": "`queue:work` with its defaults: when it finds the queue empty it sleeps 3 s before it looks again (`--sleep=3`), which bounds the time from a request to its job done on an idle server; under load it takes one job after the other without sleeping. A job is tried once (`--tries=1`), may run for 60 s (`--timeout=60`), and is taken again from a dead worker after 90 s (`retry_after`). One worker process runs one job at a time.",
+    "kill": "With the defaults a job that was running when its worker was killed is not run again: 90 s later (`retry_after`) a worker takes it, sees a second attempt where one is allowed, and stores it in `failed_jobs`. `php artisan queue:retry` would run it again; with `--tries=3`, the value of the queue guide's Supervisor example, it would be run again by itself and a job could run twice.",
+    "schedule": "Laravel's scheduler is called by cron once a minute and then stays for that minute to run tasks that are due more often; `php artisan schedule:work` does the same in the foreground where there is no cron. Both begin at the next full minute, so a server started in the middle of a minute would run no sweep for up to 59 s, and the harness expects the first within 12 s. `run.sh` therefore also calls `schedule:run` once at the start, which covers the rest of that minute (its sweeps count 5 s from the start, the later ones from the minute). On a real server after a restart the sweeps begin at the next full minute; the sweep that the table shows right after the restart is this extra call.",
+    "test_10": "A report job that fails is not run again by itself with the default of one try: it is stored in `failed_jobs`. The test shows that (report still queued, no runs, one failed job) and then runs it again with `queue:retry`, which is how Laravel runs a failed job again.",
+    "mail": "The mailer is Laravel's (Symfony Mailer) over SMTP, without TLS or sign-in because the sink offers neither. A queue worker keeps its SMTP connection open between messages.",
+    "sqlite": "Laravel's SQLite connection sets only what config/database.php names, on every new connection: `foreign_keys=ON` (its default), and here `journal_mode=WAL`, `synchronous=NORMAL` and a busy timeout of 5000 ms, which Laravel leaves unset by default. Nothing else. Transactions begin with `BEGIN IMMEDIATE` (`transaction_mode`, by default `DEFERRED`): without it two workers that look for a job at the same moment, or a request and a worker, fail with \"database is locked\" instead of waiting. The cache a new Laravel app keeps in the database (`CACHE_STORE=database`) is in the same file; a queue worker reads one row of it before every job (the signal of `queue:restart`).",
+    "logging": "Laravel's default: errors go to storage/logs/laravel.log, nothing is written per request. `queue:work` prints two lines per job to standard output, which is its default.",
+    "all_cores": "`run-all-cores.sh` is Laravel Octane on FrankenPHP in worker mode for the requests (its defaults: two workers per processor, restarted after 500 requests) and, for the queue, the Supervisor configuration of the queue guide as written: eight processes of `queue:work --sleep=3 --tries=3 --max-time=3600`. So in the all-cores rows a failed job is tried up to three times; the kill test runs on the default start. Every process has its own SQLite connection, and writers wait for each other on the file lock.",
+    "build": "The build is the steps of Laravel's deployment guide: `composer install --optimize-autoloader` from Composer's download cache, the environment file, and `php artisan optimize`. `seed.sh` runs the migrations of a new Laravel app for the queue's and the cache's tables on the database the harness seeded.",
+    "size": "The FrankenPHP binary (185 MB: PHP, its extensions and the web server in one file) is most of it; then the packages `composer install --no-dev` installs, and the app. The development packages (PHPUnit, Pint) are installed in the measured folder because the tests run there; they are not counted. One of them, Collision, registers a service provider in every request; it does nothing outside the console.",
+    "edit_test": "`vendor/bin/phpunit` loads the framework, creates the tables in an in-memory SQLite database once, then runs the fourteen tests in one process, each in a transaction that is rolled back. Jobs are run with `dispatchSync`, counted with `Queue::fake()`, and in two tests put on the real database queue and worked by `queue:work --once`; mail goes to Laravel's `array` transport, which keeps the message as it would be sent.",
+    "code": "Counted: the files that were written (controllers, the form request, the middleware, models, jobs, the mailable and its text, the sweep, routes, the app's migration, the tests with their seeder) and the two generated files that were rewritten (bootstrap/app.php, app/Providers/AppServiceProvider.php). Not counted: generated files that nobody touched (the migrations of the queue and the cache among them), generated files with small edits (config/database.php: four values; .env.example: three values, one line added; phpunit.xml: three lines added, the empty unit suite removed; composer.json: changed by `composer require laravel/octane` and `composer remove --dev laravel/pail laravel/pao`) and composer.lock."
+  },
+  "own_tables": [
+    "migrations",
+    "cache",
+    "cache\\_locks",
+    "jobs",
+    "job\\_batches",
+    "failed\\_jobs"
+  ],
+  "promises": {
+    "report": {
+      "delivery": "at most once",
+      "source": "\"If you do not specify a value for the `--tries` option, jobs will only be attempted once\" (Laravel's queue guide, \"Max Job Attempts and Timeout\"), and \"if the value of `retry_after` is set to `90`, the job will be released back onto the queue if it has been processing for 90 seconds without being released or deleted\" (\"Job Expiration\"). Together, with the defaults: a job whose worker was killed while it ran is taken again after 90 seconds, counts as attempted a second time, and is stored in `failed_jobs` (`MaxAttemptsExceededException`) instead of being run again, until someone runs `queue:retry`. A job that no worker had taken stays queued and runs after the restart."
+    },
+    "mail": {
+      "delivery": "at most once",
+      "source": "The same sentences: the welcome job is a job like the other. One that was killed while it ran is stored as failed and not run again, whether or not its mail had gone out."
+    },
+    "queueing": {
+      "atomic": true,
+      "source": "With the `database` driver a job is a row that `dispatch()` inserts through the app's own database connection (`config/queue.php`: `'connection' => env('DB_QUEUE_CONNECTION')`, unset in a new app), and `'after_commit' => false` is the default: \"While it is perfectly fine to dispatch jobs within database transactions [...]\" (queue guide, \"Jobs & Database Transactions\"). A job dispatched inside `DB::transaction()` is therefore committed or rolled back with the request's rows. The guide says this by its warning for the other case, not as a promise in one sentence."
+    },
+    "schedule": {
+      "missed": "none",
+      "source": "\"we only need to add a single cron configuration entry to our server that runs the `schedule:run` command every minute\" (Laravel's scheduling guide, \"Running the Scheduler\"): the scheduler runs what is due in the minute it is called in and keeps no record of earlier ones, so a time that passes while the server is down is not made up. (`run.sh` calls `schedule:run` once at the start, see the note `schedule`: that run shows in the count after a restart as one sweep more.)"
+    },
+    "recovery_seconds": 90
+  }
+}

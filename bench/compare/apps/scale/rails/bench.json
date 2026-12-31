@@ -1,0 +1,32 @@
+{
+  "name": "Rails",
+  "summary": "Rails 8.1 on Ruby 3.3, Active Record on SQLite: a namespace and a routes file per domain, a controller with its test file per endpoint, models per table",
+  "prepare": [". ./env.sh && { bundle cache --no-install > /dev/null 2>&1 || { rm -rf vendor/cache && bundle cache --no-install; }; }"],
+  "versions": {
+    "ruby": "ruby --version",
+    "rails": "grep -m1 '^    rails (' Gemfile.lock",
+    "puma": "grep -m1 '^    puma (' Gemfile.lock",
+    "rubocop": "grep -m1 '^    rubocop (' Gemfile.lock",
+    "sqlite3 gem": "grep -m1 -o '^    sqlite3 ([0-9.]*' Gemfile.lock",
+    "bundler": "bundle --version"
+  },
+  "build_output": ["vendor/bundle", "tmp", "log", "storage"],
+  "loop_output": ["tmp", "log", "storage"],
+  "deploy": [
+    "app", "bin", "config", "config.ru", "db", "public", "Gemfile", "Gemfile.lock", "Rakefile", ".bundle/config", "tmp/cache/bootsnap",
+    { "command": "./deploy-files.sh" }
+  ],
+  "edit": { "file": "app/controllers/g00/s000_controller.rb", "marker": "bench-edit" },
+  "code": {
+    "files": [
+      "app/controllers/*.rb", "app/controllers/*/*.rb", "app/models/*.rb", "config/routes.rb", "config/routes/*.rb", "db/migrate/*.rb",
+      "test/test_helper.rb", "test/controllers/*.rb", "test/controllers/*/*.rb", "test/fixtures/*.yml"
+    ],
+    "test_files": ["test/test_helper.rb", "test/controllers/*.rb", "test/controllers/*/*.rb", "test/fixtures/*.yml"]
+  },
+  "notes": {
+    "scale_check": "The whole-project check is RuboCop with the rules `rails new` sets up; unchanged files come from its result cache, which is on by default. The narrow check is RuboCop on the edited controller.",
+    "scale_tests": "`bin/rails test` loads the framework and the app, then runs the tests, each in a transaction that is rolled back; from 50 tests on it forks one worker per processor, as the `test_helper.rb` from `rails new` sets it. The narrow run is `bin/rails test <the endpoint's test file>`: three tests after the same boot. Bootsnap's load cache is on, as `rails new` sets it. Spring (a preloaded app that makes the boot disappear) is not in a new Rails app since 7.0 and is not used.",
+    "scale_cold": "The first check and test in a fresh checkout find the gems installed (one set per machine, as with a Ruby version manager); bootsnap's cache, RuboCop's cache and the test database are made new."
+  }
+}

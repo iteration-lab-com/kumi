@@ -1,0 +1,122 @@
+diff --git a/scripts/tickets/apply_canned/body.rs b/scripts/tickets/apply_canned/body.rs
+new file mode 100644
+index 0000000..380dccf
+--- /dev/null
++++ b/scripts/tickets/apply_canned/body.rs
+@@ -0,0 +1,36 @@
++/// The template with each placeholder replaced once: what a value brings in is not looked at again.
++fn fill(template: &str, values: &[(&str, &str)]) -> String {
++    let mut out = String::new();
++    for (i, part) in template.split("{{").enumerate() {
++        if i == 0 {
++            out.push_str(part);
++            continue;
++        }
++        match values.iter().find(|(key, _)| part.starts_with(&format!("{}}}}}", key))) {
++            Some((key, value)) => {
++                out.push_str(value);
++                out.push_str(&part[key.len() + 2..]);
++            }
++            None => {
++                out.push_str("{{");
++                out.push_str(part);
++            }
++        }
++    }
++    out
++}
++
++pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
++    let Some(ticket) = cx.db.org_ticket(input.id, cx.actor.id)? else { return Err(Error::NotFound) };
++    if ticket.status == "closed" {
++        return Err(Error::TicketClosed);
++    }
++    let Some(template) = cx.db.canned(input.canned_id, ticket.org_id)? else { return Err(Error::NotFound) };
++    let customer = cx.db.name(ticket.customer_id)?;
++    let agent = cx.db.name(cx.actor.id)?;
++    let number = ticket.id.to_string();
++    let body = fill(&template, &[("customer_name", &customer), ("agent_name", &agent), ("ticket_id", &number)]);
++    let id = cx.db.insert_reply(ticket.id, cx.actor.id, &body, cx.now)?;
++    cx.db.touch(ticket.id, cx.now)?;
++    Ok(Output { id, ticket_id: ticket.id, body })
++}
+diff --git a/scripts/tickets/apply_canned/spec.toml b/scripts/tickets/apply_canned/spec.toml
+new file mode 100644
+index 0000000..2315f1c
+--- /dev/null
++++ b/scripts/tickets/apply_canned/spec.toml
+@@ -0,0 +1,74 @@
++kind = "action"
++route = "POST /tickets/:id/apply-canned"
++actor = ["role:agent", "role:admin"]
++doc = "Answer a ticket with a canned response whose placeholders are filled in."
++status = 201
++redirect = "/tickets/{ticket_id}"
++
++[input]
++id = { type = "int", min = 1 }
++canned_id = { type = "int", min = 1 }
++
++[output]
++id = "int"
++ticket_id = "int"
++body = "text"
++
++[errors]
++not_found = 404
++ticket_closed = { status = 409, message = "This ticket is closed." }
++
++[effects]
++read = ["users", "canned_responses"]
++write = ["replies", "tickets"]
++
++[query.org_ticket]
++use = "org_ticket"
++
++[query.canned]
++sql = "SELECT body FROM canned_responses WHERE id = :id AND org_id = :org_id"
++args = { id = "int", org_id = "int" }
++returns = "scalar:text?"
++
++[query.name]
++sql = "SELECT name FROM users WHERE id = :id"
++args = { id = "int" }
++returns = "scalar:text"
++
++[query.insert_reply]
++sql = "INSERT INTO replies (ticket_id, author_id, body, internal, created_at) VALUES (:ticket_id, :me, :body, false, :now)"
++args = { ticket_id = "int", me = "int", body = "text", now = "int" }
++returns = "id"
++
++[query.touch]
++sql = "UPDATE tickets SET updated_at = :now WHERE id = :id"
++args = { id = "int", now = "int" }
++returns = "exec"
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "fills in the placeholders once"
++input = { id = 1, canned_id = 1 }
++ok = { id = 4, ticket_id = 1, body = "Hi Carl {{agent_name}}, ticket 1 {{x}} {{ Grace" }
++seed = "UPDATE users SET name = 'Carl {{agent_name}}' WHERE id = 4; INSERT INTO canned_responses (id, org_id, title, body) VALUES (1, 1, 'A', 'Hi {{customer_name}}, ticket {{ticket_id}} {{x}} {{ {{agent_name}}')"
++
++[[example]]
++name = "another organization's response is not found"
++input = { id = 1, canned_id = 1 }
++err = "not_found"
++seed = "INSERT INTO canned_responses (id, org_id, title, body) VALUES (1, 2, 'A', 'x')"
++
++[[example]]
++name = "a closed ticket is refused"
++input = { id = 3, canned_id = 1 }
++err = "ticket_closed"
++
++[[example]]
++name = "a customer is forbidden"
++input = { id = 1, canned_id = 1 }
++err = "forbidden"
++actor = { id = 4, role = "customer" }

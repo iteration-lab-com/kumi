@@ -1,0 +1,44 @@
+kind = "action"
+route = "POST /push/tokens"
+actor = "user"
+doc = "Register or reactivate an Expo push token for the signed-in caller."
+limit = "30/minute per actor"
+
+[input]
+token = { type = "text", min = 18, max = 255 }
+platform = { type = "text", one_of = ["ios", "android", "web", "unknown"], optional = true }
+
+[output]
+registered = "bool"
+
+[errors]
+invalid_token = { status = 422, message = "Push token must be a valid Expo push token." }
+
+[effects]
+write = ["expo_push_tokens"]
+
+[query.upsert]
+sql = """
+INSERT INTO expo_push_tokens (user_id, token, platform, active, created_ms, updated_ms)
+VALUES (:user_id, :token, :platform, 1, :now, :now)
+ON CONFLICT (token) DO UPDATE SET
+  user_id = excluded.user_id,
+  platform = excluded.platform,
+  active = 1,
+  updated_ms = excluded.updated_ms
+"""
+args = { user_id = "int", token = "text", platform = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "registers a valid Expo push token"
+actor = { id = 7 }
+input = { token = "ExponentPushToken[abcdef123456]", platform = "ios" }
+ok = { registered = true }
+db = [{ sql = "SELECT COUNT(*) FROM expo_push_tokens WHERE user_id = 7 AND active = 1", is = 1 }]
+
+[[example]]
+name = "rejects a non-Expo push token"
+actor = { id = 7 }
+input = { token = "not-a-valid-expo-token-123" }
+err = "invalid_token"

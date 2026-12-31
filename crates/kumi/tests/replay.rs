@@ -1,0 +1,987 @@
+//! Recording a call's input and running the call again: what a server writes down when it
+//! is told to (and what it never does), and what `kumi replay` and the dashboard make of
+//! it. Against a running binary, on SQLite and on PostgreSQL.
+use crate::pgkit;
+use kumi_rt::db::{Conn, Val};
+use pgkit::*;
+use std::path::{Path, PathBuf};
+
+const ADD: &str = r#"kind = "action"
+route = "POST /notes"
+actor = "user"
+
+[types.Line]
+sku = { type = "text", min = 1, max = 20 }
+quantity = { type = "int", min = 1, max = 100 }
+
+[input]
+body = { type = "text", min = 1, max = 4000 }
+day = "date"
+tags = { type = "list:text", max_items = 5, max = 20 }
+lines = { type = "list:Line", max_items = 5 }
+shout = "bool"
+
+[output]
+id = "int"
+lucky = "int"
+units = "int"
+day = "date"
+
+[errors]
+full = 409
+
+[effects]
+write = ["notes"]
+
+[query.insert]
+sql = "INSERT INTO notes (owner_id, body, lucky, at_ms, units, tags) VALUES (:owner_id, :body, :lucky, :now, :units, :tags)RETURNING"
+args = { owner_id = "int", body = "text", lucky = "int", now = "int", units = "int", tags = "int" }
+returns = "id"
+
+[[example]]
+name = "adds a note"
+input = { body = "hello", day = "2026-12-05", lines = [{ sku = "a", quantity = 2 }] }
+ok = { id = 1, units = 2 }
+
+[[example]]
+name = "refuses when it is told the book is full"
+input = { body = "full", day = "2026-12-05" }
+err = "full"
+"#;
+
+/// What the call does follows from its input, its seed (`lucky`), its time and its caller:
+/// the same four give the same row. `boom` makes the database refuse (a CHECK), which is
+/// an internal error.
+const ADD_BODY: &str = r#"pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
+    if input.body == "full" {
+        return Err(Error::Full);
+    }
+    let mut units = 0;
+    for line in &input.lines {
+        units += line.quantity;
+    }
+    let lucky = if input.body == "boom" { -1 } else { cx.rng.range(1, 1_000_000) };
+    let body = if input.shout { input.body.to_uppercase() } else { input.body.clone() };
+    let id = cx.db.insert(cx.actor.id, &body, lucky, cx.now, units, input.tags.len() as i64)?;
+    Ok(Output { id, lucky, units, day: input.day })
+}
+"#;
+
+const LOGIN: &str = r#"kind = "action"
+route = "POST /login"
+actor = "public"
+
+[input]
+email = { type = "text", max = 100 }
+password = { type = "text", max = 100, secret = true }
+
+[output]
+ok = "bool"
+
+[errors]
+wrong = 422
+
+[effects]
+
+[[example]]
+name = "lets the right password in"
+input = { email = "ada@example.com", password = "hunter2!-of-ada" }
+ok = { ok = true }
+
+[[example]]
+name = "and no other"
+input = { email = "ada@example.com", password = "nope" }
+err = "wrong"
+"#;
+
+const LOGIN_BODY: &str = "pub fn run(_cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    if input.password != \"hunter2!-of-ada\" {\n        return Err(Error::Wrong);\n    }\n    Ok(Output { ok: true })\n}\n";
+
+/// A script whose calls are never recorded, whatever the server is told.
+const QUIET: &str = r#"kind = "action"
+route = "POST /quiet"
+actor = "user"
+record = false
+
+[input]
+word = { type = "text", max = 100 }
+
+[output]
+n = "int"
+
+[errors]
+
+[effects]
+
+[[example]]
+name = "counts"
+input = { word = "abc" }
+ok = { n = 3 }
+"#;
+
+const QUIET_BODY: &str = "pub fn run(_cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    let mut n = 0;\n    for _ in input.word.chars() {\n        n += 1;\n    }\n    Ok(Output { n })\n}\n";
+
+/// A job: what it does follows from its payload, its seed and its time, as a call's does.
+const TIDY: &str = r#"kind = "job"
+doc = "Write a note for someone, later."
+
+[input]
+owner = { type = "int", min = 1 }
+word = { type = "text", min = 1, max = 40 }
+
+[output]
+id = "int"
+
+[effects]
+write = ["notes"]
+
+[query.insert]
+sql = "INSERT INTO notes (owner_id, body, lucky, at_ms, units, tags) VALUES (:owner_id, :body, :lucky, :now, 0, 0)RETURNING"
+args = { owner_id = "int", body = "text", lucky = "int", now = "int" }
+returns = "id"
+
+[[example]]
+name = "writes the note"
+input = { owner = 7, word = "later" }
+ok = { id = 1 }
+"#;
+
+const TIDY_BODY: &str = "pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    let lucky = if input.word == \"boom\" { -1 } else { cx.rng.range(1, 1_000_000) };\n    let id = cx.db.insert(input.owner, &input.word, lucky, cx.now)?;\n    Ok(Output { id })\n}\n";
+
+const LATER: &str = r#"kind = "action"
+route = "POST /later"
+actor = "user"
+
+[input]
+word = { type = "text", min = 1, max = 40 }
+
+[output]
+queued = "bool"
+
+[errors]
+
+[effects]
+jobs = ["notes/tidy"]
+
+[[example]]
+name = "queues the job"
+input = { word = "later" }
+ok = { queued = true }
+jobs = 1
+"#;
+
+const LATER_BODY: &str = "pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    cx.jobs.notes_tidy(0, cx.actor.id, &input.word);\n    Ok(Output { queued: true })\n}\n";
+
+fn app(name: &str, postgres: bool) -> PathBuf {
+    let dir = tmp(name);
+    write(&dir, "kumi.toml", if postgres { "name = \"ledger\"\ndatabase = \"postgres\"\n" } else { "name = \"ledger\"\n" });
+    let id = if postgres { "BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY" } else { "INTEGER PRIMARY KEY" };
+    write(
+        &dir,
+        "schema.sql",
+        &format!(
+            "CREATE TABLE notes (id {id}, owner_id BIGINT NOT NULL, body TEXT NOT NULL, lucky BIGINT NOT NULL CHECK (lucky > 0), at_ms BIGINT NOT NULL, units BIGINT NOT NULL, tags BIGINT NOT NULL);\n"
+        ),
+    );
+    script(&dir, "notes/add", &ADD.replace("RETURNING", if postgres { " RETURNING id" } else { "" }), ADD_BODY);
+    script(&dir, "notes/quiet", QUIET, QUIET_BODY);
+    script(&dir, "notes/tidy", &TIDY.replace("RETURNING", if postgres { " RETURNING id" } else { "" }), TIDY_BODY);
+    script(&dir, "notes/later", LATER, LATER_BODY);
+    script(&dir, "auth/login", LOGIN, LOGIN_BODY);
+    dir
+}
+
+fn post(addr: &str, path: &str, ctype: &str, body: &str) -> (u16, String) {
+    let (status, _, body) = request(addr, "POST", path, &[("content-type", ctype), ("accept", "application/json"), ("x-kumi-actor", "7:user")], body);
+    (status, body)
+}
+
+const JSON: &str = "application/json";
+const NOTE: &str =
+    r#"{"body":"paper and ink","day":"2026-12-05","tags":["red","big"],"lines":[{"sku":"P-1","quantity":2},{"sku":"I-9","quantity":3}],"shout":true}"#;
+const SECRET: &str = "hunter2!-of-ada";
+
+/// The calls every run makes, in this order: one that ends well (JSON, with a list, a date
+/// and nested lines), the same kind as a form, a declared error, an internal error, a
+/// sign-in with a secret, and a script that is never recorded.
+fn make_calls(addr: &str) -> String {
+    let (status, first) = post(addr, "/notes", JSON, NOTE);
+    assert!(status == 200 && first.contains("\"units\":5"), "{status} {first}");
+    let (status, body) =
+        post(addr, "/notes", "application/x-www-form-urlencoded", "body=by+form&day=2026-12-06&tags=a&tags=b&lines%5B0%5D.sku=F-1&lines%5B0%5D.quantity=4");
+    assert!(status == 200 && body.contains("\"units\":4"), "{status} {body}");
+    assert_eq!(post(addr, "/notes", JSON, r#"{"body":"full","day":"2026-12-05"}"#).0, 409);
+    assert_eq!(post(addr, "/notes", JSON, r#"{"body":"boom","day":"2026-12-05"}"#).0, 500);
+    assert_eq!(post(addr, "/login", JSON, &format!(r#"{{"email":"ada@example.com","password":"{SECRET}"}}"#)).0, 200);
+    assert_eq!(post(addr, "/login", "application/x-www-form-urlencoded", &format!("email=ada%40example.com&password={SECRET}")).0, 200);
+    assert_eq!(post(addr, "/quiet", JSON, r#"{"word":"abc"}"#).0, 200);
+    first
+}
+
+/// `"lucky":<n>` of an answer: the number the call drew from its seed.
+fn lucky(answer: &str) -> String {
+    let at = answer.find("\"lucky\":").unwrap_or_else(|| panic!("no lucky in {answer}"));
+    answer[at..].split(',').next().unwrap().to_string()
+}
+
+/// The log's rows as (id, script, status, input), oldest first.
+fn calls(c: &mut dyn Conn) -> Vec<(i64, String, i64, Option<String>)> {
+    let rows = c.query("SELECT id, script, status, input FROM kumi_calls ORDER BY id", &[]).unwrap_or_default();
+    rows.into_iter()
+        .map(|r| match (&r[0], &r[1], &r[2], &r[3]) {
+            (Val::Int(id), Val::Text(script), Val::Int(status), input) => {
+                (*id, script.clone(), *status, if let Val::Text(t) = input { Some(t.clone()) } else { None })
+            }
+            other => panic!("{other:?}"),
+        })
+        .collect()
+}
+
+fn replay(dir: &Path, id: i64, db: &str) -> (bool, String) {
+    kumi(dir, &["replay", &id.to_string(), "--db", db])
+}
+
+fn contains(hay: &[u8], needle: &str) -> bool {
+    hay.windows(needle.len()).any(|w| w == needle.as_bytes())
+}
+
+/// What must hold of the recorded calls on either database: each that can be run again ends
+/// as recorded, and each that cannot says why. `first` is what the first call answered.
+fn replays_as_recorded(dir: &Path, db: &str, log: &[(i64, String, i64, Option<String>)], first: &str, run: &dyn Fn(&Path, i64, &str) -> (bool, String)) {
+    let shape: Vec<(&str, i64)> = log.iter().map(|(_, script, status, _)| (script.as_str(), *status)).collect();
+    assert_eq!(shape, [("notes/add", 200), ("notes/add", 200), ("notes/add", 409), ("notes/add", 500), ("auth/login", 200), ("auth/login", 200)]);
+    assert!(log.iter().all(|(_, _, _, input)| input.is_some()), "every call that was logged has its input");
+    // A call that ended well ends well again: the same number from the same seed, the same
+    // row from the same time and input, its statement, and nothing left behind. Its answer
+    // is not the recorded one to the byte, and the replay says so: the database has moved
+    // on since (two notes are there now), so the new row gets another id.
+    let (ok, said) = run(dir, log[0].0, db);
+    assert!(ok, "{said}");
+    assert!(said.contains("replay: the same outcome as recorded (200); the answer differs from the recorded one"), "{said}");
+    assert!(
+        said.contains("INSERT INTO notes") && said.contains("'PAPER AND INK'") && said.contains("rows changed: 1 (rolled back: the database is as it was)"),
+        "{said}"
+    );
+    assert!(said.contains(&format!("{},\"units\":5,\"day\":\"2026-12-05\"", lucky(first))), "{said}\nfirst: {first}");
+    // The same from a form: a list given twice, a nested line by its place.
+    let (ok, said) = run(dir, log[1].0, db);
+    assert!(ok && said.contains("the same outcome as recorded (200)") && said.contains("'by form'") && said.contains("\"units\":4"), "{said}");
+    // A declared error and an internal error end as they did, to the byte.
+    let (ok, said) = run(dir, log[2].0, db);
+    assert!(ok && said.contains("the same outcome as recorded (409 `full`), and the same answer byte for byte") && said.contains("statements: 0"), "{said}");
+    let (ok, said) = run(dir, log[3].0, db);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`), and the same answer byte for byte") && said.contains("refused:"), "{said}");
+    // A call with a secret is not run again with a guess in the secret's place.
+    for at in [4, 5] {
+        let (ok, said) = run(dir, log[at].0, db);
+        assert!(!ok && said.contains("cannot be run again: its recorded input lacks password (marked secret, never stored)"), "{said}");
+    }
+    // A call the log does not have.
+    let (ok, said) = run(dir, 9999, db);
+    assert!(!ok && said.contains("the call log has no call 9999"), "{said}");
+}
+
+#[test]
+fn a_recorded_call_runs_again_as_it_ran_and_changes_nothing() {
+    let dir = app("replay", false);
+    let (ok, out) = kumi(&dir, &["test"]);
+    assert!(ok, "{out}");
+    let binary = build_plain(&dir);
+    let db = tmp("replay.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay", &[("KUMI_RECORD", "all")]).unwrap();
+    let first = make_calls(&s.addr);
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    eventually("the calls are in the log", 10, || calls(&mut c).len() >= 6, String::new);
+    let log = calls(&mut c);
+    drop(c);
+    // The input as it is stored: what the script was given, and never the secret.
+    let note = log[0].3.as_deref().unwrap();
+    assert!(
+        note.contains(r#""lines":[{"sku":"P-1","quantity":2},{"sku":"I-9","quantity":3}]"#) && note.contains(r#""actor":{"id":7,"role":"user"}"#),
+        "{note}"
+    );
+    let login = log[4].3.as_deref().unwrap();
+    assert!(login.contains("ada@example.com") && login.contains(r#""lacks":[{"field":"password","why":"secret"}]"#) && !login.contains("hunter2"), "{login}");
+    assert!(!log.iter().any(|(_, script, _, _)| script == "notes/quiet"), "a script with record = false is not in the log");
+    // The dashboard: a recorded call is linked from its script's page, shows what it was
+    // given with what was left out named, and runs again on a copy at the press of a button
+    // that only a form with the page's token presses.
+    let dash = |method: &str, path: &str, body: &str| request(&s.addr, method, path, &[("content-type", "application/x-www-form-urlencoded")], body);
+    let (status, _, page) = dash("GET", "/_kumi/scripts/view?s=notes%2Fadd", "");
+    assert!(status == 200 && page.contains(&format!("<a href=\"/_kumi/calls/view?id={}\">recorded</a>", log[0].0)), "{status} {page}");
+    let (status, _, page) = dash("GET", &format!("/_kumi/calls/view?id={}", log[0].0), "");
+    assert!(status == 200 && page.contains("paper and ink") && page.contains("P-1") && page.contains("<button>Replay on a copy</button>"), "{status} {page}");
+    let token = {
+        let at = page.find("name=\"csrf\" value=\"").expect("the form carries a token") + 19;
+        page[at..at + 32].to_string()
+    };
+    let (status, _, shown) = dash("GET", &format!("/_kumi/calls/view?id={}", log[4].0), "");
+    assert!(status == 200 && shown.contains("ada@example.com") && shown.contains("not stored: marked secret"), "{status} {shown}");
+    assert!(!shown.contains("hunter2") && !shown.contains("Replay on a copy") && shown.contains("cannot be run again"), "{shown}");
+    // Without the token, with a wrong one, and as a GET: nothing runs.
+    for (method, body) in [("POST", format!("id={}", log[0].0)), ("POST", format!("csrf={}&id={}", "0".repeat(32), log[0].0)), ("GET", String::new())] {
+        let (status, _, refused) = dash(method, "/_kumi/calls/replay", &body);
+        assert!(matches!(status, 403 | 405) && !refused.contains("PAPER AND INK"), "{method} {body}: {status} {refused}");
+    }
+    let (status, _, again) = dash("POST", "/_kumi/calls/replay", &format!("csrf={token}&id={}", log[0].0));
+    assert!(status == 200, "{status} {again}");
+    assert!(
+        again.contains("the same outcome as recorded (200)")
+            && again.contains("INSERT INTO notes")
+            && again.contains("PAPER AND INK")
+            && again.contains("1 row added"),
+        "{again}"
+    );
+    assert!(again.contains(&lucky(&first).replace('"', "&quot;")), "the same number from the same seed: {again}");
+    let (status, _, refused) = dash("POST", "/_kumi/calls/replay", &format!("csrf={token}&id={}", log[4].0));
+    assert!(status != 200 && refused.contains("lacks password") && !refused.contains("hunter2"), "{status} {refused}");
+    // The replay ran on a copy: this database has the two notes it had, and no copy is left.
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    assert_eq!(c.query("SELECT COUNT(*) FROM notes", &[]).unwrap()[0][0], Val::Int(2));
+    drop(c);
+    // A copy is named after the process that made it. One whose process is still running is another
+    // test's replay in flight (the tests of this file run side by side), not something left behind.
+    let running = |name: &str| {
+        let pid = name.trim_start_matches("kumi-replay-").split('-').next().unwrap_or("").to_string();
+        std::process::Command::new("kill").args(["-0", &pid]).stderr(std::process::Stdio::null()).status().is_ok_and(|s| s.success())
+    };
+    let left: Vec<_> = std::fs::read_dir(std::env::temp_dir())
+        .unwrap()
+        .flatten()
+        .filter(|f| f.file_name().to_string_lossy().starts_with("kumi-replay-") && !running(&f.file_name().to_string_lossy()))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
+    let server_log = s.log();
+    s.kill();
+    drop(s);
+    // The secret is nowhere: not in the database's files (the file and what is still in
+    // its write-ahead log), not in what the server logged. What is not secret is there.
+    let files = || {
+        let mut bytes = std::fs::read(&db).unwrap();
+        bytes.extend(std::fs::read(format!("{db_str}-wal")).unwrap_or_default());
+        bytes
+    };
+    let before = files();
+    assert!(!contains(&before, "hunter2"), "the secret is in the database's files");
+    assert!(contains(&before, "paper and ink") && contains(&before, "ada@example.com"));
+    assert!(!server_log.contains("hunter2"), "{server_log}");
+
+    // Replays, and the database they were given is, byte for byte, as it was.
+    replays_as_recorded(&dir, db_str, &log, &first, &replay);
+    // The same calls in kumi's interpreter (`--quick`): nothing is built, the same input,
+    // seed and time give the same number and the same statement, and the outcome is the
+    // recorded one. The answer's bytes are the compiled script's to make, and are not compared.
+    let quick = |id: i64| kumi(&dir, &["replay", &id.to_string(), "--db", db_str, "--quick"]);
+    let (ok, said) = quick(log[0].0);
+    assert!(ok && said.contains("replay: the same outcome as recorded (200); run in the interpreter"), "{said}");
+    assert!(said.contains("INSERT INTO notes") && said.contains("'PAPER AND INK'") && said.contains("rows changed: 1 (rolled back"), "{said}");
+    assert!(said.contains(&lucky(&first).replace("\"lucky\":", "lucky: ")), "the same number from the same seed: {said}\nfirst: {first}");
+    let (ok, said) = quick(log[1].0);
+    assert!(ok && said.contains("the same outcome as recorded (200)") && said.contains("'by form'") && said.contains("units: 4"), "{said}");
+    let (ok, said) = quick(log[2].0);
+    assert!(ok && said.contains("the same outcome as recorded (409 `full`)"), "{said}");
+    let (ok, said) = quick(log[3].0);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`)") && said.contains("refused:"), "{said}");
+    let (ok, said) = quick(log[4].0);
+    assert!(!ok && said.contains("lacks password (marked secret, never stored)"), "{said}");
+    assert!(files() == before, "a replay changed the database it was given");
+
+    // `--json`: one object, for a program. The outcome, whether it is the recorded one, the
+    // statements with their values, the rows changed; and for a call that is not run again,
+    // why and what its record lacks.
+    let object = |args: &[&str]| {
+        let (ok, said) = kumi(&dir, args);
+        let line = said.lines().find(|l| l.starts_with("{\"call\":")).unwrap_or_else(|| panic!("no object in:\n{said}")).to_string();
+        (ok, kumi_rt::json::parse(&line).unwrap_or_else(|e| panic!("{e}: {line}")), line)
+    };
+    let id = |at: usize| log[at].0.to_string();
+    let field = |o: &kumi_rt::json::Json, k: &str| o.get(k).map(|v| v.to_text()).unwrap_or_default();
+    let (ok, o, line) = object(&["replay", &id(0), "--db", db_str, "--json"]);
+    assert!(ok, "{line}");
+    let got = [field(&o, "replayed"), field(&o, "same_outcome"), field(&o, "same_answer"), field(&o, "rows_changed"), field(&o, "left_out")];
+    assert_eq!(got, ["true", "true", "false", "1", "[]"], "{line}");
+    assert_eq!(
+        (field(&o, "recorded"), field(&o, "now")),
+        (r#"{"status":200,"error":null}"#.to_string(), r#"{"status":200,"error":null}"#.to_string()),
+        "{line}"
+    );
+    let statements = field(&o, "statements");
+    assert!(
+        statements.starts_with(r#"[{"sql":"INSERT INTO notes"#) && statements.contains(r#""PAPER AND INK""#) && statements.contains("1 row added"),
+        "{line}"
+    );
+    let (ok, o, line) = object(&["replay", &id(3), "--db", db_str, "--json"]);
+    assert!(ok && field(&o, "now") == r#"{"status":500,"error":"internal"}"# && field(&o, "same_answer") == "true", "{line}");
+    let (ok, o, line) = object(&["replay", &id(0), "--db", db_str, "--json", "--quick"]);
+    assert!(ok && field(&o, "same_outcome") == "true" && field(&o, "same_answer") == "null" && field(&o, "rows_changed") == "1", "{line}");
+    let (ok, o, line) = object(&["replay", &id(4), "--db", db_str, "--json"]);
+    assert!(
+        !ok && field(&o, "replayed") == "false"
+            && field(&o, "left_out") == r#"[{"field":"password","why":"secret"}]"#
+            && field(&o, "reason").contains("lacks password"),
+        "{line}"
+    );
+    let (ok, o, line) = object(&["replay", "9999", "--db", db_str, "--json", "--quick"]);
+    assert!(!ok && field(&o, "replayed") == "false" && field(&o, "reason").contains("has no call 9999"), "{line}");
+    assert!(files() == before, "a replay changed the database it was given");
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    assert_eq!(c.query("SELECT COUNT(*) FROM notes", &[]).unwrap()[0][0], Val::Int(2));
+    drop(c);
+
+    // A record has a size it may not pass: a larger input is noted and not stored, and its
+    // call is not run again.
+    let db = tmp("replay-caps.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay-caps", &[("KUMI_RECORD", "all"), ("KUMI_RECORD_BYTES", "600")]).unwrap();
+    let long = format!(r#"{{"body":"{}","day":"2026-12-05"}}"#, "long ".repeat(400));
+    assert_eq!(post(&s.addr, "/notes", JSON, &long).0, 200);
+    assert_eq!(post(&s.addr, "/notes", JSON, r#"{"body":"short","day":"2026-12-05"}"#).0, 200);
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    eventually("both calls are in the log", 10, || calls(&mut c).len() >= 2, String::new);
+    let log = calls(&mut c);
+    drop(c);
+    s.kill();
+    drop(s);
+    assert!(log[0].3.as_deref().is_some_and(|i| i.contains(r#""truncated":true"#) && i.len() < 100 && !i.contains("long long")), "{:?}", log[0].3);
+    let (ok, said) = replay(&dir, log[0].0, db_str);
+    assert!(!ok && said.contains("more than a recording may hold (KUMI_RECORD_BYTES): it was not stored"), "{said}");
+    let (ok, said) = replay(&dir, log[1].0, db_str);
+    assert!(ok && said.contains("the same outcome as recorded (200)"), "{said}");
+
+    // `errors`: only a call that ended in an internal error leaves its input, and without
+    // the setting nothing is written at all.
+    let db = tmp("replay-errors.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay-errors", &[("KUMI_RECORD", "errors")]).unwrap();
+    make_calls(&s.addr);
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    eventually("the failed call is in the log", 10, || !calls(&mut c).is_empty(), String::new);
+    std::thread::sleep(std::time::Duration::from_millis(1500));
+    let log = calls(&mut c);
+    drop(c);
+    s.kill();
+    drop(s);
+    assert_eq!(log.iter().map(|(_, script, status, input)| (script.as_str(), *status, input.is_some())).collect::<Vec<_>>(), [("notes/add", 500, true)]);
+    let (ok, said) = replay(&dir, log[0].0, db_str);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`)"), "{said}");
+    let db = tmp("replay-off.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay-off", &[]).unwrap();
+    make_calls(&s.addr);
+    std::thread::sleep(std::time::Duration::from_millis(1500));
+    s.kill();
+    drop(s);
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    assert!(calls(&mut c).is_empty(), "nothing is recorded unless the server is told to");
+    // A setting that cannot be read stops the server at start, by its name.
+    let refused = Server::start(&binary, tmp("replay-bad.db").to_str().unwrap(), "replay-bad", &[("KUMI_RECORD", "everything")]).err().unwrap_or_default();
+    assert!(refused.contains("KUMI_RECORD must be off, errors or all"), "{refused}");
+}
+
+/// Without `--db`, the call runs on a snapshot of the environment's own database, made as
+/// `kumi env copy` makes one and removed after: the environment's database is not touched.
+#[test]
+fn without_a_database_named_the_environments_own_is_copied() {
+    let dir = app("replay-env", false);
+    let binary = build_plain(&dir);
+    // Where `kumi serve` keeps the default environment's database.
+    let db = dir.join(".kumi/dev.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay-env", &[("KUMI_RECORD", "all")]).unwrap();
+    let first = make_calls(&s.addr);
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    eventually("the calls are in the log", 10, || calls(&mut c).len() >= 6, String::new);
+    let log = calls(&mut c);
+    // While the server is serving: the source is only read.
+    let (ok, said) = kumi(&dir, &["replay", &log[0].0.to_string()]);
+    assert!(ok && said.contains("the same outcome as recorded (200)") && said.contains(&lucky(&first)), "{said}");
+    let (ok, said) = kumi(&dir, &["replay", &log[3].0.to_string()]);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`), and the same answer byte for byte"), "{said}");
+    assert_eq!(c.query("SELECT COUNT(*) FROM notes", &[]).unwrap()[0][0], Val::Int(2));
+    assert_eq!(post(&s.addr, "/notes", JSON, r#"{"body":"still serving","day":"2026-12-05"}"#).0, 200);
+    s.kill();
+    // The snapshot is gone.
+    let envs = std::fs::read_dir(dir.join(".kumi/env")).map(|d| d.flatten().count()).unwrap_or(0);
+    assert_eq!(envs, 0, "a snapshot was left behind");
+    // What the command line is told when it is not given the id of one call.
+    for args in [&["replay"][..], &["replay", "first"], &["replay", "1", "2"]] {
+        let (ok, said) = kumi(&dir, args);
+        assert!(!ok && said.contains("replay needs the id of one recorded call"), "{said}");
+    }
+}
+
+#[test]
+fn on_postgres_a_recorded_call_runs_again_as_it_ran() {
+    let Some(pg) = Pg::start("replay") else { return };
+    let dir = app("replay-pg", true);
+    let (ok, out) = pg.kumi(&dir, &["test"]);
+    assert!(ok, "{out}");
+    let binary = build(&pg, &dir);
+    pg.schema("replay");
+    let db = pg.db("replay");
+    let mut s = Server::start(&binary, &db, "replay-pg", &[("KUMI_RECORD", "all")]).unwrap();
+    let first = make_calls(&s.addr);
+    let mut c = pg.connect(Some("replay"));
+    eventually("the calls are in the log", 10, || calls(&mut c).len() >= 6, String::new);
+    let log = calls(&mut c);
+    // A server that was given its database (not started by `kumi serve`) makes no copy,
+    // whatever it is told: its page names the command, and the button's address refuses.
+    let dash = |method: &str, path: &str, body: &str| request(&s.addr, method, path, &[("content-type", "application/x-www-form-urlencoded")], body);
+    let (status, _, page) = dash("GET", &format!("/_kumi/calls/view?id={}", log[0].0), "");
+    assert!(
+        status == 200 && page.contains("On PostgreSQL the dashboard makes no copy of the database") && !page.contains("<button>Replay on a copy</button>"),
+        "{status} {page}"
+    );
+    let token = page.find("name=\"csrf\" value=\"").map(|at| page[at + 19..at + 51].to_string());
+    assert!(token.is_none(), "a page without a form carries a token: {page}");
+    let (status, _, said) = dash("POST", "/_kumi/calls/replay", &format!("csrf=none&id={}", log[0].0));
+    assert!(status == 403 || status == 400, "{status} {said}");
+    s.kill();
+    drop(s);
+    let rows = |c: &mut dyn Conn| c.query("SELECT id, body, lucky, at_ms FROM notes ORDER BY id", &[]).unwrap();
+    let before = rows(&mut c);
+    assert_eq!(before.len(), 2);
+    // The database that is named is taken to be a copy: the call runs in it and is rolled back.
+    replays_as_recorded(&dir, &db, &log, &first, &|dir, id, db| pg.kumi(dir, &["replay", &id.to_string(), "--db", db]));
+    assert_eq!(rows(&mut c), before, "a replay left rows behind");
+    let stored = c.query("SELECT COUNT(*) FROM kumi_calls WHERE input LIKE '%hunter2%'", &[]).unwrap();
+    assert_eq!(stored[0][0], Val::Int(0));
+}
+
+fn hook(route: &str, record: &str) -> String {
+    format!(
+        r#"kind = "action"
+route = "POST {route}"
+actor = "public"
+{record}
+[webhook]
+secret = "LEDGER_HOOK"
+scheme = "stripe"
+
+[input]
+id = {{ type = "text", min = 1, max = 100 }}
+
+[output]
+customer = "text"
+
+[errors]
+
+[effects]
+
+[[example]]
+name = "reads the sender's nested body"
+payload = '{{"id": "evt_1", "data": {{"object": {{"customer": "cus_9"}}}}}}'
+ok = {{ customer = "cus_9" }}
+"#
+    )
+}
+
+const HOOK_BODY: &str = "pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {\n    Ok(Output { customer: cx.payload.text(\"data.object.customer\").unwrap_or_default() })\n}\n";
+
+const ATTACH: &str = r#"kind = "action"
+route = "POST /attach"
+actor = "user"
+
+[input]
+title = { type = "text", max = 80 }
+doc = { type = "file", max_bytes = 10000 }
+
+[output]
+size = "int"
+
+[errors]
+
+[effects]
+
+[[example]]
+name = "measures a file"
+input = { title = "Notes", doc = { name = "a.txt", text = "hello" } }
+ok = { size = 5 }
+"#;
+
+/// What is never written down besides a secret: the body of a signed webhook, unless its
+/// script says it may be, and the bytes of a file. Each is named in the record, and a call
+/// that lacks one is not run again.
+#[test]
+fn a_webhooks_body_and_a_files_bytes_are_not_stored() {
+    use kumi_rt::webhook::{Encoding, Scheme, Webhook, sign};
+    let dir = tmp("replay-kinds");
+    write(&dir, "kumi.toml", "name = \"kinds\"\n");
+    write(&dir, "schema.sql", "CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT NOT NULL);\n");
+    script(&dir, "hooks/plain", &hook("/hooks/plain", ""), HOOK_BODY);
+    script(&dir, "hooks/kept", &hook("/hooks/kept", "record = true\n"), HOOK_BODY);
+    script(&dir, "notes/attach", ATTACH, "pub fn run(_cx: &mut Cx, input: Input) -> Result<Output, Error> {\n    Ok(Output { size: input.doc.size })\n}\n");
+    let (ok, out) = kumi(&dir, &["test"]);
+    assert!(ok, "{out}");
+    let binary = build_plain(&dir);
+    let db = tmp("replay-kinds.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay-kinds", &[("KUMI_RECORD", "all"), ("LEDGER_HOOK", "whsec_ledger")]).unwrap();
+    let event = r#"{"id":"evt_7","data":{"object":{"customer":"cus_only_in_the_body"}}}"#;
+    for path in ["/hooks/plain", "/hooks/kept"] {
+        let hook = Webhook {
+            script: "",
+            secret: "LEDGER_HOOK",
+            scheme: Scheme::Stripe,
+            header: "stripe-signature",
+            encoding: Encoding::Hex,
+            prefix: "",
+            timestamp: None,
+            tolerance: 300,
+        };
+        let signed =
+            sign(&hook, "whsec_ledger", event.as_bytes(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64);
+        let mut headers: Vec<(&str, &str)> = vec![("content-type", "application/json")];
+        headers.extend(signed.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+        let (status, _, body) = request(&s.addr, "POST", path, &headers, event);
+        assert!(status == 200 && body.contains("cus_only_in_the_body"), "{path}: {status} {body}");
+    }
+    // A form with a file in it.
+    let boundary = "----kumireplayQ2xhdWRl";
+    let form = format!(
+        "--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nThe plan\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"doc\"; filename=\"plan.txt\"\r\nContent-Type: text/plain\r\n\r\nBYTES-OF-THE-PLAN\r\n--{boundary}--\r\n"
+    );
+    let ctype = format!("multipart/form-data; boundary={boundary}");
+    let (status, _, body) = request(&s.addr, "POST", "/attach", &[("content-type", &ctype), ("accept", "application/json"), ("x-kumi-actor", "7:user")], &form);
+    assert!(status == 200 && body.contains("\"size\":17"), "{status} {body}");
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    eventually("the calls are in the log", 10, || calls(&mut c).len() >= 3, String::new);
+    let log = calls(&mut c);
+    drop(c);
+    let server_log = s.log();
+    s.kill();
+    drop(s);
+    let input = |at: usize| log[at].3.as_deref().unwrap_or_default();
+    // The webhook that did not say `record = true`: its body is not there, and neither is the signature.
+    assert!(input(0).contains(r#""lacks":[{"field":"payload","why":"webhook"}]"#) && !input(0).contains("cus_only_in_the_body"), "{}", input(0));
+    // The one that did: the body as it came, and still no header.
+    assert!(input(1).contains("cus_only_in_the_body") && input(1).contains(r#""lacks":[]"#), "{}", input(1));
+    assert!(!log.iter().any(|(_, _, _, i)| i.as_deref().is_some_and(|i| i.contains("v1=") || i.contains("whsec"))), "{log:?}");
+    // The file: its field, what it was, and not its bytes.
+    assert!(
+        input(2).contains(r#""field":"doc","why":"file","name":"plan.txt","size":17"#)
+            && input(2).contains("The plan")
+            && !input(2).contains("BYTES-OF-THE-PLAN"),
+        "{}",
+        input(2)
+    );
+    let mut bytes = std::fs::read(&db).unwrap();
+    bytes.extend(std::fs::read(format!("{db_str}-wal")).unwrap_or_default());
+    assert!(!contains(&bytes, "BYTES-OF-THE-PLAN") && !contains(&bytes, "whsec_ledger") && !server_log.contains("whsec_ledger"));
+
+    // Replays need no signing secret: they take no request. The one whose body was kept
+    // answers as it did, byte for byte; the others say what they lack.
+    let (ok, said) = replay(&dir, log[1].0, db_str);
+    assert!(ok && said.contains("the same outcome as recorded (200), and the same answer byte for byte") && said.contains("cus_only_in_the_body"), "{said}");
+    let (ok, said) = replay(&dir, log[0].0, db_str);
+    assert!(!ok && said.contains("lacks the request's body (a signed webhook's, stored only when its script says record = true)"), "{said}");
+    let (ok, said) = replay(&dir, log[2].0, db_str);
+    assert!(!ok && said.contains("lacks doc (a file: its bytes are not stored)"), "{said}");
+}
+
+/// On PostgreSQL, without `--db`: the environment `kumi serve` runs is copied into a
+/// schema of its own, as `kumi env copy` copies one, the call runs there, and the copy
+/// is removed. The environment keeps serving and is only read.
+#[test]
+fn on_postgres_the_environments_schema_is_copied_for_a_replay() {
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    let Some(pg) = Pg::start("replay-env") else { return };
+    let dir = app("replay-env-pg", true);
+    let out = tmp("replay-env-pg-serve.out");
+    let file = std::fs::File::options().create(true).append(true).open(&out).unwrap();
+    let mut child = Command::new(kumi_bin())
+        .args(["serve", "--dir"])
+        .arg(&dir)
+        .env("KUMI_ADDR", "127.0.0.1:0")
+        .env("KUMI_PG_DIR", &pg.dir)
+        .env_remove("KUMI_PG_PORT")
+        .env_remove("KUMI_PG")
+        .env("KUMI_RECORD", "all")
+        .stdin(Stdio::null())
+        .stdout(file.try_clone().unwrap())
+        .stderr(file)
+        .spawn()
+        .expect("start kumi serve");
+    // Stopped whatever happens below: a child that is only dropped lives on.
+    struct Stop<'a>(&'a mut std::process::Child);
+    impl Drop for Stop<'_> {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+    let stop = Stop(&mut child);
+    let until = Instant::now() + Duration::from_secs(180);
+    let addr = loop {
+        let text = std::fs::read_to_string(&out).unwrap_or_default();
+        if let Some(line) = text.lines().find(|l| l.contains("listening on http://")) {
+            break line.rsplit("http://").next().unwrap().trim().to_string();
+        }
+        assert!(Instant::now() < until, "kumi serve did not listen:\n{text}");
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    let first = make_calls(&addr);
+    // The log is written a second after the first call.
+    std::thread::sleep(Duration::from_millis(2500));
+    let schemas = |c: &mut dyn Conn| c.query("SELECT COUNT(*) FROM pg_namespace WHERE nspname LIKE 'dev\\_ledger\\_%'", &[]).unwrap()[0][0].clone();
+    let mut c = pg.connect(None);
+    assert_eq!(schemas(&mut c), Val::Int(1));
+    // The calls of a new database are numbered from 1, in the order `make_calls` makes them.
+    let (ok, said) = pg.kumi(&dir, &["replay", "1"]);
+    assert!(ok && said.contains("the same outcome as recorded (200)") && said.contains("'PAPER AND INK'") && said.contains(&lucky(&first)), "{said}");
+    let (ok, said) = pg.kumi(&dir, &["replay", "4"]);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`), and the same answer byte for byte"), "{said}");
+    let (ok, said) = pg.kumi(&dir, &["replay", "5"]);
+    assert!(!ok && said.contains("lacks password (marked secret, never stored)"), "{said}");
+    // The dashboard of a server `kumi serve` started has the button on PostgreSQL too: it
+    // has `kumi replay` make the copy, which the app's own role may not, and shows what
+    // that came to. A call whose record lacks something has no button.
+    let dash = |method: &str, path: &str, body: &str| request(&addr, method, path, &[("content-type", "application/x-www-form-urlencoded")], body);
+    let (status, _, page) = dash("GET", "/_kumi/calls/view?id=1", "");
+    assert!(status == 200 && page.contains("<button>Replay on a copy</button>") && page.contains("a copy of this environment's schema"), "{status} {page}");
+    let token = {
+        let at = page.find("name=\"csrf\" value=\"").expect("the form carries a token") + 19;
+        page[at..at + 32].to_string()
+    };
+    let (status, _, again) = dash("POST", "/_kumi/calls/replay", &format!("csrf={token}&id=1"));
+    assert!(
+        status == 200 && again.contains("the same outcome as recorded (200)") && again.contains("PAPER AND INK") && again.contains("INSERT INTO notes"),
+        "{status} {again}"
+    );
+    assert!(again.contains(&lucky(&first).replace('"', "&quot;")), "the copy was given another seed: {again}");
+    let (status, _, again) = dash("POST", "/_kumi/calls/replay", &format!("csrf={token}&id=4"));
+    assert!(status == 200 && again.contains("the same outcome as recorded (500 `internal`), and the same answer byte for byte"), "{status} {again}");
+    let (status, _, page) = dash("GET", "/_kumi/calls/view?id=5", "");
+    assert!(status == 200 && !page.contains("<button>Replay on a copy</button>") && page.contains("lacks password"), "{status} {page}");
+    let (status, _, said) = dash("POST", "/_kumi/calls/replay", &format!("csrf={token}&id=5"));
+    assert!(status != 200 && said.contains("lacks password"), "{status} {said}");
+    let (status, _, said) = dash("POST", "/_kumi/calls/replay", "csrf=none&id=1");
+    assert!(status == 403 || status == 400, "{status} {said}");
+    // The copies are gone, and the environment still serves what it had.
+    assert_eq!(schemas(&mut c), Val::Int(1), "a snapshot's schema was left behind");
+    assert_eq!(c.query("SELECT COUNT(*) FROM pg_namespace WHERE nspname LIKE '%replay%'", &[]).unwrap()[0][0], Val::Int(0), "a copy's schema was left behind");
+    assert_eq!(post(&addr, "/notes", JSON, r#"{"body":"still serving","day":"2026-12-05"}"#).0, 200);
+    drop(stop);
+}
+
+/// `kumi serve` as a developer runs it, with what it printed and where it listens. It is
+/// stopped when this is dropped.
+struct Served {
+    child: std::process::Child,
+    addr: String,
+    out: PathBuf,
+}
+
+impl Served {
+    fn start(dir: &Path, tag: &str, env: &[(&str, &str)]) -> Served {
+        use std::process::{Command, Stdio};
+        use std::time::{Duration, Instant};
+        let out = tmp(&format!("{tag}-serve.out"));
+        let file = std::fs::File::options().create(true).append(true).open(&out).unwrap();
+        let mut cmd = Command::new(kumi_bin());
+        cmd.args(["serve", "--dir"]).arg(dir).env("KUMI_ADDR", "127.0.0.1:0").env_remove("KUMI_RECORD").stdin(Stdio::null());
+        cmd.stdout(file.try_clone().unwrap()).stderr(file);
+        for (k, v) in env {
+            cmd.env(k, v);
+        }
+        let mut served = Served { child: cmd.spawn().expect("start kumi serve"), addr: String::new(), out };
+        let until = Instant::now() + Duration::from_secs(180);
+        loop {
+            let text = served.said();
+            if let Some(line) = text.lines().find(|l| l.contains("listening on http://")) {
+                served.addr = line.rsplit("http://").next().unwrap().trim().to_string();
+                return served;
+            }
+            assert!(Instant::now() < until, "kumi serve did not listen:\n{text}");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+    fn said(&self) -> String {
+        std::fs::read_to_string(&self.out).unwrap_or_default()
+    }
+}
+
+impl Drop for Served {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+/// In development a failed call is one copy and paste from being run again: `kumi serve`
+/// records the input of calls that end in an internal error unless it is told not to, says
+/// so when it starts, and the error a caller gets names the call and the command.
+#[test]
+fn in_development_a_failed_call_names_itself_and_the_command_that_runs_it_again() {
+    let dir = app("replay-dev", false);
+    let s = Served::start(&dir, "replay-dev", &[]);
+    eventually("it says what it records", 10, || s.said().contains("ledger recording: errors"), || s.said());
+    // A call that ends well is not recorded and names nothing.
+    let (status, head, body) = request(&s.addr, "POST", "/notes", &[("content-type", JSON), ("accept", JSON), ("x-kumi-actor", "7:user")], NOTE);
+    assert!(status == 200 && !body.contains("replay") && !head.to_ascii_lowercase().contains("x-kumi-call"), "{head}{body}");
+    // One that fails inside names its call: in the JSON, in a header, and in the log.
+    let boom = r#"{"body":"boom","day":"2026-12-05"}"#;
+    let (status, head, body) = request(&s.addr, "POST", "/notes", &[("content-type", JSON), ("accept", JSON), ("x-kumi-actor", "7:user")], boom);
+    assert_eq!(status, 500, "{body}");
+    let id: i64 = body.split("\"call\":").nth(1).and_then(|r| r.split(',').next()).and_then(|n| n.parse().ok()).unwrap_or_else(|| panic!("no call in {body}"));
+    assert!(body.starts_with("{\"error\":\"internal\"") && body.ends_with(&format!(",\"call\":{id},\"replay\":\"kumi replay {id}\"}}")), "{body}");
+    assert!(head.to_ascii_lowercase().contains(&format!("x-kumi-call: {id}")), "{head}");
+    eventually("the log names it", 10, || s.said().contains(&format!("recorded as call {id}; run it again with: kumi replay {id}")), || s.said());
+    // The command it names works as it stands, at once, while the server serves.
+    let (ok, said) = kumi(&dir, &["replay", &id.to_string()]);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`), and the same answer byte for byte") && said.contains("refused:"), "{said}");
+    // An agent that reads the failed call's id asks for its replay through `kumi mcp`.
+    {
+        use std::io::{BufRead, BufReader, Write};
+        use std::process::Stdio;
+        const META: &str = r#""_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"test-client","version":"1"}}"#;
+        let mut child = std::process::Command::new(kumi_bin())
+            .args(["mcp", "--dir"])
+            .arg(&dir)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("start kumi mcp");
+        let (mut to, mut from) = (child.stdin.take().unwrap(), BufReader::new(child.stdout.take().unwrap()));
+        let mut call = |n: i64, arguments: &str| -> (String, bool) {
+            writeln!(to, r#"{{"jsonrpc":"2.0","id":{n},"method":"tools/call","params":{{{META},"name":"replay","arguments":{{{arguments}}}}}}}"#)
+                .and_then(|()| to.flush())
+                .expect("write to kumi mcp");
+            let mut line = String::new();
+            from.read_line(&mut line).expect("read from kumi mcp");
+            let answer = kumi_rt::json::parse(line.trim_end()).unwrap_or_else(|e| panic!("not JSON ({e}): {line}"));
+            let result = answer.get("result").unwrap_or_else(|| panic!("no result: {line}"));
+            let text = match result.get("content") {
+                Some(kumi_rt::json::Json::Arr(content)) => content.first().and_then(|c| c.get("text")).and_then(|t| t.as_str()).unwrap_or_default().to_string(),
+                _ => panic!("no content: {line}"),
+            };
+            (text, result.get("isError") == Some(&kumi_rt::json::Json::Bool(true)))
+        };
+        let (text, failed) = call(1, &format!(r#""call":{id}"#));
+        assert!(
+            !failed
+                && text.contains(r#""replayed":true"#)
+                && text.contains(r#""same_outcome":true"#)
+                && text.contains(r#""now":{"status":500,"error":"internal"}"#),
+            "{text}"
+        );
+        let (text, failed) = call(2, &format!(r#""call":{id},"quick":true"#));
+        assert!(!failed && text.contains(r#""same_outcome":true"#) && text.contains(r#""same_answer":null"#), "{text}");
+        let (text, failed) = call(3, r#""call":9999"#);
+        assert!(failed && text.contains(r#""replayed":false"#) && text.contains("has no call 9999"), "{text}");
+        let (text, failed) = call(4, r#""call":"last""#);
+        assert!(failed && text.contains("`call` must be the id of a recorded call"), "{text}");
+        drop(to);
+        assert!(child.wait().unwrap().success());
+    }
+    // A browser gets the same on its error page.
+    let (status, _, page) = request(
+        &s.addr,
+        "POST",
+        "/notes",
+        &[("content-type", "application/x-www-form-urlencoded"), ("accept", "text/html"), ("x-kumi-actor", "7:user")],
+        "body=boom&day=2026-12-05",
+    );
+    assert!(status == 500 && page.contains("this call was recorded as #") && page.contains(&format!("<code>kumi replay {}</code>", id + 1)), "{status} {page}");
+    drop(s);
+
+    // Told not to: it says so, records nothing and names nothing.
+    let dir = app("replay-dev-off", false);
+    let s = Served::start(&dir, "replay-dev-off", &[("KUMI_RECORD", "off")]);
+    eventually("it says what it records", 10, || s.said().contains("ledger recording: off"), || s.said());
+    let (status, head, body) = request(&s.addr, "POST", "/notes", &[("content-type", JSON), ("accept", JSON), ("x-kumi-actor", "7:user")], boom);
+    assert!(status == 500 && !body.contains("replay") && !head.to_ascii_lowercase().contains("x-kumi-call"), "{head}{body}");
+    std::thread::sleep(std::time::Duration::from_millis(1500));
+    let mut c = kumi_rt::sqlite::Sqlite::open(dir.join(".kumi/dev.db").to_str().unwrap()).unwrap();
+    assert!(calls(&mut c).iter().all(|(_, _, _, input)| input.is_none()), "{:?}", calls(&mut c));
+}
+
+/// A job's run is a call too: a failed run is recorded with its payload and its seed, under
+/// the same settings, and runs again by its id. The record holds the payload, so the run
+/// can be run again when its row has left the queue.
+#[test]
+fn a_jobs_failed_run_is_recorded_and_runs_again() {
+    let dir = app("replay-jobs", false);
+    let (ok, out) = kumi(&dir, &["test"]);
+    assert!(ok, "{out}");
+    let binary = build_plain(&dir);
+    let db = tmp("replay-jobs.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay-jobs", &[("KUMI_RECORD", "errors")]).unwrap();
+    assert_eq!(post(&s.addr, "/later", JSON, r#"{"word":"fine"}"#).0, 200);
+    assert_eq!(post(&s.addr, "/later", JSON, r#"{"word":"boom"}"#).0, 200);
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    eventually("the failed run is in the log", 20, || !calls(&mut c).is_empty(), String::new);
+    let log = calls(&mut c);
+    // Under `errors`: the run that failed, and not the one that went well or the calls that queued them.
+    let (run, script, status, input) = log[0].clone();
+    let input = input.unwrap_or_default();
+    assert_eq!((script.as_str(), status), ("notes/tidy", 500), "{log:?}");
+    assert!(log.iter().all(|(_, script, status, _)| script == "notes/tidy" && *status == 500), "{log:?}");
+    assert!(input.contains(r#""payload":{"owner":7,"word":"boom"}"#) && input.contains("\"job\":"), "{input}");
+    assert_eq!(c.query("SELECT COUNT(*) FROM notes WHERE body = 'fine'", &[]).unwrap()[0][0], Val::Int(1));
+    // The dashboard's Jobs page links the job that waits for its next try to its recorded
+    // run, whose page shows the payload and runs it again on a copy.
+    let dash = |method: &str, path: &str, body: &str| request(&s.addr, method, path, &[("content-type", "application/x-www-form-urlencoded")], body);
+    let (status, _, jobs) = dash("GET", "/_kumi/jobs", "");
+    assert!(status == 200 && jobs.contains("recorded run</a>") && jobs.contains("/_kumi/calls/view?id="), "{status} {jobs}");
+    let (status, _, page) = dash("GET", &format!("/_kumi/calls/view?id={run}"), "");
+    assert!(
+        status == 200 && page.contains("boom") && page.contains("the queue, as job #") && page.contains("<button>Replay on a copy</button>"),
+        "{status} {page}"
+    );
+    let token = {
+        let at = page.find("name=\"csrf\" value=\"").expect("the form carries a token") + 19;
+        page[at..at + 32].to_string()
+    };
+    let (status, _, again) = dash("POST", "/_kumi/calls/replay", &format!("csrf={token}&id={run}"));
+    assert!(
+        status == 200 && again.contains("the same outcome as recorded (500 `internal`); a job answers nobody") && again.contains("INSERT INTO notes"),
+        "{status} {again}"
+    );
+    s.kill();
+    drop(s);
+    // From the command line, compiled and in the interpreter, and as one object.
+    let (ok, said) = replay(&dir, run, db_str);
+    assert!(
+        ok && said.contains("replay: the same outcome as recorded (500 `internal`); a job answers nobody")
+            && said.contains("INSERT INTO notes")
+            && said.contains("refused:"),
+        "{said}"
+    );
+    let (ok, said) = kumi(&dir, &["replay", &run.to_string(), "--db", db_str, "--quick"]);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`)") && said.contains("'boom'"), "{said}");
+    let (ok, said) = kumi(&dir, &["replay", &run.to_string(), "--db", db_str, "--json"]);
+    assert!(ok && said.contains(r#""same_outcome":true"#) && said.contains(r#""same_answer":null"#) && said.contains(r#""script":"notes/tidy""#), "{said}");
+    // The job's row can leave the queue: the run is run again all the same.
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    c.exec("DELETE FROM kumi_jobs", &[]).unwrap();
+    drop(c);
+    let (ok, said) = replay(&dir, run, db_str);
+    assert!(ok && said.contains("the same outcome as recorded (500 `internal`)"), "{said}");
+
+    // Under `all` a run that went well is recorded too, and writes its note again on the copy.
+    let db = tmp("replay-jobs-all.db");
+    let db_str = db.to_str().unwrap();
+    let mut s = Server::start(&binary, db_str, "replay-jobs-all", &[("KUMI_RECORD", "all")]).unwrap();
+    assert_eq!(post(&s.addr, "/later", JSON, r#"{"word":"fine"}"#).0, 200);
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    eventually("the run is in the log", 20, || calls(&mut c).iter().any(|(_, script, _, _)| script == "notes/tidy"), String::new);
+    let log = calls(&mut c);
+    drop(c);
+    s.kill();
+    drop(s);
+    let (run, _, status, _) = log.iter().find(|(_, script, _, _)| script == "notes/tidy").cloned().unwrap();
+    assert_eq!(status, 200);
+    let (ok, said) = replay(&dir, run, db_str);
+    assert!(
+        ok && said.contains("the same outcome as recorded (200); a job answers nobody")
+            && said.contains("'fine'")
+            && said.contains("rows changed: 1 (rolled back"),
+        "{said}"
+    );
+    let mut c = kumi_rt::sqlite::Sqlite::open(db_str).unwrap();
+    assert_eq!(c.query("SELECT COUNT(*) FROM notes", &[]).unwrap()[0][0], Val::Int(1));
+}

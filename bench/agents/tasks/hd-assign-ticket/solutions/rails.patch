@@ -1,0 +1,34 @@
+diff --git a/app/controllers/assignments_controller.rb b/app/controllers/assignments_controller.rb
+new file mode 100644
+index 0000000..d474015
+--- /dev/null
++++ b/app/controllers/assignments_controller.rb
+@@ -0,0 +1,17 @@
++class AssignmentsController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def create
++    raise ActionController::BadRequest, "assignee_id: must be a whole number" unless params[:assignee_id].is_a?(Integer)
++
++    ticket = Ticket.transaction do
++      ticket = Ticket.visible_to(actor).find(params[:ticket_id])
++      raise Conflict.new("ticket_closed", "This ticket is closed.") if ticket.closed?
++      assignee = User.find_by(id: params[:assignee_id], org_id: actor.org_id, role: %w[ agent admin ])
++      raise ActionController::BadRequest, "assignee_id: must be an agent or admin of the organization" unless assignee
++      ticket.update!(assignee:, updated_at: Ticket.now)
++      ticket
++    end
++    render json: { id: ticket.id, assignee_id: ticket.assignee_id, assignee_name: ticket.assignee.name }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..7db0d13 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resource :assignment, only: :create, path: "assign"
+   end
+ end

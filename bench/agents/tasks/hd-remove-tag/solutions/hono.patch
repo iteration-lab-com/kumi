@@ -1,0 +1,29 @@
+diff --git a/src/tickets.ts b/src/tickets.ts
+index 933b192..7e30312 100644
+--- a/src/tickets.ts
++++ b/src/tickets.ts
+@@ -85,6 +85,24 @@ export function tickets(db: Database) {
+     },
+   );
+ 
++  const tagRows = db.query<{ name: string }, [number]>("SELECT tags.name FROM ticket_tags JOIN tags ON tags.id = ticket_tags.tag_id WHERE ticket_tags.ticket_id = ?1 ORDER BY tags.name");
++  const tagNames = (ticketId: number) => tagRows.all(ticketId).map((tag) => tag.name);
++  const detachTag = db.query<null, [number, number, string]>("DELETE FROM ticket_tags WHERE ticket_id = ?1 AND tag_id = (SELECT id FROM tags WHERE org_id = ?2 AND name = ?3)");
++  app.delete(
++    "/:id{[0-9]+}/tags/:tag",
++    requireRole("agent", "admin"),
++    (c) => {
++      return db
++        .transaction(() => {
++          const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
++          if (!ticket) return notFound(c);
++          if (detachTag.run(ticket.id, c.var.actor.org_id, c.req.param("tag")).changes === 0) return notFound(c);
++          return c.json({ id: ticket.id, tags: tagNames(ticket.id) });
++        })
++        .immediate();
++    },
++  );
++
+   app.get("/:id{[0-9]+}", (c) => {
+     const ticket = visibleTicket(Number(c.req.param("id")), c.var.actor);
+     if (!ticket) return notFound(c);

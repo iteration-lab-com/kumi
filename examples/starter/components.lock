@@ -1,0 +1,159 @@
+# Written by `kumi add` and `kumi component update`: the components copied into this
+# app, and every file as it was copied. Commit it; do not edit it. `kumi component status`
+# reads it to say what the app changed since.
+
+[accounts]
+version = 5
+source = "kumi"
+database = "sqlite"
+layout = "main"
+
+[accounts.files]
+"schema.sql" = "54f07746a16eb86b4c352b50a024e400a7fcba9ed464e8bc96ab02427466f84e"
+"scripts/accounts/account/body.rs" = "73c54fa86baeb2361e16111519e8a4a73ee4c0cff72b1896543c62bd7022c6d1"
+"scripts/accounts/account/spec.toml" = "ff3c16537f122689bd45cbea34dd2448b2b500a5a42fc9ec39e4cbc3ae7a70a2"
+"scripts/accounts/account/view.html" = "21d956c7dc965d7eb6f68fe3f8f4e0eb3d9dda0731c001905ba9442bab5dfb22"
+"scripts/accounts/change_password/body.rs" = "cea5a824c8d3228eeaa6f10675f25fe467e3f7b22c28000dfd3df1e74cb343f6"
+"scripts/accounts/change_password/spec.toml" = "cc8f6e014ab026c61af5731dd882150badc5948059c50a097a75b40b84b92102"
+"scripts/accounts/forgot/body.rs" = "00ab873aebf72c11ae8844bc7f0379bb97b8fa02213ad4ada59633facc15a9cf"
+"scripts/accounts/forgot/spec.toml" = "411dd2a58bfacde2ea3c87ac01d30449638debe951f441174e53807e3bad73eb"
+"scripts/accounts/forgot_page/body.rs" = "8b4d0103a1387e4b879bfd4e9c3c7ff446acb804166d75ed45d72d5fbc2d7437"
+"scripts/accounts/forgot_page/spec.toml" = "d1c0480d269febe46cbe3b666e152aa55da2ab755d5507e77ee267fc11589c57"
+"scripts/accounts/forgot_page/view.html" = "44a5c2848864d42a6812aa4cd225293ced1e728221a41bf3b83c806c28b7f9c7"
+"scripts/accounts/login/body.rs" = "e886229a418536ee6ec9501bb921e64585abf4e2b0c454c4d185a17ad189bbc9"
+"scripts/accounts/login/spec.toml" = "29ad159e5dad51a65339b24da74697b12e5fa7996281cc84ac472ed4a115ed30"
+"scripts/accounts/login_page/body.rs" = "c5fe1156d56f52cf4384cba8f9a73aa3ad4803b8de78271b6cb62a3b8a4b6057"
+"scripts/accounts/login_page/spec.toml" = "95bf5701adc15ff5149801145941dc530320e74ad49f58750767a1c7c96a31e4"
+"scripts/accounts/login_page/view.html" = "1fa5e1e2fdf53dce267f1b7d7a39480900df22fb66ca61cb67a70f407727f125"
+"scripts/accounts/logout/body.rs" = "f173e7102c1b399f14166cdaaf43c7535f7baab20cc7e59d23b1289a3e6a9876"
+"scripts/accounts/logout/spec.toml" = "0b6da5169c395c3c3fe6305570a594b0d85edc89a76259af14fff52f60a5daf6"
+"scripts/accounts/logout_everywhere/body.rs" = "81e1569b7cee6f0afbef206f4379c780fed48c67de7660f625227d9420aa1537"
+"scripts/accounts/logout_everywhere/spec.toml" = "6dc8d15a95669e0aed27e6f44a037457661d1ff4a06a27bd919a0cff07df48d3"
+"scripts/accounts/resend_verification/body.rs" = "0c8a9dee9d2762c2f2c9b47c802059a7744047c5ff3c7961e98d4d586b6af44d"
+"scripts/accounts/resend_verification/spec.toml" = "cd835d4386beea9543b87dd312cdecbe7174990503011bc83cc7896c692c0542"
+"scripts/accounts/reset/body.rs" = "c3f7e3132c7c2f731891b0843d97a7fa5cf5dc3a7b1a759d3e3ad2efff365365"
+"scripts/accounts/reset/spec.toml" = "4e029dc1d77be6cbd0f34658ec16335ae79fee7a0170d62127c032a41b1f8666"
+"scripts/accounts/reset_page/body.rs" = "fa467502c294b761eadf4997acc2b8decc1a1e602d8a921f5f6160fc958e2d15"
+"scripts/accounts/reset_page/spec.toml" = "f5b1d336895c83b207e7118d36de91c5271ce938c210d42ce8e1ffc64483177f"
+"scripts/accounts/reset_page/view.html" = "e9cb131387994885030c7942f844565fede6b1e9c9e5971835bf176e6e9e1a17"
+"scripts/accounts/signup/body.rs" = "84c8f35f7141f646ec529d23cca4b8b111a2113b51a7b6a8f9b4f37607953c7c"
+"scripts/accounts/signup/spec.toml" = "6c6f3f905b292056c64b2e2ac79ca12b9688fa68ed5d65333da85e6726db309a"
+"scripts/accounts/signup_page/body.rs" = "c5fe1156d56f52cf4384cba8f9a73aa3ad4803b8de78271b6cb62a3b8a4b6057"
+"scripts/accounts/signup_page/spec.toml" = "4b0158e5bc43b1f0774ca0daa697eb00056a9c7e51da18bc309526cd5635d2c1"
+"scripts/accounts/signup_page/view.html" = "2079c885f5aa707c2a08a182c10613bc255f86aefa19c7dfe98ec3eaf68f46da"
+"scripts/accounts/verify/body.rs" = "dfd1e6ac203e5f9bde0db613f1581813083504584e4a343d152de0f235ce620b"
+"scripts/accounts/verify/spec.toml" = "91ff8900dae9f6efb8e3d4012e1982dcb7b1efc28e76143756254c9c616af1e1"
+"scripts/accounts/verify_page/body.rs" = "fa467502c294b761eadf4997acc2b8decc1a1e602d8a921f5f6160fc958e2d15"
+"scripts/accounts/verify_page/spec.toml" = "94e784c027b81ba901253b9fdc0878538ba54ca60b994a618c5e059092e99535"
+"scripts/accounts/verify_page/view.html" = "b66b3a7ac041f434de5e489adb8a05e1a471f859b07fc7e50bd90319be57439c"
+"seed.sql" = "81df0c86038eb2d55a4cab070c7d506de3f1605a0e5aa31e3df74c289218e75e"
+
+[api-keys]
+version = 2
+source = "kumi"
+database = "sqlite"
+layout = "main"
+
+[api-keys.files]
+"schema.sql" = "9bf6ac620f25999b5b0785f38555b366c01240e0ecbcfad6982d995ad5338ec7"
+"scripts/api_keys/create/body.rs" = "e4e1712c229f9d426a25ebc8b72c4e0840a460cb3490d7d12e0d08b943564b5b"
+"scripts/api_keys/create/spec.toml" = "f79397fbd7ebfb50187941ce37ecbf54eeb6d98e1362cfb5547c29544b1d224f"
+"scripts/api_keys/list/body.rs" = "b54ca0790959d740c04d532fbfca40cfb639369f10988add74888328944cd9f2"
+"scripts/api_keys/list/spec.toml" = "5bd066a4b0c1cc71ac6b076fbb2d515d379747dfe8889296dd0ec34e16c9a6f2"
+"scripts/api_keys/list/view.html" = "0b61635d8d0912f720740f65ba5ee5541e33ebf3b2df0cbc0282903ba2723c51"
+"scripts/api_keys/revoke/body.rs" = "a73555e1d8ec9edc865f2ac93348f463168b2968bd167c81642fe05e7fd79812"
+"scripts/api_keys/revoke/spec.toml" = "63cdc70a17e237532afcea3abdea634967363f6ef6c744c5433eea8056b807b7"
+"scripts/api_keys/whoami/body.rs" = "6bdb240932d2541eca47d71c1e1337a1bc306ad557a2598f143abbd13d6eb199"
+"scripts/api_keys/whoami/spec.toml" = "b9182e18653cc794cd5023a4c192826791cbb0053fd4780056ebe407d6a03b0e"
+"static/api_keys.js" = "8e9b7cf3fa6605353bb3c0165a3b47d46d861c0f22562c3276686a5b8c17893b"
+
+[audit-log]
+version = 1
+source = "kumi"
+database = "sqlite"
+layout = "main"
+
+[audit-log.files]
+"schema.sql" = "3648bb7a0e50f353ea570c4b4739879258905980693367050e75e8a13f39010d"
+"scripts/audit/list/body.rs" = "574210d80c4611d22d6e1f34e1e904a5b45b3d42ac3ae4481db70e4d2d4e719b"
+"scripts/audit/list/spec.toml" = "d98d88ecf5442a2ca837ee9d7696ec2554309846c7ec6388be3ec66f95d05a10"
+"scripts/audit/list/view.html" = "23865c4fbf8a33e7c8a5581b3df60dc691ecab0e712cc91d03af417034054567"
+"scripts/audit/note/body.rs" = "96770d4aa034a098e9c56dd382096e29f8411a87a1edc2a8dd73cd34d47907b1"
+"scripts/audit/note/spec.toml" = "f77e6cfc968a344f112efab45303f0e19ef284bada4c3255827e3c43c1e0e0e6"
+
+[feature-flags]
+version = 1
+source = "kumi"
+database = "sqlite"
+layout = "main"
+
+[feature-flags.files]
+"schema.sql" = "5f46943bb63d2bcb6ada3f729e1175ed397403ca1d423c1ca1e99cc8dd52a08b"
+"scripts/flags/check/body.rs" = "0eacdd37d7d3f94b0bce0c8b127c6b6f8e3681e5ca53733e998c3e3d509d0efe"
+"scripts/flags/check/spec.toml" = "946c1460bc468a2c27dded9051898127bc464fa829973edf81412820b37cd15b"
+"scripts/flags/check/view.html" = "24008da6b87f8471d04325f2ffb32299f2bfbc17ad299e6ecc23924aa4e4ff28"
+"scripts/flags/list/body.rs" = "8bbff0721a2976c208b4a60d11f2fe6604efb56441a9f9663c9cd39e8acb0dd9"
+"scripts/flags/list/spec.toml" = "718b567cb71299d86922d082b5be437c3776cf9fb9bd7994426de674866c9ea2"
+"scripts/flags/list/view.html" = "9e59639220fd09ef13bfbcd5dc749217238cca285c3ccd9542bfa40a270c0c90"
+"scripts/flags/remove/body.rs" = "cc3ee8e38c97ec035d89864524f77f5b18143617757fa214b76f031c630e3bd7"
+"scripts/flags/remove/spec.toml" = "186dccc3b2ef2971c551045e48f440b8eb8fe10e4ec6aac21dfcfdfa2ba136df"
+"scripts/flags/set/body.rs" = "0b9ce5c8faf93eddd841629b12bd677689dee82e6f43f1ae94eee03acb762ae7"
+"scripts/flags/set/spec.toml" = "1ad96f0bea2627bdb6cd23c3f89cf4166384d2ee0df721ae6732a10610a54559"
+"seed.sql" = "90d9cb2780e2e1babdf92f3852ce1e0055f0235a49d5cb732ebce2907b576373"
+
+[notifications]
+version = 3
+source = "kumi"
+database = "sqlite"
+layout = "main"
+
+[notifications.files]
+"schema.sql" = "67b7b092fbcde37636d36f1e5791711aebf9d1eab51a85010bd155e7033d653f"
+"scripts/notifications/confirm_mail/body.rs" = "e7ec75b44d013265432b2421839b8137e587f1c174f0674c9d44273c518d0a2d"
+"scripts/notifications/confirm_mail/spec.toml" = "c3b08a67479f289b74c455ebe5b6222103cf4995c136cc20d46e3863978e0a3d"
+"scripts/notifications/list/body.rs" = "059bfd4e9a0e8774a810e9710cedce007c7bab46409110db683f92d5fc33ddf9"
+"scripts/notifications/list/spec.toml" = "d397d4fb1c50650a13f93f18cfd5d9e1577395b76799dae34c5ce09fb7f4f742"
+"scripts/notifications/list/view.html" = "e67daf4a521b377ba1062ffb3232d21cd49fd56cdbc88e73a3fe0c0dd7682588"
+"scripts/notifications/mark_all_read/body.rs" = "b7dc91fa0c2747fc21ee595dbdc3b940c5a3b4df46450df1f8e80625bba4e928"
+"scripts/notifications/mark_all_read/spec.toml" = "d13c290a2bc2588b7a9b9e0d1d25cd7db8506a5e4ba845826bfa7fe8b30093a4"
+"scripts/notifications/mark_read/body.rs" = "c017fac7e4eb17f1c828a5d68271fc9176656f8a258ba23b54565fff5d3f2434"
+"scripts/notifications/mark_read/spec.toml" = "41b793c398444834347346362f9c3e48aa3da12470889b6b4b8a9a9429b3ce62"
+"scripts/notifications/send/body.rs" = "cefce02d86b7c663207da3ddb58a8ab662f9e456fd1fd9a4a028f5487272755c"
+"scripts/notifications/send/spec.toml" = "08345eea90d155467e79b586aebcdb3a360d68ffd047ac42d1b87c95ffaa10b1"
+"scripts/notifications/set_mail/body.rs" = "6abcff7f8e997de61e068c2b11c90faa64c37f370dbc972445b54f319e2aa57b"
+"scripts/notifications/set_mail/spec.toml" = "0004312108dec005095a43eed451f6d0f733e30e00fbce32d633a4c485d5539a"
+"scripts/notifications/settings/body.rs" = "3a33660dcb9a70855643e0c92de319298bf1ab9e0b20a3f5bf6849166387ebff"
+"scripts/notifications/settings/spec.toml" = "16bda51a765f3354f7a9f4ffcff31cef8e2d0bab17b442b44e870ca8b364d11b"
+"scripts/notifications/settings/view.html" = "36897db9502741ef03c7540d745e8fba0231da3c9f9e034d33875ef8637ebe9e"
+"seed.sql" = "b86373892749ad260d7459500cf34012dc93256f7675ed9d2d7ca9f4d4d9a40f"
+
+[teams]
+version = 2
+source = "kumi"
+database = "sqlite"
+layout = "main"
+
+[teams.files]
+"schema.sql" = "60b662b6d7a52fe0e0ab1445028d7ae8cc1d96a00236214afcfca7fd393588d7"
+"scripts/teams/accept/body.rs" = "83bae899d42330647a11d43f1b81125a9e63d6717ca2a1ff48a44c0a32bfea74"
+"scripts/teams/accept/spec.toml" = "c90f471139775bed244b3dd4af4ba01f95464ee1a745b5c02d8fa6d45ffcef8b"
+"scripts/teams/create/body.rs" = "a26c0fc8f282e313e3808e446c49d66845db461fc9f597fa6ed164b15f627267"
+"scripts/teams/create/spec.toml" = "c210676580336c1fba8c0c5f93b0e09a137c796bfd002ac8dbcd0f6f502743f4"
+"scripts/teams/invite/body.rs" = "6f5286b30b346af387b3717edd5538423ab89aa4ae73bae939a6bc40b89974f5"
+"scripts/teams/invite/spec.toml" = "264089eba76a73bf20d09fa2f980507f03497ce4b33a002a5777359ebaa87588"
+"scripts/teams/join/body.rs" = "b7a59eae26e7958160c310e9e4ca3162a2dcc714d9c3cedb4e54801579f6077c"
+"scripts/teams/join/spec.toml" = "ea261110f2d1770dbce84cdf195f5e9e8606344e05878a0661596399797465d3"
+"scripts/teams/join/view.html" = "002ca8b3d6e84cfe8de741659f43c8d86903bf83efbac44f7365addb92d7ec6a"
+"scripts/teams/list/body.rs" = "8df04a128ac8106f9fecc0b2248dbd75666b92b4a6ad334e40ea3e52e2bed24a"
+"scripts/teams/list/spec.toml" = "f2e52957d655746c2e7f4834027bca5ef8684afafb75a859a9ae9e679141bcf8"
+"scripts/teams/list/view.html" = "4d04488e62f8fa20ff25f5cb881fc7d9b81dd0f160ed17f3dbfbc6637f860e71"
+"scripts/teams/remove_member/body.rs" = "cab2a1abd08e92674c5aaf807d0c9efaab93ee36461ac38282a6d5a2cbe2bdc2"
+"scripts/teams/remove_member/spec.toml" = "a943119b0fce883821446a47f244145258fa63196eb486c278323de34e9161cc"
+"scripts/teams/revoke_invitation/body.rs" = "0b9323e44b037b8c8a34435c453d10d8fef77cf519e081aebea2225d2f7f52ef"
+"scripts/teams/revoke_invitation/spec.toml" = "d6f09ca4cbf5c0575e67aa16e3a22b3198f3d07444407f36d27b1b47308873d5"
+"scripts/teams/set_role/body.rs" = "3ad035522e582ed184efac761ee20e146896792d99988056d3187bc9fbafcc32"
+"scripts/teams/set_role/spec.toml" = "859e322d02fe715193931798fd4d0ac1534e26b33f1b3b2fe6991f45da189e47"
+"scripts/teams/show/body.rs" = "0c9c405cbdb2cdb2988d0126db88cb8815af1f1809152b9a64ee4e0109f5aa6c"
+"scripts/teams/show/spec.toml" = "c719dba5d5dfc2b18a73a9e7341dde7834fa09ef7d0ebfd323c0378ecbcf42c4"
+"scripts/teams/show/view.html" = "41a72b2a6f87d00338dc1a4956f7e4f401958dd7e2230e6a9afe88d4a44f27f8"
+"seed.sql" = "02bb0f76858e71be3e4d53a4a8f3ef51895a6b047b563a997ead4a11f6f13396"

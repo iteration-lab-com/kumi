@@ -1,0 +1,58 @@
+kind = "page"
+route = "GET /login/second"
+actor = "public"
+title = "Second step"
+layout = "main"
+doc = "Where a sign-in goes after its first step: the form for the code when a second step is owed, and the way on for someone who is signed in."
+
+[input]
+challenge = { type = "text", max = 100, optional = true, secret = true }
+
+[output]
+signed_in = "bool"
+challenge = "text"
+left = "int"
+
+[effects]
+read = ["two_factor_challenges"]
+
+# How many tries the sign-in has left, by the token's hash. 0 for one that is over.
+[query.left]
+sql = "SELECT 5 - attempts FROM two_factor_challenges WHERE token_hash = :token_hash AND used_ms IS NULL AND expires_ms > :now AND attempts < 5"
+args = { token_hash = "text", now = "int" }
+returns = "scalar:int?"
+
+[[example]]
+name = "a sign-in that owes its second step gets the form"
+anonymous = true
+seed = "INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 0, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { signed_in = false, left = 5 }
+html_contains = ["action=\"/login/second\"", "name=\"code\"", "value=\"0123456789abcdef0123456789abcdef\""]
+
+[[example]]
+name = "after a wrong code it says how many tries are left"
+anonymous = true
+seed = "INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 3, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { signed_in = false, left = 2 }
+html_contains = ["2 tries left"]
+
+[[example]]
+name = "a sign-in that is over sends back to the start"
+anonymous = true
+seed = "INSERT INTO two_factor_challenges (id, user_id, role, token_hash, attempts, created_ms, expires_ms, used_ms) VALUES (1, 7, 'editor', '3eb1bd439947eb762998e566ccc2e099c791118b2f40579cc4f7da2b5061b7f9', 5, 0, 1800000300000, NULL);"
+input = { challenge = "0123456789abcdef0123456789abcdef" }
+now = 1800000000000
+ok = { signed_in = false, left = 0 }
+html_contains = ["href=\"/login\""]
+html_lacks = ["name=\"code\""]
+
+[[example]]
+name = "someone who is signed in is shown the way on"
+actor = { id = 7 }
+input = {}
+ok = { signed_in = true, left = 0 }
+html_contains = ["You are signed in", "href=\"/account\""]

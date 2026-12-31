@@ -1,0 +1,46 @@
+diff --git a/scripts/invoices/list/body.rs b/scripts/invoices/list/body.rs
+index e3d80f9..479baec 100644
+--- a/scripts/invoices/list/body.rs
++++ b/scripts/invoices/list/body.rs
+@@ -1,4 +1,9 @@
+ pub fn run(cx: &mut Cx, input: Input) -> Result<Output, Error> {
+-    let invoices = cx.db.invoices(cx.actor.id, input.limit.unwrap_or(20))?;
+-    Ok(Output { invoices })
++    let limit = input.limit.unwrap_or(20);
++    // One more than asked for, to know whether an older invoice is left.
++    let mut invoices = cx.db.invoices(cx.actor.id, input.before.unwrap_or(i64::MAX), limit + 1)?;
++    let more = invoices.len() as i64 > limit;
++    invoices.truncate(limit as usize);
++    let next_before = if more { invoices.last().map(|invoice| invoice.id) } else { None };
++    Ok(Output { invoices, next_before })
+ }
+diff --git a/scripts/invoices/list/spec.toml b/scripts/invoices/list/spec.toml
+index 7c2a952..cd9942d 100644
+--- a/scripts/invoices/list/spec.toml
++++ b/scripts/invoices/list/spec.toml
+@@ -7,9 +7,11 @@ doc = "The caller's newest invoices with the customer's name."
+ 
+ [input]
+ limit = { type = "int", min = 1, max = 100, optional = true }
++before = { type = "int", min = 1, optional = true }
+ 
+ [output]
+ invoices = "rows:invoices"
++next_before = "int?"
+ 
+ [effects]
+ read = ["invoices", "customers"]
+@@ -18,11 +20,11 @@ read = ["invoices", "customers"]
+ sql = """
+ SELECT invoices.id, invoices.status, invoices.total, invoices.created_ms, customers.name AS customer_name
+ FROM invoices JOIN customers ON customers.id = invoices.customer_id
+-WHERE invoices.owner_id = :owner_id
++WHERE invoices.owner_id = :owner_id AND invoices.id < :before
+ ORDER BY invoices.id DESC
+ LIMIT :limit
+ """
+-args = { owner_id = "int", limit = "int" }
++args = { owner_id = "int", before = "int", limit = "int" }
+ returns = "many"
+ 
+ [[example]]

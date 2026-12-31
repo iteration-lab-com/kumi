@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Escalate a ticket",
+  "kind": "behaviour",
+  "difficulty": "medium",
+  "reveals": "Two writes that belong together (the priority and the note that says why) and two different refusals by state. The note has to be an internal one, or the customer reads it.",
+  "additive": true
+}

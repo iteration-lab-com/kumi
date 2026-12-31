@@ -1,0 +1,91 @@
+{
+  "started": "2026-12-11T14:16:58Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-48-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": null,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "all",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "cell"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "accountant-role",
+      "bulk-send",
+      "copy-lines",
+      "create-invoice",
+      "credit-notes",
+      "customer-statement",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "payments",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "kumi"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.177.1"
+    },
+    "antigravity:gemini-4-neon": {
+      "runner": "antigravity",
+      "version": "1.5.28"
+    },
+    "grok:grok-4.7-build-fast": {
+      "runner": "grok",
+      "version": "grok 1.0.106 (f5c6f2a85b5a) [alpha]"
+    }
+  },
+  "note": "",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-11T13:25:29Z",
+      "load": [
+        2.0,
+        1.56,
+        2.38
+      ],
+      "models": [
+        "codex:gpt-6.2-sol",
+        "antigravity:gemini-4-neon"
+      ],
+      "to_run": 30
+    },
+    {
+      "started": "2026-12-11T14:16:58Z",
+      "load": [
+        1.25,
+        1.18,
+        1.01
+      ],
+      "models": [
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 15
+    }
+  ]
+}

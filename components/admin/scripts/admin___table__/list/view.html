@@ -1,0 +1,17 @@
+<h1>__table__</h1>
+<form method="get" action="/admin/__table__">
+  <label>Search __search__ <input name="q" value="{{ q }}" maxlength="100"></label>
+  <button>Search</button>{% if q %} <a href="/admin/__table__">Show all</a>{% end %}
+</form>
+{% if rows %}<table>
+  <thead><tr><th>id</th>
+    <th>__column__</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}<tr><td><a href="/admin/__table__/{{ r.id }}">{{ r.id }}</a></td>
+    <td>{{ r.__column__ }}</td>
+  </tr>
+  {% end %}</tbody>
+</table>{% end %}
+{% if not rows %}<p>{% if q %}No rows hold "{{ q }}" in __search__.{% else %}No rows.{% end %}</p>{% end %}
+{% if older %}<p><a href="/admin/__table__?before={{ older }}{% if q %}&amp;q={{ q | url }}{% end %}">Older</a></p>{% end %}

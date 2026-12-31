@@ -1,0 +1,30 @@
+diff --git a/app/controllers/ticket_tags_controller.rb b/app/controllers/ticket_tags_controller.rb
+new file mode 100644
+index 0000000..28cb13a
+--- /dev/null
++++ b/app/controllers/ticket_tags_controller.rb
+@@ -0,0 +1,13 @@
++class TicketTagsController < ApplicationController
++  before_action -> { require_role "agent", "admin" }
++
++  def destroy
++    ticket = Ticket.transaction do
++      ticket = Ticket.visible_to(actor).find(params[:ticket_id])
++      tag = ticket.tags.find_by!(name: params[:tag])
++      TicketTag.where(ticket:, tag:).delete_all
++      ticket
++    end
++    render json: { id: ticket.id, tags: ticket.tags.order(:name).pluck(:name) }
++  end
++end
+diff --git a/config/routes.rb b/config/routes.rb
+index d1c7e72..192d20d 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -3,5 +3,6 @@ Rails.application.routes.draw do
+ 
+   resources :tickets, only: %i[ index show create ] do
+     resources :replies, only: :create
++    resources :tags, only: :destroy, param: :tag, controller: "ticket_tags", constraints: { tag: %r{[^/]+} }, format: false
+   end
+ end

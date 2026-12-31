@@ -1,0 +1,51 @@
+kind = "action"
+route = "POST /notifications/:id/read"
+actor = "user"
+doc = "Mark one of the caller's notifications as read."
+redirect = "/notifications"
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+id = "int"
+
+[errors]
+not_found = 404
+
+[effects]
+write = ["notifications"]
+
+[query.mine]
+sql = "SELECT id FROM notifications WHERE id = :id AND user_id = :user_id"
+args = { id = "int", user_id = "int" }
+returns = "one?"
+
+[query.read]
+sql = "UPDATE notifications SET read_ms = :now WHERE id = :id AND user_id = :user_id AND read_ms IS NULL"
+args = { now = "int", id = "int", user_id = "int" }
+returns = "exec"
+
+[[example]]
+name = "marks it read, and the caller's open list hears of it"
+seed = "INSERT INTO notifications (id, user_id, kind, title, link, created_ms, read_ms) VALUES (1, 1, 'invoice.paid', 'Invoice 17 was paid', '/invoices/17', 1800000000000, NULL), (2, 1, 'comment', 'Grace wrote <b>to</b> you', '', 1800000060000, 1800000100000), (3, 2, 'invoice.paid', 'Somebody else', '', 1800000000000, NULL);"
+input = { id = 1 }
+now = 1800000200000
+ok = { id = 1 }
+db = [{ sql = "SELECT read_ms FROM notifications WHERE id = 1", is = 1800000200000 }]
+pushes = [{ page = "notifications/list", actor = { id = 1 } }, { page = "notifications/list", actor = { id = 2 }, not = true }]
+
+[[example]]
+name = "reading again keeps the first time"
+seed = "INSERT INTO notifications (id, user_id, kind, title, link, created_ms, read_ms) VALUES (1, 1, 'invoice.paid', 'Invoice 17 was paid', '/invoices/17', 1800000000000, NULL), (2, 1, 'comment', 'Grace wrote <b>to</b> you', '', 1800000060000, 1800000100000), (3, 2, 'invoice.paid', 'Somebody else', '', 1800000000000, NULL);"
+input = { id = 2 }
+ok = { id = 2 }
+db = [{ sql = "SELECT read_ms FROM notifications WHERE id = 2", is = 1800000100000 }]
+
+[[example]]
+name = "someone else's notification is not found, and stays unread"
+seed = "INSERT INTO notifications (id, user_id, kind, title, link, created_ms, read_ms) VALUES (1, 1, 'invoice.paid', 'Invoice 17 was paid', '/invoices/17', 1800000000000, NULL), (2, 1, 'comment', 'Grace wrote <b>to</b> you', '', 1800000060000, 1800000100000), (3, 2, 'invoice.paid', 'Somebody else', '', 1800000000000, NULL);"
+input = { id = 3 }
+err = "not_found"
+db = [{ sql = "SELECT COUNT(*) FROM notifications WHERE id = 3 AND read_ms IS NULL", is = 1 }]
+pushes = []

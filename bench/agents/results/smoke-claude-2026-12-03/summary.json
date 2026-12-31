@@ -1,0 +1,474 @@
+{
+  "generated": "2026-12-04T02:30:12Z",
+  "run": {
+    "started": "2026-12-03T17:18:42Z",
+    "machine": {
+      "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+      "threads": 12,
+      "memory_gb": 63,
+      "os": "Linux 7.0.0-44-generic",
+      "python": "3.14.4"
+    },
+    "cpus_used": 4,
+    "settings": {
+      "attempts": 1,
+      "budget": null,
+      "attempt_usd": 2.0,
+      "timeout": 1800,
+      "max_steps": 200,
+      "max_turns": 250,
+      "login": false,
+      "memory_mb": 8192,
+      "cpu_seconds": 3600,
+      "order": "cell"
+    },
+    "quota": "cgroup",
+    "models": {
+      "claude:claude-haiku-5-5": {
+        "runner": "claude",
+        "version": "2.1.325 (Claude Code)"
+      }
+    },
+    "note": "Smoke run of the Claude Code runner: two tasks, two stacks, one inexpensive model, one attempt each, on a subscription login. It proves the runner; it ranks nothing.",
+    "prices_date": "2026-12-03",
+    "bwrap": "bubblewrap 0.11.1",
+    "starts": [
+      {
+        "started": "2026-12-03T17:18:42Z",
+        "load": [
+          7.58,
+          10.87,
+          15.16
+        ],
+        "models": [
+          "claude:claude-haiku-5-5"
+        ],
+        "to_run": 4
+      }
+    ]
+  },
+  "models": [
+    "claude:claude-haiku-5-5"
+  ],
+  "stacks": [
+    "kumi",
+    "hono"
+  ],
+  "tasks": [
+    {
+      "id": "accountant-role",
+      "kind": "cross-cutting",
+      "difficulty": "medium",
+      "title": "Read access for accountants"
+    },
+    {
+      "id": "copy-lines",
+      "kind": "trap",
+      "difficulty": "medium",
+      "title": "Copy lines from another invoice"
+    }
+  ],
+  "attempts": 4,
+  "first": "2026-12-03T17:20:26Z",
+  "last": "2026-12-03T17:25:22Z",
+  "cells_per_model": {
+    "claude:claude-haiku-5-5": {
+      "with_an_attempt": 4,
+      "of": 4,
+      "attempts": 4,
+      "tasks_complete": [
+        "accountant-role",
+        "copy-lines"
+      ],
+      "cells_missing": []
+    }
+  },
+  "cost_sources": {
+    "prices.json": 4
+  },
+  "cost_check": [
+    {
+      "model": "claude:claude-haiku-5-5",
+      "attempts": 4,
+      "computed": 0.057,
+      "tool_reported": 0.057
+    }
+  ],
+  "load": {
+    "median": 10.195,
+    "lowest": 8.44,
+    "highest": 13.65,
+    "lock_wait_seconds": 229.4
+  },
+  "gaps": [],
+  "cells": [
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "kumi",
+      "task": "accountant-role",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        74.4
+      ],
+      "cost_usd": [
+        0.020054
+      ],
+      "cpu_seconds": [
+        3.5
+      ],
+      "load": [
+        10.63
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "70/70"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "kumi",
+      "task": "copy-lines",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        43.6
+      ],
+      "cost_usd": [
+        0.015012
+      ],
+      "cpu_seconds": [
+        2.9
+      ],
+      "load": [
+        13.65
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "72/72"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "hono",
+      "task": "accountant-role",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        49.3
+      ],
+      "cost_usd": [
+        0.012207
+      ],
+      "cpu_seconds": [
+        3.8
+      ],
+      "load": [
+        9.76
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "70/70"
+      ],
+      "failed_checks": []
+    },
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "hono",
+      "task": "copy-lines",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "seconds": [
+        33.4
+      ],
+      "cost_usd": [
+        0.009716
+      ],
+      "cpu_seconds": [
+        4.4
+      ],
+      "load": [
+        8.44
+      ],
+      "exits": [
+        "completed"
+      ],
+      "changed_nothing": 0,
+      "checks": [
+        "72/72"
+      ],
+      "failed_checks": []
+    }
+  ],
+  "by_model_stack": [
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "kumi",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 59.0,
+      "median_cost": 0.017533,
+      "median_seconds_solved": 59.0,
+      "median_cost_solved": 0.017533,
+      "median_tokens": 431779.0,
+      "median_steps": 7.5,
+      "median_cpu_seconds": 3.2,
+      "max_memory_mb": 242,
+      "median_own_checks_seconds": 0.9099999999999999,
+      "own_checks_seconds_range": [
+        0.85,
+        0.97
+      ],
+      "median_judge_build_seconds": 0.74,
+      "median_load": 12.14,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.035066,
+      "cost_unknown": 0
+    },
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "hono",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 41.349999999999994,
+      "median_cost": 0.0109615,
+      "median_seconds_solved": 41.349999999999994,
+      "median_cost_solved": 0.0109615,
+      "median_tokens": 256200.0,
+      "median_steps": 9.5,
+      "median_cpu_seconds": 4.1,
+      "max_memory_mb": 265,
+      "median_own_checks_seconds": 0.495,
+      "own_checks_seconds_range": [
+        0.46,
+        0.53
+      ],
+      "median_judge_build_seconds": 0.065,
+      "median_load": 9.1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.021923,
+      "cost_unknown": 0
+    }
+  ],
+  "by_stack": [
+    {
+      "stack": "kumi",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 59.0,
+      "median_cost": 0.017533,
+      "median_seconds_solved": 59.0,
+      "median_cost_solved": 0.017533,
+      "median_tokens": 431779.0,
+      "median_steps": 7.5,
+      "median_cpu_seconds": 3.2,
+      "max_memory_mb": 242,
+      "median_own_checks_seconds": 0.9099999999999999,
+      "own_checks_seconds_range": [
+        0.85,
+        0.97
+      ],
+      "median_judge_build_seconds": 0.74,
+      "median_load": 12.14,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.035066,
+      "cost_unknown": 0
+    },
+    {
+      "stack": "hono",
+      "attempts": 2,
+      "solved": 2,
+      "rate": 1.0,
+      "low": 0.3423719528896193,
+      "high": 1.0,
+      "median_seconds": 41.349999999999994,
+      "median_cost": 0.0109615,
+      "median_seconds_solved": 41.349999999999994,
+      "median_cost_solved": 0.0109615,
+      "median_tokens": 256200.0,
+      "median_steps": 9.5,
+      "median_cpu_seconds": 4.1,
+      "max_memory_mb": 265,
+      "median_own_checks_seconds": 0.495,
+      "own_checks_seconds_range": [
+        0.46,
+        0.53
+      ],
+      "median_judge_build_seconds": 0.065,
+      "median_load": 9.1,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.021923,
+      "cost_unknown": 0
+    }
+  ],
+  "by_kind": [
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "kumi",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 74.4,
+      "median_cost": 0.020054,
+      "median_seconds_solved": 74.4,
+      "median_cost_solved": 0.020054,
+      "median_tokens": 459673,
+      "median_steps": 8,
+      "median_cpu_seconds": 3.5,
+      "max_memory_mb": 242,
+      "median_own_checks_seconds": 0.97,
+      "own_checks_seconds_range": [
+        0.97,
+        0.97
+      ],
+      "median_judge_build_seconds": 0.79,
+      "median_load": 10.63,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.020054,
+      "cost_unknown": 0
+    },
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "kumi",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 43.6,
+      "median_cost": 0.015012,
+      "median_seconds_solved": 43.6,
+      "median_cost_solved": 0.015012,
+      "median_tokens": 403885,
+      "median_steps": 7,
+      "median_cpu_seconds": 2.9,
+      "max_memory_mb": 238,
+      "median_own_checks_seconds": 0.85,
+      "own_checks_seconds_range": [
+        0.85,
+        0.85
+      ],
+      "median_judge_build_seconds": 0.69,
+      "median_load": 13.65,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.015012,
+      "cost_unknown": 0
+    },
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "hono",
+      "kind": "cross-cutting",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 49.3,
+      "median_cost": 0.012207,
+      "median_seconds_solved": 49.3,
+      "median_cost_solved": 0.012207,
+      "median_tokens": 251222,
+      "median_steps": 8,
+      "median_cpu_seconds": 3.8,
+      "max_memory_mb": 265,
+      "median_own_checks_seconds": 0.46,
+      "own_checks_seconds_range": [
+        0.46,
+        0.46
+      ],
+      "median_judge_build_seconds": 0.04,
+      "median_load": 9.76,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.012207,
+      "cost_unknown": 0
+    },
+    {
+      "model": "claude:claude-haiku-5-5",
+      "stack": "hono",
+      "kind": "trap",
+      "attempts": 1,
+      "solved": 1,
+      "rate": 1.0,
+      "low": 0.20654329147389294,
+      "high": 1.0,
+      "median_seconds": 33.4,
+      "median_cost": 0.009716,
+      "median_seconds_solved": 33.4,
+      "median_cost_solved": 0.009716,
+      "median_tokens": 261178,
+      "median_steps": 11,
+      "median_cpu_seconds": 4.4,
+      "max_memory_mb": 255,
+      "median_own_checks_seconds": 0.53,
+      "own_checks_seconds_range": [
+        0.53,
+        0.53
+      ],
+      "median_judge_build_seconds": 0.09,
+      "median_load": 8.44,
+      "false_greens": 0,
+      "stopped_red": 0,
+      "agent_not_completed": 0,
+      "exits": {},
+      "total_cost": 0.009716,
+      "cost_unknown": 0
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "started": "2026-12-30T02:37:03Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-48-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": null,
+    "attempt_usd": 2.0,
+    "timeout": 1800,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "all",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "model"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "accountant-role",
+      "bulk-send",
+      "copy-lines",
+      "create-invoice",
+      "credit-notes",
+      "customer-statement",
+      "customers-page",
+      "delete-line",
+      "draft-only-lines",
+      "due-dates",
+      "list-order-bug",
+      "list-pagination",
+      "payments",
+      "rename-lines-table",
+      "slow-list"
+    ],
+    "stacks": [
+      "kumi"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "claude:claude-sonnet-5-5": {
+      "runner": "claude",
+      "version": "2.1.358 (Claude Code)"
+    },
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.180.0"
+    },
+    "antigravity:gemini-4-neon": {
+      "runner": "antigravity",
+      "version": "1.5.28"
+    },
+    "grok:grok-4.7-build-fast": {
+      "runner": "grok",
+      "version": "grok 1.0.122 (6601fc1d2a9d) [alpha]"
+    }
+  },
+  "note": "Kumi v0.1.36 (Rust 1.101.0): schema/*.sql, parallel migrations, sharp AGENTS.md & short guide, single-command --help, blank list item 422, Json error hints, across all 4 frontier providers.",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-30T02:37:03Z",
+      "load": [
+        1.36,
+        1.66,
+        2.14
+      ],
+      "models": [
+        "claude:claude-sonnet-5-5",
+        "codex:gpt-6.2-sol",
+        "antigravity:gemini-4-neon",
+        "grok:grok-4.7-build-fast"
+      ],
+      "to_run": 60
+    }
+  ]
+}

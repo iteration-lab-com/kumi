@@ -1,0 +1,70 @@
+diff --git a/scripts/reports/workload/body.rs b/scripts/reports/workload/body.rs
+new file mode 100644
+index 0000000..4966105
+--- /dev/null
++++ b/scripts/reports/workload/body.rs
+@@ -0,0 +1,4 @@
++pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> {
++    let agents = cx.db.agents(cx.actor.id)?;
++    Ok(Output { agents })
++}
+diff --git a/scripts/reports/workload/spec.toml b/scripts/reports/workload/spec.toml
+new file mode 100644
+index 0000000..229fd60
+--- /dev/null
++++ b/scripts/reports/workload/spec.toml
+@@ -0,0 +1,43 @@
++kind = "page"
++route = "GET /reports/workload"
++actor = "role:admin"
++title = "Workload"
++layout = "main"
++doc = "How many tickets every agent of the organization has."
++
++[input]
++
++[output]
++agents = "rows:agents"
++
++[effects]
++read = ["tickets", "users"]
++
++[query.agents]
++sql = """
++SELECT users.id, users.name, COUNT(tickets.id) AS open, COUNT(CASE WHEN tickets.priority = 'urgent' THEN 1 END) AS urgent
++FROM users LEFT JOIN tickets ON tickets.assignee_id = users.id AND tickets.status != 'closed'
++WHERE users.org_id = (SELECT me.org_id FROM users AS me WHERE me.id = :me) AND users.role = 'agent'
++GROUP BY users.id, users.name
++ORDER BY COUNT(tickets.id) DESC, users.id
++"""
++args = { me = "int" }
++returns = "many"
++cols = { open = "int", urgent = "int" }
++
++[examples]
++fixtures = ["desk"]
++actor = { id = 2, role = "agent" }
++now = 1800000000000
++
++[[example]]
++name = "every agent, the busiest first, also one with nothing to do"
++input = {}
++ok = { agents = [{ id = 2, open = 1, urgent = 0 }, { id = 3, open = 0 }] }
++actor = { id = 1, role = "admin" }
++html_contains = ["Grace"]
++
++[[example]]
++name = "an agent is forbidden"
++input = {}
++err = "forbidden"
+diff --git a/scripts/reports/workload/view.html b/scripts/reports/workload/view.html
+new file mode 100644
+index 0000000..6a8b736
+--- /dev/null
++++ b/scripts/reports/workload/view.html
+@@ -0,0 +1,5 @@
++<h1>Workload</h1>
++<table>
++<tr><th>Agent</th><th>Open</th><th>Urgent</th></tr>
++{% for agent in agents %}<tr><td>{{ agent.name }}</td><td>{{ agent.open }}</td><td>{{ agent.urgent }}</td></tr>
++{% end %}</table>

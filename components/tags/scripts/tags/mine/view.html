@@ -1,0 +1,6 @@
+<h1>Tags</h1>
+{% if tags %}<p>{% for t in tags %}<a href="/tags?tag={{ t.name | url }}">{{ t.name }}</a> ({{ t.n }}) {% end %}</p>{% else %}<p>You have tagged nothing yet.</p>{% end %}
+{% if tag %}<h2>{{ tag }}</h2>
+{% if carriers %}<ul>
+  {% for c in carriers %}<li>{{ c.kind }} {{ c.id }} {% include "tag.html" with c %}</li>
+  {% end %}</ul>{% else %}<p>Nothing of yours carries that tag.</p>{% end %}{% end %}

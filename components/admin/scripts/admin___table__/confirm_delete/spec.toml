@@ -1,0 +1,38 @@
+kind = "page"
+route = "GET /admin/__table__/:id/delete"
+actor = "role:admin"
+title = "Delete __table__ {{ row.id }}?"
+layout = "main"
+doc = "Asks before a row of `__table__` is deleted, and shows the row."
+
+[input]
+id = { type = "int", min = 1 }
+
+[output]
+row = "row:row"
+
+[errors]
+not_found = 404
+
+[effects]
+read = ["__table__"]
+
+[query.row]
+sql = """
+SELECT id,
+  __column__,
+  id AS row_id
+FROM __table__ WHERE id = :id"""
+args = { id = "int" }
+returns = "one?"
+
+[[example]]
+name = "no such row"
+input = { id = 999999 }
+err = "not_found"
+
+[[example]]
+name = "someone who is no admin is refused"
+actor = { id = 2, role = "user" }
+input = { id = 1 }
+err = "forbidden"

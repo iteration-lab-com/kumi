@@ -1,0 +1,27 @@
+diff --git a/src/tickets.js b/src/tickets.js
+index c2538d8..a36ad53 100644
+--- a/src/tickets.js
++++ b/src/tickets.js
+@@ -61,6 +61,22 @@ function tickets(db) {
+     res.json({ tickets: list.all({ id, org_id, status, limit: Number(limit) }) });
+   });
+ 
++  const tagNames = db.prepare("SELECT tags.name FROM ticket_tags JOIN tags ON tags.id = ticket_tags.tag_id WHERE ticket_tags.ticket_id = ? ORDER BY tags.name").pluck();
++  const createTag = db.prepare("INSERT INTO tags (org_id, name) VALUES (?, ?) ON CONFLICT DO NOTHING");
++  const attachTag = db.prepare("INSERT INTO ticket_tags (ticket_id, tag_id) SELECT ?, id FROM tags WHERE org_id = ? AND name = ? ON CONFLICT DO NOTHING");
++  router.post("/:id/tags", requireRole("agent", "admin"), (req, res) => {
++    const name = text(req.body?.name, 40)?.toLowerCase();
++    if (!name || !/^[a-z0-9-]+$/.test(name)) throw invalid("name: must be 1 to 40 letters a to z, digits or hyphens");
++    const done = db.transaction(() => {
++      const ticket = visibleTicket(req);
++      if (!ticket) throw notFound();
++      createTag.run(req.actor.org_id, name);
++      attachTag.run(ticket.id, req.actor.org_id, name);
++      return { id: ticket.id, tags: tagNames.all(ticket.id) };
++    }).immediate();
++    res.json(done);
++  });
++
+   router.get("/:id", (req, res) => {
+     const ticket = visibleTicket(req);
+     if (!ticket) throw notFound();

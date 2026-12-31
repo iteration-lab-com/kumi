@@ -1,0 +1,24 @@
+{
+  "name": "Express (Node)",
+  "summary": "Express 5.3 on Node (one process; one worker per hardware thread in the all-cores rows), better-sqlite3, EJS templates, SSE streaming, SQLite-backed notification worker",
+  "versions": {
+    "node": "node --version",
+    "express": "grep -A1 '\"node_modules/express\"' package-lock.json | grep version",
+    "better-sqlite3": "grep -A1 '\"node_modules/better-sqlite3\"' package-lock.json | grep version",
+    "ejs": "grep -A1 '\"node_modules/ejs\"' package-lock.json | grep version",
+    "sqlite": "node -e 'console.log(\"SQLite \" + require(\"better-sqlite3\")(\":memory:\").prepare(\"select sqlite_version()\").pluck().get())'"
+  },
+  "build_output": ["node_modules"],
+  "deploy": ["package.json", "src", "views", "node_modules/express", { "command": "npm ls --omit=dev --all --parseable | tail -n +2" }, { "which": "node" }],
+  "own_tables": ["desk_jobs"],
+  "edit": { "file": "src/desk.js", "marker": "bench-edit" },
+  "code": {
+    "files": ["package.json", "eslint.config.js", "src/*.js", "views/*.ejs", "test/*.js"],
+    "test_files": ["test/*.js"]
+  },
+  "notes": {
+    "build": "Plain JavaScript: `npm ci` from npm's download cache with prebuilt better-sqlite3.",
+    "all_cores": "`run-all-cores.sh` forks one worker per hardware thread with Node's cluster module, with one worker draining the SQLite notification queue.",
+    "code": "Counted: package.json, eslint.config.js, src/, views/ and test/. package-lock.json is not counted."
+  }
+}

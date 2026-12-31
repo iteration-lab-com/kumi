@@ -1,0 +1,12 @@
+name = "tags"
+version = 1
+summary = "Tags a user puts on any row of the app (a kind and an id): add and remove, a partial that shows a tag with its remove button, the queries a page of yours uses to show a row's tags and to list what carries one, and a page of all one's tags."
+format = 1
+databases = ["sqlite", "postgres"]
+layout = "main"
+next = [
+  "Put a row's tags on the page that shows the row: the query, the partial and the form are in README \"Tags on your own page\".",
+]
+links = [
+  { href = "/tags", label = "Tags" },
+]

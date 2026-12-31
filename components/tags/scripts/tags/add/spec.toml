@@ -1,0 +1,77 @@
+kind = "action"
+route = "POST /tags"
+actor = "user"
+doc = "Put one of the caller's own tags on something: a kind, an id and a word. A tag that is there already stays as it is. A browser goes back to the page the form was on."
+limit = "60/minute per actor"
+
+[input]
+kind = { type = "text", min = 1, max = 40, trim = true }
+id = { type = "int", min = 1 }
+name = { type = "text", min = 1, max = 40, trim = true }
+
+[output]
+name = "text"
+
+[errors]
+too_many = { status = 409, message = "That has as many tags as it can hold. Remove one first." }
+
+[effects]
+write = ["tags"]
+
+[query.there]
+sql = "SELECT id FROM tags WHERE user_id = :user_id AND subject_kind = :kind AND subject_id = :id AND name = :name"
+args = { user_id = "int", kind = "text", id = "int", name = "text" }
+returns = "scalar:int?"
+
+[query.count]
+sql = "SELECT COUNT(*) FROM tags WHERE user_id = :user_id AND subject_kind = :kind AND subject_id = :id"
+args = { user_id = "int", kind = "text", id = "int" }
+returns = "scalar:int"
+
+[query.add]
+sql = "INSERT INTO tags (user_id, subject_kind, subject_id, name, created_ms) VALUES (:user_id, :kind, :id, :name, :now)"
+args = { user_id = "int", kind = "text", id = "int", name = "text", now = "int" }
+returns = "exec"
+
+[[example]]
+name = "tags something, in lower case and without spaces around it"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, name = "  Follow Up " }
+ok = { name = "follow up" }
+db = [{ sql = "SELECT subject_kind || ' ' || subject_id || ' ' || name FROM tags WHERE user_id = 7", is = "invoice 17 follow up" }]
+
+[[example]]
+name = "the same tag twice is one tag"
+seed = "INSERT INTO tags (id, user_id, subject_kind, subject_id, name, created_ms) VALUES (1, 7, 'invoice', 17, 'urgent', 0), (2, 7, 'invoice', 18, 'urgent', 0), (3, 7, 'customer', 17, 'vip', 0), (4, 8, 'invoice', 17, 'theirs', 0);"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, name = "URGENT" }
+ok = { name = "urgent" }
+db = [{ sql = "SELECT COUNT(*) FROM tags WHERE user_id = 7 AND subject_kind = 'invoice' AND subject_id = 17", is = 1 }]
+
+[[example]]
+name = "someone else's tag of that name on that row is theirs, and this one is the caller's"
+seed = "INSERT INTO tags (id, user_id, subject_kind, subject_id, name, created_ms) VALUES (1, 7, 'invoice', 17, 'urgent', 0), (2, 7, 'invoice', 18, 'urgent', 0), (3, 7, 'customer', 17, 'vip', 0), (4, 8, 'invoice', 17, 'theirs', 0);"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, name = "theirs" }
+ok = { name = "theirs" }
+db = [{ sql = "SELECT COUNT(*) FROM tags WHERE name = 'theirs'", is = 2 }]
+
+[[example]]
+name = "a tag is letters, digits, spaces and hyphens"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, name = "<b>x</b>" }
+err = "invalid"
+db = [{ sql = "SELECT COUNT(*) FROM tags", is = 0 }]
+
+[[example]]
+name = "a kind is a plain word"
+actor = { id = 7 }
+input = { kind = "in voice!", id = 17, name = "x" }
+err = "invalid"
+
+[[example]]
+name = "one thing holds twenty tags of one user"
+seed = "INSERT INTO tags (user_id, subject_kind, subject_id, name, created_ms) VALUES (7,'invoice',17,'t01',0),(7,'invoice',17,'t02',0),(7,'invoice',17,'t03',0),(7,'invoice',17,'t04',0),(7,'invoice',17,'t05',0),(7,'invoice',17,'t06',0),(7,'invoice',17,'t07',0),(7,'invoice',17,'t08',0),(7,'invoice',17,'t09',0),(7,'invoice',17,'t10',0),(7,'invoice',17,'t11',0),(7,'invoice',17,'t12',0),(7,'invoice',17,'t13',0),(7,'invoice',17,'t14',0),(7,'invoice',17,'t15',0),(7,'invoice',17,'t16',0),(7,'invoice',17,'t17',0),(7,'invoice',17,'t18',0),(7,'invoice',17,'t19',0),(7,'invoice',17,'t20',0)"
+actor = { id = 7 }
+input = { kind = "invoice", id = 17, name = "one more" }
+err = "too_many"

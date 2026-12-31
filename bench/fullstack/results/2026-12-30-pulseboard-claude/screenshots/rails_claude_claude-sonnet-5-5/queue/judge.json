@@ -1,0 +1,541 @@
+{
+  "url": "http://127.0.0.1:35153",
+  "ok": false,
+  "passed": 3,
+  "total": 10,
+  "console_errors": 10,
+  "page_errors": 0,
+  "live_sync_passed": true,
+  "live_sync_ms": 506,
+  "browser": "Chromium 153.0.8010.12",
+  "slices": {
+    "foundation": {
+      "ok": true,
+      "ms": 3563,
+      "checks_passed": 10,
+      "checks_total": 10,
+      "error": null,
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/foundation.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "GET /health answers 200",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a signed-out visitor is sent to /login",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the login page is styled",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a wrong password is refused with a message",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "ada signs in and lands on /",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "the shell is styled and the sidebar links all ten screens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "nothing is wider than a phone",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "signing out ends the session",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "ben and claire can sign in",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "overview": {
+      "ok": false,
+      "ms": 12035,
+      "checks_passed": 3,
+      "checks_total": 6,
+      "error": "an announcement appears and the numbers count it: locator.evaluate: Timeout 5000ms exceeded.",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/overview.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an announcement appears and the numbers count it",
+          "ok": false,
+          "error": "locator.evaluate: Timeout 5000ms exceeded."
+        },
+        {
+          "name": "it is still there after a reload",
+          "ok": false,
+          "error": "not tried, because this failed: an announcement appears and the numbers count it"
+        },
+        {
+          "name": "another open tab follows without a reload",
+          "ok": false,
+          "error": "locator.evaluate: Timeout 5000ms exceeded."
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "board": {
+      "ok": true,
+      "ms": 3210,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "error": null,
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/board.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a new card starts in To do and is counted",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a card moves right, right and left",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it is where it was left after a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "live: a card created in one tab appears in the other",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "live: a card moved in one tab moves in the other",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ],
+      "live_sync_ms": 506
+    },
+    "tasks": {
+      "ok": false,
+      "ms": 327,
+      "checks_passed": 0,
+      "checks_total": 8,
+      "error": "opens: GET /tasks answered 404",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/tasks.png",
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/tasks)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/tasks)"
+      ],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": false,
+          "error": "GET /tasks answered 404"
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "a blank title is refused with 422 and a visible message",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "tasks are created",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "done is one click and survives a reload",
+          "ok": false,
+          "error": "not tried, because this failed: tasks are created"
+        },
+        {
+          "name": "the status filter shows open or done tasks only",
+          "ok": false,
+          "error": "not tried, because this failed: done is one click and survives a reload"
+        },
+        {
+          "name": "the search finds by title",
+          "ok": false,
+          "error": "not tried, because this failed: tasks are created"
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": false,
+          "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) (/tasks) | console: Failed to load resource: the server responded with a status of 404 (Not Found) (/tasks)"
+        }
+      ]
+    },
+    "projects": {
+      "ok": true,
+      "ms": 939,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/projects.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "a project gets a card with its colour and progress",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "it can be archived, which survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "and brought back",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "labels": {
+      "ok": false,
+      "ms": 327,
+      "checks_passed": 0,
+      "checks_total": 6,
+      "error": "opens: GET /labels answered 404",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/labels.png",
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/labels)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/labels)"
+      ],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": false,
+          "error": "GET /labels answered 404"
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "a label gets a chip in its colour",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "it is still there after a reload",
+          "ok": false,
+          "error": "not tried, because this failed: a label gets a chip in its colour"
+        },
+        {
+          "name": "a label can be deleted for good",
+          "ok": false,
+          "error": "not tried, because this failed: a label gets a chip in its colour"
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": false,
+          "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) (/labels) | console: Failed to load resource: the server responded with a status of 404 (Not Found) (/labels)"
+        }
+      ]
+    },
+    "team": {
+      "ok": false,
+      "ms": 325,
+      "checks_passed": 0,
+      "checks_total": 9,
+      "error": "opens: GET /team answered 404",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/team.png",
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/team)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/team)"
+      ],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": false,
+          "error": "GET /team answered 404"
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "the three people are listed with their roles",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "the role filter narrows the list",
+          "ok": false,
+          "error": "not tried, because this failed: the three people are listed with their roles"
+        },
+        {
+          "name": "an admin invites someone, which survives a reload",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "a member may invite too",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "a viewer sees the team and no form",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "a viewer who posts the invite anyway gets 403",
+          "ok": false,
+          "error": "not tried, because this failed: a viewer sees the team and no form"
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": false,
+          "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) (/team) | console: Failed to load resource: the server responded with a status of 404 (Not Found) (/team)"
+        }
+      ]
+    },
+    "feedback": {
+      "ok": false,
+      "ms": 5391,
+      "checks_passed": 3,
+      "checks_total": 6,
+      "error": "an idea is submitted, open and without votes: locator.evaluate: Timeout 5000ms exceeded.",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/feedback.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "an idea is submitted, open and without votes",
+          "ok": false,
+          "error": "locator.evaluate: Timeout 5000ms exceeded."
+        },
+        {
+          "name": "upvotes are counted and survive a reload",
+          "ok": false,
+          "error": "not tried, because this failed: an idea is submitted, open and without votes"
+        },
+        {
+          "name": "it can be planned, and the filter follows",
+          "ok": false,
+          "error": "not tried, because this failed: an idea is submitted, open and without votes"
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "milestones": {
+      "ok": true,
+      "ms": 940,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "error": null,
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/milestones.png",
+      "console_errors": [],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "milestones line up by due date",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "one is completed, which survives a reload",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "and opened again",
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    "activity": {
+      "ok": false,
+      "ms": 330,
+      "checks_passed": 0,
+      "checks_total": 6,
+      "error": "opens: GET /activity answered 404",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/activity.png",
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/activity)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/activity)"
+      ],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": false,
+          "error": "GET /activity answered 404"
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "events are logged, the newest first",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "the filter shows one kind only",
+          "ok": false,
+          "error": "not tried, because this failed: events are logged, the newest first"
+        },
+        {
+          "name": "another open tab follows without a reload",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": false,
+          "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) (/activity) | console: Failed to load resource: the server responded with a status of 404 (Not Found) (/activity)"
+        }
+      ]
+    },
+    "settings": {
+      "ok": false,
+      "ms": 330,
+      "checks_passed": 0,
+      "checks_total": 5,
+      "error": "opens: GET /settings answered 404",
+      "screenshot": "screenshots/rails_claude_claude-sonnet-5-5/queue/settings.png",
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/settings)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found) (/settings)"
+      ],
+      "page_errors": [],
+      "checks": [
+        {
+          "name": "opens",
+          "ok": false,
+          "error": "GET /settings answered 404"
+        },
+        {
+          "name": "is styled, with its link active in the sidebar",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "name and accent are saved and shown after a reload",
+          "ok": false,
+          "error": "not tried, because this failed: opens"
+        },
+        {
+          "name": "one click downloads the CSV",
+          "ok": false,
+          "error": "not tried, because this failed: name and accent are saved and shown after a reload"
+        },
+        {
+          "name": "no error on the console, none uncaught",
+          "ok": false,
+          "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) (/settings) | console: Failed to load resource: the server responded with a status of 404 (Not Found) (/settings)"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="222" viewBox="0 0 540 222" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Time of one attempt at a task</title>
+<desc>gpt-6-luna (codex): Kumi 59 s, Hono 44 s.</desc>
+<rect width="540" height="222" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Time of one attempt at a task</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Median wall time of the agent, in seconds. Shorter is better. 2 tasks on the same app in</text>
+<text x="16" y="64" font-size="12" fill="#59636e">each stack; 2 attempts per model and stack.</text>
+<text x="16" y="96" font-size="12.5" fill="#1f2328" font-weight="600">gpt-6-luna (codex)</text>
+<line x1="205.46" y1="104" x2="205.46" y2="148" stroke="#d8dee4" stroke-width="1"/>
+<line x1="345.41" y1="104" x2="345.41" y2="148" stroke="#d8dee4" stroke-width="1"/>
+<line x1="485.35" y1="104" x2="485.35" y2="148" stroke="#d8dee4" stroke-width="1"/>
+<text x="55.52" y="119.5" font-size="13" fill="#1f2328" text-anchor="end">Kumi</text>
+<path d="M65.52,108H477.45A3,3 0 0 1 480.45,111V119A3,3 0 0 1 477.45,122H65.52Z" fill="#2a78d6"/>
+<text x="486.45" y="119.5" font-size="13" fill="#1f2328">59 s</text>
+<text x="55.52" y="141.5" font-size="13" fill="#1f2328" text-anchor="end">Hono</text>
+<path d="M65.52,130H371.44A3,3 0 0 1 374.44,133V141A3,3 0 0 1 371.44,144H65.52Z" fill="#c98500"/>
+<text x="380.44" y="141.5" font-size="13" fill="#1f2328">44 s</text>
+<line x1="65.52" y1="104" x2="65.52" y2="148" stroke="#8c959f" stroke-width="1"/>
+<text x="65.52" y="161" font-size="11" fill="#59636e">0</text>
+<text x="205.46" y="161" font-size="11" fill="#59636e" text-anchor="middle">20</text>
+<text x="345.41" y="161" font-size="11" fill="#59636e" text-anchor="middle">40</text>
+<text x="485.35" y="161" font-size="11" fill="#59636e" text-anchor="middle">60 s</text>
+<text x="16" y="188" font-size="11" fill="#59636e">Wall time on a machine that was doing other work. It is mostly the model's answering time: see</text>
+<text x="16" y="203" font-size="11" fill="#59636e">the report for the CPU time of each stack.</text>
+</svg>

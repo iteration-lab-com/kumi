@@ -1,0 +1,103 @@
+{
+  "started": "2026-12-06T15:36:17Z",
+  "machine": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "threads": 12,
+    "memory_gb": 63,
+    "os": "Linux 7.0.0-44-generic",
+    "python": "3.14.4"
+  },
+  "cpus_used": 4,
+  "settings": {
+    "attempts": 1,
+    "budget": 15.0,
+    "attempt_usd": 2.0,
+    "timeout": 600,
+    "max_steps": 200,
+    "max_turns": 250,
+    "login": "codex",
+    "memory_mb": 8192,
+    "cpu_seconds": 3600,
+    "order": "cell"
+  },
+  "quota": "cgroup",
+  "plan": {
+    "tasks": [
+      "credit-notes",
+      "bulk-send",
+      "customer-statement"
+    ],
+    "stacks": [
+      "axum",
+      "kumi",
+      "express",
+      "hono",
+      "rails"
+    ],
+    "attempts": 1
+  },
+  "models": {
+    "codex:gpt-6.2-sol": {
+      "runner": "codex",
+      "version": "codex-cli 0.174.0"
+    },
+    "codex:gpt-6-luna": {
+      "runner": "codex",
+      "version": "codex-cli 0.174.0"
+    }
+  },
+  "note": "Hard multi-feature tasks (credit-notes, bulk-send, customer-statement) across all 5 stacks with codex:gpt-6.2-sol and codex:gpt-6-luna.",
+  "prices_date": "2026-12-03",
+  "bwrap": "bubblewrap 0.11.1",
+  "starts": [
+    {
+      "started": "2026-12-06T15:06:31Z",
+      "load": [
+        1.0,
+        1.32,
+        2.83
+      ],
+      "models": [
+        "codex:gpt-6.2-sol"
+      ],
+      "to_run": 15
+    },
+    {
+      "started": "2026-12-06T15:20:07Z",
+      "load": [
+        3.36,
+        6.03,
+        5.09
+      ],
+      "models": [
+        "codex:gpt-6.2-sol"
+      ],
+      "to_run": 10
+    },
+    {
+      "started": "2026-12-06T15:27:33Z",
+      "load": [
+        6.17,
+        8.63,
+        6.59
+      ],
+      "models": [
+        "codex:gpt-6.2-sol"
+      ],
+      "to_run": 5
+    },
+    {
+      "started": "2026-12-06T15:36:17Z",
+      "load": [
+        14.59,
+        8.86,
+        7.21
+      ],
+      "models": [
+        "codex:gpt-6.2-sol",
+        "codex:gpt-6-luna"
+      ],
+      "to_run": 15
+    }
+  ]
+}

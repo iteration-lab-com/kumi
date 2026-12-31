@@ -1,0 +1,9 @@
+{
+  "app": "helpdesk",
+  "suite": "helpdesk",
+  "title": "Search tickets",
+  "kind": "endpoint",
+  "difficulty": "medium",
+  "reveals": "User text in a LIKE pattern: a search for 100% must not find everything that starts with 100. Two kinds of callers see different tickets, and a fixed path has to win over /tickets/:id.",
+  "additive": true
+}

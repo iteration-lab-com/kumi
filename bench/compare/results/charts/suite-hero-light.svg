@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="549" viewBox="0 0 680 549" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Performance, efficiency &amp; dev loop across all 6 apps (log scale)</title>
+<desc>Throughput: 3.3× better (16/17). CPU efficiency: 2.5× better (5/6). Memory: 1.6× better (7/12). Start-up &amp; deploy size: 1.3× better (8/12). Realtime &amp; jobs: 11× better (5/5). Development loop: 9.8× better (14/14). Latency &amp; runtime: 1.2× better (1/3). All 6 apps combined: 3.2× better (56/69). Blood: 4.8× better (10/12). axum: 6.7× better (58/69). Hono (Bun): 7.2× better (68/69). Laravel for Rust: 13× better (57/57). Express (Node): 17× better (68/69). Laravel (PHP): 44× better (55/57). Next.js (Node): 55× better (57/57). Rails: 69× better (57/57).</desc>
+<rect width="680" height="549" fill="#ffffff"/>
+<text x="16" y="31" font-size="15" fill="#1f2328" font-weight="600">Performance, efficiency &amp; dev loop across all 6 apps (log scale)</text>
+<text x="16" y="48" font-size="12" fill="#59636e">Geometric mean across all 69 headline measures (56 ahead · 12 level · 1 behind · 3.2× ahead overall). Counts</text>
+<text x="16" y="64" font-size="12" fill="#59636e">are (ahead / total); under 10 % either way is level.</text>
+<text x="182.75" y="95" font-size="11.5" fill="#59636e">Kumi is ahead</text>
+<line x1="232.26" y1="110" x2="232.26" y2="490" stroke="#d8dee4" stroke-width="1"/>
+<text x="232.26" y="504" font-size="11" fill="#59636e" text-anchor="middle">2×</text>
+<line x1="308.29" y1="110" x2="308.29" y2="490" stroke="#d8dee4" stroke-width="1"/>
+<text x="308.29" y="504" font-size="11" fill="#59636e" text-anchor="middle">5×</text>
+<line x1="365.8" y1="110" x2="365.8" y2="490" stroke="#d8dee4" stroke-width="1"/>
+<text x="365.8" y="504" font-size="11" fill="#59636e" text-anchor="middle">10×</text>
+<text x="174.75" y="504" font-size="11" fill="#59636e" text-anchor="middle">1×</text>
+<rect x="16" y="100" width="648" height="40" fill="#ffffff"/>
+<text x="16" y="131" font-size="12.5" fill="#1f2328" font-weight="600">By dimension — Kumi vs best rival (all 6 apps)</text>
+<text x="148.75" y="154.5" font-size="12.5" fill="#1f2328" text-anchor="end">Throughput</text>
+<path d="M174.75,144H269.78A3,3 0 0 1 272.78,147V153A3,3 0 0 1 269.78,156H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="154.5" font-size="12.5" fill="#1f2328">3.3× better (16/17)</text>
+<text x="148.75" y="174.5" font-size="12.5" fill="#1f2328" text-anchor="end">CPU efficiency</text>
+<path d="M174.75,164H246.66A3,3 0 0 1 249.66,167V173A3,3 0 0 1 246.66,176H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="174.5" font-size="12.5" fill="#1f2328">2.5× better (5/6)</text>
+<text x="148.75" y="194.5" font-size="12.5" fill="#1f2328" text-anchor="end">Memory</text>
+<path d="M174.75,184H212.91A3,3 0 0 1 215.91,187V193A3,3 0 0 1 212.91,196H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="194.5" font-size="12.5" fill="#1f2328">1.6× better (7/12)</text>
+<text x="148.75" y="214.5" font-size="12.5" fill="#1f2328" text-anchor="end">Start-up &amp; deploy size</text>
+<path d="M174.75,204H196.32A3,3 0 0 1 199.32,207V213A3,3 0 0 1 196.32,216H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="214.5" font-size="12.5" fill="#1f2328">1.3× better (8/12)</text>
+<text x="148.75" y="234.5" font-size="12.5" fill="#1f2328" text-anchor="end">Realtime &amp; jobs</text>
+<path d="M174.75,224H369.39A3,3 0 0 1 372.39,227V233A3,3 0 0 1 369.39,236H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="234.5" font-size="12.5" fill="#1f2328">11× better (5/5)</text>
+<text x="148.75" y="254.5" font-size="12.5" fill="#1f2328" text-anchor="end">Development loop</text>
+<path d="M174.75,244H361.31A3,3 0 0 1 364.31,247V253A3,3 0 0 1 361.31,256H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="254.5" font-size="12.5" fill="#1f2328">9.8× better (14/14)</text>
+<text x="148.75" y="274.5" font-size="12.5" fill="#1f2328" text-anchor="end">Latency &amp; runtime</text>
+<path d="M174.75,264H187.28A3,3 0 0 1 190.28,267V273A3,3 0 0 1 187.28,276H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="274.5" font-size="12.5" fill="#1f2328">1.2× better (1/3)</text>
+<line x1="16" y1="279" x2="664" y2="279" stroke="#d8dee4" stroke-width="1"/>
+<text x="148.75" y="294.5" font-size="12.5" fill="#1f2328" text-anchor="end" font-weight="600">All 6 apps combined</text>
+<path d="M174.75,284H267.31A3,3 0 0 1 270.31,287V293A3,3 0 0 1 267.31,296H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="294.5" font-size="12.5" fill="#1f2328" font-weight="600">3.2× better (56/69)</text>
+<rect x="16" y="300" width="648" height="30" fill="#ffffff"/>
+<text x="16" y="321" font-size="12.5" fill="#1f2328" font-weight="600">By framework — Kumi vs each rival (all 6 apps)</text>
+<text x="148.75" y="344.5" font-size="12.5" fill="#1f2328" text-anchor="end">Blood</text>
+<path d="M174.75,334H301.24A3,3 0 0 1 304.24,337V343A3,3 0 0 1 301.24,346H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="344.5" font-size="12.5" fill="#1f2328">4.8× better (10/12)</text>
+<text x="148.75" y="364.5" font-size="12.5" fill="#1f2328" text-anchor="end">axum</text>
+<path d="M174.75,354H329.04A3,3 0 0 1 332.04,357V363A3,3 0 0 1 329.04,366H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="364.5" font-size="12.5" fill="#1f2328">6.7× better (58/69)</text>
+<text x="148.75" y="384.5" font-size="12.5" fill="#1f2328" text-anchor="end">Hono (Bun)</text>
+<path d="M174.75,374H335.59A3,3 0 0 1 338.59,377V383A3,3 0 0 1 335.59,386H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="384.5" font-size="12.5" fill="#1f2328">7.2× better (68/69)</text>
+<text x="148.75" y="404.5" font-size="12.5" fill="#1f2328" text-anchor="end">Laravel for Rust</text>
+<path d="M174.75,394H382.84A3,3 0 0 1 385.84,397V403A3,3 0 0 1 382.84,406H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="404.5" font-size="12.5" fill="#1f2328">13× better (57/57)</text>
+<text x="148.75" y="424.5" font-size="12.5" fill="#1f2328" text-anchor="end">Express (Node)</text>
+<path d="M174.75,414H405.22A3,3 0 0 1 408.22,417V423A3,3 0 0 1 405.22,426H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="424.5" font-size="12.5" fill="#1f2328">17× better (68/69)</text>
+<text x="148.75" y="444.5" font-size="12.5" fill="#1f2328" text-anchor="end">Laravel (PHP)</text>
+<path d="M174.75,434H486.65A3,3 0 0 1 489.65,437V443A3,3 0 0 1 486.65,446H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="444.5" font-size="12.5" fill="#1f2328">44× better (55/57)</text>
+<text x="148.75" y="464.5" font-size="12.5" fill="#1f2328" text-anchor="end">Next.js (Node)</text>
+<path d="M174.75,454H504.04A3,3 0 0 1 507.04,457V463A3,3 0 0 1 504.04,466H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="464.5" font-size="12.5" fill="#1f2328">55× better (57/57)</text>
+<text x="148.75" y="484.5" font-size="12.5" fill="#1f2328" text-anchor="end">Rails</text>
+<path d="M174.75,474H523.5A3,3 0 0 1 526.5,477V483A3,3 0 0 1 523.5,486H174.75Z" fill="#2a78d6"/>
+<text x="552.5" y="484.5" font-size="12.5" fill="#1f2328">69× better (57/57)</text>
+<line x1="174.75" y1="139" x2="174.75" y2="301" stroke="#8c959f" stroke-width="1.25"/>
+<line x1="174.75" y1="329" x2="174.75" y2="491" stroke="#8c959f" stroke-width="1.25"/>
+<text x="16" y="530" font-size="11" fill="#59636e">6 apps · 2026-12-31 · AMD Ryzen 5 3600 6-Core Processor (6 cores, 12 threads, 63 GB)</text>
+</svg>

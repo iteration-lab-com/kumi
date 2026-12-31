@@ -1,0 +1,7 @@
+POST /a HTTP/1.1
+host: x
+content-length: 5
+expect: 100-continue
+connection: close
+
+hello
