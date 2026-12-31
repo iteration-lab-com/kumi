@@ -213,8 +213,8 @@ fn typescript_client() {
 
 #[test]
 fn swift_client() {
-    if !has("swiftc", "--version") {
-        say("skipped: swiftc not found (the Swift client was not compiled or run)");
+    if !cfg!(target_os = "macos") || !has("swiftc", "--version") {
+        say("skipped: Apple swiftc (macOS) not available (the Swift client was not compiled or run)");
         return;
     }
     let dir = folder("swift");

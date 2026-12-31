@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 
 const RUNTIME: &str = r#"
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.net.URLEncoder
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -342,7 +342,7 @@ class KumiClient(
     }
 
     private fun open(method: String, target: String, body: String?, accept: String, token: String? = resolveToken()): HttpURLConnection {
-        val c = URL(baseUrl + target).openConnection() as HttpURLConnection
+        val c = URI(baseUrl + target).toURL().openConnection() as HttpURLConnection
         c.requestMethod = method
         c.instanceFollowRedirects = false
         c.useCaches = false

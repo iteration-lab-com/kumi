@@ -781,6 +781,15 @@ fn linker(root: &Path, env: &Env, cache: &Path, build: &str, rustc: &Path, vv: &
 /// relative relocations (a word per 63 pointers instead of 24 bytes for each: 98 KB of the
 /// smallest app) where the C library this binary is linked against can read them. `None`
 /// changes nothing of the compiler's own link.
+/// `--icf=safe` arrived in mold 1.1; older builds such as Ubuntu 22.04's mold 1.0.3 only accept `all`/`none`.
+fn mold_supports_icf_safe(id: &str) -> bool {
+    let Some(ver) = id.strip_prefix("mold ").and_then(|s| s.split_whitespace().next()) else { return false };
+    let mut parts = ver.split('.');
+    let major: u32 = parts.next().and_then(|p| p.parse().ok()).unwrap_or(0);
+    let minor: u32 = parts.next().and_then(|p| p.parse().ok()).unwrap_or(0);
+    (major, minor) >= (1, 1)
+}
+
 fn release_linker(root: &Path, env: &Env, cache: &Path, build: &str, rustc: &Path, vv: &str, want: Option<&str>) -> Option<Linker> {
     if !cfg!(target_os = "linux") || want == Some("default") {
         return None;
@@ -788,8 +797,10 @@ fn release_linker(root: &Path, env: &Env, cache: &Path, build: &str, rustc: &Pat
     let mold = if want == Some("lld") { None } else { linker(root, env, cache, build, rustc, vv, Some("mold")).ok().flatten() };
     let mut l = match mold {
         Some(mut l) => {
-            l.args.extend(["-C".into(), "link-arg=-Wl,--icf=safe".into()]);
-            l.id.push_str(" +icf=safe");
+            if mold_supports_icf_safe(&l.id) {
+                l.args.extend(["-C".into(), "link-arg=-Wl,--icf=safe".into()]);
+                l.id.push_str(" +icf=safe");
+            }
             l
         }
         None => Linker { args: Vec::new(), id: "the compiler's own linker".into() },
@@ -5241,5 +5252,14 @@ mod tests {
         assert_eq!(rep2.tests_run, 0);
         assert_eq!(rep2.tests_cached, 1);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn mold_icf_safe_requires_mold_1_1_or_newer() {
+        assert!(!mold_supports_icf_safe("mold 1.0.3 (compatible with GNU ld)"));
+        assert!(!mold_supports_icf_safe("mold 0.9.1"));
+        assert!(mold_supports_icf_safe("mold 1.1.0 (compatible with GNU ld)"));
+        assert!(mold_supports_icf_safe("mold 2.31.0 (compatible with GNU ld)"));
+        assert!(!mold_supports_icf_safe("LLD 19.1.7"));
     }
 }

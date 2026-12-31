@@ -71,8 +71,8 @@ fn fetched(fetches: &AtomicUsize, n: usize) -> bool {
 
 #[test]
 fn the_swift_subscription_follows_open_patch_and_html() {
-    if !tool("swiftc").arg("--version").output().is_ok_and(|o| o.status.success()) {
-        eprintln!("skipped: swiftc not found (the Swift client's subscription was not compiled or run against the live protocol)");
+    if !cfg!(target_os = "macos") || !tool("swiftc").arg("--version").output().is_ok_and(|o| o.status.success()) {
+        eprintln!("skipped: Apple swiftc (macOS) not available (the Swift client's subscription was not compiled or run against the live protocol)");
         return;
     }
     let dir = tmp("live-swift");

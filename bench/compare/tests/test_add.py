@@ -226,6 +226,7 @@ class Command(unittest.TestCase):
                 stack.enter_context(mock.patch.object(run, name, fake))
             stack.enter_context(mock.patch.object(run.shutil, "which", lambda name: f"/usr/bin/{name}"))
             stack.enter_context(mock.patch.object(run.signal, "signal", lambda *a: None))
+            stack.enter_context(mock.patch.dict(run.PIN, {"server": [], "wrk": [], "all": []}, clear=True))
             calls["said"] = said
             yield calls
 

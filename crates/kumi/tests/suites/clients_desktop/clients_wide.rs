@@ -179,8 +179,8 @@ fn typescript_carries_lists_and_dates_and_checks_its_numbers() {
 
 #[test]
 fn swift_carries_lists_and_dates() {
-    if !has("swiftc", "--version") {
-        say("skipped: swiftc not found (the Swift client was not compiled or run)");
+    if !cfg!(target_os = "macos") || !has("swiftc", "--version") {
+        say("skipped: Apple swiftc (macOS) not available (the Swift client was not compiled or run)");
         return;
     }
     let dir = tmp("wide-swift-app");

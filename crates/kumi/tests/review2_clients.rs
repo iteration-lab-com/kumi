@@ -298,8 +298,8 @@ fn recording_server() -> (std::net::SocketAddr, std::sync::Arc<std::sync::Mutex<
 /// delivery, then the stream ends), and sends nothing.
 #[test]
 fn the_swift_client_does_not_send_a_path_parameter_of_dots() {
-    if !tool("swiftc").arg("--version").output().is_ok_and(|o| o.status.success()) {
-        eprintln!("skipped: swiftc not found (the Swift client was generated and holds the check, but was NOT compiled or run)");
+    if !cfg!(target_os = "macos") || !tool("swiftc").arg("--version").output().is_ok_and(|o| o.status.success()) {
+        eprintln!("skipped: Apple swiftc (macOS) not available (the Swift client was generated and holds the check, but was NOT compiled or run)");
         return;
     }
     let dir = app("review2-swift-run", "Remove a member.");

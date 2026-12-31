@@ -545,7 +545,7 @@ fn the_typed_clients_send_and_get_nested_values() {
     } else {
         println!("skipped: bun not found (the TypeScript client's nested values were not sent)");
     }
-    if has("swiftc") {
+    if cfg!(target_os = "macos") && has("swiftc") {
         std::fs::write(out.join("scenario.swift"), SWIFT_SCENARIO).unwrap();
         let (ok, said) = run_in(&out, "swiftc", &["-parse-as-library", "Client.swift", "scenario.swift", "-o", "scenario"]);
         assert!(ok, "swiftc does not compile the generated client and its scenario:\n{said}");
