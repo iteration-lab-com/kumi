@@ -671,7 +671,21 @@ pub fn command(a: &UpdateArgs<'_>) -> i32 {
         wanted_ver = Some(req.suggested_target());
     }
     let archive = format!("kumi-{triple}.tar.gz");
-    let (archive_url, sums_url) = release_download_urls(&base, wanted_ver.as_deref(), &archive);
+    let (mut archive_url, mut sums_url) = release_download_urls(&base, wanted_ver.as_deref(), &archive);
+    // On case-insensitive filesystems (e.g. macOS APFS), a local `tools/release.sh` folder holds
+    // `LATEST` as a regular file and cannot also hold a `latest/download/` directory, so fall back
+    // to the resolved `download/v<ver>/` path when `latest/download/SHA256SUMS` is absent.
+    if wanted_ver.is_none()
+        && let Some(lat) = latest_remote
+        && let Some(path) = sums_url.strip_prefix("file://")
+        && !Path::new(path).is_file()
+    {
+        let (ver_archive, ver_sums) = release_download_urls(&base, Some(&lat.to_string()), &archive);
+        if ver_sums.strip_prefix("file://").is_some_and(|p| Path::new(p).is_file()) {
+            archive_url = ver_archive;
+            sums_url = ver_sums;
+        }
+    }
 
     if preview {
         let resolved_target = wanted_ver.clone().or_else(|| latest_remote.map(|v| v.to_string()));

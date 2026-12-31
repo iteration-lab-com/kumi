@@ -224,7 +224,11 @@ fn a_release_is_made_installed_and_used_and_what_does_not_fit_is_left_out() {
 
     // The same release directory also serves `kumi self-update` and `kumi version --check`.
     assert!(dist.join(format!("download/v{version}/SHA256SUMS")).is_file(), "missing download/v{version}/SHA256SUMS");
-    assert!(dist.join("latest/download/SHA256SUMS").is_file(), "missing latest/download/SHA256SUMS");
+    // Case-insensitive filesystems (e.g. macOS APFS) treat `LATEST` and `latest` as the same
+    // entry, so `release.sh` skips `latest/download/` when `LATEST` already exists as a file.
+    if !dist.join("latest").is_file() {
+        assert!(dist.join("latest/download/SHA256SUMS").is_file(), "missing latest/download/SHA256SUMS");
+    }
     let file_url = format!("file://{}", dist.display());
     let (code, text) = kumi(&bin, &home, &home, &["version", "--check", "--from", &file_url]);
     assert_eq!(code, 0, "version --check against release dir failed:\n{text}");
