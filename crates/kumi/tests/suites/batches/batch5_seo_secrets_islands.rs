@@ -204,6 +204,11 @@ err = "unauthorized"
 
 #[test]
 fn island_export_mount_is_auto_invoked_in_bundle() {
+    let has_bundler = ["bun", "esbuild"].into_iter().any(|bin| std::process::Command::new(bin).arg("--version").output().is_ok_and(|o| o.status.success()));
+    if !has_bundler {
+        eprintln!("skipped: neither bun nor esbuild found on PATH (island bundling test skipped)");
+        return;
+    }
     let dir = tmp("batch5-island-mount");
     let _ = std::fs::remove_dir_all(&dir);
     write(&dir, "kumi.toml", "name = \"islemnt\"\n");

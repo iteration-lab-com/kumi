@@ -967,7 +967,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let dl = dir.join("latest/download");
         std::fs::create_dir_all(&dl).unwrap();
-        std::fs::write(dir.join("LATEST"), "9.9.9\n").unwrap();
+        std::fs::write(dl.join("LATEST"), "9.9.9\n").unwrap();
         // Write a manifest that intentionally omits the current platform's archive.
         std::fs::write(dl.join("SHA256SUMS"), "0000000000000000000000000000000000000000000000000000000000000000  kumi-plan9-sparc64.tar.gz\n").unwrap();
         let url = format!("file://{}", dir.display());
@@ -997,7 +997,7 @@ mod tests {
         let triple = platform_triple().unwrap();
         let dl = dir.join("latest/download");
         std::fs::create_dir_all(&dl).unwrap();
-        std::fs::write(dir.join("LATEST"), "9.9.9\n").unwrap();
+        std::fs::write(dl.join("LATEST"), "9.9.9\n").unwrap();
         std::fs::write(dl.join("SHA256SUMS"), format!("0000000000000000000000000000000000000000000000000000000000000000  kumi-{triple}.tar.gz\n")).unwrap();
         let code_dry_tar = command(&UpdateArgs { root: None, to: None, from: Some(&from_p), out: Some(&out_p), check: false, dry_run: true, json: true });
         let code_chk_tar = command(&UpdateArgs { root: None, to: None, from: Some(&from_p), out: Some(&out_p), check: true, dry_run: false, json: true });

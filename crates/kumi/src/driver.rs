@@ -934,12 +934,11 @@ impl Lock {
         let alive = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
         let (dir, flag) = (lock.to_path_buf(), alive.clone());
         std::thread::spawn(move || {
-            let mut slept = 0;
+            let mut last = Instant::now();
             while flag.load(Ordering::Relaxed) {
                 std::thread::sleep(std::time::Duration::from_millis(50));
-                slept += 50;
-                if slept >= LOCK_BEAT_MS && flag.load(Ordering::Relaxed) {
-                    slept = 0;
+                if last.elapsed() >= std::time::Duration::from_millis(LOCK_BEAT_MS) && flag.load(Ordering::Relaxed) {
+                    last = Instant::now();
                     touch_now(&dir);
                 }
             }

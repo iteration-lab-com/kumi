@@ -28,7 +28,7 @@ jobs:
             target: x86_64-unknown-linux-gnu
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-          - os: macos-15
+          - os: macos-latest
             target: aarch64-apple-darwin
           - os: macos-15-intel
             target: x86_64-apple-darwin
@@ -45,6 +45,9 @@ jobs:
         env:
           INCLUDE_PREBUILT: ${{ github.event_name != 'workflow_dispatch' || inputs.prebuilt }}
         run: |
+          if [ "$(uname -s)" = "Darwin" ]; then
+            export MACOSX_DEPLOYMENT_TARGET=11.0
+          fi
           flags=""
           if [ "$INCLUDE_PREBUILT" = "true" ]; then
             flags="--prebuilt"
