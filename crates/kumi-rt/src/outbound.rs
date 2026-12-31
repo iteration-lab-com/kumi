@@ -2760,7 +2760,7 @@ fn send_with_max(out: &HttpOut, limit: Duration, keep_body: bool, max_bytes: u64
     send_parts_with_max(method, &out.url, &out.ctype, &out.body, &out.key, out.secret, out.header, &out.headers, limit, keep_body, max_bytes, None, sink)
 }
 
-/// Send a raw JSON POST over the shared pooled HTTP/1.1 + TLS client (used by `KUMI_MAIL=resend`).
+/// Send a raw JSON POST over the shared pooled HTTP/1.1 + TLS client (used by `KUMI_MAIL=webhook` and `KUMI_MAIL=resend`).
 pub(crate) fn post_json_raw(
     url: &str,
     body: &str,

@@ -583,7 +583,7 @@ mail_contains = ["n@example.com", "300.00"]
 
 - `mail_contains` in `[[example]]` checks `to`, `subject`, plain text, HTML body, `reply_to`, and `list_unsubscribe`.
 - The message is stored in the script's transaction and delivered after the commit. A script that returns an error sends nothing.
-- A script gives the recipient, the subject and the text. The sender and the way of delivery are the server's (`KUMI_MAIL`: printed, SMTP or Resend; Resend's message id is saved in `kumi_outbox.provider_id`).
+- A script gives the recipient, the subject and the text. The sender and the way of delivery are the server's (`KUMI_MAIL`: printed, SMTP, HTTPS webhook, or Resend; any returned message `id` is saved in `kumi_outbox.provider_id`).
 - A failed delivery is tried again after 1, 4, 16 and 64 minutes.
 - Under `kumi serve` mail is printed to the server's output as JSON lines.
 - Not on a page: a page only reads (`E015`).

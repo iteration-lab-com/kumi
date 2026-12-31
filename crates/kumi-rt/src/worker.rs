@@ -1954,11 +1954,36 @@ pub fn mail_config_for(dev: bool) -> Result<(), String> {
     if !dev && explicit.is_none() && USES_MAIL.get().is_some() {
         crate::log::warn(
             "start",
-            "KUMI_MAIL is not set: outgoing mail (including sign-in and reset links) will be printed to stdout. Set KUMI_MAIL=smtp or KUMI_MAIL=resend for delivery, or KUMI_MAIL=log to silence this warning.",
+            "KUMI_MAIL is not set: outgoing mail (including sign-in and reset links) will be printed to stdout. Set KUMI_MAIL=smtp, KUMI_MAIL=webhook or KUMI_MAIL=resend for delivery, or KUMI_MAIL=log to silence this warning.",
         );
     }
     match explicit.unwrap_or_else(|| "log".into()).as_str() {
         "log" => Ok(()),
+        "webhook" => {
+            let url = crate::run::env_kumi("KUMI_MAIL_WEBHOOK_URL").unwrap_or_default();
+            let from = crate::run::env_kumi("KUMI_MAIL_FROM").unwrap_or_default();
+            let mut missing: Vec<&str> = Vec::new();
+            if url.is_empty() {
+                missing.push("KUMI_MAIL_WEBHOOK_URL");
+            }
+            if from.is_empty() {
+                missing.push("KUMI_MAIL_FROM");
+            }
+            if !missing.is_empty() {
+                return Err(format!(
+                    "KUMI_MAIL=webhook needs {} set: mail could not be delivered. Set {}, or KUMI_MAIL=log to print mail instead.",
+                    missing.join(" and "),
+                    if missing.len() == 1 { "it" } else { "them" }
+                ));
+            }
+            validate_mail_webhook_url(&url)?;
+            if let Some(tok) = crate::run::env_kumi("KUMI_MAIL_WEBHOOK_TOKEN")
+                && tok.chars().any(char::is_control)
+            {
+                return Err("KUMI_MAIL_WEBHOOK_TOKEN must not contain control characters".into());
+            }
+            Ok(())
+        }
         "resend" => {
             let mut missing: Vec<&str> = Vec::new();
             if std::env::var("RESEND_API_KEY").is_err_and(|_| true) || std::env::var("RESEND_API_KEY").is_ok_and(|x| x.is_empty()) {
@@ -1994,15 +2019,62 @@ pub fn mail_config_for(dev: bool) -> Result<(), String> {
             crate::smtp::parse_addr(&crate::run::env_kumi("KUMI_SMTP").unwrap_or_default())?;
             crate::smtp::Options::from_env().map(|_| ())
         }
-        other => {
-            Err(format!("KUMI_MAIL={other} is not a way to deliver mail this server knows. Use `log` (print each message, the default), `smtp` or `resend`."))
+        other => Err(format!(
+            "KUMI_MAIL={other} is not a way to deliver mail this server knows. Use `log` (print each message, the default), `smtp`, `webhook` or `resend`."
+        )),
+    }
+}
+
+/// Validate `KUMI_MAIL_WEBHOOK_URL`: HTTPS with a host, or loopback HTTP (`127.0.0.1`,
+/// `localhost`, `[::1]`) for local relays and tests. Rejects control characters and whitespace.
+fn validate_mail_webhook_url(url: &str) -> Result<(), String> {
+    if url.is_empty() || url.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return Err("KUMI_MAIL_WEBHOOK_URL must be an https:// URL (or loopback http://) with no whitespace or control characters".into());
+    }
+    if let Some(rest) = url.strip_prefix("https://") {
+        let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let host_only = host.rsplit_once('@').map_or(host, |(_, h)| h);
+        if host_only.is_empty() || host_only.starts_with(':') {
+            return Err(format!("KUMI_MAIL_WEBHOOK_URL `{url}` has no host"));
         }
+        return Ok(());
+    }
+    if let Some(rest) = url.strip_prefix("http://") {
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let is_loopback = authority == "127.0.0.1"
+            || authority.starts_with("127.0.0.1:")
+            || authority.eq_ignore_ascii_case("localhost")
+            || authority.len() > 10 && authority[..10].eq_ignore_ascii_case("localhost:")
+            || authority == "[::1]"
+            || authority.starts_with("[::1]:");
+        if is_loopback {
+            return Ok(());
+        }
+        return Err(format!("KUMI_MAIL_WEBHOOK_URL `{url}` must use https:// for non-loopback hosts"));
+    }
+    Err(format!("KUMI_MAIL_WEBHOOK_URL `{url}` must start with https:// (or loopback http://)"))
+}
+
+fn deliver_http_json(url: &str, label: &str, payload: &str, bearer: Option<&str>, idem_key: Option<&str>) -> Result<Option<String>, String> {
+    let auth = bearer.filter(|t| !t.is_empty()).map(|t| format!("Bearer {t}"));
+    let mut extra = Vec::new();
+    if let Some(k) = idem_key.map(str::trim).filter(|k| !k.is_empty() && !k.chars().any(char::is_control)) {
+        extra.push(("idempotency-key".to_string(), k.to_string()));
+    }
+    let answer = crate::outbound::post_json_raw(url, payload, auth.as_deref().map(|a| ("authorization", a)), &extra, Duration::from_secs(20))
+        .map_err(|e| format!("{label}: {e}"))?;
+    if answer.ok() {
+        let id = json::parse(&answer.body).ok().and_then(|j| j.get("id").and_then(json::Json::as_str).map(str::to_string));
+        Ok(id)
+    } else {
+        Err(format!("{label}: status {}: {}", answer.status, answer.body.trim()))
     }
 }
 
 /// `KUMI_MAIL=log` (default) prints the message; `KUMI_MAIL=smtp` hands it to the SMTP
-/// server at `KUMI_SMTP` from `KUMI_MAIL_FROM` (see `smtp.rs`); `KUMI_MAIL=resend` posts
-/// it to Resend with `RESEND_API_KEY` and `KUMI_MAIL_FROM`, through the system `curl`.
+/// server at `KUMI_SMTP` from `KUMI_MAIL_FROM` (see `smtp.rs`); `KUMI_MAIL=webhook` POSTs JSON
+/// to `KUMI_MAIL_WEBHOOK_URL` (optional Bearer `KUMI_MAIL_WEBHOOK_TOKEN`); `KUMI_MAIL=resend`
+/// posts to Resend with `RESEND_API_KEY` and `KUMI_MAIL_FROM`, all over the built-in TLS client.
 /// The way out for the messages of one pass. By SMTP they share a connection, opened at the
 /// first message and closed when the pass is over (`smtp::Connection`).
 #[derive(Default)]
@@ -2097,6 +2169,17 @@ fn deliver_other(mode: &str, m: &ClaimedMail) -> Result<Option<String>, String> 
             let _ = writeln!(std::io::stdout(), "{{\"mail\":{msg}}}}}");
             Ok(None)
         }
+        "webhook" => {
+            let url = crate::run::env_kumi("KUMI_MAIL_WEBHOOK_URL").ok_or_else(|| "KUMI_MAIL_WEBHOOK_URL is not set".to_string())?;
+            validate_mail_webhook_url(&url)?;
+            let token = crate::run::env_kumi("KUMI_MAIL_WEBHOOK_TOKEN");
+            let default_from = crate::run::env_kumi("KUMI_MAIL_FROM").ok_or_else(|| "KUMI_MAIL_FROM is not set".to_string())?;
+            let from = effective_from(&default_from, m.from_addr.as_deref())?;
+            msg.push_str(",\"from\":");
+            json::str_into(&mut msg, &from);
+            msg.push('}');
+            deliver_http_json(&url, "mail-webhook", &msg, token.as_deref(), m.idem_key.as_deref())
+        }
         "resend" => {
             let key = std::env::var("RESEND_API_KEY").map_err(|_| "RESEND_API_KEY is not set".to_string())?;
             let default_from = crate::run::env_kumi("KUMI_MAIL_FROM").ok_or_else(|| "KUMI_MAIL_FROM is not set".to_string())?;
@@ -2104,19 +2187,7 @@ fn deliver_other(mode: &str, m: &ClaimedMail) -> Result<Option<String>, String> 
             msg.push_str(",\"from\":");
             json::str_into(&mut msg, &from);
             msg.push('}');
-            let auth = format!("Bearer {key}");
-            let mut extra = Vec::new();
-            if let Some(k) = m.idem_key.as_deref().map(str::trim).filter(|k| !k.is_empty() && !k.chars().any(|c| c.is_control())) {
-                extra.push(("idempotency-key".to_string(), k.to_string()));
-            }
-            let answer = crate::outbound::post_json_raw("https://api.resend.com/emails", &msg, Some(("authorization", &auth)), &extra, Duration::from_secs(20))
-                .map_err(|e| format!("resend: {e}"))?;
-            if answer.ok() {
-                let id = json::parse(&answer.body).ok().and_then(|j| j.get("id").and_then(json::Json::as_str).map(str::to_string));
-                Ok(id)
-            } else {
-                Err(format!("resend: status {}: {}", answer.status, answer.body.trim()))
-            }
+            deliver_http_json("https://api.resend.com/emails", "resend", &msg, Some(&key), m.idem_key.as_deref())
         }
         other => Err(format!("unknown KUMI_MAIL mode {other}")),
     }
@@ -2837,5 +2908,49 @@ mod tests {
             c.query("SELECT output FROM kumi_jobs WHERE id = ?1", &[Val::Int(id2)]).unwrap(),
             vec![vec![Val::Text(format!("{{\"_truncated\":true,\"bytes\":{}}}", big.len()))]]
         );
+    }
+
+    #[test]
+    fn mail_webhook_url_validation_requires_https_or_loopback() {
+        assert!(validate_mail_webhook_url("https://mail.example.com/v1/send").is_ok());
+        assert!(validate_mail_webhook_url("http://127.0.0.1:8080/send").is_ok());
+        assert!(validate_mail_webhook_url("http://localhost:3000/mail").is_ok());
+        assert!(validate_mail_webhook_url("http://[::1]:8080/mail").is_ok());
+        assert!(validate_mail_webhook_url("http://mail.example.com/send").is_err());
+        assert!(validate_mail_webhook_url("http://localhost.evil.com/send").is_err());
+        assert!(validate_mail_webhook_url("http://127.0.0.1.evil.com/send").is_err());
+        assert!(validate_mail_webhook_url("https://").is_err());
+        assert!(validate_mail_webhook_url("https://mail.example.com/send\r\nX-Inject: 1").is_err());
+    }
+
+    #[test]
+    fn mail_webhook_delivers_json_with_bearer_and_idempotency_key_and_records_provider_id() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let srv = std::thread::spawn(move || {
+            let (mut sock, _) = listener.accept().unwrap();
+            let _ = sock.set_read_timeout(Some(Duration::from_secs(5)));
+            let mut buf = [0u8; 4096];
+            let n = sock.read(&mut buf).unwrap();
+            let req = String::from_utf8_lossy(&buf[..n]).into_owned();
+            let body = r#"{"id":"msg_wh_42"}"#;
+            let resp = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+            sock.write_all(resp.as_bytes()).unwrap();
+            req
+        });
+
+        let payload = r#"{"to":"ada@example.com","subject":"Welcome","text":"Hi Ada","from":"noreply@example.com"}"#;
+        let url = format!("http://{addr}/v1/mail");
+        let id = deliver_http_json(&url, "mail-webhook", payload, Some("tok_secret_123"), Some("welcome-1")).unwrap();
+        let req = srv.join().unwrap();
+        assert_eq!(id.as_deref(), Some("msg_wh_42"));
+        let lower = req.to_ascii_lowercase();
+        assert!(req.starts_with("POST /v1/mail HTTP/1.1"), "{req}");
+        assert!(lower.contains("authorization: bearer tok_secret_123"), "{req}");
+        assert!(lower.contains("idempotency-key: welcome-1"), "{req}");
+        assert!(req.contains("\"to\":\"ada@example.com\"") && req.contains("\"from\":\"noreply@example.com\""), "{req}");
     }
 }

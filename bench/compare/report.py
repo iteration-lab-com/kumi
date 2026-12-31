@@ -1363,6 +1363,16 @@ def agent_aggregate(agents_dir=None):
             if s == "kumi" and any(m == mid for mid, _ in mp_models):
                 mp_by_ms[(m, s)] = row
                 p7_models.add(m)
+    v37_overlays = []
+    for name in ("2026-12-31-kumi-v0.1.37-codex-idle", "2026-12-31-kumi-v0.1.37-frontier-idle"):
+        ov_path = base / name / "summary.json"
+        if ov_path.is_file():
+            ov = json.loads(ov_path.read_text())
+            for row in ov.get("by_model_stack", []):
+                m, s = row.get("model"), row.get("stack")
+                if s in mp_stacks and any(m == mid for mid, _ in mp_models):
+                    mp_by_ms[(m, s)] = row
+            v37_overlays.append(name)
 
     has_mp = all((m, s) in mp_by_ms for m, _ in mp_models for s in mp_stacks)
 
@@ -1450,7 +1460,11 @@ def agent_aggregate(agents_dir=None):
         x_k = mp_by_ms[("codex:gpt-6.2-sol", "kumi")]
         k_cpu_gm = math.exp(sum(math.log(max(mp_by_ms[(m, "kumi")]["median_cpu_seconds"], 1e-4)) for m, _ in mp_models) / len(mp_models))
         k_ram_med = statistics.median(mp_by_ms[(m, "kumi")]["max_memory_mb"] for m, _ in mp_models)
-        p7_cap = " (Kumi Pass 7 on Codex, Gemini & Grok)" if p7_models else ""
+        if v37_overlays:
+            cap_src = f"Kumi v0.1.37 & Express idle-host refresh (2026-12-31, + Codex Rails; Claude/Gemini/Grok Rails 2026-12-11, {tot_att} attempts)"
+        else:
+            p7_cap = " (Kumi Pass 7 on Codex, Gemini & Grok)" if p7_models else ""
+            cap_src = f"Subscription logins (2026-12-10..11, {tot_att} attempts){p7_cap} across Kumi, Express and Rails"
         chart_spec = {
             "kind": "grid_bars",
             "width": 680,
@@ -1459,7 +1473,7 @@ def agent_aggregate(agents_dir=None):
                 f"15 backend tasks (12 core + 3 hard multi-feature) × 4 providers ({tot_att} attempts, 100 % solved). "
                 f"Kumi: {k_solved}/{k_att} solved, {k_fg} false greens, {k_cpu_gm:.2f} s CPU geomean, {k_ram_med:.0f} MB median peak RAM; #1 on Claude ({c_k['median_seconds']:.1f} s) & Codex ({x_k['median_seconds']:.1f} s)."
             ),
-            "caption": f"Subscription logins (2026-12-10..11, {tot_att} attempts){p7_cap} across Kumi, Express and Rails · Lower is better · AMD Ryzen 5 3600",
+            "caption": f"{cap_src} · Lower is better · AMD Ryzen 5 3600",
             "panels": panels,
             "slots": charts.slots(mp_stacks),
         }
@@ -1509,6 +1523,7 @@ def agent_aggregate(agents_dir=None):
             "chart": chart_spec,
             "mp_table_rows": mp_table_rows,
             "mp_by_ms": mp_by_ms,
+            "v37_overlays": v37_overlays,
             "table_rows": p6_table_rows,
             "p1_kumi": p1_kumi,
             "by_ms": by_ms if has_p6 else None,
@@ -1637,7 +1652,11 @@ def agent_section(agents, prefix="", link_prefix=""):
         mp = agents["mp_by_ms"]
         c_k, c_e, c_r = mp[("claude:claude-sonnet-5-5", "kumi")], mp[("claude:claude-sonnet-5-5", "express")], mp[("claude:claude-sonnet-5-5", "rails")]
         x_k, x_e, x_r = mp[("codex:gpt-6.2-sol", "kumi")], mp[("codex:gpt-6.2-sol", "express")], mp[("codex:gpt-6.2-sol", "rails")]
-        g_k, g_r = mp[("antigravity:gemini-4-neon", "kumi")], mp[("antigravity:gemini-4-neon", "rails")]
+        g_k, g_e, g_r = mp[("antigravity:gemini-4-neon", "kumi")], mp[("antigravity:gemini-4-neon", "express")], mp[("antigravity:gemini-4-neon", "rails")]
+        gr_k, gr_e, gr_r = mp[("grok:grok-4.7-build-fast", "kumi")], mp[("grok:grok-4.7-build-fast", "express")], mp[("grok:grok-4.7-build-fast", "rails")]
+        models_4 = ("claude:claude-sonnet-5-5", "codex:gpt-6.2-sol", "antigravity:gemini-4-neon", "grok:grok-4.7-build-fast")
+        cpu_gm = {s: math.exp(sum(math.log(max(mp[(m, s)]["median_cpu_seconds"], 1e-4)) for m in models_4) / 4) for s in ("kumi", "express", "rails")}
+        ram_med = {s: statistics.median(mp[(m, s)]["max_memory_mb"] for m in models_4) for s in ("kumi", "express", "rails")}
         p6_note = ""
         if agents.get("by_ms"):
             e_sol = agents["by_ms"][("codex:gpt-6.2-sol", "kumi")]
@@ -1646,16 +1665,34 @@ def agent_section(agents, prefix="", link_prefix=""):
                 f" Across all 5 stacks (including Hono and axum) on the 12 core tasks, Kumi Pass 6 led `gpt-6.2-sol` at **{e_sol['median_seconds']:.1f} s / ${e_sol['median_cost']:.3f}** "
                 f"(vs Express 43.1 s, Hono 44.3 s, Rails 46.2 s, axum 56.5 s) and solved 12/12 on `gpt-6-luna` (**{e_luna['median_seconds']:.1f} s / ${e_luna['median_cost']:.4f}**, 1.12 s tool CPU)."
             )
-        L.append(
-            f"**180/180 solved (100 %, 0 false greens)** across all 15 tasks (12 core + 3 hard multi-feature: live migrations, 25-way concurrency invariants, atomic batch rollbacks, HTML/JSON pages) "
-            f"and 4 subscription providers (**Claude Sonnet 5.5**, **Codex GPT-6.2-Sol**, **Gemini 4 Neon**, **Grok 4.7**; Kumi Pass 7 on Codex/Gemini/Grok). "
-            f"Across all 4 providers, Kumi uses the **lowest local tool CPU (2.51 s geomean vs Express 3.09 s, Rails 8.73 s — 3.5× lower than Rails)** and **lowest median peak RAM (530 MB vs Express 560 MB, Rails 646 MB)**. "
-            f"Kumi is **#1 fastest** on both **Claude Sonnet 5.5** (**{c_k['median_seconds']:.1f} s**, **{c_k['median_cpu_seconds']:.1f} s** CPU, ${c_k['median_cost']:.3f} vs Express {c_e['median_seconds']:.1f} s / ${c_e['median_cost']:.3f}, Rails {c_r['median_seconds']:.1f} s / ${c_r['median_cost']:.3f}) "
-            f"and **Codex GPT-6.2-Sol** (**{x_k['median_seconds']:.1f} s**, **{x_k['median_cpu_seconds']:.1f} s** CPU, **{x_k['max_memory_mb']} MB** RAM vs Express {x_e['median_seconds']:.1f} s / {x_e['max_memory_mb']} MB, Rails {x_r['median_seconds']:.1f} s / {x_r['max_memory_mb']} MB), "
-            f"and on **Gemini 4 Neon** matches Express on mean wall time (120.5 s vs 121.0 s; median {g_k['median_seconds']:.1f} s vs {g_r['median_seconds']:.1f} s Rails) with **#1 lowest CPU ({g_k['median_cpu_seconds']:.1f} s vs Express 3.5 s, Rails {g_r['median_cpu_seconds']:.1f} s)** and **#1 lowest peak RAM ({g_k['max_memory_mb']} MB)**. "
-            f"On **Grok 4.7**, Kumi Pass 7 cut local CPU by 35 % (20.2 s → {mp[('grok:grok-4.7-build-fast', 'kumi')]['median_cpu_seconds']:.1f} s) while Express leads wall time (3.8 min vs Rails 4.9 min, Kumi 5.1 min; Grok's own Python generator on `slow-list` spiked peak RAM to {mp[('grok:grok-4.7-build-fast', 'kumi')]['max_memory_mb']} MB).{p6_note} "
-            f"Full harness and reports: [{link_prefix}bench/agents]({link_prefix}bench/agents/README.md) · [Kumi Pass 7]({link_prefix}bench/agents/results/2026-12-11-kumi-pass7/report.md) · [4-provider 15-task matrix]({link_prefix}bench/agents/results/2026-12-11-kumi-multiprovider/report.md) · [Pass 6 (5 stacks)]({link_prefix}bench/agents/results/2026-12-06-kumi-pass6/report.md) · [5-model baseline]({link_prefix}bench/agents/results/2026-12-03/report.md).\n"
-        )
+        if agents.get("v37_overlays"):
+            links = (
+                f"[{link_prefix}bench/agents]({link_prefix}bench/agents/README.md) · "
+                f"[v0.1.37 Codex (idle host)]({link_prefix}bench/agents/results/2026-12-31-kumi-v0.1.37-codex-idle/report.md) · "
+                f"[v0.1.37 Claude/Gemini/Grok]({link_prefix}bench/agents/results/2026-12-31-kumi-v0.1.37-frontier-idle/report.md) · "
+                f"[4-provider baseline]({link_prefix}bench/agents/results/2026-12-11-kumi-multiprovider/report.md)"
+            )
+            L.append(
+                f"**180/180 solved (100 %, 0 false greens)** across all 15 tasks (12 core + 3 hard multi-feature: live migrations, 25-way concurrency invariants, atomic batch rollbacks, HTML/JSON pages) "
+                f"and 4 providers (**Claude Sonnet 5.5**, **Codex GPT-6.2-Sol**, **Gemini 4 Neon**, **Grok 4.7**; Kumi `v0.1.37` and Express re-measured 2026-12-31 on the idle host alongside Codex Rails, with Claude/Gemini/Grok Rails carried forward from 2026-12-11). "
+                f"Across all 4 providers, Kumi uses the **lowest local tool CPU ({cpu_gm['kumi']:.2f} s geomean vs Express {cpu_gm['express']:.2f} s, Rails {cpu_gm['rails']:.2f} s — {cpu_gm['rails'] / cpu_gm['kumi']:.1f}× lower than Rails)**. "
+                f"Kumi is **fastest or tied #1** on **Claude Sonnet 5.5** (**{c_k['median_seconds']:.1f} s**, **{c_k['median_cpu_seconds']:.1f} s** CPU vs Express {c_e['median_seconds']:.1f} s / {c_e['median_cpu_seconds']:.1f} s CPU, Rails {c_r['median_seconds']:.1f} s) "
+                f"and **#1 fastest** on **Codex GPT-6.2-Sol** (**{x_k['median_seconds']:.1f} s**, **{x_k['median_cpu_seconds']:.1f} s** CPU vs Express {x_e['median_seconds']:.1f} s, Rails {x_r['median_seconds']:.1f} s). "
+                f"On **Gemini 4 Neon** ({g_k['median_seconds']:.1f} s vs Express {g_e['median_seconds']:.1f} s, Rails {g_r['median_seconds'] / 60:.1f} min) Kumi uses **#1 lowest CPU ({g_k['median_cpu_seconds']:.1f} s vs Express {g_e['median_cpu_seconds']:.1f} s, Rails {g_r['median_cpu_seconds']:.1f} s)**; "
+                f"on **Grok 4.7** Express leads wall time ({gr_e['median_seconds'] / 60:.1f} min vs Kumi {gr_k['median_seconds'] / 60:.1f} min, Rails {gr_r['median_seconds'] / 60:.1f} min).{p6_note} "
+                f"Full harness and reports: {links}.\n"
+            )
+        else:
+            L.append(
+                f"**180/180 solved (100 %, 0 false greens)** across all 15 tasks (12 core + 3 hard multi-feature: live migrations, 25-way concurrency invariants, atomic batch rollbacks, HTML/JSON pages) "
+                f"and 4 subscription providers (**Claude Sonnet 5.5**, **Codex GPT-6.2-Sol**, **Gemini 4 Neon**, **Grok 4.7**; Kumi Pass 7 on Codex/Gemini/Grok). "
+                f"Across all 4 providers, Kumi uses the **lowest local tool CPU ({cpu_gm['kumi']:.2f} s geomean vs Express {cpu_gm['express']:.2f} s, Rails {cpu_gm['rails']:.2f} s — {cpu_gm['rails'] / cpu_gm['kumi']:.1f}× lower than Rails)** and **lowest median peak RAM ({ram_med['kumi']:.0f} MB vs Express {ram_med['express']:.0f} MB, Rails {ram_med['rails']:.0f} MB)**. "
+                f"Kumi is **#1 fastest** on both **Claude Sonnet 5.5** (**{c_k['median_seconds']:.1f} s**, **{c_k['median_cpu_seconds']:.1f} s** CPU, ${c_k['median_cost']:.3f} vs Express {c_e['median_seconds']:.1f} s / ${c_e['median_cost']:.3f}, Rails {c_r['median_seconds']:.1f} s / ${c_r['median_cost']:.3f}) "
+                f"and **Codex GPT-6.2-Sol** (**{x_k['median_seconds']:.1f} s**, **{x_k['median_cpu_seconds']:.1f} s** CPU, **{x_k['max_memory_mb']} MB** RAM vs Express {x_e['median_seconds']:.1f} s / {x_e['max_memory_mb']} MB, Rails {x_r['median_seconds']:.1f} s / {x_r['max_memory_mb']} MB), "
+                f"and on **Gemini 4 Neon** matches Express on mean wall time (120.5 s vs 121.0 s; median {g_k['median_seconds']:.1f} s vs {g_r['median_seconds']:.1f} s Rails) with **#1 lowest CPU ({g_k['median_cpu_seconds']:.1f} s vs Express 3.5 s, Rails {g_r['median_cpu_seconds']:.1f} s)** and **#1 lowest peak RAM ({g_k['max_memory_mb']} MB)**. "
+                f"On **Grok 4.7**, Kumi Pass 7 cut local CPU by 35 % (20.2 s → {gr_k['median_cpu_seconds']:.1f} s) while Express leads wall time (3.8 min vs Rails 4.9 min, Kumi 5.1 min; Grok's own Python generator on `slow-list` spiked peak RAM to {gr_k['max_memory_mb']} MB).{p6_note} "
+                f"Full harness and reports: [{link_prefix}bench/agents]({link_prefix}bench/agents/README.md) · [Kumi Pass 7]({link_prefix}bench/agents/results/2026-12-11-kumi-pass7/report.md) · [4-provider 15-task matrix]({link_prefix}bench/agents/results/2026-12-11-kumi-multiprovider/report.md) · [Pass 6 (5 stacks)]({link_prefix}bench/agents/results/2026-12-06-kumi-pass6/report.md) · [5-model baseline]({link_prefix}bench/agents/results/2026-12-03/report.md).\n"
+            )
         return L
     L.append(picture("agents-hero", "AI agent coding benchmark: wall time, API cost and local tool CPU across Kumi and 4 rival stacks.", prefix, width=680))
     L.append(

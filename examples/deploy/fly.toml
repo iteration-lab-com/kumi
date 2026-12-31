@@ -33,7 +33,7 @@ primary_region = "ams"
     interval = "30s"
     method = "GET"
     timeout = "3s"
-    path = "/"
+    path = "/_kumi/health"
 
 [[vm]]
   size = "shared-cpu-1x"

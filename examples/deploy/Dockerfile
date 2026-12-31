@@ -6,7 +6,7 @@
 #     -e KUMI_SECRET="$(openssl rand -hex 32)" \
 #     -e KUMI_DB=/data/app.db my-app
 
-FROM rust:1.98-slim-bookworm AS builder
+FROM rust:1.101-slim-bookworm AS builder
 ARG APP_NAME=app
 ARG KUMI_RELEASES=""
 
@@ -44,8 +44,8 @@ ENV KUMI_ADDR=0.0.0.0:8080 \
 EXPOSE 8080
 VOLUME ["/data"]
 
-# Replace / with any public GET route in your app.
+# Built-in health endpoint answers 200 {"ok":true} even when / requires sign-in.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+  CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /_kumi/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
 
 ENTRYPOINT ["/usr/local/bin/app"]

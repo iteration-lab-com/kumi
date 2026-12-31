@@ -181,6 +181,11 @@ fn a_first_start_that_fails_leaves_an_empty_database() {
     assert!(e.contains("KUMI_MAIL=sendmail is not a way to deliver mail"), "{e}");
     let e = start(&binary, &db, &[("KUMI_MAIL", "resend")]).unwrap_err();
     assert!(e.contains("KUMI_MAIL=resend needs RESEND_API_KEY and KUMI_MAIL_FROM set"), "{e}");
+    let e = start(&binary, &db, &[("KUMI_MAIL", "webhook")]).unwrap_err();
+    assert!(e.contains("KUMI_MAIL=webhook needs KUMI_MAIL_WEBHOOK_URL and KUMI_MAIL_FROM set"), "{e}");
+    let e = start(&binary, &db, &[("KUMI_MAIL", "webhook"), ("KUMI_MAIL_WEBHOOK_URL", "http://mail.example.com/send"), ("KUMI_MAIL_FROM", "a@example.com")])
+        .unwrap_err();
+    assert!(e.contains("must use https:// for non-loopback hosts"), "{e}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

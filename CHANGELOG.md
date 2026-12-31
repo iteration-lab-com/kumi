@@ -5,9 +5,15 @@ What changed for someone who writes or runs a Kumi app. Newest first. Kumi is be
 ## 0.1.37 (2026-12-31)
 
 ### Added
+- **`KUMI_MAIL=webhook`**: vendor-neutral transactional mail delivery over HTTPS JSON (`KUMI_MAIL_WEBHOOK_URL`, optional Bearer `KUMI_MAIL_WEBHOOK_TOKEN`, `Idempotency-Key` forwarding, and `provider_id` recording), alongside `KUMI_MAIL=smtp` and `KUMI_MAIL=log`.
 - **`seed/*.sql` and `invariants/*.toml`**: seed rows and app-wide invariants can live in files of their own, read in filename order beside `seed.sql` and `kumi.toml`, so that two features need not edit one file. `kumi check` names the file a failure is in, and `kumi impact`, `kumi test --affected` and `kumi land` follow each file.
 - PostgreSQL also accepts `column <> ALL(:ids)`, and a cast on the list (`ANY(:ids::bigint[])`).
 - [Full-stack swarm benchmark](bench/fullstack/README.md) for comparing independent feature branches, two merge policies and Chromium results in a split-screen replay.
+
+### Fixed
+- A brand-new `sign_in` request started immediately after `cx.session.end_all` committed (within the same wall-clock millisecond) is no longer rejected with `401`, while concurrent logins started before `end_all` committed remain strictly revoked.
+- PostgreSQL binary discovery (`kumi pg`, `kumi check`, `scripts/dev-postgres.sh`) now requires the `postgres` server binary alongside `initdb` and `pg_ctl`, cleanly ignoring Homebrew client-only `libpq` installations.
+- `kumi self-update --from file://...` falls back to `download/v<ver>/` on case-insensitive filesystems (macOS APFS) where `LATEST` is a regular file; `kumi`'s cache-lock heartbeat now uses wall-clock `Instant::now()`.
 
 ### Security
 - **Update internet-facing servers:** fixed a worker-thread panic when an `Authorization` header contained a multibyte UTF-8 character at the scheme slice boundary, added per-request panic isolation (`500` response instead of dropping the connection or leaking a dead worker slot), and added a `fuzz_text.rs` boundary fuzzer covering credentials, cookies, HTML, and uploads.

@@ -221,10 +221,10 @@ impl Mailbox {
     pub fn send_mail(&mut self, mail: Mail) {
         self.sent.push(mail);
     }
-    /// True when the server is configured for live mail delivery (`KUMI_MAIL=smtp` or `resend`),
+    /// True when the server is configured for live mail delivery (`KUMI_MAIL=smtp`, `webhook`, or `resend`),
     /// false when mail is only logged to stdout (default in dev and tests).
     pub fn live(&self) -> bool {
-        matches!(env_kumi("KUMI_MAIL").as_deref(), Some("smtp" | "resend"))
+        matches!(env_kumi("KUMI_MAIL").as_deref(), Some("smtp" | "webhook" | "resend"))
     }
 }
 
