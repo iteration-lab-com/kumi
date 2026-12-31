@@ -409,10 +409,11 @@ fn managed(mut s: Server, dir: &Path) -> Result<Server, Problem> {
 
 const START_FIX: &str = "read server.log in that folder; `kumi pg stop` followed by any command starts the server again, and `kumi clean` deletes it so that the next command creates a new one";
 
-/// Folders that hold `initdb` and `pg_ctl`, highest PostgreSQL major version first.
+/// Folders that hold `initdb`, `pg_ctl`, and the `postgres` server binary, highest PostgreSQL
+/// major version first. (`libpq`-only Homebrew installations ship `initdb` without `postgres`.)
 /// `KUMI_PG_BIN` names one outright.
 fn find_bin() -> Option<PathBuf> {
-    let has = |d: &Path| d.join("initdb").is_file() && d.join("pg_ctl").is_file();
+    let has = |d: &Path| d.join("initdb").is_file() && d.join("pg_ctl").is_file() && d.join("postgres").is_file();
     if let Ok(d) = std::env::var("KUMI_PG_BIN") {
         return Some(PathBuf::from(d)).filter(|d| has(d));
     }

@@ -16,14 +16,14 @@ dir=${KUMI_PG_DIR:-${TMPDIR:-/tmp}/kumi-pg-$port}
 
 bin=""
 if [ -n "${KUMI_PG_BIN:-}" ]; then
-  if [ -x "$KUMI_PG_BIN/initdb" ] && [ -x "$KUMI_PG_BIN/pg_ctl" ]; then
+  if [ -x "$KUMI_PG_BIN/initdb" ] && [ -x "$KUMI_PG_BIN/pg_ctl" ] && [ -x "$KUMI_PG_BIN/postgres" ]; then
     bin=$KUMI_PG_BIN
   else
-    echo "dev-postgres: KUMI_PG_BIN names $KUMI_PG_BIN, which does not hold initdb and pg_ctl." >&2
+    echo "dev-postgres: KUMI_PG_BIN names $KUMI_PG_BIN, which does not hold initdb, pg_ctl, and postgres." >&2
     exit 1
   fi
 else for candidate in "$(dirname "$(command -v initdb 2>/dev/null || true)")" /usr/lib/postgresql/*/bin /opt/homebrew/opt/postgresql@*/bin /usr/local/opt/postgresql@*/bin /opt/homebrew/bin /usr/local/bin; do
-  if [ -x "$candidate/initdb" ] && [ -x "$candidate/pg_ctl" ]; then bin=$candidate; fi
+  if [ -x "$candidate/initdb" ] && [ -x "$candidate/pg_ctl" ] && [ -x "$candidate/postgres" ]; then bin=$candidate; fi
 done; fi
 if [ -z "$bin" ]; then
   echo "dev-postgres: no PostgreSQL found (need initdb and pg_ctl). Install the postgresql package." >&2

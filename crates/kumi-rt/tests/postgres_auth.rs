@@ -243,7 +243,7 @@ fn a_server_that_has_not_signed_the_client_in_cannot_make_it_work_or_wait() {
 // ---------------------------------------------------------------- a real cluster
 
 fn pg_bin() -> Option<PathBuf> {
-    let has = |dir: &PathBuf| dir.join("initdb").is_file() && dir.join("pg_ctl").is_file();
+    let has = |dir: &PathBuf| dir.join("initdb").is_file() && dir.join("pg_ctl").is_file() && dir.join("postgres").is_file();
     // `KUMI_PG_BIN` names the folder outright, as it does for the kumi command.
     if let Some(dir) = std::env::var_os("KUMI_PG_BIN").filter(|d| !d.is_empty()) {
         return Some(PathBuf::from(dir)).filter(has);
@@ -256,7 +256,7 @@ fn pg_bin() -> Option<PathBuf> {
             candidates.extend(found);
         }
     }
-    candidates.into_iter().rev().find(|dir| dir.join("initdb").is_file() && dir.join("pg_ctl").is_file())
+    candidates.into_iter().rev().find(has)
 }
 
 const ADMIN_PASSWORD: &str = "s3cret pass";

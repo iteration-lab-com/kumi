@@ -58,7 +58,7 @@ jobs:
           cargo build --locked -p kumi
           for app in examples/*/; do
             [ -f "$app/kumi.toml" ] || continue
-            if grep -q '^database = "postgres"' "$app/kumi.toml" && ! command -v initdb >/dev/null 2>&1 && [ ! -d /usr/lib/postgresql ]; then
+            if grep -q '^database = "postgres"' "$app/kumi.toml" && { ! command -v initdb >/dev/null 2>&1 || ! command -v postgres >/dev/null 2>&1; } && [ ! -d /usr/lib/postgresql ]; then
               echo "skipping $app (PostgreSQL not installed on this runner)"
               continue
             fi
