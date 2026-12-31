@@ -431,7 +431,8 @@ const SIGN_OUT_KEPT: Duration = Duration::from_secs(10);
 #[derive(Default)]
 pub struct SessionEnds {
     on: bool,
-    not_before: std::sync::RwLock<std::collections::HashMap<i64, i64>>,
+    rev: AtomicU64,
+    not_before: std::sync::RwLock<std::collections::HashMap<i64, (i64, u64)>>,
 }
 
 impl SessionEnds {
@@ -439,13 +440,27 @@ impl SessionEnds {
     pub fn on(&self) -> bool {
         self.on
     }
+    /// Current revocation revision, captured before a request runs. A sign-in that starts
+    /// *after* `end_all` committed sees the new revision and floors its `began_ms` to
+    /// `not_before_ms` so a fast re-login in the same millisecond is not rejected by the
+    /// `+1 ms` cut, while a concurrent sign-in that started *before* the commit still stays
+    /// below `not_before_ms` and is revoked.
+    pub(crate) fn rev(&self) -> u64 {
+        if self.on { self.rev.load(Ordering::Acquire) } else { 0 }
+    }
+    /// If `user` already had a session-end cut at or before `req_rev`, return its `not_before_ms`.
+    pub(crate) fn floor_at(&self, user: i64, req_rev: u64) -> Option<i64> {
+        if !self.on {
+            return None;
+        }
+        self.not_before.read().unwrap_or_else(|poisoned| poisoned.into_inner()).get(&user).and_then(|&(at, rev)| (rev <= req_rev).then_some(at))
+    }
     /// Whether a cookie of `user` given out at `began_ms` is from before that user's
     /// sessions were ended. One that carries the very time they ended counts as later: it
     /// is the session the ending call began itself, which is stamped with that time
-    /// (`run::take_ended`). The time is the end of that call plus a millisecond, so nobody
-    /// else's sign-in carries it: one that began before the call was done is older.
+    /// (`run::take_ended`), or a sign-in started after the end was already committed.
     pub(crate) fn ended(&self, user: i64, began_ms: i64) -> bool {
-        self.on && self.not_before.read().unwrap_or_else(|poisoned| poisoned.into_inner()).get(&user).is_some_and(|t| began_ms < *t)
+        self.on && self.not_before.read().unwrap_or_else(|poisoned| poisoned.into_inner()).get(&user).is_some_and(|&(t, _)| began_ms < t)
     }
 }
 
@@ -668,9 +683,13 @@ impl Shared {
             return;
         }
         let mut known = self.ends.not_before.write().unwrap_or_else(|poisoned| poisoned.into_inner());
-        let newly: Vec<i64> = users.iter().copied().filter(|user| known.get(user).is_none_or(|was| *was < at_ms)).collect();
-        for user in &newly {
-            known.insert(*user, at_ms);
+        let newly: Vec<i64> = users.iter().copied().filter(|user| known.get(user).is_none_or(|&(was, _)| was < at_ms)).collect();
+        if !newly.is_empty() {
+            let next_rev = self.ends.rev.load(Ordering::Relaxed) + 1;
+            for user in &newly {
+                known.insert(*user, (at_ms, next_rev));
+            }
+            self.ends.rev.store(next_rev, Ordering::Release);
         }
         drop(known);
         self.end_live_pages_of(newly);
@@ -733,14 +752,33 @@ impl Shared {
             })
             .collect();
         let mut known = self.ends.not_before.write().unwrap_or_else(|poisoned| poisoned.into_inner());
-        let newly: Vec<i64> = read.iter().filter(|(user, t)| known.get(*user).is_none_or(|was| was < *t)).map(|(user, _)| *user).collect();
-        let mut read = read;
+        let newly: Vec<i64> = read.iter().filter(|(user, t)| known.get(*user).is_none_or(|&(was, _)| was < **t)).map(|(user, _)| *user).collect();
+        let next_rev = if newly.is_empty() { self.ends.rev.load(Ordering::Relaxed) } else { self.ends.rev.load(Ordering::Relaxed) + 1 };
+        let mut merged: std::collections::HashMap<i64, (i64, u64)> = read
+            .into_iter()
+            .map(|(user, t)| {
+                let entry = match known.get(&user) {
+                    Some(&(was, was_rev)) if was >= t => (was, was_rev),
+                    _ => (t, next_rev),
+                };
+                (user, entry)
+            })
+            .collect();
         let counts_from = crate::run::now_ms() - http::session_ms().max(http::SESSION_MS) - 86_400_000;
-        for (user, t) in known.iter().filter(|(_, t)| **t >= counts_from) {
-            let at = read.entry(*user).or_insert(*t);
-            *at = (*at).max(*t);
+        for (&user, &(t, rev)) in known.iter().filter(|&(_, &(t, _))| t >= counts_from) {
+            merged
+                .entry(user)
+                .and_modify(|e| {
+                    if t > e.0 {
+                        *e = (t, rev);
+                    }
+                })
+                .or_insert((t, rev));
         }
-        *known = read;
+        *known = merged;
+        if !newly.is_empty() {
+            self.ends.rev.store(next_rev, Ordering::Release);
+        }
         drop(known);
         self.end_live_pages_of(newly);
         true
@@ -2871,9 +2909,12 @@ fn run_route_caps<const CAPS: u32>(
         crate::calls::ran(s, call, &crate::calls::Ran { route, req, actor, answer })
     };
     // Nothing of an earlier call on this thread counts for this one.
-    if s.ends.on {
+    let ends_rev = if s.ends.on {
         crate::run::take_ended();
-    }
+        s.ends.rev()
+    } else {
+        0
+    };
     let mut actor = actor;
     let is_sqlite = s.backend.dialect() == Dialect::Sqlite;
     let req_meta = request_meta_of(s, watch, req, route.script);
@@ -3052,9 +3093,14 @@ fn run_route_caps<const CAPS: u32>(
         let mut set = |lines: Vec<String>| resp.headers.extend(lines.into_iter().map(|line| ("set-cookie".to_string(), line)));
         match handled.session {
             Some(SessionChange::SignIn { id, role, sub }) => {
-                // A session begins when its call began, except the one a call begins for a
-                // user whose other sessions it has just ended: that one begins when they ended.
-                let began = ended.as_ref().filter(|(users, _)| users.contains(&id)).map_or(now_ms, |(_, at)| now_ms.max(*at));
+                // A session begins when its call began, except:
+                // 1) a session begun by the same call that ended this user's other sessions, and
+                // 2) a sign-in request that started *after* an earlier `end_all` committed
+                //    (whose `+1 ms` cut can still be 1 ms ahead of wall-clock `now_ms`).
+                let mut began = ended.as_ref().filter(|(users, _)| users.contains(&id)).map_or(now_ms, |(_, at)| now_ms.max(*at));
+                if let Some(floor) = s.ends.floor_at(id, ends_rev) {
+                    began = began.max(floor);
+                }
                 let v = http::sign_session(&s.cfg.secret, &Actor { sub, ..Actor::new(id, &role) }, began);
                 let idle = http::session_idle_secs();
                 let max_age = if idle > 0 { idle.min(http::session_max_age_secs()) } else { http::session_max_age_secs() };
@@ -4054,5 +4100,31 @@ mod tests {
         apply_cors_headers(&mut resp, vec![("vary".into(), "Origin".into())]);
         let vary2: Vec<&str> = resp.headers.iter().filter(|(k, _)| k.eq_ignore_ascii_case("vary")).map(|(_, v)| v.as_str()).collect();
         assert_eq!(vary2, vec!["accept-encoding, Origin"]);
+    }
+
+    #[test]
+    fn session_ends_allows_same_ms_login_after_cut_but_rejects_concurrent_login() {
+        let ends = SessionEnds { on: true, ..SessionEnds::default() };
+        let user = 42;
+        let now = 1_700_000_000_000_i64;
+        // Concurrent login started BEFORE `end_all` committed.
+        let concurrent_rev = ends.rev();
+        // `end_all` commits with the `+1 ms` cut.
+        let cut = now + 1;
+        {
+            let mut map = ends.not_before.write().unwrap();
+            let next = ends.rev.load(Ordering::Relaxed) + 1;
+            map.insert(user, (cut, next));
+            ends.rev.store(next, Ordering::Release);
+        }
+        // Concurrent login gets no floor (cut happened after it began) -> revoked.
+        assert_eq!(ends.floor_at(user, concurrent_rev), None);
+        assert!(ends.ended(user, now));
+
+        // Subsequent login starts AFTER `end_all` committed, even in the exact same millisecond.
+        let after_rev = ends.rev();
+        let floor = ends.floor_at(user, after_rev).expect("cut existed before subsequent login started");
+        assert_eq!(floor, cut);
+        assert!(!ends.ended(user, now.max(floor)));
     }
 }

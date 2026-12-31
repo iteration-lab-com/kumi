@@ -1039,7 +1039,7 @@ ok = { titles = ["Bogføring af fakturaer"], vec_lit = "[0.5,-0.25]" }
 
     let t = Command::new(kumi_bin()).args(["test"]).current_dir(&tmp).output().unwrap();
     let out = format!("{}{}", String::from_utf8_lossy(&t.stdout), String::from_utf8_lossy(&t.stderr));
-    if !t.status.success() && out.contains("PostgreSQL") && out.contains("not found") {
+    if !t.status.success() && out.contains("no PostgreSQL installation was found") {
         // Host without local PostgreSQL binaries skips cleanly.
         let _ = std::fs::remove_dir_all(&tmp);
         return;
@@ -1641,12 +1641,12 @@ ok = { n = 0 }
         "pub fn run(cx: &mut Cx, _input: Input) -> Result<Output, Error> { Ok(Output { n: cx.db.count_items()? }) }\n",
     );
     let chk = Command::new(kumi_bin()).args(["check", "--no-compile"]).current_dir(&tmp_pg).output().unwrap();
-    assert!(
-        chk.status.success(),
-        "runtime_schema with managed migrations failed:\n{}\n{}",
-        String::from_utf8_lossy(&chk.stdout),
-        String::from_utf8_lossy(&chk.stderr)
-    );
+    let chk_out = format!("{}\n{}", String::from_utf8_lossy(&chk.stdout), String::from_utf8_lossy(&chk.stderr));
+    if !chk.status.success() && chk_out.contains("no PostgreSQL installation was found") {
+        // Host without local PostgreSQL binaries skips cleanly.
+    } else {
+        assert!(chk.status.success(), "runtime_schema with managed migrations failed:\n{chk_out}");
+    }
     let _ = std::fs::remove_dir_all(&tmp_pg);
 }
 
